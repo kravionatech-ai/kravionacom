@@ -73,7 +73,7 @@ const CTASection = () => {
             <Link
               href="/contact"
               id="cta-primary-btn"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-9 py-4 bg-[#C85A3C] hover:bg-[#B04D31] text-white rounded-[6px] font-semibold text-base transition-all duration-200 shadow-brand-md group hover:-translate-y-0.5"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-9 py-4 bg-[#B54629] hover:bg-[#9C3B21] text-white rounded-[6px] font-semibold text-base transition-all duration-200 shadow-brand-md group hover:-translate-y-0.5"
               aria-label="Book a free AI & technology strategy consultation"
             >
               <Calendar className="w-5 h-5" aria-hidden="true" />

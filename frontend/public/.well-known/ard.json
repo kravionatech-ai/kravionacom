@@ -1,0 +1,25 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:kraviona.com:assistant:chat",
+      "displayName": "Kraviona AI Assistant",
+      "type": "application/json",
+      "url": "https://www.kraviona.com/api/assistant/chat",
+      "representativeQueries": [
+        "What AI and software engineering services does Kraviona offer?",
+        "How can Kraviona build an autonomous AI agent or SaaS MVP?",
+        "How do I contact Kraviona for an AI project?"
+      ]
+    },
+    {
+      "identifier": "urn:air:kraviona.com:docs:llms",
+      "displayName": "Kraviona AI & LLM Site Index",
+      "type": "text/plain",
+      "url": "https://www.kraviona.com/llms.txt",
+      "representativeQueries": [
+        "List all public Kraviona services and engineering pages",
+        "Summarize Kraviona's technical capabilities and solutions"
+      ]
+    }
+  ]
+}

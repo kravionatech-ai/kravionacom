@@ -242,7 +242,7 @@ export default function RobotCursorFollower({
       style={{
         transform: "translate3d(calc(100vw - 120px), calc(100vh - 140px), 0px)",
       }}
-      aria-label="Kraviona AI Assistant Cursor Companion"
+      aria-hidden="true"
     >
       <div className="relative flex items-center justify-center pointer-events-auto bg-transparent border-0 shadow-none">
         {/* 3D Aerodynamic Tilting Robot Head (Transparent, zero background/backdrop glow) */}

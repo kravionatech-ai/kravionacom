@@ -106,7 +106,10 @@ export default function AssistantLauncher({ isOpen = false, onToggle = () => {} 
 
       {/* Typing Label with Clean Sparkle Accent */}
       <div className="flex items-center text-[13px] font-semibold tracking-wide text-white pr-0.5">
-        <span>{typedText}</span>
+        <span className="relative inline-block whitespace-nowrap">
+          <span className="invisible" aria-hidden="true">{FULL_TEXT}</span>
+          <span className="absolute inset-0 left-0">{typedText}</span>
+        </span>
         {isTypingComplete ? (
           <Sparkles className="w-3.5 h-3.5 text-[#00F2FE] ml-1.5 animate-pulse drop-shadow-[0_0_6px_#00F2FE]" />
         ) : (

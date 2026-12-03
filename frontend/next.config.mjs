@@ -164,6 +164,15 @@ const nextConfig = {
         ],
       },
       {
+        source: "/:path*.(webp|png|jpg|jpeg|svg|ico|woff2)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=2592000, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
         source: "/images/:path*",
         headers: [
           {

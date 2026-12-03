@@ -176,7 +176,7 @@ const TechStack = () => {
               Advanced AI &amp; Modern Engineering
             </span>
           </motion.h2>
-          <p className="text-[#5A7A82] text-base md:text-lg leading-relaxed max-w-xl mx-auto">
+          <p className="text-[#48666E] text-base md:text-lg leading-relaxed max-w-xl mx-auto">
             Production-grade frameworks, AI libraries, and cloud infrastructure we use to build intelligent, fast, and scalable digital systems.
           </p>
         </div>

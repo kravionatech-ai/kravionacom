@@ -301,8 +301,8 @@ const Home = async () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-start">
             <div>
               <div className="flex items-center gap-3 mb-5">
-                <span className="w-10 h-[2px] bg-[#C85A3C]" />
-                <span className="text-[#C85A3C] font-bold uppercase tracking-[0.18em] text-xs">
+                <span className="w-10 h-[2px] bg-[#B54629]" />
+                <span className="text-[#B54629] font-bold uppercase tracking-[0.18em] text-xs">
                   Who We Are
                 </span>
               </div>
@@ -340,7 +340,7 @@ const Home = async () => {
               </div>
               <section className="mb-8" aria-label="Client testimonials">
                 <div className="mb-5">
-                  <span className="text-[#C85A3C] font-bold uppercase tracking-[0.18em] text-xs">
+                  <span className="text-[#B54629] font-bold uppercase tracking-[0.18em] text-xs">
                     Client Results
                   </span>
                   <h3 className="font-heading mt-2 text-2xl font-bold text-[#1A3840]">
@@ -356,7 +356,7 @@ const Home = async () => {
                       <div className="mb-3 text-sm tracking-[0.15em] text-[#D4A550]">
                         {"★".repeat(testimonial.rating)}
                       </div>
-                      <p className="text-sm leading-relaxed text-[#5A7A82]">
+                      <p className="text-sm leading-relaxed text-[#48666E]">
                         “{testimonial.text}”
                       </p>
                       <div className="mt-4 flex items-center gap-3">
@@ -364,10 +364,10 @@ const Home = async () => {
                           {testimonial.initials}
                         </span>
                         <div>
-                          <p className="font-bold text-[#1A3840]">
+                          <h4 className="font-bold text-[#1A3840]">
                             {testimonial.name}
-                          </p>
-                          <p className="text-xs font-semibold text-[#5A7A82]">
+                          </h4>
+                          <p className="text-xs font-semibold text-[#48666E]">
                             {testimonial.role}, {testimonial.company}
                           </p>
                         </div>
@@ -378,7 +378,7 @@ const Home = async () => {
               </section>
               <Link
                 href="/about"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#C85A3C] text-white font-bold rounded-[6px] hover:bg-[#B04D31] transition-all duration-300 text-sm shadow-sm"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-[#B54629] text-white font-bold rounded-[6px] hover:bg-[#9C3B21] transition-all duration-300 text-sm shadow-sm"
               >
                 Learn About Kraviona
                 <svg

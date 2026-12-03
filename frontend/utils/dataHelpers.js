@@ -141,9 +141,9 @@ export const formatDate = (d, style = "long") => {
       const objectIdDate = new Date(parseInt(dateStr.slice(0, 8), 16) * 1000);
 
       if (!Number.isNaN(objectIdDate.getTime())) {
-        const day = String(objectIdDate.getDate()).padStart(2, "0");
-        const month = String(objectIdDate.getMonth() + 1).padStart(2, "0");
-        const year = objectIdDate.getFullYear();
+        const day = String(objectIdDate.getUTCDate()).padStart(2, "0");
+        const month = String(objectIdDate.getUTCMonth() + 1).padStart(2, "0");
+        const year = objectIdDate.getUTCFullYear();
 
         return `${day}-${month}-${year}`;
       }
@@ -153,9 +153,9 @@ export const formatDate = (d, style = "long") => {
   }
 
   if (style === "numeric") {
-    const day = String(date.getDate()).padStart(2, "0");
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const year = date.getFullYear();
+    const day = String(date.getUTCDate()).padStart(2, "0");
+    const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+    const year = date.getUTCFullYear();
 
     return `${day}-${month}-${year}`;
   }
@@ -164,6 +164,7 @@ export const formatDate = (d, style = "long") => {
     month: style === "long" ? "long" : "short",
     day: "numeric",
     year: "numeric",
+    timeZone: "UTC",
   });
 };
 

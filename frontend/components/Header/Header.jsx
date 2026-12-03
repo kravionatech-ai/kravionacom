@@ -514,7 +514,6 @@ export default function Header() {
               ? "h-[68px] border-[#E8E4DE] bg-[#FEFCF9]/98 backdrop-blur-xl shadow-[0_4px_20px_rgba(26,56,64,0.06)]"
               : "h-[80px] border-[#E8E4DE]/80 bg-[#FEFCF9]/95 backdrop-blur-md shadow-[0_1px_3px_rgba(0,0,0,0.02)]"
           }`}
-        role="banner"
       >
         {/* Logo */}
         <Link
@@ -786,7 +785,7 @@ export default function Header() {
         {/* Desktop CTA */}
         <Link
           href="/contact"
-          className="flex items-center gap-2 rounded-[6px] bg-[#C85A3C] hover:bg-[#B04D31] px-5 py-2.5 text-[13.5px] font-bold text-white shadow-sm transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40"
+          className="flex items-center gap-2 rounded-[6px] bg-[#B54629] hover:bg-[#9C3B21] px-5 py-2.5 text-[13.5px] font-bold text-white shadow-sm transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40"
           aria-label="Start a project"
         >
           Start Project
@@ -802,7 +801,6 @@ export default function Header() {
               ? "h-[62px] border-b border-[#E8E4DE] bg-[#FEFCF9]/98 backdrop-blur-xl shadow-xs"
               : "h-[68px] border-b border-[#E8E4DE]/80 bg-[#FEFCF9]/95 backdrop-blur-md"
           }`}
-        role="banner"
       >
         <Link
           href="/"

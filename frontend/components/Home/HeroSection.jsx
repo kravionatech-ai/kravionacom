@@ -71,9 +71,9 @@ const HeroSection = () => {
               href="https://calendly.com/kravionatech"
               target="_blank"
               rel="noopener noreferrer"
-              className="group relative inline-flex w-full items-center justify-center gap-2.5 rounded-[6px] bg-[#C85A3C] hover:bg-[#B04D31] px-7 py-4 text-sm font-semibold text-white shadow-brand-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40 sm:w-auto md:px-9 md:py-4.5 md:text-base"
+              className="group relative inline-flex w-full items-center justify-center gap-2.5 rounded-[6px] bg-[#B54629] hover:bg-[#9C3B21] px-7 py-4 text-sm font-semibold text-white shadow-brand-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40 sm:w-auto md:px-9 md:py-4.5 md:text-base"
             >
-              Start Your AI Project
+              Book a Strategy Call
               <svg
                 className="h-4 w-4 transition-transform group-hover:translate-x-1"
                 fill="none"
@@ -150,7 +150,7 @@ const HeroSection = () => {
               />
             </svg>
             <p className="mb-1 text-3xl font-black md:text-4xl">AI &amp; SaaS</p>
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-white/80 md:text-xs">
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-white md:text-xs">
               Intelligent Software
             </p>
           </div>
