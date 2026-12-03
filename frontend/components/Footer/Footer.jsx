@@ -127,7 +127,7 @@ export default function Footer() {
             <div className="flex flex-wrap items-center gap-3 lg:flex-nowrap">
               <Link
                 href="/contact"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[8px] bg-[#C85A3C] px-6 py-3 text-sm font-semibold text-white shadow-md transition-all hover:bg-[#B04D31] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[8px] bg-[#B54629] px-6 py-3 text-sm font-semibold text-white shadow-md transition-all hover:bg-[#9C3B21] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
               >
                 <span>Start Your AI Project</span>
                 <ArrowUpRight className="h-4 w-4" />

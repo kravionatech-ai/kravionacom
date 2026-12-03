@@ -9,6 +9,8 @@ const TRUSTED_CRAWLERS = [
   "claudebot",
   "perplexitybot",
   "google-extended",
+  "w3c_validator",
+  "validator.nu",
 ];
 
 const TRUSTED_LINK_PREVIEWS = [
@@ -128,12 +130,12 @@ export function classifyPublicRequest({
   const normalizedAgent = userAgent.trim().toLowerCase();
   const isTrustedCrawler = containsAny(normalizedAgent, TRUSTED_CRAWLERS);
   const isTrustedPreview = containsAny(normalizedAgent, TRUSTED_LINK_PREVIEWS);
+  if (isTrustedCrawler || isTrustedPreview) return null;
+
   const isBlockedAutomation =
     !normalizedAgent ||
     containsAny(normalizedAgent, BLOCKED_AUTOMATION) ||
-    (!isTrustedCrawler &&
-      !isTrustedPreview &&
-      GENERIC_BOT_SIGNATURE.test(normalizedAgent));
+    GENERIC_BOT_SIGNATURE.test(normalizedAgent);
 
   return isBlockedAutomation
     ? { status: 403, message: "Forbidden", reason: "automation" }

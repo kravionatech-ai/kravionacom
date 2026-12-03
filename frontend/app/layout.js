@@ -158,9 +158,7 @@ export default function RootLayout({ children }) {
       className={`${plusJakartaSans.variable} ${inter.variable}`}
     >
       <head>
-        <link rel="preconnect" href="https://api.kraviona.com" crossOrigin="" />
         <link rel="dns-prefetch" href="https://api.kraviona.com" />
-        <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="" />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
         <link
