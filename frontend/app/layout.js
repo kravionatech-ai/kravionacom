@@ -16,7 +16,6 @@ const inter = Inter({
 });
 
 import { Suspense } from "react";
-import Script from "next/script";
 import Header from "@/components/Header/Header";
 import Footer from "@/components/Footer/Footer";
 import CookieConsentBanner from "@/components/Cookies/CookieConsentBanner";
@@ -164,13 +163,6 @@ export default function RootLayout({ children }) {
         <link
           rel="dns-prefetch"
           href="https://pagead2.googlesyndication.com"
-        />
-        <Script
-          id="google-adsense"
-          async
-          strategy="lazyOnload"
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2639855770462648"
-          crossOrigin="anonymous"
         />
       </head>
 

@@ -64,6 +64,19 @@ function loadGoogleTagManager() {
 //   document.body.appendChild(script);
 // }
 
+function loadGoogleAdsense() {
+  if (window.location.pathname === "/") return;
+  if (document.getElementById("google-adsense")) return;
+
+  const script = document.createElement("script");
+  script.id = "google-adsense";
+  script.async = true;
+  script.crossOrigin = "anonymous";
+  script.src =
+    "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2639855770462648";
+  document.body.appendChild(script);
+}
+
 function loadGoogleNewsSwg() {
   loadScript({
     id: "google-news-swg",
@@ -96,11 +109,6 @@ function trackPageView() {
 
 export default function ThirdPartyScripts() {
   useEffect(() => {
-    // GA4 is configured inside GTM. Loading gtag.js here as well would fire the
-    // same page view twice.
-    loadGoogleTagManager();
-    trackPageView();
-
     const onHistoryChange = () => trackPageView();
     const originalPushState = window.history.pushState;
     const originalReplaceState = window.history.replaceState;
@@ -119,32 +127,44 @@ export default function ThirdPartyScripts() {
 
     window.addEventListener("popstate", onHistoryChange);
 
-    const loadNews = () => {
-      // loadChatbase();
+    let loaded = false;
+    const loadOnInteraction = () => {
+      if (loaded) return;
+      loaded = true;
+      loadGoogleTagManager();
+      trackPageView();
+      loadGoogleAdsense();
       loadGoogleNewsSwg();
-      cleanup();
+      removeInteractionListeners();
     };
 
-    const cleanup = () => {
-      window.removeEventListener("pointerdown", loadNews);
-      window.removeEventListener("keydown", loadNews);
-      window.removeEventListener("touchstart", loadNews);
+    const removeInteractionListeners = () => {
+      window.removeEventListener("pointerdown", loadOnInteraction);
+      window.removeEventListener("keydown", loadOnInteraction);
+      window.removeEventListener("touchstart", loadOnInteraction);
+      window.removeEventListener("scroll", loadOnInteraction);
+    };
+
+    window.addEventListener("pointerdown", loadOnInteraction, {
+      once: true,
+      passive: true,
+    });
+    window.addEventListener("keydown", loadOnInteraction, { once: true });
+    window.addEventListener("touchstart", loadOnInteraction, {
+      once: true,
+      passive: true,
+    });
+    window.addEventListener("scroll", loadOnInteraction, {
+      once: true,
+      passive: true,
+    });
+
+    return () => {
+      removeInteractionListeners();
       window.removeEventListener("popstate", onHistoryChange);
       window.history.pushState = originalPushState;
       window.history.replaceState = originalReplaceState;
     };
-
-    window.addEventListener("pointerdown", loadNews, {
-      once: true,
-      passive: true,
-    });
-    window.addEventListener("keydown", loadNews, { once: true });
-    window.addEventListener("touchstart", loadNews, {
-      once: true,
-      passive: true,
-    });
-
-    return cleanup;
   }, []);
 
   return null;
