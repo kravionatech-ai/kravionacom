@@ -1,3 +1,4 @@
+import express from "express";
 import app from "./apps/app.js";
 import config from "./config/config.js";
 import connectDB from "./config/db.js";
