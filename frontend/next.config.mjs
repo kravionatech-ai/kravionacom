@@ -35,8 +35,13 @@ const contentSecurityPolicy = [
   "frame-src 'self' https:",
 ].join("; ");
 
+const appRootDir = fileURLToPath(new URL("./", import.meta.url));
+
 const nextConfig = {
-  outputFileTracingRoot: fileURLToPath(new URL("./", import.meta.url)),
+  ...(process.env.VERCEL ? {} : { outputFileTracingRoot: appRootDir }),
+  turbopack: {
+    root: appRootDir,
+  },
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
