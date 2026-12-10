@@ -1,4 +1,3 @@
-import sanitizeHtml from "sanitize-html";
 import { Webhook } from "svix";
 import mongoose from "mongoose";
 import config from "../../config/config.js";
@@ -22,40 +21,50 @@ import {
   buildEmailFailureNotificationHtml,
 } from "./emailTemplates.js";
 
-const SANITIZE_OPTIONS = {
-  allowedTags: sanitizeHtml.defaults.allowedTags.concat([
-    "img",
-    "h1",
-    "h2",
-    "h3",
-    "h4",
-    "span",
-    "u",
-    "s",
-    "strike",
-    "del",
-    "pre",
-    "code",
-    "hr",
-    "table",
-    "thead",
-    "tbody",
-    "tr",
-    "th",
-    "td",
-  ]),
-  allowedAttributes: {
-    ...sanitizeHtml.defaults.allowedAttributes,
-    img: ["src", "alt", "title", "width", "height", "style"],
-    a: ["href", "name", "target", "rel"],
-    "*": ["style", "class"],
-  },
-  allowedSchemes: ["http", "https", "mailto", "data"],
-};
+const ALLOWED_EMAIL_TAGS = new Set([
+  "a", "b", "blockquote", "br", "code", "del", "div", "em",
+  "h1", "h2", "h3", "h4", "hr", "i", "img", "li", "ol", "p",
+  "pre", "s", "span", "strike", "strong", "table", "tbody",
+  "td", "th", "thead", "tr", "u", "ul",
+]);
+
+const ALLOWED_EMAIL_ATTRS = new Set([
+  "href", "name", "target", "rel", "src", "alt", "title", "width", "height", "style", "class",
+]);
 
 export const sanitizeEmailHtml = (dirtyHtml) => {
   if (!dirtyHtml || typeof dirtyHtml !== "string") return "";
-  return sanitizeHtml(dirtyHtml, SANITIZE_OPTIONS);
+
+  let clean = dirtyHtml
+    // Strip dangerous blocks and their contents completely
+    .replace(/<(script|style|iframe|object|embed|svg|form|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
+    .replace(/<(script|style|iframe|object|embed|svg|form|meta|link|base|input|textarea|button)\b[^>]*\/?>/gi, "");
+
+  // Sanitize remaining tags and attributes
+  clean = clean.replace(/<(\/?)([a-zA-Z0-9-]+)([^>]*)>/g, (full, closingSlash, rawTag, rawAttrs) => {
+    const tag = rawTag.toLowerCase();
+    if (!ALLOWED_EMAIL_TAGS.has(tag)) return "";
+    if (closingSlash) return `</${tag}>`;
+
+    const safeAttrs = [];
+    const attrRegex = /([a-zA-Z_:][a-zA-Z0-9_.:-]*)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+    let match;
+    while ((match = attrRegex.exec(rawAttrs)) !== null) {
+      const attrName = match[1].toLowerCase();
+      if (attrName.startsWith("on") || !ALLOWED_EMAIL_ATTRS.has(attrName)) continue;
+      const val = match[2] ?? match[3] ?? match[4] ?? "";
+      if ((attrName === "href" || attrName === "src") && /^\s*(javascript|vbscript|data:text\/html)/i.test(val)) {
+        continue;
+      }
+      const escapedVal = val.replace(/"/g, "&quot;");
+      safeAttrs.push(`${attrName}="${escapedVal}"`);
+    }
+
+    const selfClosing = tag === "br" || tag === "hr" || tag === "img" ? " /" : "";
+    return `<${tag}${safeAttrs.length ? ` ${safeAttrs.join(" ")}` : ""}${selfClosing}>`;
+  });
+
+  return clean;
 };
 
 export const generateUniqueId = (prefix = "MSG") => {

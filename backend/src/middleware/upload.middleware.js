@@ -1,4 +1,5 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 import multer from "multer";
@@ -9,8 +10,10 @@ import config from "../config/config.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Local directories for disk storage fallback
-const UPLOAD_ROOT = path.resolve(__dirname, "../../public/uploads");
+// Local directories for disk storage fallback (use /tmp in serverless environments)
+const UPLOAD_ROOT = process.env.VERCEL
+  ? path.join(os.tmpdir(), "kraviona-uploads")
+  : path.resolve(__dirname, "../../public/uploads");
 const IMAGES_DIR = path.join(UPLOAD_ROOT, "images");
 const MEDIA_DIR = path.join(UPLOAD_ROOT, "media");
 
