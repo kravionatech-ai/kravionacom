@@ -155,24 +155,15 @@ body {
   #kraviona-id-card-print { position: fixed; left: 50%; top: 50%; width: 86mm; transform: translate(-50%, -50%); box-shadow: none !important; }
 }
 
-/* The post editor is a focused workspace: keep its canvas bright even when
-   older editor utilities use fixed legacy colours. */
+/* The post editor shares the same clean Kraviona canvas & ink palette as the rest of admin. */
 .admin-shell .post-editor-page {
-  background: #f3ecb1 !important;
-  color: #2c2a0c;
-}
-
-.admin-shell .post-editor-page .bg-\[\#1A2E33\] {
-  background-color: #e7df9f !important;
-}
-
-.admin-shell .post-editor-page .bg-\[\#1A2E33\]\/50 {
-  background-color: rgba(44, 42, 12, 0.32) !important;
+  background: transparent;
+  color: var(--admin-text);
 }
 
 .admin-shell .text-slate-600,
 .admin-shell .text-gray-600 {
-  color: #52665a;
+  color: #4f6b6f;
 }
 
 .admin-shell .text-slate-500,
@@ -182,32 +173,32 @@ body {
 
 .admin-shell .text-slate-400,
 .admin-shell .text-gray-400 {
-  color: #748073;
+  color: #6f898d;
 }
 
 .admin-shell input,
 .admin-shell textarea,
 .admin-shell select {
   color: var(--admin-text);
-  background-color: #fffdf0;
+  background-color: #ffffff;
   border-color: var(--admin-border);
 }
 
 .admin-shell input::placeholder,
 .admin-shell textarea::placeholder {
-  color: #89917b;
+  color: #8aa2a6;
 }
 
 .admin-shell select option {
   color: var(--admin-text);
-  background-color: #fffdf0;
+  background-color: #ffffff;
 }
 
 .admin-shell input:focus,
 .admin-shell textarea:focus,
 .admin-shell select:focus {
-  border-color: rgba(251, 139, 0, 0.8);
-  box-shadow: 0 0 0 3px rgba(251, 139, 0, 0.16);
+  border-color: rgba(15, 89, 96, 0.65);
+  box-shadow: 0 0 0 3px rgba(15, 89, 96, 0.14);
 }
 
 .admin-shell .bg-blue-50,
@@ -346,6 +337,7 @@ body {
 
 .ProseMirror th {
   background: var(--kraviona-primary);
+  color: #ffffff;
   font-weight: bold;
 }
 
@@ -373,31 +365,50 @@ body {
 .tiptap-editor .ProseMirror {
   font-size: 1rem;
   line-height: 1.75;
+  color: #123f46;
 }
 
 .tiptap-editor .ProseMirror > * + * {
-  margin-top: 1rem;
+  margin-top: 0.9rem;
 }
 
 .tiptap-editor .ProseMirror h1,
 .tiptap-editor .ProseMirror h2,
 .tiptap-editor .ProseMirror h3 {
-  color: #17383e;
+  color: #123f46;
   font-weight: 800;
   letter-spacing: -0.02em;
-  line-height: 1.25;
+  line-height: 1.28;
 }
 
 .tiptap-editor .ProseMirror h1 {
-  font-size: 2rem;
+  font-size: 1.85rem;
 }
 
 .tiptap-editor .ProseMirror h2 {
-  font-size: 1.5rem;
+  font-size: 1.45rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(15, 89, 96, 0.12);
 }
 
 .tiptap-editor .ProseMirror h3 {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
+  color: #0f5960;
+}
+
+.tiptap-editor .ProseMirror a {
+  color: #d85e3d;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.tiptap-editor .ProseMirror code {
+  background: #edf5f4;
+  color: #b94b31;
+  border-radius: 4px;
+  padding: 0.12rem 0.35rem;
+  font-size: 0.9em;
 }
 
 .tiptap-editor .ProseMirror strong {

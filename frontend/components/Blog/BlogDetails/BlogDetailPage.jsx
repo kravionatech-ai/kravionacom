@@ -132,7 +132,7 @@ const BlogDetailPage = ({ blog }) => {
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E8622A] text-white shadow-sm shadow-[#E8622A]/30">
                 <Lightbulb size={16} />
               </span>
-              <h2 className="text-xs font-black uppercase tracking-[0.2em]">
+              <h2 className="text-xs font-black uppercase tracking-[0.2em] text-[#E8622A]">
                 Direct Answer
               </h2>
             </div>

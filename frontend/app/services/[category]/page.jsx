@@ -615,7 +615,7 @@ export default async function ServicesDetails({ params }) {
       postalCode: "110092",
       addressCountry: "IN",
     },
-    worksFor: { "@id": "https://www.kraviona.com/#organization" },
+    worksFor: { "@id": "https://www.kraviona.com/#org" },
     knowsAbout: expert.knowsAbout,
   };
 
@@ -1015,7 +1015,7 @@ export default async function ServicesDetails({ params }) {
         <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1A2E33] to-[#2A4A52] px-6 py-14 text-center text-white shadow-xl sm:px-10">
           <div className="absolute inset-0 opacity-[0.08] bg-[radial-gradient(#F28C5E_1px,transparent_1px)] [background-size:24px_24px]" />
           <div className="relative mx-auto max-w-3xl">
-            <h2 className="text-3xl font-extrabold sm:text-4xl">
+            <h2 className="text-3xl font-extrabold text-white sm:text-4xl">
               {service.cta.title}
             </h2>
             <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-gray-200">

@@ -491,7 +491,7 @@ export default async function ProjectDetailsPage({ params }) {
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#e8622a] bg-white/10 px-2.5 py-0.5 rounded-full">
                   Partner With Us
                 </span>
-                <h4 className="mt-3 text-lg sm:text-xl font-bold leading-snug">
+                <h4 className="mt-3 text-lg sm:text-xl font-bold leading-snug text-white">
                   Need a Similar High-Performance Platform?
                 </h4>
                 <p className="mt-2 text-xs text-slate-200 leading-relaxed">

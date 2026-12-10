@@ -191,10 +191,12 @@ const pricingItemListSchema = {
       "@type": "ListItem",
       position: index + 1,
       item: {
-        "@type": "Product",
+        "@type": "Service",
         name: `${tier.name} Plan`,
+        serviceType: `${tier.name} Plan`,
         description: `${tier.tagline}. Delivery timeline: ${tier.timeline}. ${tier.priceFrom} ${tier.priceSuffix}.`,
         url: PRICING_URL,
+        provider: { "@id": "https://www.kraviona.com/#org" },
         ...(price && {
           offers: {
             "@type": "Offer",
@@ -224,7 +226,7 @@ const pricingOfferSchema = {
   availability: "https://schema.org/InStock",
   description:
     "Published starting prices for Starter and Growth plans. Enterprise pricing is custom.",
-  seller: { "@id": "https://www.kraviona.com/#organization" },
+  seller: { "@id": "https://www.kraviona.com/#org" },
   offers: pricedTierOffers,
 };
 

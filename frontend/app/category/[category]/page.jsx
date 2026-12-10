@@ -14,7 +14,7 @@ async function getCategoryData(slug) {
         headers: { Accept: "application/json" },
       }),
       fetch(
-        `${API_URL}/public/posts?category=${encodeURIComponent(slug)}&page=1&limit=12`,
+        `${API_URL}/public/posts?category=${encodeURIComponent(slug)}&page=1&limit=50`,
         {
           next: { revalidate: 3600 },
           headers: { Accept: "application/json" },
@@ -25,7 +25,7 @@ async function getCategoryData(slug) {
       ? await categoryResponse.json()
       : {};
     const postsJson = postsResponse.ok ? await postsResponse.json() : {};
-    const returnedPosts = Array.isArray(postsJson?.data) ? postsJson.data : [];
+    const returnedPosts = Array.isArray(postsJson?.posts) ? postsJson.posts : Array.isArray(postsJson?.data) ? postsJson.data : [];
     const categoryPosts = returnedPosts.filter((post) => {
       const categorySlug = post?.category?.slug;
       const categoryNameSlug = post?.category?.name
@@ -56,15 +56,15 @@ export async function generateMetadata({ params }) {
     .replace(/-/g, " ")
     .replace(/\b\w/g, (l) => l.toUpperCase());
 
-  const title =
-    categoryData?.metaTitle || `${formattedTitle} Articles & Guides | Kraviona`;
+  const rawTitle = categoryData?.metaTitle || `${formattedTitle} Articles & Guides`;
+  const title = /kraviona/i.test(rawTitle) ? rawTitle : `${rawTitle} | Kraviona`;
   const description =
     categoryData?.metaDescription ||
     categoryData?.description ||
     `Read the latest insights, tutorials, and expert case studies about ${formattedTitle} from the engineering team at Kraviona Tech Solutions.`;
 
   return {
-    title: `${title} | Kraviona Blog`,
+    title: { absolute: title },
     description,
     keywords: [
       `${formattedTitle} articles`,

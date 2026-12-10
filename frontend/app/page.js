@@ -92,9 +92,9 @@ const homePageSchema = {
   "@type": "WebPage",
   "@id": "https://www.kraviona.com/#webpage",
   url: "https://www.kraviona.com",
-  name: "Kraviona — AI-First Technology & Digital Solutions Company",
+  name: "Kraviona — AI Agents, Custom Software & Technical SEO",
   isPartOf: { "@id": "https://www.kraviona.com/#website" },
-  about: { "@id": "https://www.kraviona.com/#organization" },
+  about: { "@id": "https://www.kraviona.com/#org" },
   description:
     "Kraviona builds intelligent software, custom AI agents, SaaS products, and automated digital systems that help businesses innovate and scale.",
   breadcrumb: {
@@ -127,7 +127,7 @@ const serviceListSchema = {
         name: "AI & Automation Solutions",
         description:
           "Autonomous cognitive AI agents, multi-step LLM workflows, process automation, and intelligent RAG knowledge assistants.",
-        provider: { "@id": "https://www.kraviona.com/#organization" },
+        provider: { "@id": "https://www.kraviona.com/#org" },
         url: "https://www.kraviona.com/services/ai-automation",
         areaServed: "IN",
       },
@@ -140,7 +140,7 @@ const serviceListSchema = {
         name: "AI-Ready Web & Custom Software Development",
         description:
           "Full-stack web applications and custom software built with Next.js, React, Node.js, and Python with AI readiness from day one.",
-        provider: { "@id": "https://www.kraviona.com/#organization" },
+        provider: { "@id": "https://www.kraviona.com/#org" },
         url: "https://www.kraviona.com/services/mern-stack-development",
         areaServed: "IN",
       },
@@ -153,7 +153,7 @@ const serviceListSchema = {
         name: "SaaS & Intelligent Software Products",
         description:
           "Cloud-native SaaS products, AI SaaS MVPs, multi-tenant architectures, and scalable subscription systems.",
-        provider: { "@id": "https://www.kraviona.com/#organization" },
+        provider: { "@id": "https://www.kraviona.com/#org" },
         url: "https://www.kraviona.com/services/saas-development",
         areaServed: "IN",
       },
@@ -166,7 +166,7 @@ const serviceListSchema = {
         name: "Technical SEO, AEO & Generative Engine Optimization",
         description:
           "Advanced optimization for Google, Perplexity, and ChatGPT search with structured data, Core Web Vitals, and AI crawlability.",
-        provider: { "@id": "https://www.kraviona.com/#organization" },
+        provider: { "@id": "https://www.kraviona.com/#org" },
         url: "https://www.kraviona.com/services/technical-seo",
         areaServed: "IN",
       },

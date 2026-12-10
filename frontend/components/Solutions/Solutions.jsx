@@ -317,7 +317,7 @@ export default function Solutions() {
               <div className="w-12 h-12 bg-[#E8622A] rounded-full flex items-center justify-center mb-6">
                 <ShieldAlert className="text-white w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold mb-3">Enterprise Grade</h3>
+              <h3 className="text-xl font-bold text-white mb-3">Enterprise Grade</h3>
               <p className="text-gray-300">
                 Built to handle thousands of concurrent users safely.
               </p>
@@ -326,7 +326,7 @@ export default function Solutions() {
               <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mb-6">
                 <Zap className="text-white w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold mb-3">Agile Delivery</h3>
+              <h3 className="text-xl font-bold text-white mb-3">Agile Delivery</h3>
               <p className="text-white/80">
                 Continuous updates and transparent sprint cycles.
               </p>

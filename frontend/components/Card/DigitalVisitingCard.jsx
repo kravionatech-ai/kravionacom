@@ -155,7 +155,7 @@ export default function DigitalVisitingCard() {
           <span className="w-2 h-2 rounded-full bg-[#da724d] animate-ping" />
           <span>Official E-Visiting Card • {isDark ? "Dark Theme" : "Light Theme"}</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-['Space_Grotesk',sans-serif]">
+        <h1 className={`text-2xl sm:text-3xl font-extrabold tracking-tight font-['Space_Grotesk',sans-serif] ${isDark ? "text-white" : "text-[#1A3840]"}`}>
           Kraviona <span className="text-[#da724d]">Tech Solutions</span>
         </h1>
         <p className={`text-xs mt-1 ${isDark ? "text-slate-300" : "text-slate-500"}`}>

@@ -144,7 +144,7 @@ function teamSchema(members) {
         image: absoluteImageUrl(getImageSrc(member)),
         url: "https://www.kraviona.com/team",
         worksFor: {
-          "@id": "https://www.kraviona.com/#organization",
+          "@id": "https://www.kraviona.com/#org",
         },
         sameAs: (member.socialLinks || [])
           .map((link) => link.url)

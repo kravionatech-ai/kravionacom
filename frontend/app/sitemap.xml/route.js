@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   BASE_URL,
   getPublishedCategories,
+  getPublishedCareers,
   getPublishedPosts,
   getNewestIsoDate,
   formatSitemapIndexXml,
@@ -14,8 +15,9 @@ export const revalidate = 3600;
 
 export async function GET() {
   try {
-    const [categories, allPosts] = await Promise.all([
+    const [categories, careers, allPosts] = await Promise.all([
       getPublishedCategories(),
+      getPublishedCareers(),
       getPublishedPosts(),
     ]);
 
@@ -58,10 +60,17 @@ export async function GET() {
         url: `${BASE_URL}/sitemap/categories.xml`,
         lastModified: categoriesLastmod || new Date().toISOString(),
       },
-      {
-        url: `${BASE_URL}/sitemap/careers.xml`,
-        lastModified: new Date().toISOString(),
-      },
+      ...(careers.length > 0
+        ? [
+            {
+              url: `${BASE_URL}/sitemap/careers.xml`,
+              lastModified:
+                getNewestIsoDate(
+                  ...careers.map((c) => c.updatedAt || c.publishedAt || c.createdAt)
+                ) || new Date().toISOString(),
+            },
+          ]
+        : []),
       {
         url: `${BASE_URL}/sitemap/news.xml`,
         lastModified: newsLastmod || new Date().toISOString(),

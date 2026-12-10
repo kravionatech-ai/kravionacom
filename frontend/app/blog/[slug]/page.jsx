@@ -1,6 +1,6 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { API_URL } from "@/utils/api";
-import { canonicalUrl } from "@/app/seoConfig.js";
+import { canonicalUrl, DEFAULT_OG_IMAGE } from "@/app/seoConfig.js";
 
 export const revalidate = 3600;
 
@@ -27,9 +27,16 @@ export async function generateMetadata({ params }) {
   const post = await getPost(slug);
 
   if (!post) {
+    const fallbackImage = canonicalUrl(DEFAULT_OG_IMAGE);
     return {
       title: "Article Not Found | Kraviona",
       robots: { index: false, follow: false },
+      openGraph: {
+        images: [fallbackImage],
+      },
+      twitter: {
+        images: [fallbackImage],
+      },
     };
   }
 

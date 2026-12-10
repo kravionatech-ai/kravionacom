@@ -31,6 +31,7 @@ import {
   cleanExcerpt,
   absoluteImageUrl,
   defaultRobots,
+  DEFAULT_OG_IMAGE,
   SITE_NAME,
   SITE_TWITTER,
   normalizeStructuredData,
@@ -152,7 +153,7 @@ async function getPost(slug) {
 
 async function getRecommendedPosts(contentType = "blog") {
   try {
-    const url = `${API_URL}/public/posts?contentType=${contentType}&page=1&limit=8`;
+    const url = `${API_URL}/public/posts?contentType=${contentType}&page=1&limit=20`;
     const response = await fetch(url, {
       next: { revalidate: 3600, tags: ["posts"] },
       headers: { Accept: "application/json" },
@@ -189,7 +190,10 @@ export async function generateMetadata({ params }) {
     post.category?.slug || (post.contentType === "news" ? "news" : "blog");
   const postCanonical = canonicalUrl(`/${canonicalCategory}/${post.slug || slug}`);
 
-  let seoTitle = post.metaTitle;
+  let seoTitle = post.metaTitle ? String(post.metaTitle).trim() : "";
+  if (seoTitle.length > 65) {
+    seoTitle = seoTitle.replace(/\s*\|\s*Kraviona Tech Solutions$/i, "").replace(/\s*\|\s*Kraviona(?:\s+News)?$/i, "").trim();
+  }
   if (!seoTitle) {
     if (slug === "mern-stack-development-company-delhi") {
       seoTitle = "MERN Stack Development Company in Delhi | Kraviona";
@@ -226,7 +230,7 @@ export async function generateMetadata({ params }) {
       tags: post.tags || [],
       images: [
         {
-          url: featuredImageUrl || `${postCanonical}/opengraph-image`,
+          url: featuredImageUrl || canonicalUrl(DEFAULT_OG_IMAGE),
           width: 1200,
           height: 630,
           alt: post.title,
@@ -237,7 +241,7 @@ export async function generateMetadata({ params }) {
       card: "summary_large_image",
       title: post.twitterTitle || post.ogTitle || seoTitle,
       description: post.twitterDescription || post.ogDescription || description,
-      images: [featuredImageUrl || `${postCanonical}/opengraph-image`],
+      images: [featuredImageUrl || canonicalUrl(DEFAULT_OG_IMAGE)],
       creator: SITE_TWITTER,
       site: SITE_TWITTER,
     },
@@ -447,7 +451,7 @@ export default async function PostDetailPage({ params }) {
       const bSameCat = b.category?.slug === canonicalCategory ? 1 : 0;
       return bSameCat - aSameCat;
     })
-    .slice(0, 4);
+    .slice(0, 6);
 
   const featuredImageUrl = getImageUrl(post);
   const featuredImageAlt = getImageAlt(post);
@@ -497,17 +501,6 @@ export default async function PostDetailPage({ params }) {
       isAccessibleForFree: post.isAccessibleForFree ?? true,
       inLanguage: "en-IN",
       isPartOf: { "@id": "https://www.kraviona.com/#website" },
-      publisher: {
-        "@type": "Organization",
-        name: SITE_NAME,
-        url: "https://www.kraviona.com",
-        logo: {
-          "@type": "ImageObject",
-          url: "https://www.kraviona.com/full-logo.webp",
-          width: 659,
-          height: 226,
-        },
-      },
       author: {
         "@type": "Person",
         "@id": "https://www.kraviona.com/authors/amar-kumar#person",
@@ -533,7 +526,7 @@ export default async function PostDetailPage({ params }) {
           "@type": "ListItem",
           position: 3,
           name: post.category?.name || "Category",
-          item: `https://www.kraviona.com/news?category=${canonicalCategory}`,
+          item: canonicalUrl(`/category/${canonicalCategory}`),
         },
         { "@type": "ListItem", position: 4, name: post.title, item: postCanonical },
       ],
@@ -584,7 +577,7 @@ export default async function PostDetailPage({ params }) {
                 {/* Category & Timestamps */}
                 <div className="flex flex-wrap items-center gap-2.5 mb-4">
                   <Link
-                    href={`/news?category=${canonicalCategory}`}
+                    href={`/category/${canonicalCategory}`}
                     className="inline-flex items-center gap-1.5 bg-[#102629] text-white text-xs font-black uppercase tracking-wider px-3 py-1 rounded-md shadow-2xs hover:bg-[#245862] transition-colors"
                   >
                     <Tag size={11} />
@@ -1039,17 +1032,6 @@ export default async function PostDetailPage({ params }) {
     isAccessibleForFree: post.isAccessibleForFree ?? true,
     inLanguage: "en-IN",
     isPartOf: { "@id": "https://www.kraviona.com/#website" },
-    publisher: {
-      "@type": "Organization",
-      name: SITE_NAME,
-      url: "https://www.kraviona.com",
-      logo: {
-        "@type": "ImageObject",
-        url: "https://www.kraviona.com/full-logo.webp",
-        width: 659,
-        height: 226,
-      },
-    },
     author: {
       "@type": "Person",
       "@id": "https://www.kraviona.com/authors/amar-kumar#person",

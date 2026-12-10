@@ -85,7 +85,7 @@ export default async function CareersPage({ searchParams }) {
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-accent-hover">
             <Sparkles className="h-4 w-4" /> Build your next chapter in AI &amp; engineering
           </span>
-          <h1 className="mt-6 max-w-4xl text-4xl font-black tracking-tight sm:text-6xl">
+          <h1 className="mt-6 max-w-4xl text-4xl font-black tracking-tight text-white sm:text-6xl">
             Do meaningful work with an AI-first engineering team.
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-8 text-primary-light sm:text-lg">

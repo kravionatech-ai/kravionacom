@@ -2,6 +2,9 @@
 
 import { useEffect } from "react";
 
+const GTM_ID = "GTM-5LX2JWGD";
+const CONSENT_STORAGE_KEY = "kraviona_cookie_consent_v1";
+
 const loadScript = ({ id, src, onLoad }) => {
   if (document.getElementById(id)) return;
 
@@ -13,6 +16,35 @@ const loadScript = ({ id, src, onLoad }) => {
   if (onLoad) script.onload = onLoad;
   document.body.appendChild(script);
 };
+
+function ensureGtagAndConsent() {
+  window.dataLayer = window.dataLayer || [];
+  if (typeof window.gtag !== "function") {
+    window.gtag = function gtag() {
+      window.dataLayer.push(arguments);
+    };
+  }
+
+  let analyticsGranted = true;
+  let functionalGranted = true;
+  try {
+    const stored = localStorage.getItem(CONSENT_STORAGE_KEY);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      analyticsGranted = parsed?.analytics !== false;
+      functionalGranted = parsed?.functional !== false;
+    }
+  } catch {
+    // Ignore storage errors in restricted browsing modes
+  }
+
+  window.gtag("consent", "default", {
+    analytics_storage: analyticsGranted ? "granted" : "denied",
+    ad_storage: functionalGranted ? "granted" : "denied",
+    functionality_storage: functionalGranted ? "granted" : "denied",
+    security_storage: "granted",
+  });
+}
 
 function loadGoogleTagManager() {
   window.dataLayer = window.dataLayer || [];
@@ -26,43 +58,10 @@ function loadGoogleTagManager() {
     const script = document.createElement("script");
     script.id = "google-tag-manager-src";
     script.async = true;
-    script.defer = true;
-    script.src = "https://www.googletagmanager.com/gtm.js?id=GTM-5LX2JWGD";
+    script.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
     document.body.appendChild(script);
   }
 }
-
-// function loadChatbase() {
-//   if (document.getElementById("FPeMkwsan4E1m6g8IGtSQ")) return;
-
-//   window.chatbaseConfig = {
-//     chatbotId: "FPeMkwsan4E1m6g8IGtSQ",
-//     theme: { primaryColor: "#2A4A52" },
-//     chatWindow: { width: "360px", height: "540px" },
-//     launcher: { position: "bottom-right", size: "56px" },
-//   };
-
-//   if (!window.chatbase || window.chatbase("getState") !== "initialized") {
-//     window.chatbase = (...args) => {
-//       window.chatbase.q = window.chatbase.q || [];
-//       window.chatbase.q.push(args);
-//     };
-
-//     window.chatbase = new Proxy(window.chatbase, {
-//       get(target, prop) {
-//         if (prop === "q") return target.q;
-//         return (...args) => target(prop, ...args);
-//       },
-//     });
-//   }
-
-//   const script = document.createElement("script");
-//   script.src = "https://www.chatbase.co/embed.min.js";
-//   script.id = "FPeMkwsan4E1m6g8IGtSQ";
-//   script.async = true;
-//   script.defer = true;
-//   document.body.appendChild(script);
-// }
 
 function loadGoogleAdsense() {
   if (window.location.pathname === "/") return;
@@ -95,44 +94,30 @@ function loadGoogleNewsSwg() {
   });
 }
 
-function trackPageView() {
+function trackInitialPageView() {
   if (typeof window === "undefined") return;
 
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({
     event: "page_view",
     page_location: window.location.href,
-    page_path: window.location.pathname,
+    page_path: window.location.pathname + window.location.search,
+    page_title: document.title,
     send_page_view: true,
   });
 }
 
 export default function ThirdPartyScripts() {
   useEffect(() => {
-    const onHistoryChange = () => trackPageView();
-    const originalPushState = window.history.pushState;
-    const originalReplaceState = window.history.replaceState;
+    // Load GTM immediately on mount so passive/bounced visits are accurately measured in GA4.
+    ensureGtagAndConsent();
+    loadGoogleTagManager();
+    trackInitialPageView();
 
-    window.history.pushState = function patchedPushState(...args) {
-      const result = originalPushState.apply(this, args);
-      onHistoryChange();
-      return result;
-    };
-
-    window.history.replaceState = function patchedReplaceState(...args) {
-      const result = originalReplaceState.apply(this, args);
-      onHistoryChange();
-      return result;
-    };
-
-    window.addEventListener("popstate", onHistoryChange);
-
-    let loaded = false;
+    let deferredLoaded = false;
     const loadOnInteraction = () => {
-      if (loaded) return;
-      loaded = true;
-      loadGoogleTagManager();
-      trackPageView();
+      if (deferredLoaded) return;
+      deferredLoaded = true;
       loadGoogleAdsense();
       loadGoogleNewsSwg();
       removeInteractionListeners();
@@ -161,9 +146,6 @@ export default function ThirdPartyScripts() {
 
     return () => {
       removeInteractionListeners();
-      window.removeEventListener("popstate", onHistoryChange);
-      window.history.pushState = originalPushState;
-      window.history.replaceState = originalReplaceState;
     };
   }, []);
 

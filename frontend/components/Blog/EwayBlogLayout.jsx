@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -23,6 +23,7 @@ import {
   getImageUrl,
 } from "@/utils/dataHelpers";
 import { API_URL } from "@/utils/api";
+import { trackGAEvent } from "@/lib/analytics";
 
 const POSTS_FETCH_LIMIT = 12;
 const DEFAULT_CATEGORIES = [
@@ -303,6 +304,18 @@ function BlogHero({ latestPost, categories, articleCount }) {
           </span>
           <span className="hidden h-5 w-px shrink-0 bg-gray-200 sm:block" aria-hidden="true" />
           <nav className="flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <Link
+              href="/category"
+              className="shrink-0 rounded-full border border-[#2A4A52]/25 bg-[#EAF3F5] px-4 py-2 text-[11px] font-bold text-[#2A4A52] transition-all hover:bg-[#2A4A52] hover:text-white shadow-brand-sm"
+            >
+              All Topics
+            </Link>
+            <Link
+              href="/news"
+              className="shrink-0 rounded-full border border-[#E8622A]/25 bg-[#FEF0E9] px-4 py-2 text-[11px] font-bold text-[#E8622A] transition-all hover:bg-[#E8622A] hover:text-white shadow-brand-sm"
+            >
+              Tech &amp; AI News
+            </Link>
             {topicLinks.map((category) => (
               <Link
                 key={category.name}
@@ -562,6 +575,9 @@ function NewsletterPanel() {
       const data = await response.json().catch(() => ({}));
 
       if (response.ok && data?.success !== false && !data?.error) {
+        trackGAEvent("newsletter_signup", {
+          form_location: "blog_newsletter",
+        });
         setEmail("");
         Swal.fire({
           icon: "success",
@@ -645,12 +661,18 @@ export default function EwayBlogLayout({
   const [isLoading, setIsLoading] = useState(initialPosts.length === 0);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const skipInitialFetchRef = useRef(initialPosts.length > 0);
 
   useEffect(() => {
     const isUnfilteredFirstPage =
       archivePage === 1 &&
       selectedCategory === "all" &&
       !searchQuery.trim();
+
+    if (isUnfilteredFirstPage && skipInitialFetchRef.current) {
+      skipInitialFetchRef.current = false;
+      return;
+    }
 
     const controller = new AbortController();
 

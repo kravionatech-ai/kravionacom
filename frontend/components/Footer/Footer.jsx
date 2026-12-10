@@ -63,6 +63,8 @@ const GROWTH_COMPANY = [
   { name: "Case Studies & Results", path: "/case-studies" },
   { name: "Transparent Pricing", path: "/pricing" },
   { name: "Engineering Insights", path: "/blog" },
+  { name: "Topic Categories", path: "/category" },
+  { name: "Tech & AI News", path: "/news" },
   { name: "Careers at Kraviona", path: "/careers" },
   { name: "Contact & Discovery", path: "/contact" },
 ];

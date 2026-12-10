@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { API_URL } from "@/utils/api";
+import { trackGenerateLead } from "@/lib/analytics";
 import CaptchaBox from "@/components/Common/CaptchaBox";
 
 const SERVICE_OPTIONS = [
@@ -256,6 +257,12 @@ const LeadGenerationPopup = () => {
         throw new Error(data.error || data.message || "Unable to send lead.");
       }
 
+      trackGenerateLead({
+        form_location: "service_lead_popup",
+        service: leadPayload.service,
+        budget: leadPayload.budget,
+      });
+
       setStatus({
         loading: false,
         success: "Thanks. Kraviona team will contact you shortly.",
@@ -320,7 +327,7 @@ const LeadGenerationPopup = () => {
               <BriefcaseBusiness className="h-3.5 w-3.5" />
               Service Lead
             </span>
-            <h2 id="lead-form-title" className="text-2xl font-black leading-tight sm:text-3xl">
+            <h2 id="lead-form-title" className="text-2xl font-black leading-tight text-white sm:text-3xl">
               Need help with {serviceLabel}?
             </h2>
             <p

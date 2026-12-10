@@ -341,7 +341,7 @@ const GalleryPage = ({ initialProjects = [] }) => {
             <span className="text-xs font-bold uppercase tracking-widest text-[#e8622a] bg-white/10 px-3 py-1 rounded-full">
               Let&apos;s Build Together
             </span>
-            <h2 className="mt-4 text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+            <h2 className="mt-4 text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight text-white">
               Have a Similar Project in Mind?
             </h2>
             <p className="mt-3 text-sm sm:text-base text-slate-200 leading-relaxed font-normal">

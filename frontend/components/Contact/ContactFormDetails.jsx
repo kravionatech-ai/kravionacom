@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import Swal from "sweetalert2";
 import { API_URL } from "@/utils/api";
+import { trackGenerateLead } from "@/lib/analytics";
 import CaptchaBox from "@/components/Common/CaptchaBox";
 
 const ContactFormDetails = () => {
@@ -60,6 +61,10 @@ const ContactFormDetails = () => {
       const responseData = await response.json();
 
       if (response.ok && responseData.success !== false) {
+        trackGenerateLead({
+          form_location: "contact_form",
+          lead_subject: formData.subject.trim() || "Service Inquiry",
+        });
         Swal.fire({
           icon: "success",
           title: "Message sent",

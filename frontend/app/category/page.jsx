@@ -2,13 +2,44 @@ import CategoryDiscovery from "@/components/Blog/CategoryDiscovery";
 import { defaultRobots } from "@/app/seoConfig.js";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, webPageSchema } from "@/lib/schema";
+import { API_URL } from "@/utils/api";
 
 const canonical = "https://www.kraviona.com/category";
 const title = "Blog Categories & Topic Hubs | Kraviona";
 const description =
   "Browse Kraviona blog categories for practical guides on MERN stack development, technical SEO, AI automation, UI/UX, cloud, and digital growth.";
 
-export const dynamic = "force-static";
+export const revalidate = 3600;
+
+async function getInitialCategories() {
+  try {
+    const response = await fetch(`${API_URL}/categories`, {
+      next: { revalidate: 3600 },
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) return [];
+    const json = await response.json();
+    const list = Array.isArray(json?.data)
+      ? json.data
+      : Array.isArray(json?.categories)
+        ? json.categories
+        : Array.isArray(json)
+          ? json
+          : [];
+    return list
+      .filter((cat) => cat?.slug && cat?.name)
+      .map((cat) => ({
+        _id: cat._id || cat.slug,
+        name: cat.name,
+        slug: cat.slug,
+        count: cat.postCount || 0,
+        link: `/category/${cat.slug}`,
+        description: cat.description || "",
+      }));
+  } catch {
+    return [];
+  }
+}
 
 export const metadata = {
   title: { absolute: title },
@@ -55,7 +86,9 @@ export const metadata = {
   robots: defaultRobots,
 };
 
-const Category = () => {
+const Category = async () => {
+  const initialCategories = await getInitialCategories();
+
   return (
     <div className="mt-16">
       <JsonLd
@@ -72,7 +105,7 @@ const Category = () => {
           ]),
         ]}
       />
-      <CategoryDiscovery />
+      <CategoryDiscovery initialCategories={initialCategories} />
     </div>
   );
 };

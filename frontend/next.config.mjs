@@ -104,7 +104,7 @@ const nextConfig = {
         headers: [
           {
             key: "Cache-Control",
-            value: "private, no-cache, no-store, max-age=0, must-revalidate",
+            value: "public, max-age=0, s-maxage=300, stale-while-revalidate=1800",
           },
         ],
       },
@@ -113,7 +113,7 @@ const nextConfig = {
         headers: [
           {
             key: "Cache-Control",
-            value: "private, no-cache, no-store, max-age=0, must-revalidate",
+            value: "public, max-age=0, s-maxage=300, stale-while-revalidate=1800",
           },
         ],
       },
@@ -122,7 +122,7 @@ const nextConfig = {
         headers: [
           {
             key: "Cache-Control",
-            value: "private, no-cache, no-store, max-age=0, must-revalidate",
+            value: "public, max-age=0, s-maxage=300, stale-while-revalidate=1800",
           },
         ],
       },
@@ -198,6 +198,18 @@ const nextConfig = {
         source: "/sitemap/:path*",
         headers: [
           { key: "X-Robots-Tag", value: "noindex, follow, noarchive" },
+        ],
+      },
+      {
+        source: "/opengraph-image",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
+      },
+      {
+        source: "/:path*/opengraph-image",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
         ],
       },
     ];
@@ -364,8 +376,48 @@ const nextConfig = {
         permanent: true,
       },
       {
-        source: "/next-gen-web-development/core-web-vitals-2026-guide",
-        destination: "/technical-seo/core-web-vitals-2026-guide",
+        source: "/blog/ai-automation-company-delhi",
+        destination: "/services/ai-automation",
+        permanent: true,
+      },
+      {
+        source: "/blog/what-is-a-smart-contract",
+        destination: "/blockchain/blockchain-development-indian-businesses-guide-2026",
+        permanent: true,
+      },
+      {
+        source: "/blog/core-web-vitals-optimization-india",
+        destination: "/services/web-performance-optimization",
+        permanent: true,
+      },
+      {
+        source: "/blog/machine-learning-solutions-for-indian-businesses",
+        destination: "/next-gen-web-development/machine-learning-the-technology-that-is-changing-the-future",
+        permanent: true,
+      },
+      {
+        source: "/blog/schema-markup-implementation-service-india",
+        destination: "/services/technical-seo",
+        permanent: true,
+      },
+      {
+        source: "/blog/geo-generative-engine-optimization-service-india",
+        destination: "/technical-seo/how-to-optimize-your-website-for-ai-search-engines-and-answer-engines-in-2026",
+        permanent: true,
+      },
+      {
+        source: "/blog/ai-agents-for-business-india-2026",
+        destination: "/ai-and-automation/how-to-build-autonomous-ai-agents-for-business-process-automation-in-2026",
+        permanent: true,
+      },
+      {
+        source: "/autonomous-ai-agents-hacking-critical-infrastructure-2026",
+        destination: "/ai-and-automation/zero-trust-security-guide-2026",
+        permanent: true,
+      },
+      {
+        source: "/blog/autonomous-ai-agents-hacking-critical-infrastructure-2026",
+        destination: "/ai-and-automation/zero-trust-security-guide-2026",
         permanent: true,
       },
       {
@@ -600,7 +652,7 @@ const nextConfig = {
       },
       {
         source: "/blog/core-web-vitals-2026-guide",
-        destination: "/technical-seo/core-web-vitals-2026-guide",
+        destination: "/next-gen-web-development/core-web-vitals-2026-guide",
         permanent: true,
       },
       {

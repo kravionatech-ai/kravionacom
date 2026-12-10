@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Swal from "sweetalert2";
 import { API_URL } from "@/utils/api";
+import { trackGenerateLead } from "@/lib/analytics";
 import CaptchaBox from "@/components/Common/CaptchaBox";
 
 const createInitialForm = (initialSubject) => ({
@@ -153,6 +154,10 @@ const BlogContactForm = ({ initialSubject = "" }) => {
       const data = await readResponseBody(res);
 
       if (res.ok && data.success !== false) {
+        trackGenerateLead({
+          form_location: "blog_contact_form",
+          lead_subject: form.subject.trim() || "Service Inquiry",
+        });
         setStatus({
           loading: false,
           success:

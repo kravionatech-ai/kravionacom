@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { AlertCircle, FolderOpen, Loader2, RotateCcw, UploadCloud, X } from "lucide-react";
+import { AlertCircle, FolderOpen, Link2, Loader2, RotateCcw, UploadCloud, X } from "lucide-react";
 import { apiUrl } from "@/components/api";
 import MediaPicker from "@/components/MediaPage/MediaPicker";
 
@@ -9,12 +9,14 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 export default function ImageUploader({ value = "", onChange, imageLabel = "Image" }) {
   const inputRef = useRef(null);
-  const lastFileRef = useRef(null);
+  const [lastFile, setLastFile] = useState(null);
   const [dragging, setDragging] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [showUrlInput, setShowUrlInput] = useState(false);
+  const [urlDraft, setUrlDraft] = useState("");
 
   const uploadFile = useCallback((file) => {
     if (!file) return;
@@ -27,7 +29,7 @@ export default function ImageUploader({ value = "", onChange, imageLabel = "Imag
       return;
     }
 
-    lastFileRef.current = file;
+    setLastFile(file);
     setError("");
     setProgress(0);
     setUploading(true);
@@ -69,22 +71,22 @@ export default function ImageUploader({ value = "", onChange, imageLabel = "Imag
 
   if (value) {
     return (
-      <div className="relative overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
+      <div className="relative overflow-hidden rounded-xl border border-[#0f5960]/20 bg-[#f8fbfa]">
         <img src={value} alt={`${imageLabel} preview`} className="aspect-video w-full object-cover" />
         <button
           type="button"
           onClick={() => onChange("")}
-          className="absolute right-2 top-2 rounded-full bg-red-600 p-1.5 text-white shadow-sm transition hover:bg-red-700"
+          className="absolute right-2 top-2 rounded-full bg-[#b94b31] p-1.5 text-white shadow-sm transition hover:bg-[#963b25]"
           aria-label={`Remove ${imageLabel.toLowerCase()}`}
         >
-          <X size={15} />
+          <X size={14} />
         </button>
       </div>
     );
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       <div
         role="button"
         tabIndex={0}
@@ -100,8 +102,8 @@ export default function ImageUploader({ value = "", onChange, imageLabel = "Imag
           setDragging(false);
           chooseFile(event.dataTransfer.files);
         }}
-        className={`cursor-pointer rounded-xl border-2 border-dashed p-8 text-center transition-colors hover:border-blue-400 hover:bg-blue-50 ${
-          dragging ? "border-blue-400 bg-blue-50" : "border-gray-300"
+        className={`cursor-pointer rounded-xl border-2 border-dashed p-5 text-center transition-colors hover:border-[#0f5960] hover:bg-[#edf5f4]/70 ${
+          dragging ? "border-[#0f5960] bg-[#dcebea]/70" : "border-[#0f5960]/25 bg-[#f8fbfa]"
         }`}
       >
         <input
@@ -114,27 +116,71 @@ export default function ImageUploader({ value = "", onChange, imageLabel = "Imag
             event.target.value = "";
           }}
         />
-        {uploading ? <Loader2 className="mx-auto animate-spin text-blue-600" size={28} /> : <UploadCloud className="mx-auto text-blue-600" size={28} />}
-        <p className="mt-3 text-sm font-medium text-gray-800">Drop {imageLabel.toLowerCase()} here or click to upload</p>
-        <p className="mt-1 text-xs text-gray-500">JPG, PNG, or WebP · maximum 5MB</p>
+        {uploading ? (
+          <Loader2 className="mx-auto animate-spin text-[#0f5960]" size={24} />
+        ) : (
+          <UploadCloud className="mx-auto text-[#0f5960]" size={24} />
+        )}
+        <p className="mt-2 text-xs font-semibold text-[#123f46]">
+          Drop {imageLabel.toLowerCase()} or click to upload
+        </p>
+        <p className="mt-0.5 text-[11px] text-[#5d7679]">JPG, PNG, WebP · up to 10MB</p>
       </div>
 
-      <button type="button" onClick={() => setPickerOpen(true)} className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-[#2a4a52] hover:text-[#2a4a52]">
-        <FolderOpen size={16} /> Choose from media library
-      </button>
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => setPickerOpen(true)}
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#0f5960]/20 bg-white px-3 py-2 text-xs font-semibold text-[#0f5960] transition hover:bg-[#edf5f4]"
+        >
+          <FolderOpen size={14} /> Media Library
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowUrlInput((prev) => !prev)}
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#0f5960]/20 bg-white px-3 py-2 text-xs font-semibold text-[#36575b] transition hover:bg-[#edf5f4]"
+        >
+          <Link2 size={14} /> Paste URL
+        </button>
+      </div>
+
+      {showUrlInput && (
+        <div className="flex gap-1.5">
+          <input
+            type="url"
+            value={urlDraft}
+            onChange={(e) => setUrlDraft(e.target.value)}
+            placeholder="https://..."
+            className="h-9 flex-1 rounded-lg border border-[#0f5960]/20 bg-white px-2.5 text-xs text-[#123f46] outline-none focus:border-[#0f5960]"
+          />
+          <button
+            type="button"
+            onClick={() => {
+              if (urlDraft.trim()) {
+                onChange(urlDraft.trim());
+                setUrlDraft("");
+                setShowUrlInput(false);
+              }
+            }}
+            className="rounded-lg bg-[#0f5960] px-3 text-xs font-semibold text-white hover:bg-[#0a454b]"
+          >
+            Use
+          </button>
+        </div>
+      )}
 
       {uploading && (
-        <div className="h-2 overflow-hidden rounded-full bg-gray-100">
-          <div className="h-full bg-blue-600 transition-all" style={{ width: `${progress}%` }} />
+        <div className="h-1.5 overflow-hidden rounded-full bg-[#dcebea]">
+          <div className="h-full bg-[#0f5960] transition-all" style={{ width: `${progress}%` }} />
         </div>
       )}
 
       {error && (
-        <div className="flex items-center justify-between gap-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">
-          <span className="flex items-center gap-2"><AlertCircle size={16} />{error}</span>
-          {lastFileRef.current && (
-            <button type="button" onClick={() => uploadFile(lastFileRef.current)} className="inline-flex items-center gap-1 font-medium hover:text-red-900">
-              <RotateCcw size={14} /> Retry
+        <div className="flex items-center justify-between gap-2 rounded-lg bg-red-50 p-2.5 text-xs text-red-700">
+          <span className="flex items-center gap-1.5"><AlertCircle size={14} />{error}</span>
+          {lastFile && (
+            <button type="button" onClick={() => uploadFile(lastFile)} className="inline-flex items-center gap-1 font-semibold hover:text-red-900">
+              <RotateCcw size={12} /> Retry
             </button>
           )}
         </div>
