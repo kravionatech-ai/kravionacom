@@ -232,11 +232,29 @@ function buildCategories(posts, categories) {
   );
 }
 
+export async function getPublishedDynamicPages() {
+  try {
+    const json = await fetchJson("/pages");
+    return parsePosts(json).filter((page) => page?.slug && page?.status !== "draft");
+  } catch (error) {
+    console.error("[AI_CONTENT_PAGES_ERROR]", error?.message);
+    return [];
+  }
+}
+
 export async function getAiPublicContent() {
-  const [posts, categories] = await Promise.all([
+  const [posts, categories, dynamicPages] = await Promise.all([
     getPublishedPosts(),
     getPublishedCategories(),
+    getPublishedDynamicPages(),
   ]);
+
+  const cmsPages = dynamicPages.map((page) => ({
+    title: cleanText(page.title),
+    url: canonicalUrl(page.slug === "home" ? "/" : `/${page.slug}`),
+    description: cleanText(page.metaDescription || page.seo?.metaDescription || ""),
+    lastModified: getValidIsoDate(page.updatedAt),
+  }));
 
   const services = SERVICE_LINKS.map((service) => ({
     title: service.name,
@@ -271,7 +289,7 @@ export async function getAiPublicContent() {
       contactEmail: "hello@kraviona.com",
       publicPhone: "+91 96085 53167",
     },
-    staticPages,
+    staticPages: uniqueByUrl([...staticPages, ...cmsPages]),
     services: uniqueByUrl(services),
     categories: buildCategories(posts, categories),
     articles: uniqueByUrl(articles.filter((a) => a.contentType !== "news")),

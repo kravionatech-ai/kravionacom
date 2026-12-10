@@ -14,6 +14,7 @@ Kraviona is an AI-first technology company engineering custom software, autonomo
 ### 01. IT & Technology Services
 Custom software engineering, AI-ready web applications, microservices, and enterprise systems built with Next.js, React, Node.js, and Python.
 - [Web Application Development](https://www.kraviona.com/services/web-app-development)
+- [Instant Website Development & Deployment](https://www.kraviona.com/instant-website-development-deployment)
 - [MERN Stack Development](https://www.kraviona.com/services/mern-stack-development)
 - [Full-Stack Software Engineering](https://www.kraviona.com/services/full-stack-development)
 - [React.js Development](https://www.kraviona.com/services/react-development)

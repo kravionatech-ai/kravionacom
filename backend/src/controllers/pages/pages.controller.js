@@ -18,22 +18,55 @@ const safeLink = (value, fallback = "") => {
 
 const normalizePage = (body) => {
   const slug = slugify(cleanText(body.slug || body.title), { lower: true, strict: true });
+  const title = cleanText(body.title);
+  const metaTitle = cleanText(body.metaTitle || body.seo?.metaTitle || title);
+  const metaDescription = cleanText(body.metaDescription || body.seo?.metaDescription);
+  const h1 = cleanText(body.h1 || body.seo?.h1 || body.hero?.title || title);
+  const primaryKeyword = cleanText(body.keywords?.primary || body.seo?.primaryKeyword);
+  const secondaryKeywords = getList(
+    Array.isArray(body.keywords?.secondary) ? body.keywords.secondary : body.seo?.secondaryKeywords,
+  );
+  const canonical = safeLink(body.canonical || body.seo?.canonicalUrl) ||
+    (slug === "home" ? "https://www.kraviona.com" : slug ? `https://www.kraviona.com/${slug}` : "");
+  const ogImage = safeLink(body.ogImage || body.seo?.ogImage || body.hero?.bannerImage) || "/og-image.jpg";
+  const rawFaqs = Array.isArray(body.faqs) && body.faqs.length ? body.faqs : body.seo?.faqSchema;
+  const faqs = Array.isArray(rawFaqs)
+    ? rawFaqs.map((f) => ({ question: cleanText(f?.question), answer: cleanText(f?.answer) })).filter((f) => f.question && f.answer)
+    : [];
+  const rawSchemaJson = body.schemaJson !== undefined ? body.schemaJson : body.seo?.customSchema;
+  const schemaJson = typeof rawSchemaJson === "string"
+    ? rawSchemaJson.trim()
+    : rawSchemaJson && typeof rawSchemaJson === "object"
+      ? JSON.stringify(rawSchemaJson)
+      : "";
+
   return {
-    title: cleanText(body.title),
+    title,
     slug,
     pageType: cleanText(body.pageType) || "standard",
     status: cleanText(body.status) === "draft" ? "draft" : "published",
+    metaTitle,
+    metaDescription,
+    h1,
+    canonical,
+    ogImage,
+    keywords: {
+      primary: primaryKeyword,
+      secondary: secondaryKeywords,
+    },
+    faqs,
+    schemaJson,
     hero: {
       badge: cleanText(body.hero?.badge),
       eyebrow: cleanText(body.hero?.eyebrow),
-      title: cleanText(body.hero?.title) || cleanText(body.title),
+      title: cleanText(body.hero?.title) || h1 || title,
       highlight: cleanText(body.hero?.highlight),
       description: cleanText(body.hero?.description),
       ctaLabel: cleanText(body.hero?.ctaLabel),
       ctaHref: safeLink(body.hero?.ctaHref),
       secondaryCtaLabel: cleanText(body.hero?.secondaryCtaLabel),
       secondaryCtaHref: safeLink(body.hero?.secondaryCtaHref),
-      bannerImage: safeLink(body.hero?.bannerImage),
+      bannerImage: safeLink(body.hero?.bannerImage) || ogImage,
     },
     sections: Array.isArray(body.sections)
       ? body.sections.map((sec, idx) => ({
@@ -41,7 +74,12 @@ const normalizePage = (body) => {
           sectionType: cleanText(sec.sectionType) || "richText",
           title: cleanText(sec.title),
           subtitle: cleanText(sec.subtitle),
+          directAnswer: cleanText(sec.directAnswer),
           content: cleanText(sec.content),
+          headers: getList(sec.headers),
+          rows: Array.isArray(sec.rows)
+            ? sec.rows.map((row) => (Array.isArray(row) ? row.map(cleanText) : [])).filter((row) => row.length > 0)
+            : [],
           items: Array.isArray(sec.items)
             ? sec.items.map((it) => ({
                 title: cleanText(it.title),
@@ -49,36 +87,36 @@ const normalizePage = (body) => {
                 icon: cleanText(it.icon),
                 stat: cleanText(it.stat),
                 label: cleanText(it.label),
+                timeline: cleanText(it.timeline),
+                price: cleanText(it.price),
                 link: safeLink(it.link),
                 image: safeLink(it.image),
                 badge: cleanText(it.badge),
               }))
             : [],
-          order: Number(sec.order) || idx,
+          order: sec.order !== undefined ? Number(sec.order) : idx,
           isVisible: sec.isVisible !== undefined ? parseBoolean(sec.isVisible, true) : true,
         }))
       : [],
     seo: {
-      metaTitle: cleanText(body.seo?.metaTitle) || cleanText(body.title),
-      metaDescription: cleanText(body.seo?.metaDescription),
-      primaryKeyword: cleanText(body.seo?.primaryKeyword),
-      secondaryKeywords: getList(body.seo?.secondaryKeywords),
+      metaTitle,
+      metaDescription,
+      primaryKeyword,
+      secondaryKeywords,
       searchIntent: cleanText(body.seo?.searchIntent) || "Commercial / Informational",
-      h1: cleanText(body.seo?.h1) || cleanText(body.hero?.title) || cleanText(body.title),
-      canonicalUrl: safeLink(body.seo?.canonicalUrl),
+      h1,
+      canonicalUrl: canonical,
       robotsMeta: cleanText(body.seo?.robotsMeta) || "index, follow",
       noIndex: parseBoolean(body.seo?.noIndex, false),
-      ogTitle: cleanText(body.seo?.ogTitle) || cleanText(body.seo?.metaTitle) || cleanText(body.title),
-      ogDescription: cleanText(body.seo?.ogDescription) || cleanText(body.seo?.metaDescription),
-      ogImage: safeLink(body.seo?.ogImage) || safeLink(body.hero?.bannerImage),
+      ogTitle: cleanText(body.seo?.ogTitle) || metaTitle || title,
+      ogDescription: cleanText(body.seo?.ogDescription) || metaDescription,
+      ogImage,
       twitterCard: cleanText(body.seo?.twitterCard) || "summary_large_image",
-      twitterTitle: cleanText(body.seo?.twitterTitle) || cleanText(body.seo?.ogTitle),
-      twitterDescription: cleanText(body.seo?.twitterDescription) || cleanText(body.seo?.ogDescription),
+      twitterTitle: cleanText(body.seo?.twitterTitle) || cleanText(body.seo?.ogTitle) || metaTitle,
+      twitterDescription: cleanText(body.seo?.twitterDescription) || cleanText(body.seo?.ogDescription) || metaDescription,
       schemaType: cleanText(body.seo?.schemaType) || "WebPage",
-      customSchema: cleanText(body.seo?.customSchema),
-      faqSchema: Array.isArray(body.seo?.faqSchema)
-        ? body.seo.faqSchema.map((f) => ({ question: cleanText(f.question), answer: cleanText(f.answer) })).filter((f) => f.question && f.answer)
-        : [],
+      customSchema: schemaJson,
+      faqSchema: faqs,
       breadcrumbSchema: Array.isArray(body.seo?.breadcrumbSchema)
         ? body.seo.breadcrumbSchema.map((b) => ({ name: cleanText(b.name), url: safeLink(b.url) })).filter((b) => b.name)
         : [],
@@ -86,6 +124,42 @@ const normalizePage = (body) => {
         ? body.seo.internalLinks.map((il) => ({ label: cleanText(il.label), url: safeLink(il.url), anchorText: cleanText(il.anchorText) })).filter((il) => il.url)
         : [],
     },
+  };
+};
+
+const serializePage = (doc) => {
+  if (!doc) return null;
+  const page = typeof doc.toObject === "function" ? doc.toObject() : { ...doc };
+  const canonical = page.canonical || page.seo?.canonicalUrl ||
+    (page.slug === "home" ? "https://www.kraviona.com" : page.slug ? `https://www.kraviona.com/${page.slug}` : "");
+  const metaTitle = page.metaTitle || page.seo?.metaTitle || page.title || "";
+  const metaDescription = page.metaDescription || page.seo?.metaDescription || "";
+  const h1 = page.h1 || page.seo?.h1 || page.hero?.title || page.title || "";
+  const ogImage = page.ogImage || page.seo?.ogImage || page.hero?.bannerImage || "/og-image.jpg";
+  const faqs = Array.isArray(page.faqs) && page.faqs.length ? page.faqs : (page.seo?.faqSchema || []);
+  const keywords = {
+    primary: page.keywords?.primary || page.seo?.primaryKeyword || "",
+    secondary: Array.isArray(page.keywords?.secondary) && page.keywords.secondary.length
+      ? page.keywords.secondary
+      : (page.seo?.secondaryKeywords || []),
+  };
+  const schemaJson = page.schemaJson || page.seo?.customSchema || "";
+
+  return {
+    ...page,
+    slug: page.slug,
+    title: page.title,
+    metaTitle,
+    metaDescription,
+    h1,
+    sections: Array.isArray(page.sections) ? page.sections : [],
+    faqs,
+    keywords,
+    schemaJson,
+    canonical,
+    ogImage,
+    status: page.status || "published",
+    updatedAt: page.updatedAt,
   };
 };
 
@@ -99,7 +173,7 @@ export const getPublicPageBySlug = async (req, res) => {
     if (!page) {
       return res.status(404).json({ success: false, message: "Page not found or is in draft status" });
     }
-    return res.status(200).json({ success: true, data: page });
+    return res.status(200).json({ success: true, data: serializePage(page) });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message || "Failed to fetch page" });
   }
@@ -111,10 +185,10 @@ export const getPublicPageBySlug = async (req, res) => {
 export const getAllPublicPages = async (_req, res) => {
   try {
     const pages = await Page.find({ status: "published", "seo.noIndex": { $ne: true } })
-      .select("title slug pageType seo.metaTitle seo.canonicalUrl updatedAt")
+      .select("title slug pageType metaTitle metaDescription canonical ogImage status seo.metaTitle seo.metaDescription seo.canonicalUrl updatedAt")
       .sort({ slug: 1 })
       .lean();
-    return res.status(200).json({ success: true, count: pages.length, data: pages });
+    return res.status(200).json({ success: true, count: pages.length, data: pages.map(serializePage) });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message || "Failed to fetch public pages" });
   }
@@ -148,7 +222,7 @@ export const getAdminPages = async (req, res) => {
     return res.status(200).json({
       success: true,
       count: data.length,
-      data,
+      data: data.map(serializePage),
       stats: { total: data.length, published: totalPublished, drafts: totalDrafts },
     });
   } catch (error) {
@@ -169,7 +243,7 @@ export const getAdminPageByIdOrSlug = async (req, res) => {
     const page = await Page.findOne(filter).lean();
     if (!page) return res.status(404).json({ success: false, message: "Page not found" });
 
-    return res.status(200).json({ success: true, data: page });
+    return res.status(200).json({ success: true, data: serializePage(page) });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message || "Failed to load page" });
   }
@@ -207,14 +281,15 @@ export const createPage = async (req, res) => {
       after: { title: page.title, slug: page.slug, status: page.status },
     });
 
-    // Revalidate frontend route if published
+    // Revalidate frontend route, sitemap, and llms.txt
     const routePath = page.slug === "home" ? "/" : `/${page.slug}`;
     await revalidateFrontend({
-      paths: [routePath],
-      tags: ["pages", `page-${page.slug}`],
+      paths: [routePath, "/sitemap.xml", "/sitemap/pages.xml", "/llms.txt"],
+      tags: ["pages", `page-${page.slug}`, "sitemap", "llms"],
+      revalidateSitemap: true,
     });
 
-    return res.status(201).json({ success: true, message: "Page created and synced live", data: page });
+    return res.status(201).json({ success: true, message: "Page created and synced live", data: serializePage(page) });
   } catch (error) {
     return res.status(error.code === 11000 ? 409 : 500).json({
       success: false,
@@ -274,20 +349,26 @@ export const updatePage = async (req, res) => {
     });
 
     // Live Data Synchronization
-    const pathsToRevalidate = [page.slug === "home" ? "/" : `/${page.slug}`];
+    const pathsToRevalidate = [
+      page.slug === "home" ? "/" : `/${page.slug}`,
+      "/sitemap.xml",
+      "/sitemap/pages.xml",
+      "/llms.txt",
+    ];
     if (before.slug && before.slug !== page.slug) {
       pathsToRevalidate.push(before.slug === "home" ? "/" : `/${before.slug}`);
     }
 
     await revalidateFrontend({
       paths: pathsToRevalidate,
-      tags: ["pages", `page-${page.slug}`],
+      tags: ["pages", `page-${page.slug}`, "sitemap", "llms"],
+      revalidateSitemap: true,
     });
 
     return res.status(200).json({
       success: true,
       message: page.status === "published" ? "Page published and synced live!" : "Draft saved successfully.",
-      data: page,
+      data: serializePage(page),
     });
   } catch (error) {
     return res.status(error.code === 11000 ? 409 : 500).json({
@@ -318,8 +399,9 @@ export const deletePage = async (req, res) => {
 
     const routePath = page.slug === "home" ? "/" : `/${page.slug}`;
     await revalidateFrontend({
-      paths: [routePath],
-      tags: ["pages", `page-${page.slug}`],
+      paths: [routePath, "/sitemap.xml", "/sitemap/pages.xml", "/llms.txt"],
+      tags: ["pages", `page-${page.slug}`, "sitemap", "llms"],
+      revalidateSitemap: true,
     });
 
     return res.status(200).json({ success: true, message: "Page deleted and cache cleared" });
@@ -357,10 +439,21 @@ export const seedInitialPages = async (req, res) => {
       after: { inserted, updated, total: seedPagesData.length },
     });
 
-    const pathsToRevalidate = ["/", "/about", "/contact", "/privacy-policy", "/terms"];
+    const pathsToRevalidate = [
+      "/",
+      "/about",
+      "/contact",
+      "/privacy-policy",
+      "/terms",
+      "/instant-website-development-deployment",
+      "/sitemap.xml",
+      "/sitemap/pages.xml",
+      "/llms.txt",
+    ];
     await revalidateFrontend({
       paths: pathsToRevalidate,
-      tags: ["pages", ...seedPagesData.map((p) => `page-${p.slug}`)],
+      tags: ["pages", ...seedPagesData.map((p) => `page-${p.slug}`), "sitemap", "llms"],
+      revalidateSitemap: true,
     });
 
     const total = await Page.countDocuments();

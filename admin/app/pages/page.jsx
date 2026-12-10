@@ -33,14 +33,26 @@ import { apiRequest } from "@/components/api";
 import Swal from "sweetalert2";
 import { ContentLoader, EmptyState } from "@/components/AsyncState";
 
-const PAGE_TYPES = ["standard", "home", "about", "contact", "legal", "custom"];
-const SECTION_TYPES = ["richText", "hero", "features", "stats", "story", "values", "faqs", "cta", "testimonials"];
+const PAGE_TYPES = ["standard", "service", "home", "about", "contact", "legal", "custom"];
+const SECTION_TYPES = ["richText", "hero", "features", "process", "techStack", "pricing", "portfolio", "comparison", "stats", "story", "values", "faqs", "cta", "testimonials"];
 
 const freshPage = () => ({
   title: "",
   slug: "",
-  pageType: "standard",
+  pageType: "service",
   status: "published",
+  metaTitle: "",
+  metaDescription: "",
+  h1: "",
+  canonical: "",
+  ogImage: "/og-web-development.jpg",
+  keywords: {
+    primary: "",
+    secondary: [],
+  },
+  faqs: [],
+  schemaJson: "",
+  updatedAt: "",
   hero: {
     badge: "",
     eyebrow: "",
@@ -59,7 +71,10 @@ const freshPage = () => ({
       sectionType: "richText",
       title: "",
       subtitle: "",
+      directAnswer: "",
       content: "",
+      headers: [],
+      rows: [],
       items: [],
       order: 0,
       isVisible: true,
@@ -89,6 +104,117 @@ const freshPage = () => ({
   },
   revisions: [],
 });
+
+const preparePageForEdit = (page) => {
+  const base = freshPage();
+  if (!page) return base;
+  const canonical = page.canonical || page.seo?.canonicalUrl || "";
+  const metaTitle = page.metaTitle || page.seo?.metaTitle || page.title || "";
+  const metaDescription = page.metaDescription || page.seo?.metaDescription || "";
+  const h1 = page.h1 || page.seo?.h1 || page.hero?.title || page.title || "";
+  const ogImage = page.ogImage || page.seo?.ogImage || page.hero?.bannerImage || "/og-web-development.jpg";
+  const primary = page.keywords?.primary || page.seo?.primaryKeyword || "";
+  const secondary = Array.isArray(page.keywords?.secondary) && page.keywords.secondary.length
+    ? page.keywords.secondary
+    : asArray(page.seo?.secondaryKeywords);
+  const faqs = Array.isArray(page.faqs) && page.faqs.length ? page.faqs : asArray(page.seo?.faqSchema);
+  const schemaJson = page.schemaJson || page.seo?.customSchema || "";
+
+  return {
+    ...base,
+    ...page,
+    metaTitle,
+    metaDescription,
+    h1,
+    canonical,
+    ogImage,
+    keywords: { primary, secondary },
+    faqs,
+    schemaJson,
+    hero: { ...base.hero, ...(page.hero || {}) },
+    sections: asArray(page.sections).length ? page.sections : base.sections,
+    seo: {
+      ...base.seo,
+      ...(page.seo || {}),
+      metaTitle,
+      metaDescription,
+      h1,
+      canonicalUrl: canonical,
+      ogImage,
+      primaryKeyword: primary,
+      secondaryKeywords: secondary,
+      faqSchema: faqs,
+      customSchema: schemaJson,
+    },
+  };
+};
+
+const buildAutoSchemaJson = (page) => {
+  const slug = page?.slug || "";
+  const url = page?.canonical || (slug === "home" ? "https://www.kraviona.com" : `https://www.kraviona.com/${slug}`);
+  const faqs = asArray(page?.faqs).filter((f) => f.question && f.answer);
+  const graph = [
+    {
+      "@type": "Organization",
+      "@id": "https://www.kraviona.com/#org",
+      name: "Kraviona Tech Solutions",
+      url: "https://www.kraviona.com",
+      email: "hello@kraviona.com",
+      telephone: "+91 96085 53167",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "East Delhi",
+        addressLocality: "Delhi",
+        addressRegion: "Delhi",
+        postalCode: "110092",
+        addressCountry: "IN",
+      },
+    },
+    {
+      "@type": "LocalBusiness",
+      "@id": "https://www.kraviona.com/#localbusiness",
+      name: "Kraviona Tech Solutions",
+      url: "https://www.kraviona.com",
+      telephone: "+91-96085-53167",
+      parentOrganization: { "@id": "https://www.kraviona.com/#org" },
+    },
+    {
+      "@type": "Service",
+      "@id": `${url}#service`,
+      name: page?.title || page?.h1 || "Kraviona Service",
+      description: page?.metaDescription || page?.hero?.description || "",
+      url,
+      provider: { "@id": "https://www.kraviona.com/#org" },
+    },
+    {
+      "@type": "WebPage",
+      "@id": `${url}#webpage`,
+      url,
+      name: page?.metaTitle || page?.title || "",
+      description: page?.metaDescription || "",
+      dateModified: page?.updatedAt || new Date().toISOString(),
+      isPartOf: { "@id": "https://www.kraviona.com/#website" },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://www.kraviona.com" },
+        { "@type": "ListItem", position: 2, name: page?.title || slug, item: url },
+      ],
+    },
+  ];
+  if (faqs.length) {
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: faqs.map((f) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: { "@type": "Answer", text: f.answer },
+      })),
+    });
+  }
+  return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }, null, 2);
+};
 
 const asArray = (val) => (Array.isArray(val) ? val : []);
 
@@ -196,15 +322,27 @@ export default function WebsitePagesCMS() {
       return;
     }
 
+    const finalSchemaJson = data.schemaJson || data.seo?.customSchema || buildAutoSchemaJson(data);
     const payload = {
       ...data,
       status: submitStatus || data.status || "published",
+      metaTitle: data.metaTitle || data.seo?.metaTitle || data.title,
+      metaDescription: data.metaDescription || data.seo?.metaDescription || "",
+      h1: data.h1 || data.seo?.h1 || data.hero?.title || data.title,
+      canonical: data.canonical || data.seo?.canonicalUrl || "",
+      ogImage: data.ogImage || data.seo?.ogImage || data.hero?.bannerImage || "/og-web-development.jpg",
+      keywords: {
+        primary: data.keywords?.primary || data.seo?.primaryKeyword || "",
+        secondary: asArray(data.keywords?.secondary?.length ? data.keywords.secondary : data.seo?.secondaryKeywords),
+      },
+      faqs: asArray(data.faqs?.length ? data.faqs : data.seo?.faqSchema),
+      schemaJson: finalSchemaJson,
     };
 
     try {
       setSaving(true);
       const endpoint = editing?._id ? `/admin/pages/${editing._id}` : "/admin/pages";
-      const method = editing?._id ? "PATCH" : "POST";
+      const method = editing?._id ? "PUT" : "POST";
       const res = await apiRequest(endpoint, { method, body: JSON.stringify(payload) });
 
       setEditing(null);
@@ -459,7 +597,7 @@ export default function WebsitePagesCMS() {
                             <button
                               type="button"
                               onClick={() => {
-                                setEditing({ ...freshPage(), ...p });
+                                setEditing(preparePageForEdit(p));
                                 setActiveTab("content");
                               }}
                               className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
@@ -771,6 +909,17 @@ export default function WebsitePagesCMS() {
                         </div>
 
                         <Textarea
+                          rows={2}
+                          placeholder="Direct 40-60 word AEO answer paragraph (shown directly under H2)..."
+                          value={sec.directAnswer || ""}
+                          onChange={(e) => {
+                            const next = [...editing.sections];
+                            next[sIdx].directAnswer = e.target.value;
+                            setEditing({ ...editing, sections: next });
+                          }}
+                        />
+
+                        <Textarea
                           rows={3}
                           placeholder="Body content (HTML or plain text)..."
                           value={sec.content || ""}
@@ -780,6 +929,72 @@ export default function WebsitePagesCMS() {
                             setEditing({ ...editing, sections: next });
                           }}
                         />
+
+                        {/* Section Items */}
+                        <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold uppercase text-slate-500">
+                              Section Items ({asArray(sec.items).length})
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = [...editing.sections];
+                                next[sIdx].items = [
+                                  ...asArray(next[sIdx].items),
+                                  { title: "", description: "", timeline: "", price: "", badge: "", link: "" },
+                                ];
+                                setEditing({ ...editing, sections: next });
+                              }}
+                              className="text-xs font-bold text-[#0f5960] hover:underline"
+                            >
+                              + Add Item
+                            </button>
+                          </div>
+                          {asArray(sec.items).map((it, iIdx) => (
+                            <div key={iIdx} className="grid grid-cols-1 gap-2 rounded border border-slate-100 bg-slate-50 p-2 sm:grid-cols-6">
+                              <Input
+                                placeholder="Title"
+                                value={it.title || ""}
+                                onChange={(e) => {
+                                  const next = [...editing.sections];
+                                  next[sIdx].items[iIdx] = { ...it, title: e.target.value };
+                                  setEditing({ ...editing, sections: next });
+                                }}
+                                className="sm:col-span-2"
+                              />
+                              <Input
+                                placeholder="Timeline / Badge"
+                                value={it.timeline || it.badge || ""}
+                                onChange={(e) => {
+                                  const next = [...editing.sections];
+                                  next[sIdx].items[iIdx] = { ...it, timeline: e.target.value, badge: e.target.value };
+                                  setEditing({ ...editing, sections: next });
+                                }}
+                              />
+                              <Input
+                                placeholder="Price / Link"
+                                value={it.price || it.link || ""}
+                                onChange={(e) => {
+                                  const next = [...editing.sections];
+                                  const v = e.target.value;
+                                  next[sIdx].items[iIdx] = { ...it, ...(v.startsWith("/") || v.startsWith("http") ? { link: v } : { price: v }) };
+                                  setEditing({ ...editing, sections: next });
+                                }}
+                              />
+                              <Input
+                                placeholder="Description"
+                                value={it.description || ""}
+                                onChange={(e) => {
+                                  const next = [...editing.sections];
+                                  next[sIdx].items[iIdx] = { ...it, description: e.target.value };
+                                  setEditing({ ...editing, sections: next });
+                                }}
+                                className="sm:col-span-2"
+                              />
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -788,6 +1003,29 @@ export default function WebsitePagesCMS() {
                 {/* TAB 3: Complete SEO Management */}
                 {activeTab === "seo" && (
                   <div className="space-y-6">
+                    {/* Live Google SERP Preview */}
+                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                          Live Google SERP Snippet Preview
+                        </span>
+                        <span className="text-xs font-mono text-slate-400">
+                          Updated: {editing.updatedAt ? new Date(editing.updatedAt).toLocaleDateString("en-IN") : "New"}
+                        </span>
+                      </div>
+                      <div className="rounded-lg border border-slate-200 bg-white p-4">
+                        <div className="text-xs text-slate-600 truncate">
+                          {editing.canonical || `https://www.kraviona.com/${editing.slug || "page-slug"}`}
+                        </div>
+                        <div className="mt-1 text-lg font-medium text-[#1a0dab] leading-snug">
+                          {(editing.metaTitle || editing.title || "Page Meta Title").slice(0, 60)}
+                        </div>
+                        <div className="mt-1 text-sm text-[#4d5156] leading-relaxed">
+                          {(editing.metaDescription || "Add a meta description (<=155 chars) to preview how search engines display this page.").slice(0, 155)}
+                        </div>
+                      </div>
+                    </div>
+
                     {/* SEO Titles & Descriptions */}
                     <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4 shadow-sm">
                       <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
@@ -797,50 +1035,70 @@ export default function WebsitePagesCMS() {
 
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <Field
-                          label="Meta Title (Title Tag)"
-                          hint={`${(editing.seo?.metaTitle || "").length} / 60 chars`}
+                          label="metaTitle (Title Tag <= 60)"
+                          hint={`${(editing.metaTitle || "").length} / 60 chars ${(editing.metaTitle || "").length > 60 ? "— Too long" : "— OK"}`}
                         >
                           <Input
-                            value={editing.seo?.metaTitle || ""}
-                            onChange={(e) =>
-                              setEditing({ ...editing, seo: { ...editing.seo, metaTitle: e.target.value } })
-                            }
-                            placeholder="e.g. About Kraviona | AI-First Technology & Software Company"
+                            value={editing.metaTitle || ""}
+                            onChange={(e) => {
+                              const v = e.target.value;
+                              setEditing({
+                                ...editing,
+                                metaTitle: v,
+                                seo: { ...editing.seo, metaTitle: v },
+                              });
+                            }}
+                            placeholder="e.g. Instant Website Development & Deployment | Kraviona"
                           />
                         </Field>
-                        <Field label="On-Page H1 Heading">
+                        <Field label="h1 (On-Page H1 Heading)">
                           <Input
-                            value={editing.seo?.h1 || ""}
-                            onChange={(e) =>
-                              setEditing({ ...editing, seo: { ...editing.seo, h1: e.target.value } })
-                            }
-                            placeholder="e.g. Building Intelligent Software That Powers Sustainable Growth"
+                            value={editing.h1 || ""}
+                            onChange={(e) => {
+                              const v = e.target.value;
+                              setEditing({
+                                ...editing,
+                                h1: v,
+                                seo: { ...editing.seo, h1: v },
+                              });
+                            }}
+                            placeholder="e.g. Instant Website Development & Deployment Service in Delhi"
                           />
                         </Field>
                       </div>
 
                       <Field
-                        label="Meta Description"
-                        hint={`${(editing.seo?.metaDescription || "").length} / 160 chars`}
+                        label="metaDescription (<= 155 chars)"
+                        hint={`${(editing.metaDescription || "").length} / 155 chars ${(editing.metaDescription || "").length > 155 ? "— Too long" : "— OK"}`}
                       >
                         <Textarea
                           rows={3}
-                          value={editing.seo?.metaDescription || ""}
-                          onChange={(e) =>
-                            setEditing({ ...editing, seo: { ...editing.seo, metaDescription: e.target.value } })
-                          }
+                          value={editing.metaDescription || ""}
+                          onChange={(e) => {
+                            const v = e.target.value;
+                            setEditing({
+                              ...editing,
+                              metaDescription: v,
+                              seo: { ...editing.seo, metaDescription: v },
+                            });
+                          }}
                           placeholder="High-converting summary displayed in Google SERPs..."
                         />
                       </Field>
 
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                        <Field label="Primary Commercial Keyword">
+                        <Field label="keywords.primary">
                           <Input
-                            value={editing.seo?.primaryKeyword || ""}
-                            onChange={(e) =>
-                              setEditing({ ...editing, seo: { ...editing.seo, primaryKeyword: e.target.value } })
-                            }
-                            placeholder="e.g. AI-First Technology Company"
+                            value={editing.keywords?.primary || ""}
+                            onChange={(e) => {
+                              const v = e.target.value;
+                              setEditing({
+                                ...editing,
+                                keywords: { ...(editing.keywords || {}), primary: v },
+                                seo: { ...editing.seo, primaryKeyword: v },
+                              });
+                            }}
+                            placeholder="e.g. instant website development"
                           />
                         </Field>
                         <Field label="Search Intent">
@@ -878,13 +1136,33 @@ export default function WebsitePagesCMS() {
                         </Field>
                       </div>
 
-                      <Field label="Canonical URL Override" hint="Leave blank to use default self-canonical">
+                      <Field label="keywords.secondary (comma-separated)">
                         <Input
-                          value={editing.seo?.canonicalUrl || ""}
-                          onChange={(e) =>
-                            setEditing({ ...editing, seo: { ...editing.seo, canonicalUrl: e.target.value } })
-                          }
-                          placeholder="e.g. https://www.kraviona.com/about"
+                          value={asArray(editing.keywords?.secondary).join(", ")}
+                          onChange={(e) => {
+                            const list = e.target.value.split(",").map((k) => k.trim()).filter(Boolean);
+                            setEditing({
+                              ...editing,
+                              keywords: { ...(editing.keywords || {}), secondary: list },
+                              seo: { ...editing.seo, secondaryKeywords: list },
+                            });
+                          }}
+                          placeholder="website development company in Delhi, launch website in 7 days"
+                        />
+                      </Field>
+
+                      <Field label="canonical (Canonical URL)" hint="Auto-built from slug when blank">
+                        <Input
+                          value={editing.canonical || ""}
+                          onChange={(e) => {
+                            const v = e.target.value;
+                            setEditing({
+                              ...editing,
+                              canonical: v,
+                              seo: { ...editing.seo, canonicalUrl: v },
+                            });
+                          }}
+                          placeholder="e.g. https://www.kraviona.com/instant-website-development-deployment"
                         />
                       </Field>
                     </div>
@@ -898,27 +1176,32 @@ export default function WebsitePagesCMS() {
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <Field label="Open Graph Title">
                           <Input
-                            value={editing.seo?.ogTitle || ""}
+                            value={editing.seo?.ogTitle || editing.metaTitle || ""}
                             onChange={(e) =>
                               setEditing({ ...editing, seo: { ...editing.seo, ogTitle: e.target.value } })
                             }
                             placeholder="Title when shared on LinkedIn / Twitter"
                           />
                         </Field>
-                        <Field label="Open Graph Image URL">
+                        <Field label="ogImage (Open Graph Image URL)">
                           <Input
-                            value={editing.seo?.ogImage || ""}
-                            onChange={(e) =>
-                              setEditing({ ...editing, seo: { ...editing.seo, ogImage: e.target.value } })
-                            }
-                            placeholder="e.g. /og-image.jpg or https://..."
+                            value={editing.ogImage || ""}
+                            onChange={(e) => {
+                              const v = e.target.value;
+                              setEditing({
+                                ...editing,
+                                ogImage: v,
+                                seo: { ...editing.seo, ogImage: v },
+                              });
+                            }}
+                            placeholder="e.g. /og-web-development.jpg or https://..."
                           />
                         </Field>
                       </div>
                       <Field label="Open Graph Description">
                         <Textarea
                           rows={2}
-                          value={editing.seo?.ogDescription || ""}
+                          value={editing.seo?.ogDescription || editing.metaDescription || ""}
                           onChange={(e) =>
                             setEditing({ ...editing, seo: { ...editing.seo, ogDescription: e.target.value } })
                           }
@@ -932,13 +1215,17 @@ export default function WebsitePagesCMS() {
                       <div className="flex items-center justify-between">
                         <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
                           <Code size={18} className="text-[#0f5960]" />
-                          FAQ Schema Builder (AEO & GEO Optimization)
+                          FAQs Builder (faqs[] & FAQPage Schema)
                         </h3>
                         <button
                           type="button"
                           onClick={() => {
-                            const newFaqs = [...(editing.seo?.faqSchema || []), { question: "", answer: "" }];
-                            setEditing({ ...editing, seo: { ...editing.seo, faqSchema: newFaqs } });
+                            const newFaqs = [...asArray(editing.faqs), { question: "", answer: "" }];
+                            setEditing({
+                              ...editing,
+                              faqs: newFaqs,
+                              seo: { ...editing.seo, faqSchema: newFaqs },
+                            });
                           }}
                           className="flex items-center gap-1 rounded-md border border-[#0f5960] px-2.5 py-1 text-xs font-bold text-[#0f5960] hover:bg-[#0f5960]/5"
                         >
@@ -946,15 +1233,19 @@ export default function WebsitePagesCMS() {
                         </button>
                       </div>
 
-                      {(editing.seo?.faqSchema || []).map((faq, fIdx) => (
+                      {asArray(editing.faqs).map((faq, fIdx) => (
                         <div key={fIdx} className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2">
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-bold text-slate-700">Question #{fIdx + 1}</span>
                             <button
                               type="button"
                               onClick={() => {
-                                const next = editing.seo.faqSchema.filter((_, idx) => idx !== fIdx);
-                                setEditing({ ...editing, seo: { ...editing.seo, faqSchema: next } });
+                                const next = asArray(editing.faqs).filter((_, idx) => idx !== fIdx);
+                                setEditing({
+                                  ...editing,
+                                  faqs: next,
+                                  seo: { ...editing.seo, faqSchema: next },
+                                });
                               }}
                               className="text-slate-400 hover:text-rose-600"
                             >
@@ -962,12 +1253,16 @@ export default function WebsitePagesCMS() {
                             </button>
                           </div>
                           <Input
-                            placeholder="e.g. How does Kraviona protect enterprise AI data privacy?"
+                            placeholder="e.g. How fast can a website be built and deployed?"
                             value={faq.question}
                             onChange={(e) => {
-                              const next = [...editing.seo.faqSchema];
-                              next[fIdx].question = e.target.value;
-                              setEditing({ ...editing, seo: { ...editing.seo, faqSchema: next } });
+                              const next = [...asArray(editing.faqs)];
+                              next[fIdx] = { ...next[fIdx], question: e.target.value };
+                              setEditing({
+                                ...editing,
+                                faqs: next,
+                                seo: { ...editing.seo, faqSchema: next },
+                              });
                             }}
                           />
                           <Textarea
@@ -975,13 +1270,77 @@ export default function WebsitePagesCMS() {
                             placeholder="Direct, factual answer cited by search engines..."
                             value={faq.answer}
                             onChange={(e) => {
-                              const next = [...editing.seo.faqSchema];
-                              next[fIdx].answer = e.target.value;
-                              setEditing({ ...editing, seo: { ...editing.seo, faqSchema: next } });
+                              const next = [...asArray(editing.faqs)];
+                              next[fIdx] = { ...next[fIdx], answer: e.target.value };
+                              setEditing({
+                                ...editing,
+                                faqs: next,
+                                seo: { ...editing.seo, faqSchema: next },
+                              });
                             }}
                           />
                         </div>
                       ))}
+                    </div>
+
+                    {/* JSON-LD Schema Live Preview */}
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3 shadow-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                          <Sparkles size={18} className="text-[#0f5960]" />
+                          schemaJson (JSON-LD Preview & Editor)
+                        </h3>
+                        <div className="flex items-center gap-2">
+                          <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                            (() => {
+                              try {
+                                if (editing.schemaJson) JSON.parse(editing.schemaJson);
+                                return "bg-emerald-50 text-emerald-700";
+                              } catch {
+                                return "bg-rose-50 text-rose-700";
+                              }
+                            })()
+                          }`}>
+                            {(() => {
+                              try {
+                                if (!editing.schemaJson) return "Auto-generated on Save";
+                                JSON.parse(editing.schemaJson);
+                                return "Valid JSON-LD";
+                              } catch {
+                                return "Invalid JSON";
+                              }
+                            })()}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const generated = buildAutoSchemaJson(editing);
+                              setEditing({
+                                ...editing,
+                                schemaJson: generated,
+                                seo: { ...editing.seo, customSchema: generated },
+                              });
+                            }}
+                            className="rounded-md border border-[#0f5960] px-2.5 py-1 text-xs font-bold text-[#0f5960] hover:bg-[#0f5960]/5"
+                          >
+                            Generate JSON-LD from Page
+                          </button>
+                        </div>
+                      </div>
+                      <Textarea
+                        rows={10}
+                        className="font-mono text-xs"
+                        value={editing.schemaJson || ""}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setEditing({
+                            ...editing,
+                            schemaJson: v,
+                            seo: { ...editing.seo, customSchema: v },
+                          });
+                        }}
+                        placeholder="JSON-LD @graph (Organization, LocalBusiness, Service, FAQPage, BreadcrumbList, WebPage)..."
+                      />
                     </div>
                   </div>
                 )}

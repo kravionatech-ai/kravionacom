@@ -5,6 +5,7 @@ import {
   getPublishedCategories,
   getPublishedServices,
   getPublishedCareers,
+  getPublishedDynamicPages,
   buildPagesRoutes,
   buildServiceRoutes,
   buildCategoryArchiveRoutes,
@@ -34,9 +35,10 @@ export async function GET(request, context) {
       return new NextResponse("Sitemap not found", { status: 404 });
     }
 
-    // 1. Core Pages Sitemap
+    // 1. Core Pages Sitemap (Static + Dynamic CMS Pages)
     if (cleanId === "pages") {
-      const routes = buildPagesRoutes();
+      const dynamicPages = await getPublishedDynamicPages();
+      const routes = buildPagesRoutes(dynamicPages);
       return new NextResponse(formatUrlSetXml(routes), {
         status: 200,
         headers: {
@@ -118,18 +120,19 @@ export async function GET(request, context) {
 
     // 7. Full Merged Sitemap ("all")
     if (cleanId === "all") {
-      const [allPosts, categories, services, careers] = await Promise.all([
+      const [allPosts, categories, services, careers, dynamicPages] = await Promise.all([
         getPublishedPosts(),
         getPublishedCategories(),
         getPublishedServices(),
         getPublishedCareers(),
+        getPublishedDynamicPages(),
       ]);
 
       const blogPosts = allPosts.filter(isBlogPost);
       const newsPosts = allPosts.filter(isNewsPost);
 
       const allRoutes = mergeRoutes([
-        ...buildPagesRoutes(),
+        ...buildPagesRoutes(dynamicPages),
         ...buildServiceRoutes(services),
         ...buildCareerRoutes(careers),
         ...buildCategoryArchiveRoutes(allPosts, categories),

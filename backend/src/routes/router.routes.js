@@ -108,6 +108,7 @@ Router.get('/admin/pages', verifyToken, getAdminPages);
 Router.get('/admin/pages/:id', verifyToken, getAdminPageByIdOrSlug);
 Router.post('/admin/pages', verifyToken, createPage);
 Router.post('/admin/pages/seed', verifyToken, seedInitialPages);
+Router.put('/admin/pages/:id', verifyToken, updatePage);
 Router.patch('/admin/pages/:id', verifyToken, updatePage);
 Router.delete('/admin/pages/:id', verifyToken, deletePage);
 Router.get('/projects', getPublicProjects);

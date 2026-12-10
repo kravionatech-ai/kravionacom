@@ -56,7 +56,7 @@ export async function POST(request) {
       if (typeof t === "string" && t.trim()) {
         const cleanTag = t.trim();
         try {
-          revalidateTag(cleanTag);
+          revalidateTag(cleanTag, "max");
           revalidated.tags.push(cleanTag);
         } catch (err) {
           console.error(`[REVALIDATE_TAG_ERROR] Failed to revalidate tag ${cleanTag}:`, err?.message);
@@ -64,13 +64,15 @@ export async function POST(request) {
       }
     }
 
-    // 3. Process Automatic Sitemap Invalidation
-    if (body.revalidateSitemap || body.revalidateAll || paths.some((p) => typeof p === "string" && (p.includes("/blog") || p.includes("/news") || p.includes("/category") || p.includes("/services")))) {
+    // 3. Process Automatic Sitemap & LLMs Invalidation
+    if (body.revalidateSitemap || body.revalidateAll || paths.some((p) => typeof p === "string" && (p.includes("/blog") || p.includes("/news") || p.includes("/category") || p.includes("/services") || p.includes("/instant-website")))) {
       try {
         revalidatePath("/sitemap.xml");
         revalidatePath("/sitemap_index.xml");
+        revalidatePath("/sitemap/pages.xml");
         revalidatePath("/sitemap/[id]");
-        revalidated.paths.push("/sitemap.xml");
+        revalidatePath("/llms.txt");
+        revalidated.paths.push("/sitemap.xml", "/sitemap/pages.xml", "/llms.txt");
       } catch (err) {
         console.error("[REVALIDATE_SITEMAP_ERROR]", err?.message);
       }

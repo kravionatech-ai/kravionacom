@@ -10,8 +10,8 @@ import config from "../config/config.js";
  * @param {string[]} [options.tags] - Cache tags to invalidate (e.g. ['services', 'service-ai-automation'])
  * @returns {Promise<{ success: boolean, data?: any, error?: string }>}
  */
-export async function revalidateFrontend({ paths = [], tags = [] }) {
-  if (!paths.length && !tags.length) {
+export async function revalidateFrontend({ paths = [], tags = [], revalidateSitemap = false }) {
+  if (!paths.length && !tags.length && !revalidateSitemap) {
     return { success: true, message: "No paths or tags provided for revalidation." };
   }
 
@@ -27,6 +27,7 @@ export async function revalidateFrontend({ paths = [], tags = [] }) {
       secret,
       paths: Array.isArray(paths) ? paths : [paths],
       tags: Array.isArray(tags) ? tags : [tags],
+      revalidateSitemap: Boolean(revalidateSitemap),
     };
 
     const controller = new AbortController();

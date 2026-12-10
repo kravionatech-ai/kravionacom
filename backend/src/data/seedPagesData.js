@@ -1,3 +1,5 @@
+import { instantWebsitePageSeed } from "./seedInstantWebsitePage.js";
+
 export const seedPagesData = [
   // 1. HOME PAGE
   {
@@ -308,4 +310,7 @@ export const seedPagesData = [
       schemaType: "WebPage",
     },
   },
+
+  // 6. INSTANT WEBSITE DEVELOPMENT & DEPLOYMENT
+  instantWebsitePageSeed,
 ];

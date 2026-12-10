@@ -202,8 +202,34 @@ export async function getPublishedCareers() {
   }
 }
 
-export function buildPagesRoutes() {
-  return coreStaticPages.map(createRoute);
+export async function getPublishedDynamicPages() {
+  try {
+    const json = await fetchJson("/pages");
+    return parseCollection(json).filter(
+      (page) => page?.slug && page?.status !== "draft" && !page?.seo?.noIndex
+    );
+  } catch (error) {
+    console.error("[SITEMAP_DYNAMIC_PAGES_ERROR]", error?.message);
+    return [];
+  }
+}
+
+export function buildPagesRoutes(dynamicPages = []) {
+  const staticRoutes = coreStaticPages.map(createRoute);
+  const dynamicRoutes = (Array.isArray(dynamicPages) ? dynamicPages : [])
+    .filter((p) => p?.slug)
+    .map((p) => {
+      const path = p.slug === "home" ? "/" : `/${p.slug}`;
+      const existing = coreStaticPages.find((sp) => sp.path === path);
+      return createRoute({
+        path,
+        changeFrequency: existing?.changeFrequency || "weekly",
+        priority: existing?.priority ?? (p.pageType === "service" ? 0.92 : 0.85),
+        lastModified: getNewestIsoDate(p.updatedAt, p.createdAt),
+      });
+    });
+
+  return mergeRoutes([...staticRoutes, ...dynamicRoutes]);
 }
 
 export function buildServiceRoutes(services = []) {

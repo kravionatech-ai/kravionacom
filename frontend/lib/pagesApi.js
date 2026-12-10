@@ -33,3 +33,23 @@ export async function getDynamicPage(slug) {
     return null;
   }
 }
+
+export async function getAllPublicPages() {
+  try {
+    const res = await fetch(`${API_URL}/pages`, {
+      next: {
+        revalidate: 3600,
+        tags: ["pages"],
+      },
+      headers: {
+        Accept: "application/json",
+      },
+    });
+    if (!res.ok) return [];
+    const json = await res.json();
+    return Array.isArray(json?.data) ? json.data : [];
+  } catch (error) {
+    console.warn("[DYNAMIC_PAGES_LIST_WARN]", error?.message);
+    return [];
+  }
+}

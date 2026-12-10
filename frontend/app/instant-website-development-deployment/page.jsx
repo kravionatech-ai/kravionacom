@@ -1,0 +1,379 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/JsonLd";
+import { getDynamicPage } from "@/lib/pagesApi";
+import {
+  absoluteImageUrl,
+  canonicalUrl,
+  defaultRobots,
+  SITE_NAME,
+  SITE_TWITTER,
+  SITE_URL,
+} from "@/app/seoConfig";
+
+const PAGE_SLUG = "instant-website-development-deployment";
+
+export const revalidate = 3600;
+
+function resolveCanonical(page) {
+  return page?.canonical || page?.seo?.canonicalUrl || canonicalUrl(`/${PAGE_SLUG}`);
+}
+
+function resolveKeywords(page) {
+  const primary = page?.keywords?.primary || page?.seo?.primaryKeyword || "";
+  const secondary = Array.isArray(page?.keywords?.secondary) && page.keywords.secondary.length
+    ? page.keywords.secondary
+    : Array.isArray(page?.seo?.secondaryKeywords)
+      ? page.seo.secondaryKeywords
+      : [];
+  return [primary, ...secondary].filter(Boolean);
+}
+
+function buildFallbackSchema(page) {
+  const url = resolveCanonical(page);
+  const faqs = Array.isArray(page?.faqs) && page.faqs.length ? page.faqs : (page?.seo?.faqSchema || []);
+  const graph = [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#org`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/full-logo.webp`, width: 659, height: 226 },
+      email: "hello@kraviona.com",
+      telephone: "+91 96085 53167",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "East Delhi",
+        addressLocality: "Delhi",
+        addressRegion: "Delhi",
+        postalCode: "110092",
+        addressCountry: "IN",
+      },
+      founder: { "@type": "Person", "@id": `${SITE_URL}/authors/amar-kumar#person`, name: "Amar Kumar" },
+    },
+    {
+      "@type": "LocalBusiness",
+      "@id": `${SITE_URL}/#localbusiness`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      telephone: "+91-96085-53167",
+      email: "hello@kraviona.com",
+      parentOrganization: { "@id": `${SITE_URL}/#org` },
+    },
+    {
+      "@type": "Service",
+      "@id": `${url}#service`,
+      name: page.title || page.h1,
+      description: page.metaDescription || page.hero?.description || "",
+      url,
+      provider: { "@id": `${SITE_URL}/#org` },
+    },
+    {
+      "@type": "WebPage",
+      "@id": `${url}#webpage`,
+      url,
+      name: page.metaTitle || page.title,
+      description: page.metaDescription || "",
+      dateModified: page.updatedAt || undefined,
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      about: { "@id": `${url}#service` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${url}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Services", item: `${SITE_URL}/services` },
+        { "@type": "ListItem", position: 3, name: page.title, item: url },
+      ],
+    },
+  ];
+
+  if (faqs.length) {
+    graph.push({
+      "@type": "FAQPage",
+      "@id": `${url}#faq`,
+      mainEntity: faqs
+        .filter((f) => f?.question && f?.answer)
+        .map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: f.answer },
+        })),
+    });
+  }
+
+  return { "@context": "https://schema.org", "@graph": graph };
+}
+
+function parsePageSchema(page) {
+  const raw = page?.schemaJson || page?.seo?.customSchema;
+  if (raw && typeof raw === "string") {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return buildFallbackSchema(page);
+    }
+  }
+  if (raw && typeof raw === "object") return raw;
+  return buildFallbackSchema(page);
+}
+
+export async function generateMetadata() {
+  const page = await getDynamicPage(PAGE_SLUG);
+  if (!page || page.status !== "published") {
+    return {
+      title: "Page Not Found | Kraviona",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const title = page.metaTitle || page.seo?.metaTitle || page.title;
+  const description = page.metaDescription || page.seo?.metaDescription || "";
+  const canonical = resolveCanonical(page);
+  const ogImage = absoluteImageUrl(page.ogImage || page.seo?.ogImage || "/og-web-development.jpg");
+  const keywords = resolveKeywords(page);
+
+  return {
+    title: { absolute: title },
+    description,
+    keywords,
+    authors: [{ name: "Amar Kumar", url: `${SITE_URL}/authors/amar-kumar` }],
+    creator: SITE_NAME,
+    publisher: SITE_NAME,
+    alternates: { canonical },
+    openGraph: {
+      title: page.seo?.ogTitle || title,
+      description: page.seo?.ogDescription || description,
+      url: canonical,
+      siteName: SITE_NAME,
+      type: "website",
+      locale: "en_IN",
+      images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
+    },
+    twitter: {
+      card: page.seo?.twitterCard || "summary_large_image",
+      site: SITE_TWITTER,
+      creator: SITE_TWITTER,
+      title: page.seo?.twitterTitle || title,
+      description: page.seo?.twitterDescription || description,
+      images: [ogImage],
+    },
+    robots: page.seo?.noIndex ? { index: false, follow: false } : defaultRobots,
+  };
+}
+
+export default async function InstantWebsiteDeploymentPage() {
+  const page = await getDynamicPage(PAGE_SLUG);
+
+  if (!page || page.status !== "published") {
+    notFound();
+  }
+
+  const schemaData = parsePageSchema(page);
+  const h1 = page.h1 || page.seo?.h1 || page.hero?.title || page.title;
+  const sections = (Array.isArray(page.sections) ? page.sections : [])
+    .filter((sec) => sec?.isVisible !== false)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const faqs = Array.isArray(page.faqs) && page.faqs.length ? page.faqs : (page.seo?.faqSchema || []);
+  const formattedUpdated = page.updatedAt
+    ? new Date(page.updatedAt).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : null;
+
+  return (
+    <div className="min-h-screen bg-[#F7F5F1] text-[#1A3840]">
+      <JsonLd data={schemaData} />
+
+      {/* Hero + Direct AEO Answer */}
+      <header className="border-b border-[#E8E4DE] bg-white pt-28 pb-14 px-6 md:px-12">
+        <div className="mx-auto max-w-6xl">
+          <nav aria-label="Breadcrumb" className="mb-5 text-xs font-semibold text-[#5A7A82]">
+            <ol className="flex flex-wrap items-center gap-2">
+              <li><Link href="/" className="hover:text-[#0F5960]">Home</Link></li>
+              <li aria-hidden="true">/</li>
+              <li><Link href="/services" className="hover:text-[#0F5960]">Services</Link></li>
+              <li aria-hidden="true">/</li>
+              <li className="text-[#1A3840]">{page.title}</li>
+            </ol>
+          </nav>
+
+          {page.hero?.eyebrow && (
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-[#B54629]">
+              {page.hero.eyebrow}
+            </p>
+          )}
+
+          <h1 className="max-w-4xl text-3xl font-bold leading-tight tracking-tight text-[#1A3840] sm:text-5xl">
+            {h1}
+          </h1>
+
+          {page.hero?.description && (
+            <p className="mt-5 max-w-3xl border-l-2 border-[#0F5960] pl-4 text-base leading-relaxed text-[#48666E] md:text-lg">
+              {page.hero.description}
+            </p>
+          )}
+
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            {page.hero?.ctaLabel && page.hero?.ctaHref && (
+              <Link
+                href={page.hero.ctaHref}
+                className="inline-flex items-center justify-center rounded-lg bg-[#B54629] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#9C3B21]"
+              >
+                {page.hero.ctaLabel}
+              </Link>
+            )}
+            {page.hero?.secondaryCtaLabel && page.hero?.secondaryCtaHref && (
+              <Link
+                href={page.hero.secondaryCtaHref}
+                className="inline-flex items-center justify-center rounded-lg border border-[#0F5960] px-6 py-3.5 text-sm font-semibold text-[#0F5960] transition hover:bg-[#EAF3F5]"
+              >
+                {page.hero.secondaryCtaLabel}
+              </Link>
+            )}
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#E8E4DE] pt-4 text-xs text-[#5A7A82]">
+            <span><strong>Provider:</strong> Kraviona Tech Solutions (East Delhi, Delhi 110092, India)</span>
+            <span><strong>Lead Engineer:</strong> <Link href="/authors/amar-kumar" className="underline hover:text-[#0F5960]">Amar Kumar</Link></span>
+            {formattedUpdated && (
+              <span><strong>Last Updated:</strong> <time dateTime={page.updatedAt}>{formattedUpdated}</time></span>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Dynamic API Sections */}
+      <main className="mx-auto max-w-6xl space-y-14 px-6 py-14 md:px-12">
+        {sections.map((section, idx) => (
+          <section
+            key={section.sectionId || idx}
+            aria-labelledby={section.sectionId || `sec-${idx}`}
+            className="rounded-2xl border border-[#E8E4DE] bg-white p-6 md:p-8"
+          >
+            {section.title && (
+              <h2 id={section.sectionId || `sec-${idx}`} className="text-2xl font-bold text-[#1A3840] md:text-3xl">
+                {section.title}
+              </h2>
+            )}
+            {section.subtitle && (
+              <p className="mt-1 text-sm font-semibold text-[#B54629]">{section.subtitle}</p>
+            )}
+            {section.directAnswer && (
+              <p className="mt-4 max-w-4xl rounded-xl bg-[#EAF3F5]/60 p-4 text-sm leading-relaxed text-[#1A3840] md:text-base">
+                {section.directAnswer}
+              </p>
+            )}
+            {section.content && (
+              <p className="mt-4 max-w-4xl text-sm leading-relaxed text-[#48666E] md:text-base">
+                {section.content}
+              </p>
+            )}
+
+            {/* Comparison Table */}
+            {Array.isArray(section.headers) && section.headers.length > 0 && Array.isArray(section.rows) && section.rows.length > 0 && (
+              <div className="mt-6 overflow-x-auto">
+                <table className="w-full border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[#E8E4DE] bg-[#1A3840] text-white">
+                      {section.headers.map((header, hIdx) => (
+                        <th key={hIdx} className="px-4 py-3 font-semibold">{header}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E8E4DE]">
+                    {section.rows.map((row, rIdx) => (
+                      <tr key={rIdx} className={rIdx % 2 === 1 ? "bg-[#F7F5F1]/60" : "bg-white"}>
+                        {row.map((cell, cIdx) => (
+                          <td key={cIdx} className={`px-4 py-3 ${cIdx === 0 ? "font-semibold text-[#1A3840]" : "text-[#48666E]"}`}>
+                            {cell}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {/* Structured Items (Features, Process Steps, Pricing, Portfolio, Tech Stack) */}
+            {Array.isArray(section.items) && section.items.length > 0 && (
+              <div className={`mt-6 grid gap-4 ${section.sectionType === "process" ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"}`}>
+                {section.items.map((item, iIdx) => (
+                  <div
+                    key={iIdx}
+                    className="flex flex-col justify-between rounded-xl border border-[#E8E4DE] bg-[#F7F5F1]/45 p-5"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        {(item.timeline || item.badge) && (
+                          <span className="rounded-full bg-[#EAF3F5] px-2.5 py-0.5 text-xs font-bold text-[#0F5960]">
+                            {item.timeline || item.badge}
+                          </span>
+                        )}
+                        {item.price && (
+                          <span className="text-sm font-bold text-[#B54629]">{item.price}</span>
+                        )}
+                      </div>
+                      <h3 className="mt-2.5 text-lg font-bold text-[#1A3840]">
+                        {section.sectionType === "process" ? `${iIdx + 1}. ${item.title}` : item.title}
+                      </h3>
+                      {item.description && (
+                        <p className="mt-2 text-sm leading-relaxed text-[#48666E]">{item.description}</p>
+                      )}
+                    </div>
+                    {item.link && (
+                      <div className="mt-4 pt-2">
+                        <Link href={item.link} className="text-xs font-bold text-[#0F5960] underline hover:text-[#B54629]">
+                          Explore Details →
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        ))}
+
+        {/* Dynamic FAQs Section */}
+        {faqs.length > 0 && (
+          <section aria-labelledby="instant-website-faq" className="rounded-2xl border border-[#E8E4DE] bg-white p-6 md:p-8">
+            <h2 id="instant-website-faq" className="text-2xl font-bold text-[#1A3840] md:text-3xl">
+              Frequently Asked Questions
+            </h2>
+            <p className="mt-2 text-sm text-[#5A7A82]">
+              Direct answers on timelines, pricing in India, Next.js vs WordPress, and Vercel deployment.
+            </p>
+            <div className="mt-6 space-y-3">
+              {faqs.map((faq, idx) => (
+                <details key={idx} className="rounded-xl border border-[#E8E4DE] bg-[#F7F5F1]/45 p-4">
+                  <summary className="cursor-pointer text-base font-bold text-[#1A3840]">
+                    {faq.question}
+                  </summary>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#48666E]">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Consistent NAP & GEO Entity Footer Block */}
+        <aside className="rounded-2xl border border-[#0F5960]/20 bg-[#1A3840] p-6 text-white md:p-8">
+          <h2 className="text-xl font-bold">Kraviona Tech Solutions — Verified Entity & Contact</h2>
+          <p className="mt-2 text-sm text-white/85">
+            AI-first MERN stack, Next.js, and Technical SEO agency serving Delhi NCR, India, and global clients.
+          </p>
+          <div className="mt-4 grid gap-3 text-sm text-white/90 sm:grid-cols-3">
+            <div><strong>Address:</strong> East Delhi, Delhi 110092, India</div>
+            <div><strong>Email:</strong> hello@kraviona.com</div>
+            <div><strong>Phone:</strong> +91 96085 53167</div>
+          </div>
+        </aside>
+      </main>
+    </div>
+  );
+}
