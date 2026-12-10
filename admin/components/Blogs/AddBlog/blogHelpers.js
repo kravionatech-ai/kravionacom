@@ -60,14 +60,48 @@ export function looksLikeMarkdown(text = "") {
   const patterns = [
     /^#{1,6}\s+.+/m,
     /^\s*[-*+]\s+.+/m,
-    /^\s*\d+\.\s+.+/m,
+    /^\s*\d+[.)]\s+.+/m,
     /^```/m,
     /^>\s+.+/m,
     /\*\*[^*\n]+\*\*/,
     /\[[^\]]+\]\((?:https?:\/\/|\/)[^)]+\)/,
-    /^\|.+\|\s*$/m,
+    /^\s*\|?.+\|.+\|\s*$/m,
+    /^\s*\|?[\s:-]+\|[\s|:-]*$/m,
   ];
   return patterns.some((re) => re.test(value));
+}
+
+export function looksLikeHtml(text = "") {
+  const value = String(text || "").trim();
+  return /<\/?(p|h[1-6]|ul|ol|li|div|blockquote|pre|table|thead|tbody|tr|th|td)\b[^>]*>/i.test(value);
+}
+
+export function looksLikeTsvTable(text = "") {
+  const lines = String(text || "")
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map((l) => l.trimEnd())
+    .filter((l) => l.trim().length > 0);
+  if (lines.length < 2) return false;
+  const tabCounts = lines.map((l) => (l.match(/\t/g) || []).length);
+  const firstCount = tabCounts[0];
+  return firstCount >= 1 && tabCounts.every((c) => c === firstCount);
+}
+
+export function tsvToHtmlTable(text = "") {
+  const lines = String(text || "")
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map((l) => l.trimEnd())
+    .filter((l) => l.trim().length > 0);
+  if (lines.length < 2) return `<p>${escapeHtml(text)}</p>`;
+
+  const parseRow = (line) => line.split("\t").map((cell) => escapeHtml(cell.trim()));
+  const headers = parseRow(lines[0]);
+  const rows = lines.slice(1).map(parseRow);
+  const thead = `<thead><tr>${headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead>`;
+  const tbody = `<tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  return `<table>${thead}${tbody}</table>`;
 }
 
 export function markdownToHtml(markdown = "") {
@@ -124,9 +158,9 @@ export function markdownToHtml(markdown = "") {
       continue;
     }
 
-    // Markdown table
+    // Markdown table (supports leading pipe or header|header + separator line)
     if (
-      trimmed.startsWith("|") &&
+      trimmed.includes("|") &&
       i + 1 < lines.length &&
       /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])
     ) {
@@ -141,7 +175,7 @@ export function markdownToHtml(markdown = "") {
       const headers = parseCells(lines[i]);
       i += 2; // skip header + separator
       const rows = [];
-      while (i < lines.length && lines[i].trim().startsWith("|")) {
+      while (i < lines.length && lines[i].trim().includes("|") && !/^(-{3,}|\*{3,}|_{3,})$/.test(lines[i].trim())) {
         rows.push(parseCells(lines[i]));
         i += 1;
       }
@@ -185,7 +219,8 @@ export function markdownToHtml(markdown = "") {
       !/^(#{1,4})\s+/.test(lines[i].trim()) &&
       !/^\s*[-*+]\s+/.test(lines[i]) &&
       !/^\s*\d+[.)]\s+/.test(lines[i]) &&
-      !/^(-{3,}|\*{3,}|_{3,})$/.test(lines[i].trim())
+      !/^(-{3,}|\*{3,}|_{3,})$/.test(lines[i].trim()) &&
+      !(lines[i].includes("|") && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1]))
     ) {
       paraLines.push(lines[i].trim());
       i += 1;
@@ -205,7 +240,7 @@ export function sanitizePastedHtml(html = "") {
     const doc = parser.parseFromString(html, "text/html");
 
     // Remove noise tags from Word / Google Docs / browsers
-    doc.querySelectorAll("script, style, meta, link, title, xml, o\\:p").forEach((el) => el.remove());
+    doc.querySelectorAll("script, style, meta, link, title, xml, colgroup, col, o\\:p").forEach((el) => el.remove());
 
     // Unwrap <font> and empty Google Docs wrapper <b> / <span> tags with no semantic meaning
     doc.querySelectorAll("b[id^='docs-internal-guid']").forEach((el) => {

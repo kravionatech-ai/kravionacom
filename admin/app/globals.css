@@ -319,26 +319,41 @@ body {
 
 .ProseMirror table {
   border-collapse: collapse;
-  table-layout: fixed;
+  table-layout: auto;
   width: 100%;
-  margin: 16px 0;
+  margin: 18px 0;
   overflow: hidden;
+  border-radius: 8px;
+}
+
+.ProseMirror table p {
+  margin: 0;
 }
 
 .ProseMirror td,
 .ProseMirror th {
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid rgba(15, 89, 96, 0.24);
   box-sizing: border-box;
-  min-width: 1em;
-  padding: 8px;
+  min-width: 80px;
+  padding: 9px 12px;
   position: relative;
+  text-align: left;
   vertical-align: top;
 }
 
 .ProseMirror th {
   background: var(--kraviona-primary);
   color: #ffffff;
-  font-weight: bold;
+  font-weight: 700;
+}
+
+.ProseMirror .selectedCell::after {
+  background: rgba(15, 89, 96, 0.12);
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
 }
 
 .ProseMirror ul[data-type="taskList"] {

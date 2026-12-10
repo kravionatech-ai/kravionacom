@@ -11,6 +11,7 @@ import Underline from "@tiptap/extension-underline";
 import Color from "@tiptap/extension-color";
 import { TextStyle } from "@tiptap/extension-text-style";
 import Highlight from "@tiptap/extension-highlight";
+import { Table, TableRow, TableHeader, TableCell } from "@tiptap/extension-table";
 import {
   AlignCenter,
   AlignLeft,
@@ -35,13 +36,36 @@ import {
   Redo2,
   RemoveFormatting,
   Strikethrough,
+  Table as TableIcon,
+  Trash2,
   Underline as UnderlineIcon,
   Undo2,
   X,
 } from "lucide-react";
 import MediaPicker from "@/components/MediaPage/MediaPicker";
 import { apiUrl } from "@/components/api";
-import { looksLikeMarkdown, markdownToHtml, sanitizePastedHtml, stripHtml } from "./blogHelpers";
+import {
+  looksLikeHtml,
+  looksLikeMarkdown,
+  looksLikeTsvTable,
+  markdownToHtml,
+  sanitizePastedHtml,
+  stripHtml,
+  tsvToHtmlTable,
+} from "./blogHelpers";
+
+function convertPastedInputToHtml(raw = "") {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return "";
+  if (looksLikeHtml(trimmed)) return sanitizePastedHtml(trimmed);
+  if (looksLikeMarkdown(trimmed)) return markdownToHtml(trimmed);
+  if (looksLikeTsvTable(trimmed)) return tsvToHtmlTable(trimmed);
+  return trimmed
+    .replace(/\r\n?/g, "\n")
+    .split(/\n{2,}/)
+    .map((block) => `<p>${block.replace(/\n/g, "<br />")}</p>`)
+    .join("");
+}
 
 function ToolbarButton({ active = false, label, onClick, children, disabled = false }) {
   return (
@@ -110,6 +134,10 @@ export default function TiptapEditor({ value = "", onChange }) {
       Highlight.configure({ multicolor: true }),
       Image,
       Link.configure({ openOnClick: false, autolink: true }),
+      Table.configure({ resizable: false }),
+      TableRow,
+      TableHeader,
+      TableCell,
       Placeholder.configure({
         placeholder:
           "Start writing or paste directly from ChatGPT, Google Docs, Word, or Markdown...",
@@ -137,14 +165,22 @@ export default function TiptapEditor({ value = "", onChange }) {
 
         const plain = clipboard.getData("text/plain") || "";
         const html = clipboard.getData("text/html") || "";
-        const hasSemanticHtml = /<(h[1-6]|ul|ol|li|table|blockquote|pre|strong|b|em|a)\b/i.test(html);
+        const hasSemanticHtml = /<(h[1-6]|ul|ol|li|table|thead|tbody|tr|th|td|blockquote|pre|strong|b|em|a)\b/i.test(html);
+        const insideCodeBlock = Boolean(editorRef.current?.isActive("codeBlock"));
 
-        // 2. Markdown paste (even if wrapped in plain HTML spans by editors/AI chats)
-        if (plain && looksLikeMarkdown(plain) && !hasSemanticHtml) {
-          event.preventDefault();
-          const converted = markdownToHtml(plain);
-          editorRef.current?.chain().focus().insertContent(converted).run();
-          return true;
+        // Inside a code block, allow plain code paste without converting HTML/Markdown
+        if (insideCodeBlock && plain) {
+          return false;
+        }
+
+        // 2. Markdown or TSV table or raw HTML snippet in plain text
+        if (plain && !hasSemanticHtml) {
+          if (looksLikeHtml(plain) || looksLikeMarkdown(plain) || looksLikeTsvTable(plain)) {
+            event.preventDefault();
+            const converted = convertPastedInputToHtml(plain);
+            editorRef.current?.chain().focus().insertContent(converted).run();
+            return true;
+          }
         }
 
         // 3. Rich HTML paste (Google Docs / Word / Notion / Web) — strip style clutter
@@ -158,12 +194,7 @@ export default function TiptapEditor({ value = "", onChange }) {
         // 4. Multi-paragraph plain text — preserve clean paragraphs
         if (plain && plain.includes("\n")) {
           event.preventDefault();
-          const paragraphs = plain
-            .replace(/\r\n?/g, "\n")
-            .split(/\n{2,}/)
-            .map((block) => `<p>${block.replace(/\n/g, "<br />")}</p>`)
-            .join("");
-          editorRef.current?.chain().focus().insertContent(paragraphs).run();
+          editorRef.current?.chain().focus().insertContent(convertPastedInputToHtml(plain)).run();
           return true;
         }
 
@@ -198,8 +229,7 @@ export default function TiptapEditor({ value = "", onChange }) {
   const handleInsertPastedContent = () => {
     const trimmed = pasteText.trim();
     if (!trimmed) return;
-    const isHtml = /<\/?(p|h[1-6]|ul|ol|li|div|blockquote|pre|table)\b/i.test(trimmed);
-    const html = isHtml ? sanitizePastedHtml(trimmed) : markdownToHtml(trimmed);
+    const html = convertPastedInputToHtml(trimmed);
     editor.chain().focus().insertContent(html).run();
     setPasteText("");
     setPasteModalOpen(false);
@@ -279,6 +309,12 @@ export default function TiptapEditor({ value = "", onChange }) {
           <Divider />
           {button("Insert link", LinkIcon, setLink, editor.isActive("link"))}
           {button("Insert image", ImagePlus, () => setMediaPickerOpen(true))}
+          {button(
+            "Insert 3×3 table",
+            TableIcon,
+            () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
+            editor.isActive("table"),
+          )}
           {button("Horizontal rule", Minus, () => editor.chain().focus().setHorizontalRule().run())}
           <Divider />
           {button("Undo", Undo2, () => editor.chain().focus().undo().run())}
@@ -308,6 +344,55 @@ export default function TiptapEditor({ value = "", onChange }) {
           </ToolbarButton>
         </div>
       </div>
+
+      {/* Contextual Table Toolbar */}
+      {editor.isActive("table") && (
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-[#0f5960]/12 bg-[#edf5f4] px-3 py-1.5 text-[11px] font-semibold text-[#123f46]">
+          <span className="mr-1 text-[#0f5960]">Table:</span>
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().addRowAfter().run()}
+            className="rounded border border-[#0f5960]/20 bg-white px-2 py-0.5 hover:bg-[#dcebea]"
+          >
+            + Row
+          </button>
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().deleteRow().run()}
+            className="rounded border border-[#0f5960]/20 bg-white px-2 py-0.5 hover:bg-[#dcebea]"
+          >
+            − Row
+          </button>
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().addColumnAfter().run()}
+            className="rounded border border-[#0f5960]/20 bg-white px-2 py-0.5 hover:bg-[#dcebea]"
+          >
+            + Column
+          </button>
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().deleteColumn().run()}
+            className="rounded border border-[#0f5960]/20 bg-white px-2 py-0.5 hover:bg-[#dcebea]"
+          >
+            − Column
+          </button>
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().toggleHeaderRow().run()}
+            className="rounded border border-[#0f5960]/20 bg-white px-2 py-0.5 hover:bg-[#dcebea]"
+          >
+            Toggle header
+          </button>
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().deleteTable().run()}
+            className="ml-auto inline-flex items-center gap-1 rounded border border-red-200 bg-white px-2 py-0.5 text-red-700 hover:bg-red-50"
+          >
+            <Trash2 size={12} /> Delete table
+          </button>
+        </div>
+      )}
 
       {/* Editor Surface */}
       <div className={`tiptap-editor bg-white p-4 sm:p-5 ${expanded ? "flex-1 overflow-y-auto" : "min-h-[420px]"}`}>
