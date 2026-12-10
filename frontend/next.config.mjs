@@ -38,10 +38,14 @@ const contentSecurityPolicy = [
 const appRootDir = fileURLToPath(new URL("./", import.meta.url));
 
 const nextConfig = {
-  ...(process.env.VERCEL ? {} : { outputFileTracingRoot: appRootDir }),
-  turbopack: {
-    root: appRootDir,
-  },
+  ...(process.env.VERCEL
+    ? {}
+    : {
+        outputFileTracingRoot: appRootDir,
+        turbopack: {
+          root: appRootDir,
+        },
+      }),
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
