@@ -9,29 +9,32 @@ const startServer = async () => {
   try {
     await connectDB();
 
-  app.listen(config.PORT, () => {
-  console.log("\n🚀 APPLICATION STARTED\n");
+    app.listen(config.PORT, () => {
+      console.log("\n🚀 APPLICATION STARTED\n");
 
-  console.table({
-    App: "Kraviona API",
-    Environment: process.env.NODE_ENV || "development",
-    Port: config.PORT,
-    URL: `http://localhost:${config.PORT}`,
-    Database: mongoose.connection.name || "Not Connected",
-    DBHost: mongoose.connection.host || "N/A",
-    Node: process.version,
-    Platform: `${os.platform()} (${os.arch()})`,
-    CPUs: os.cpus().length,
-    Memory: `${Math.round(os.totalmem() / 1024 / 1024)} MB`,
-    PID: process.pid,
-    StartedAt: new Date().toISOString(),
-  });
-});
-
+      console.table({
+        App: "Kraviona API",
+        Environment: process.env.NODE_ENV || "development",
+        Port: config.PORT,
+        URL: `http://localhost:${config.PORT}`,
+        Database: mongoose.connection.name || "Not Connected",
+        DBHost: mongoose.connection.host || "N/A",
+        Node: process.version,
+        Platform: `${os.platform()} (${os.arch()})`,
+        CPUs: os.cpus().length,
+        Memory: `${Math.round(os.totalmem() / 1024 / 1024)} MB`,
+        PID: process.pid,
+        StartedAt: new Date().toISOString(),
+      });
+    });
   } catch (error) {
     console.error("❌ Failed to start server:", error.message);
     process.exit(1);
   }
 };
 
-startServer();
+if (!process.env.VERCEL) {
+  startServer();
+}
+
+export default app;

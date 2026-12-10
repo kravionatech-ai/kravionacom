@@ -439,8 +439,8 @@ export const logoutUser = async (req, res) => {
         // hona zaroori hai, warna browser cookie clear nahi karega.
         const cookieOptions = {
             httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "strict",
+            secure: config.NODE_ENV === "production",
+            sameSite: config.NODE_ENV === "production" ? "none" : "lax",
             path: "/",
         };
 

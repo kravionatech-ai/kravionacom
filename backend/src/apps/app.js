@@ -1,4 +1,5 @@
 import express from 'express';
+import os from 'os';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -9,6 +10,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import { v2 as cloudinary } from 'cloudinary';
 import config from '../config/config.js';
+import connectDB from '../config/db.js';
 
 const app = express();
 
@@ -24,8 +26,10 @@ app.use(
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Ensure local uploads directories exist
-const uploadsPath = path.resolve(__dirname, "../../public/uploads");
+// Ensure local uploads directories exist (use /tmp in serverless environments)
+const uploadsPath = process.env.VERCEL
+  ? path.join(os.tmpdir(), "kraviona-uploads")
+  : path.resolve(__dirname, "../../public/uploads");
 try {
   fs.mkdirSync(path.join(uploadsPath, "images"), { recursive: true });
   fs.mkdirSync(path.join(uploadsPath, "media"), { recursive: true });
@@ -78,6 +82,19 @@ app.get('/api-docs', (req, res) => {
 });
 
 app.get('/health', healthRouter);
+
+// Ensure MongoDB is connected in serverless invocations before hitting API routes
+app.use('/api', async (_req, res, next) => {
+  try {
+    await connectDB();
+    return next();
+  } catch (error) {
+    return res.status(503).json({
+      success: false,
+      message: error?.message || "Database connection unavailable",
+    });
+  }
+});
 
 app.use('/api/planner', plannerRoutes);
 app.use('/api/v1/planner', plannerRoutes);
