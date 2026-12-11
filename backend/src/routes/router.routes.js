@@ -31,12 +31,24 @@ import {
   getConversations,
   getConversationById,
   updateConversation,
+  deleteConversation,
   postReply,
   composeEmail,
+  saveDraft,
+  sendDraft,
   retryEmail,
+  deleteEmail,
+  getEmails,
+  getEmailById,
   getSentEmails,
+  getReceivedEmails,
   getFailedEmails,
+  getDraftEmails,
+  getAttachmentDownloadUrl,
   getEmailStats,
+  getResendConfig,
+  syncResend,
+  registerWebhook,
   testSendEmail,
   handleResendWebhook,
 } from "../controllers/email/email.controller.js";
@@ -186,16 +198,30 @@ Router.delete('/leads/:id', verifyToken, deleteLead);
 // ─── Resend Email Management & Inbound Webhooks ─────────────────────────────
 // Resend Webhook: Svix signed webhook endpoint for delivery, bounce, and receiving events
 Router.post('/emails/webhook', handleResendWebhook);
+Router.post('/emails/inbound', handleResendWebhook);
 
 // Super Admin Email Management API
 Router.get('/emails/stats', verifyToken, getEmailStats);
+Router.get('/emails/config', verifyToken, getResendConfig);
+Router.post('/emails/sync', verifyToken, syncResend);
+Router.post('/emails/webhook/register', verifyToken, registerWebhook);
 Router.get('/emails/conversations', verifyToken, getConversations);
 Router.get('/emails/conversations/:id', verifyToken, getConversationById);
 Router.patch('/emails/conversations/:id', verifyToken, updateConversation);
+Router.delete('/emails/conversations/:id', verifyToken, deleteConversation);
 Router.post('/emails/conversations/:id/reply', verifyToken, postReply);
 Router.post('/emails/compose', verifyToken, composeEmail);
+Router.post('/emails/drafts', verifyToken, saveDraft);
+Router.patch('/emails/drafts/:id', verifyToken, saveDraft);
+Router.post('/emails/drafts/:id/send', verifyToken, sendDraft);
+Router.get('/emails/messages', verifyToken, getEmails);
 Router.get('/emails/messages/sent', verifyToken, getSentEmails);
+Router.get('/emails/messages/received', verifyToken, getReceivedEmails);
 Router.get('/emails/messages/failed', verifyToken, getFailedEmails);
+Router.get('/emails/messages/drafts', verifyToken, getDraftEmails);
+Router.get('/emails/messages/:id', verifyToken, getEmailById);
+Router.delete('/emails/messages/:id', verifyToken, deleteEmail);
+Router.get('/emails/messages/:id/attachments/:attachmentId', verifyToken, getAttachmentDownloadUrl);
 Router.post('/emails/messages/:id/retry', verifyToken, retryEmail);
 Router.post('/emails/test-send', verifyToken, testSendEmail);
 

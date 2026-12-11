@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import app from "../src/apps/app.js";
 import { Webhook } from "svix";
+import jwt from "jsonwebtoken";
 import config from "../src/config/config.js";
 
 const startTestServer = async (t) => {
@@ -153,5 +154,39 @@ test("POST /api/v1/emails/webhook verifies Svix cryptographic signature and reje
     assert.equal(signedData.eventId, msgId);
   } finally {
     config.RESEND_WEBHOOK_SECRET = originalSecret;
+  }
+});
+
+test("Email management endpoints reject unauthenticated and non-super_admin users", async (t) => {
+  const baseUrl = await startTestServer(t);
+  const originalJwtSecret = config.JWT_SECRET;
+  config.JWT_SECRET = "test-jwt-secret";
+
+  const editorToken = jwt.sign(
+    { id: "user-editor", email: "editor@kraviona.com", role: "editor" },
+    config.JWT_SECRET
+  );
+
+  try {
+    for (const [method, endpoint] of [
+      ["GET", "/emails/messages"],
+      ["GET", "/emails/messages/received"],
+      ["GET", "/emails/messages/drafts"],
+      ["GET", "/emails/config"],
+      ["POST", "/emails/sync"],
+      ["POST", "/emails/drafts"],
+      ["DELETE", "/emails/messages/nonexistent"],
+    ]) {
+      const unauthRes = await fetch(`${baseUrl}${endpoint}`, { method });
+      assert.equal(unauthRes.status, 401, `${method} ${endpoint} should require auth`);
+
+      const forbiddenRes = await fetch(`${baseUrl}${endpoint}`, {
+        method,
+        headers: { Authorization: `Bearer ${editorToken}` },
+      });
+      assert.equal(forbiddenRes.status, 403, `${method} ${endpoint} should require super_admin`);
+    }
+  } finally {
+    config.JWT_SECRET = originalJwtSecret;
   }
 });

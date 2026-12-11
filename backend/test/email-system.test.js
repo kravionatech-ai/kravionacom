@@ -11,8 +11,17 @@ import {
 } from "../src/services/email/emailTemplates.js";
 import {
   sanitizeEmailHtml,
+  stripHtmlToText,
+  normalizeAddressList,
   generateUniqueId,
+  dispatchAndRecordOutboundEmail,
+  processWebhookPayload,
+  handleInboundEmailEvent,
 } from "../src/services/email/emailService.js";
+import { parseEmailIdentity } from "../src/services/email/resendClient.js";
+import { EmailMessage, EmailConversation, EmailWebhookEvent } from "../src/models/emails/index.js";
+import mongoose from "mongoose";
+import config from "../src/config/config.js";
 import { createFormRateLimiter } from "../src/middleware/rateLimiter.js";
 
 test("escapeHtml safely escapes HTML special characters to prevent injection", () => {
@@ -221,4 +230,268 @@ test("Svix webhook signing and verification mechanism", () => {
   assert.throws(() => {
     wh.verify(payload + "tampered", headers);
   });
+});
+
+test("parseEmailIdentity, normalizeAddressList, and stripHtmlToText handle real email formats", () => {
+  assert.deepEqual(parseEmailIdentity('Kraviona Support <Support@Kraviona.com>'), {
+    name: "Kraviona Support",
+    email: "support@kraviona.com",
+  });
+  assert.deepEqual(
+    normalizeAddressList("Alice@example.com, Bob <bob@example.com>; alice@example.com, invalid"),
+    ["alice@example.com", "bob@example.com"]
+  );
+  assert.equal(stripHtmlToText("<p>Hello <b>World</b></p><br><p>Line 2</p>"), "Hello World\n\nLine 2");
+});
+
+test("sanitizeEmailHtml enforces safe links and strips CSS expressions", () => {
+  const dirty = '<a href="https://kraviona.com" style="color:expression(alert(1))">Visit</a>';
+  const clean = sanitizeEmailHtml(dirty);
+  assert.equal(clean.includes('rel="noopener noreferrer"'), true);
+  assert.equal(clean.includes('target="_blank"'), true);
+  assert.equal(clean.includes("expression("), false);
+});
+
+test("EmailMessage schema supports drafts, CC/BCC, delivery timestamps, and all statuses", async () => {
+  const draft = new EmailMessage({
+    messageId: "DRF-TEST-1",
+    conversationId: "CNV-TEST-1",
+    direction: "outbound",
+    sender: { name: "Admin", email: "support@kraviona.com" },
+    recipient: { name: "Client", email: "client@example.com" },
+    to: ["client@example.com"],
+    cc: ["cc@example.com"],
+    bcc: ["bcc@example.com"],
+    subject: "Draft Subject",
+    bodyText: "Draft body",
+    status: "draft",
+    deliveredAt: null,
+  });
+
+  await assert.doesNotReject(draft.validate());
+  assert.deepEqual(draft.cc, ["cc@example.com"]);
+  assert.deepEqual(draft.bcc, ["bcc@example.com"]);
+
+  for (const status of ["draft", "received", "queued", "sent", "delivered", "delivery_delayed", "failed", "bounced", "complained"]) {
+    draft.status = status;
+    await assert.doesNotReject(draft.validate());
+  }
+});
+
+test("processWebhookPayload handles all delivery statuses, deduplicates events, and updates timestamps", async () => {
+  const originalReadyState = Object.getOwnPropertyDescriptor(mongoose.connection, "readyState");
+  const originalSecret = config.RESEND_WEBHOOK_SECRET;
+  const originalWebhookFindOne = EmailWebhookEvent.findOne;
+  const originalWebhookCreate = EmailWebhookEvent.create;
+  const originalMsgFindOne = EmailMessage.findOne;
+
+  const testSecret = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw";
+  config.RESEND_WEBHOOK_SECRET = testSecret;
+  Object.defineProperty(mongoose.connection, "readyState", { value: 1, configurable: true });
+
+  const processedIds = new Set();
+  const mockMessage = {
+    messageId: "OUT-TEST-1",
+    conversationId: "CNV-TEST-1",
+    direction: "outbound",
+    resendEmailId: "re_email_123",
+    sender: { email: "support@kraviona.com" },
+    recipient: { email: "client@example.com" },
+    subject: "Test",
+    status: "sent",
+    errorMessage: "",
+    deliveredAt: null,
+    failedAt: null,
+    deliveryEvents: [],
+    async save() { return this; },
+  };
+
+  EmailWebhookEvent.findOne = async ({ eventId }) => (processedIds.has(eventId) ? { eventId } : null);
+  EmailWebhookEvent.create = async ({ eventId, eventType }) => {
+    processedIds.add(eventId);
+    return { eventId, eventType, async save() { return this; } };
+  };
+  EmailMessage.findOne = async ({ resendEmailId }) =>
+    resendEmailId === "re_email_123" ? mockMessage : null;
+
+  const wh = new Webhook(testSecret);
+  const sendSigned = async (msgId, bodyObj) => {
+    const raw = JSON.stringify(bodyObj);
+    const ts = new Date();
+    const sig = wh.sign(msgId, ts, raw);
+    return processWebhookPayload({
+      rawBody: Buffer.from(raw),
+      headers: {
+        "svix-id": msgId,
+        "svix-timestamp": Math.floor(ts.getTime() / 1000).toString(),
+        "svix-signature": sig,
+      },
+      parsedBody: bodyObj,
+    });
+  };
+
+  try {
+    // 1. email.delivery_delayed
+    const delayedRes = await sendSigned("evt_delay_1", {
+      type: "email.delivery_delayed",
+      created_at: "2026-12-11T10:00:00.000Z",
+      data: { email_id: "re_email_123", reason: "Temporary greylisting" },
+    });
+    assert.equal(delayedRes.status, "processed");
+    assert.equal(mockMessage.status, "delivery_delayed");
+    assert.equal(mockMessage.errorMessage, "Temporary greylisting");
+
+    // 2. email.delivered
+    const deliveredRes = await sendSigned("evt_deliv_1", {
+      type: "email.delivered",
+      created_at: "2026-12-11T10:05:00.000Z",
+      data: { email_id: "re_email_123" },
+    });
+    assert.equal(deliveredRes.status, "processed");
+    assert.equal(mockMessage.status, "delivered");
+    assert.equal(mockMessage.deliveredAt.toISOString(), "2026-12-11T10:05:00.000Z");
+    assert.equal(mockMessage.errorMessage, "");
+
+    // 3. Duplicate webhook replay is ignored safely
+    const dupRes = await sendSigned("evt_deliv_1", {
+      type: "email.delivered",
+      data: { email_id: "re_email_123" },
+    });
+    assert.equal(dupRes.status, "duplicate");
+
+    // 4. email.failed
+    const failedRes = await sendSigned("evt_fail_1", {
+      type: "email.failed",
+      created_at: "2026-12-11T10:06:00.000Z",
+      data: { email_id: "re_email_123", failed: { reason: "Mailbox full" } },
+    });
+    assert.equal(failedRes.status, "processed");
+    assert.equal(mockMessage.status, "failed");
+    assert.equal(mockMessage.errorMessage, "Mailbox full");
+
+    // 5. email.complained
+    const complainedRes = await sendSigned("evt_comp_1", {
+      type: "email.complained",
+      data: { email_id: "re_email_123" },
+    });
+    assert.equal(complainedRes.status, "processed");
+    assert.equal(mockMessage.status, "complained");
+  } finally {
+    config.RESEND_WEBHOOK_SECRET = originalSecret;
+    EmailWebhookEvent.findOne = originalWebhookFindOne;
+    EmailWebhookEvent.create = originalWebhookCreate;
+    EmailMessage.findOne = originalMsgFindOne;
+    if (originalReadyState) {
+      Object.defineProperty(mongoose.connection, "readyState", originalReadyState);
+    }
+  }
+});
+
+test("handleInboundEmailEvent parses inbound payload, attachments, CC/BCC, and deduplicates", async () => {
+  const originalReadyState = Object.getOwnPropertyDescriptor(mongoose.connection, "readyState");
+  const originalApiKey = config.RESEND_API_KEY;
+  const originalMsgFindOne = EmailMessage.findOne;
+  const originalMsgCreate = EmailMessage.create;
+  const originalConvFindOne = EmailConversation.findOne;
+  const originalConvCreate = EmailConversation.create;
+
+  Object.defineProperty(mongoose.connection, "readyState", { value: 1, configurable: true });
+  config.RESEND_API_KEY = "";
+
+  const storedMessages = [];
+  EmailMessage.findOne = async (query) => {
+    if (query?.resendEmailId) {
+      return storedMessages.find((m) => m.resendEmailId === query.resendEmailId) || null;
+    }
+    return null;
+  };
+  EmailMessage.create = async (doc) => {
+    storedMessages.push(doc);
+    return doc;
+  };
+  EmailConversation.findOne = () => ({ sort: async () => null });
+  EmailConversation.create = async (doc) => doc;
+
+  try {
+    const inboundPayload = {
+      email_id: "recv_999",
+      from: ["Client Name <client@example.com>"],
+      to: ["contact@kraviona.com"],
+      cc: ["team@kraviona.com"],
+      subject: "Inbound Quote Request",
+      html: "<p>Hello</p><script>evil()</script>",
+      text: "Hello",
+      created_at: "2026-12-11T11:00:00.000Z",
+      attachments: [
+        { id: "att_1", filename: "spec.pdf", content_type: "application/pdf", size: 2048 },
+      ],
+    };
+
+    const first = await handleInboundEmailEvent(inboundPayload);
+    assert.equal(first.direction, "inbound");
+    assert.equal(first.sender.email, "client@example.com");
+    assert.deepEqual(first.to, ["contact@kraviona.com"]);
+    assert.deepEqual(first.cc, ["team@kraviona.com"]);
+    assert.equal(first.attachments.length, 1);
+    assert.equal(first.attachments[0].filename, "spec.pdf");
+    assert.equal(first.bodyHtml.includes("<script>"), false);
+
+    // Second call with same email_id returns existing without creating duplicate
+    const second = await handleInboundEmailEvent(inboundPayload);
+    assert.equal(second.resendEmailId, "recv_999");
+    assert.equal(storedMessages.length, 1);
+  } finally {
+    config.RESEND_API_KEY = originalApiKey;
+    EmailMessage.findOne = originalMsgFindOne;
+    EmailMessage.create = originalMsgCreate;
+    EmailConversation.findOne = originalConvFindOne;
+    EmailConversation.create = originalConvCreate;
+    if (originalReadyState) {
+      Object.defineProperty(mongoose.connection, "readyState", originalReadyState);
+    }
+  }
+});
+
+test("dispatchAndRecordOutboundEmail persists failed email record in DB when Resend is unconfigured or errors", async () => {
+  const originalReadyState = Object.getOwnPropertyDescriptor(mongoose.connection, "readyState");
+  const originalApiKey = config.RESEND_API_KEY;
+  const originalSave = EmailMessage.prototype.save;
+
+  Object.defineProperty(mongoose.connection, "readyState", { value: 1, configurable: true });
+  config.RESEND_API_KEY = "";
+
+  const savedDocs = [];
+  EmailMessage.prototype.save = async function () {
+    savedDocs.push(this);
+    return this;
+  };
+
+  try {
+    await assert.rejects(
+      dispatchAndRecordOutboundEmail({
+        conversationId: "CNV-FAIL-TEST",
+        to: ["client@example.com"],
+        cc: ["cc@example.com"],
+        bcc: ["bcc@example.com"],
+        subject: "Failed Send Test",
+        text: "Hello",
+        throwOnFailure: true,
+      }),
+      /RESEND_API_KEY/i
+    );
+
+    assert.equal(savedDocs.length, 1);
+    assert.equal(savedDocs[0].status, "failed");
+    assert.equal(savedDocs[0].direction, "outbound");
+    assert.deepEqual(savedDocs[0].cc, ["cc@example.com"]);
+    assert.deepEqual(savedDocs[0].bcc, ["bcc@example.com"]);
+    assert.ok(savedDocs[0].failedAt instanceof Date);
+    assert.equal(savedDocs[0].deliveredAt, null);
+  } finally {
+    config.RESEND_API_KEY = originalApiKey;
+    EmailMessage.prototype.save = originalSave;
+    if (originalReadyState) {
+      Object.defineProperty(mongoose.connection, "readyState", originalReadyState);
+    }
+  }
 });

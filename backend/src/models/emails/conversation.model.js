@@ -24,7 +24,7 @@ const emailConversationSchema = new mongoose.Schema(
       },
       email: {
         type: String,
-        required: [true, "Customer email is required"],
+        default: "",
         trim: true,
         lowercase: true,
         index: true,
@@ -42,7 +42,7 @@ const emailConversationSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["unread", "read", "replied", "archived"],
+      enum: ["unread", "read", "replied", "archived", "draft"],
       default: "unread",
       index: true,
     },
@@ -53,6 +53,7 @@ const emailConversationSchema = new mongoose.Schema(
         "service_lead",
         "direct_inbound",
         "admin_outbound",
+        "resend_sync",
         "newsletter",
         "other",
       ],

@@ -7,6 +7,8 @@ const attachmentSchema = new mongoose.Schema(
     size: { type: Number, default: 0 },
     url: { type: String, default: "" },
     resendAttachmentId: { type: String, default: "" },
+    contentDisposition: { type: String, default: "" },
+    contentId: { type: String, default: "" },
   },
   { _id: false }
 );
@@ -55,11 +57,23 @@ const emailMessageSchema = new mongoose.Schema(
       name: { type: String, trim: true, default: "" },
       email: {
         type: String,
-        required: true,
+        default: "",
         trim: true,
         lowercase: true,
         index: true,
       },
+    },
+    to: {
+      type: [String],
+      default: [],
+    },
+    cc: {
+      type: [String],
+      default: [],
+    },
+    bcc: {
+      type: [String],
+      default: [],
     },
     replyTo: {
       type: String,
@@ -69,7 +83,7 @@ const emailMessageSchema = new mongoose.Schema(
     },
     subject: {
       type: String,
-      required: true,
+      default: "(No Subject)",
       trim: true,
     },
     bodyText: {
@@ -90,12 +104,15 @@ const emailMessageSchema = new mongoose.Schema(
     status: {
       type: String,
       enum: [
+        "draft",
         "received",
         "queued",
         "sent",
         "delivered",
+        "delivery_delayed",
         "failed",
         "bounced",
+        "complained",
         "opened",
         "clicked",
       ],
@@ -111,6 +128,11 @@ const emailMessageSchema = new mongoose.Schema(
       default: 0,
     },
     inReplyTo: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    internetMessageId: {
       type: String,
       trim: true,
       default: "",
@@ -132,6 +154,22 @@ const emailMessageSchema = new mongoose.Schema(
       type: [deliveryEventSchema],
       default: [],
     },
+    sentAt: {
+      type: Date,
+      default: null,
+    },
+    deliveredAt: {
+      type: Date,
+      default: null,
+    },
+    receivedAt: {
+      type: Date,
+      default: null,
+    },
+    failedAt: {
+      type: Date,
+      default: null,
+    },
     sentBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -144,6 +182,13 @@ const emailMessageSchema = new mongoose.Schema(
 emailMessageSchema.index({ conversationId: 1, createdAt: 1 });
 emailMessageSchema.index({ status: 1, createdAt: -1 });
 emailMessageSchema.index({ direction: 1, createdAt: -1 });
+emailMessageSchema.index(
+  { resendEmailId: 1, direction: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { resendEmailId: { $type: "string" } },
+  }
+);
 
 export const EmailMessage =
   mongoose.models.EmailMessage ||

@@ -85,6 +85,9 @@ app.get('/health', healthRouter);
 
 // Ensure MongoDB is connected in serverless invocations before hitting API routes
 app.use('/api', async (_req, res, next) => {
+  if (process.env.NODE_ENV === "test" && process.env.TEST_WITH_DB !== "true") {
+    return next();
+  }
   try {
     await connectDB();
     return next();
