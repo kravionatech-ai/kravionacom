@@ -1,0 +1,28 @@
+{
+  "name": "kraviona-blog-mcp",
+  "version": "1.0.0",
+  "description": "Dedicated Blog-Only MCP server for Kraviona blog post CRUD with full AEO, SEO, GEO, and E-E-A-T guidelines and field validation",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "login": "node scripts/login.js",
+    "logout": "node scripts/logout.js",
+    "whoami": "node scripts/whoami.js",
+    "tools": "node scripts/list-tools.js",
+    "check": "node scripts/check.js",
+    "test": "node --test test/*.test.js",
+    "smoke": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "slugify": "^1.6.9"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "private": true
+}
