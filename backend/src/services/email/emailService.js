@@ -40,6 +40,32 @@ const ALLOWED_EMAIL_ATTRS = new Set([
 
 const EMAIL_VALIDATION_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const callResendWithRetry = async (fn, { maxRetries = 3, baseDelayMs = 600 } = {}) => {
+  let attempt = 0;
+  while (true) {
+    try {
+      const res = await fn();
+      const statusCode = res?.error?.statusCode || res?.statusCode;
+      if (res?.error && statusCode === 429 && attempt < maxRetries) {
+        attempt += 1;
+        await sleep(baseDelayMs * attempt);
+        continue;
+      }
+      return res;
+    } catch (err) {
+      const statusCode = err?.statusCode || err?.status;
+      if (statusCode === 429 && attempt < maxRetries) {
+        attempt += 1;
+        await sleep(baseDelayMs * attempt);
+        continue;
+      }
+      throw err;
+    }
+  }
+};
+
 export const sanitizeEmailHtml = (dirtyHtml) => {
   if (!dirtyHtml || typeof dirtyHtml !== "string") return "";
 
@@ -1059,7 +1085,8 @@ export const processWebhookPayload = async ({ rawBody, headers, parsedBody }) =>
 
   try {
     switch (eventType) {
-      case "email.received": {
+      case "email.received":
+      case "inbox.email.received": {
         await handleInboundEmailEvent(eventData);
         break;
       }
@@ -1256,13 +1283,21 @@ export async function handleInboundEmailEvent(data = {}) {
   }
 
   const receivingEmailId = data.email_id || data.id || null;
+  let existingEmptyInbound = null;
   if (receivingEmailId) {
     const existingInbound = await EmailMessage.findOne({
       resendEmailId: receivingEmailId,
       direction: "inbound",
     });
     if (existingInbound) {
-      return existingInbound;
+      const hasBody = Boolean(
+        String(existingInbound.bodyText || "").trim() ||
+          String(existingInbound.bodyHtml || "").trim()
+      );
+      if (hasBody) {
+        return existingInbound;
+      }
+      existingEmptyInbound = existingInbound;
     }
   }
 
@@ -1273,8 +1308,15 @@ export async function handleInboundEmailEvent(data = {}) {
     const resend = getResendClient();
     try {
       if (resend.emails?.receiving?.get) {
-        const fullContent = await resend.emails.receiving.get(receivingEmailId);
-        if (fullContent?.data) {
+        const fullContent = await callResendWithRetry(() =>
+          resend.emails.receiving.get(receivingEmailId)
+        );
+        if (fullContent?.error) {
+          console.warn(
+            `Resend Receiving API returned error for ${receivingEmailId}:`,
+            fullContent.error.message || fullContent.error
+          );
+        } else if (fullContent?.data) {
           fullEmail = fullContent.data;
           if (Array.isArray(fullContent.data.attachments)) {
             attachmentList = fullContent.data.attachments;
@@ -1290,9 +1332,11 @@ export async function handleInboundEmailEvent(data = {}) {
 
     if (attachmentList.length > 0 && resend.emails?.receiving?.attachments?.list) {
       try {
-        const attRes = await resend.emails.receiving.attachments.list({
-          emailId: receivingEmailId,
-        });
+        const attRes = await callResendWithRetry(() =>
+          resend.emails.receiving.attachments.list({
+            emailId: receivingEmailId,
+          })
+        );
         if (Array.isArray(attRes?.data?.data)) {
           attachmentList = attRes.data.data;
         } else if (Array.isArray(attRes?.data)) {
@@ -1375,6 +1419,33 @@ export async function handleInboundEmailEvent(data = {}) {
     }).sort({ lastMessageAt: -1 });
   }
 
+  const parsedAttachments = Array.isArray(attachmentList)
+    ? attachmentList.map((att) => ({
+        filename: att.filename || "attachment",
+        contentType: att.content_type || att.contentType || "application/octet-stream",
+        size: Number(att.size || 0),
+        url: att.download_url || att.url || "",
+        resendAttachmentId: att.id || "",
+        contentDisposition: att.content_disposition || "",
+        contentId: att.content_id || "",
+      }))
+    : [];
+
+  if (existingEmptyInbound) {
+    if (bodyText || sanitizedHtml) {
+      existingEmptyInbound.bodyText = bodyText;
+      existingEmptyInbound.bodyHtml = sanitizedHtml;
+      if (parsedAttachments.length > 0) {
+        existingEmptyInbound.attachments = parsedAttachments;
+      }
+      if (toList.length > 0) existingEmptyInbound.to = toList;
+      if (ccList.length > 0) existingEmptyInbound.cc = ccList;
+      if (bccList.length > 0) existingEmptyInbound.bcc = bccList;
+      await existingEmptyInbound.save();
+    }
+    return existingEmptyInbound;
+  }
+
   const conversationId = matchedConversation
     ? matchedConversation.conversationId
     : generateUniqueId("CNV");
@@ -1405,18 +1476,6 @@ export async function handleInboundEmailEvent(data = {}) {
     await matchedConversation.save();
   }
 
-  const parsedAttachments = Array.isArray(attachmentList)
-    ? attachmentList.map((att) => ({
-        filename: att.filename || "attachment",
-        contentType: att.content_type || att.contentType || "application/octet-stream",
-        size: Number(att.size || 0),
-        url: att.download_url || att.url || "",
-        resendAttachmentId: att.id || "",
-        contentDisposition: att.content_disposition || "",
-        contentId: att.content_id || "",
-      }))
-    : [];
-
   try {
     const created = await EmailMessage.create({
       messageId,
@@ -1440,6 +1499,7 @@ export async function handleInboundEmailEvent(data = {}) {
       resendEmailId: receivingEmailId,
       status: "received",
       receivedAt,
+      createdAt: receivedAt,
       inReplyTo,
       internetMessageId,
       source: "resend_inbound",
@@ -1574,13 +1634,17 @@ export const syncWithResend = async () => {
         for (const item of items) {
           const emailId = item.id || item.email_id;
           if (!emailId) continue;
-          const exists = await EmailMessage.exists({
+          const existing = await EmailMessage.findOne({
             resendEmailId: emailId,
             direction: "inbound",
-          });
-          if (!exists) {
+          }).select("bodyText bodyHtml");
+          const needsHydration =
+            !existing ||
+            (!String(existing.bodyText || "").trim() && !String(existing.bodyHtml || "").trim());
+          if (needsHydration) {
             await handleInboundEmailEvent({ ...item, email_id: emailId });
-            summary.importedInbound += 1;
+            if (!existing) summary.importedInbound += 1;
+            await sleep(250);
           }
         }
 
@@ -1637,11 +1701,12 @@ export const syncWithResend = async () => {
 
           let detail = item;
           try {
-            const full = await resend.emails.get(emailId);
+            const full = await callResendWithRetry(() => resend.emails.get(emailId));
             if (full?.data) detail = full.data;
           } catch {
             // Fallback to list item metadata
           }
+          await sleep(250);
 
           const toList = normalizeAddressList(detail.to);
           const ccList = normalizeAddressList(detail.cc);
@@ -1695,6 +1760,7 @@ export const syncWithResend = async () => {
               status,
               sentAt: createdDate,
               deliveredAt: status === "delivered" ? createdDate : null,
+              createdAt: createdDate,
               source: "resend_sync",
               deliveryEvents: [
                 {

@@ -495,3 +495,78 @@ test("dispatchAndRecordOutboundEmail persists failed email record in DB when Res
     }
   }
 });
+
+test("processWebhookPayload processes inbox.email.received events with Svix verification", async () => {
+  const originalReadyState = Object.getOwnPropertyDescriptor(mongoose.connection, "readyState");
+  const originalSecret = config.RESEND_WEBHOOK_SECRET;
+  const originalApiKey = config.RESEND_API_KEY;
+  const originalWebhookFindOne = EmailWebhookEvent.findOne;
+  const originalWebhookCreate = EmailWebhookEvent.create;
+  const originalMsgFindOne = EmailMessage.findOne;
+  const originalMsgCreate = EmailMessage.create;
+  const originalConvFindOne = EmailConversation.findOne;
+  const originalConvCreate = EmailConversation.create;
+
+  const testSecret = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw";
+  config.RESEND_WEBHOOK_SECRET = testSecret;
+  config.RESEND_API_KEY = "";
+  Object.defineProperty(mongoose.connection, "readyState", { value: 1, configurable: true });
+
+  const storedMessages = [];
+  EmailWebhookEvent.findOne = async () => null;
+  EmailWebhookEvent.create = async (doc) => ({ ...doc, async save() { return this; } });
+  EmailMessage.findOne = async () => null;
+  EmailMessage.create = async (doc) => {
+    const saved = { ...doc, async save() { return this; } };
+    storedMessages.push(saved);
+    return saved;
+  };
+  EmailConversation.findOne = () => ({ sort: async () => null });
+  EmailConversation.create = async (doc) => ({ ...doc, async save() { return this; } });
+
+  try {
+    const wh = new Webhook(testSecret);
+    const bodyObj = {
+      type: "inbox.email.received",
+      created_at: "2026-12-12T03:00:00.000Z",
+      data: {
+        email_id: "inbox_evt_001",
+        from: ["Client <client@example.com>"],
+        to: ["support@kraviona.com"],
+        subject: "Inbox Webhook Test",
+        text: "Hello from inbox event",
+      },
+    };
+    const raw = JSON.stringify(bodyObj);
+    const ts = new Date();
+    const msgId = "msg_inbox_001";
+    const sig = wh.sign(msgId, ts, raw);
+
+    const res = await processWebhookPayload({
+      rawBody: raw,
+      headers: {
+        "svix-id": msgId,
+        "svix-timestamp": Math.floor(ts.getTime() / 1000).toString(),
+        "svix-signature": sig,
+      },
+      parsedBody: bodyObj,
+    });
+
+    assert.equal(res.status, "processed");
+    assert.equal(storedMessages.length, 1);
+    assert.equal(storedMessages[0].direction, "inbound");
+    assert.equal(storedMessages[0].resendEmailId, "inbox_evt_001");
+  } finally {
+    config.RESEND_WEBHOOK_SECRET = originalSecret;
+    config.RESEND_API_KEY = originalApiKey;
+    EmailWebhookEvent.findOne = originalWebhookFindOne;
+    EmailWebhookEvent.create = originalWebhookCreate;
+    EmailMessage.findOne = originalMsgFindOne;
+    EmailMessage.create = originalMsgCreate;
+    EmailConversation.findOne = originalConvFindOne;
+    EmailConversation.create = originalConvCreate;
+    if (originalReadyState) {
+      Object.defineProperty(mongoose.connection, "readyState", originalReadyState);
+    }
+  }
+});
