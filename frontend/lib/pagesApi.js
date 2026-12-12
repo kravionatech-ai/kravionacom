@@ -1,4 +1,5 @@
 import { API_URL } from "@/utils/api";
+import { normalizePublicContact } from "@/lib/publicContact";
 
 /**
  * Fetches dynamic page content and SEO metadata from MongoDB.
@@ -27,7 +28,7 @@ export async function getDynamicPage(slug) {
     if (!res.ok) return null;
 
     const json = await res.json();
-    return json?.data || null;
+    return normalizePublicContact(json?.data || null);
   } catch (error) {
     console.warn(`[DYNAMIC_PAGE_FETCH_WARN] Unable to fetch page '${cleanSlug}':`, error?.message);
     return null;
@@ -47,7 +48,7 @@ export async function getAllPublicPages() {
     });
     if (!res.ok) return [];
     const json = await res.json();
-    return Array.isArray(json?.data) ? json.data : [];
+    return Array.isArray(json?.data) ? normalizePublicContact(json.data) : [];
   } catch (error) {
     console.warn("[DYNAMIC_PAGES_LIST_WARN]", error?.message);
     return [];

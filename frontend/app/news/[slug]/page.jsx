@@ -1,5 +1,6 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import { API_URL } from "@/utils/api";
+import { normalizePublicContact } from "@/lib/publicContact";
 import { canonicalUrl } from "@/app/seoConfig.js";
 
 export const revalidate = 3600;
@@ -15,7 +16,7 @@ async function getPost(slug) {
     if (!response.ok) return null;
 
     const data = await response.json();
-    return data.data;
+    return normalizePublicContact(data.data);
   } catch (error) {
     console.error("[LEGACY_NEWS_SLUG_FETCH_ERROR]", error?.message);
     return null;

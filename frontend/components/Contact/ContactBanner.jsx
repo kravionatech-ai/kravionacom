@@ -53,14 +53,14 @@ const ContactBanner = () => {
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <a
-              href="mailto:kravionatech@gmail.com"
+              href="mailto:contact@kraviona.com"
               className="group flex items-center gap-3 px-5 py-2.5 bg-white/90 hover:bg-white border border-gray-200 hover:border-primary/40 rounded-full transition-all duration-300 shadow-brand-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <div className="bg-[#F28C5E]/15 p-1.5 rounded-full group-hover:bg-[#F28C5E]/25 transition-colors">
                 <Mail className="w-4 h-4 text-[#E8622A]" />
               </div>
               <span className="text-sm font-semibold text-dark tracking-wide">
-                kravionatech@gmail.com
+                contact@kraviona.com
               </span>
             </a>
 

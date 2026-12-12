@@ -1,4 +1,5 @@
 import { instantWebsitePageSeed } from "./seedInstantWebsitePage.js";
+import { PUBLIC_CONTACT_EMAIL } from "../constants/publicContact.js";
 
 export const seedPagesData = [
   // 1. HOME PAGE
@@ -212,7 +213,7 @@ export const seedPagesData = [
         title: "Direct Engineering Access",
         subtitle: "Reach out via your preferred channel",
         items: [
-          { title: "Email Inquiry", description: "hello@kraviona.com", icon: "Mail", link: "mailto:hello@kraviona.com" },
+          { title: "Email Inquiry", description: PUBLIC_CONTACT_EMAIL, icon: "Mail", link: `mailto:${PUBLIC_CONTACT_EMAIL}` },
           { title: "Direct Phone", description: "+91 96085 11211", icon: "Phone", link: "tel:+919608511211" },
           { title: "Global Headquarters", description: "East Delhi, Delhi 110092, India", icon: "MapPin" },
           { title: "Response SLA", description: "< 24 Hours on business days", icon: "Clock" },

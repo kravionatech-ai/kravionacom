@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { getDynamicPage } from "@/lib/pagesApi";
+import { PUBLIC_CONTACT_EMAIL } from "@/lib/publicContact";
 import {
   absoluteImageUrl,
   canonicalUrl,
@@ -12,6 +13,31 @@ import {
 } from "@/app/seoConfig";
 
 const PAGE_SLUG = "instant-website-development-deployment";
+const VERIFY_NOTE = /\[(?:V)ERIFY(?:\s*:[^\]]*)?\]/i;
+
+function containsVerifyNote(value) {
+  if (typeof value === "string") return VERIFY_NOTE.test(value);
+  if (Array.isArray(value)) return value.some(containsVerifyNote);
+  if (value && typeof value === "object") return Object.values(value).some(containsVerifyNote);
+  return false;
+}
+
+function removeUnverifiedContent(value) {
+  if (typeof value === "string") return VERIFY_NOTE.test(value) ? undefined : value;
+  if (Array.isArray(value)) {
+    return value
+      .filter((item) => !containsVerifyNote(item))
+      .map(removeUnverifiedContent);
+  }
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(([, item]) => !containsVerifyNote(item))
+        .map(([key, item]) => [key, removeUnverifiedContent(item)]),
+    );
+  }
+  return value;
+}
 
 export const revalidate = 3600;
 
@@ -39,7 +65,7 @@ function buildFallbackSchema(page) {
       name: SITE_NAME,
       url: SITE_URL,
       logo: { "@type": "ImageObject", url: `${SITE_URL}/full-logo.webp`, width: 659, height: 226 },
-      email: "hello@kraviona.com",
+      email: PUBLIC_CONTACT_EMAIL,
       telephone: "+91 96085 53167",
       address: {
         "@type": "PostalAddress",
@@ -57,7 +83,7 @@ function buildFallbackSchema(page) {
       name: SITE_NAME,
       url: SITE_URL,
       telephone: "+91-96085-53167",
-      email: "hello@kraviona.com",
+      email: PUBLIC_CONTACT_EMAIL,
       parentOrganization: { "@id": `${SITE_URL}/#org` },
     },
     {
@@ -110,23 +136,25 @@ function parsePageSchema(page) {
   const raw = page?.schemaJson || page?.seo?.customSchema;
   if (raw && typeof raw === "string") {
     try {
-      return JSON.parse(raw);
+      return removeUnverifiedContent(JSON.parse(raw));
     } catch {
       return buildFallbackSchema(page);
     }
   }
-  if (raw && typeof raw === "object") return raw;
+  if (raw && typeof raw === "object") return removeUnverifiedContent(raw);
   return buildFallbackSchema(page);
 }
 
 export async function generateMetadata() {
-  const page = await getDynamicPage(PAGE_SLUG);
-  if (!page || page.status !== "published") {
+  const rawPage = await getDynamicPage(PAGE_SLUG);
+  if (!rawPage || rawPage.status !== "published") {
     return {
       title: "Page Not Found | Kraviona",
       robots: { index: false, follow: false },
     };
   }
+
+  const page = removeUnverifiedContent(rawPage);
 
   const title = page.metaTitle || page.seo?.metaTitle || page.title;
   const description = page.metaDescription || page.seo?.metaDescription || "";
@@ -170,14 +198,16 @@ export default async function InstantWebsiteDeploymentPage() {
     notFound();
   }
 
-  const schemaData = parsePageSchema(page);
-  const h1 = page.h1 || page.seo?.h1 || page.hero?.title || page.title;
-  const sections = (Array.isArray(page.sections) ? page.sections : [])
+  const safePage = removeUnverifiedContent(page);
+
+  const schemaData = parsePageSchema(safePage);
+  const h1 = safePage.h1 || safePage.seo?.h1 || safePage.hero?.title || safePage.title;
+  const sections = (Array.isArray(safePage.sections) ? safePage.sections : [])
     .filter((sec) => sec?.isVisible !== false)
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-  const faqs = Array.isArray(page.faqs) && page.faqs.length ? page.faqs : (page.seo?.faqSchema || []);
-  const formattedUpdated = page.updatedAt
-    ? new Date(page.updatedAt).toLocaleDateString("en-IN", {
+  const faqs = Array.isArray(safePage.faqs) && safePage.faqs.length ? safePage.faqs : (safePage.seo?.faqSchema || []);
+  const formattedUpdated = safePage.updatedAt
+    ? new Date(safePage.updatedAt).toLocaleDateString("en-IN", {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -197,13 +227,13 @@ export default async function InstantWebsiteDeploymentPage() {
               <li aria-hidden="true">/</li>
               <li><Link href="/services" className="hover:text-[#0F5960]">Services</Link></li>
               <li aria-hidden="true">/</li>
-              <li className="text-[#1A3840]">{page.title}</li>
+              <li className="text-[#1A3840]">{safePage.title}</li>
             </ol>
           </nav>
 
-          {page.hero?.eyebrow && (
+            {safePage.hero?.eyebrow && (
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-[#B54629]">
-              {page.hero.eyebrow}
+              {safePage.hero.eyebrow}
             </p>
           )}
 
@@ -211,27 +241,27 @@ export default async function InstantWebsiteDeploymentPage() {
             {h1}
           </h1>
 
-          {page.hero?.description && (
+          {safePage.hero?.description && (
             <p className="mt-5 max-w-3xl border-l-2 border-[#0F5960] pl-4 text-base leading-relaxed text-[#48666E] md:text-lg">
-              {page.hero.description}
+              {safePage.hero.description}
             </p>
           )}
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            {page.hero?.ctaLabel && page.hero?.ctaHref && (
+            {safePage.hero?.ctaLabel && safePage.hero?.ctaHref && (
               <Link
-                href={page.hero.ctaHref}
+                href={safePage.hero.ctaHref}
                 className="inline-flex items-center justify-center rounded-lg bg-[#B54629] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#9C3B21]"
               >
-                {page.hero.ctaLabel}
+                {safePage.hero.ctaLabel}
               </Link>
             )}
-            {page.hero?.secondaryCtaLabel && page.hero?.secondaryCtaHref && (
+            {safePage.hero?.secondaryCtaLabel && safePage.hero?.secondaryCtaHref && (
               <Link
-                href={page.hero.secondaryCtaHref}
+                href={safePage.hero.secondaryCtaHref}
                 className="inline-flex items-center justify-center rounded-lg border border-[#0F5960] px-6 py-3.5 text-sm font-semibold text-[#0F5960] transition hover:bg-[#EAF3F5]"
               >
-                {page.hero.secondaryCtaLabel}
+                {safePage.hero.secondaryCtaLabel}
               </Link>
             )}
           </div>
@@ -240,7 +270,7 @@ export default async function InstantWebsiteDeploymentPage() {
             <span><strong>Provider:</strong> Kraviona Tech Solutions (East Delhi, Delhi 110092, India)</span>
             <span><strong>Lead Engineer:</strong> <Link href="/authors/amar-kumar" className="underline hover:text-[#0F5960]">Amar Kumar</Link></span>
             {formattedUpdated && (
-              <span><strong>Last Updated:</strong> <time dateTime={page.updatedAt}>{formattedUpdated}</time></span>
+              <span><strong>Last Updated:</strong> <time dateTime={safePage.updatedAt}>{formattedUpdated}</time></span>
             )}
           </div>
         </div>
@@ -369,7 +399,7 @@ export default async function InstantWebsiteDeploymentPage() {
           </p>
           <div className="mt-4 grid gap-3 text-sm text-white/90 sm:grid-cols-3">
             <div><strong>Address:</strong> East Delhi, Delhi 110092, India</div>
-            <div><strong>Email:</strong> hello@kraviona.com</div>
+            <div><strong>Email:</strong> {PUBLIC_CONTACT_EMAIL}</div>
             <div><strong>Phone:</strong> +91 96085 53167</div>
           </div>
         </aside>

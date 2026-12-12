@@ -160,11 +160,11 @@ export default async function AmarKumarAuthorPage() {
                   </a>
 
                   <a
-                    href="mailto:hello@kraviona.com"
+                    href="mailto:contact@kraviona.com"
                     className="inline-flex items-center gap-2 rounded-xl border border-[#E8E4DE] bg-white hover:bg-[#F7F5F1] px-4 py-2.5 text-xs font-bold text-[#1A3840] transition-all"
                   >
                     <Mail size={15} className="text-[#2D6E7A]" />
-                    <span>hello@kraviona.com</span>
+                    <span>contact@kraviona.com</span>
                   </a>
                 </div>
 

@@ -111,7 +111,7 @@ export default function DigitalVisitingCard() {
       "ORG:Kraviona Tech Solutions",
       "TITLE:Founder & CEO / Lead Technical Architect",
       "TEL;TYPE=CELL,VOICE,PREF:+919608553167",
-      "EMAIL;TYPE=WORK,INTERNET:hello@kraviona.com",
+      "EMAIL;TYPE=WORK,INTERNET:contact@kraviona.com",
       "URL:https://www.kraviona.com",
       "ADR;TYPE=WORK:;;East Delhi;Delhi;110092;India",
       "X-SOCIALPROFILE;type=linkedin:https://www.linkedin.com/company/kravionai",

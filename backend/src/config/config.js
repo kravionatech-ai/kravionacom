@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { PUBLIC_CONTACT_EMAIL } from '../constants/publicContact.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -55,7 +56,7 @@ const config = {
   RESEND_FROM_EMAIL:
     process.env.RESEND_FROM_EMAIL || "Kraviona Support <support@kraviona.com>",
   ADMIN_NOTIFICATION_EMAIL:
-    process.env.ADMIN_NOTIFICATION_EMAIL || "kravionatech@gmail.com",
+    process.env.ADMIN_NOTIFICATION_EMAIL || PUBLIC_CONTACT_EMAIL,
   APP_BASE_URL: process.env.APP_BASE_URL || "https://www.kraviona.com",
   ADMIN_BASE_URL: process.env.ADMIN_BASE_URL || "https://admin.kraviona.com",
   INBOUND_EMAIL_DOMAIN: process.env.INBOUND_EMAIL_DOMAIN || "kraviona.com",

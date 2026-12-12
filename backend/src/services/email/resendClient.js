@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import config from "../../config/config.js";
+import { PUBLIC_CONTACT_EMAIL } from "../../constants/publicContact.js";
 
 let resendInstance = null;
 let cachedApiKey = null;
@@ -70,7 +71,7 @@ export const getAdminNotificationEmail = () => {
   return (
     config.ADMIN_NOTIFICATION_EMAIL ||
     process.env.ADMIN_NOTIFICATION_EMAIL ||
-    "kravionatech@gmail.com"
+    PUBLIC_CONTACT_EMAIL
   )
     .trim()
     .toLowerCase();

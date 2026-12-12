@@ -37,6 +37,7 @@ import {
   normalizeStructuredData,
 } from "@/app/seoConfig.js";
 import { API_URL } from "@/utils/api";
+import { PUBLIC_CONTACT_EMAIL, normalizePublicContact } from "@/lib/publicContact";
 import {
   formatDate,
   getDate,
@@ -127,7 +128,7 @@ function getAuthorProfile(blog) {
       profile.linkedin ||
       socialUrl("linkedin") ||
       "https://www.linkedin.com/in/amarkumar96085/",
-    email: account.email || author.email || "hello@kraviona.com",
+    email: PUBLIC_CONTACT_EMAIL,
   };
 }
 
@@ -144,7 +145,7 @@ async function getPost(slug) {
     if (!response.ok) return null;
 
     const data = await response.json();
-    return data.data;
+    return normalizePublicContact(data.data);
   } catch (error) {
     console.error("[POST_FETCH_ERROR]", error?.message);
     return null;
@@ -162,11 +163,12 @@ async function getRecommendedPosts(contentType = "blog") {
     if (!response.ok) return [];
 
     const data = await response.json();
-    return Array.isArray(data.posts)
+    const posts = Array.isArray(data.posts)
       ? data.posts
       : Array.isArray(data.data)
         ? data.data
         : [];
+    return normalizePublicContact(posts);
   } catch {
     return [];
   }

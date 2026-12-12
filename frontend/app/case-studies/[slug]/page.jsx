@@ -509,10 +509,10 @@ export default async function ProjectDetailsPage({ params }) {
                   <span className="text-[11px] text-slate-300">
                     Direct inquiries:{" "}
                     <a
-                      href="mailto:kravionatech@gmail.com"
+                      href="mailto:contact@kraviona.com"
                       className="font-bold text-white hover:underline"
                     >
-                      kravionatech@gmail.com
+                      contact@kraviona.com
                     </a>
                   </span>
                 </div>

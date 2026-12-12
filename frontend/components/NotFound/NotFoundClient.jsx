@@ -65,8 +65,8 @@ const contactLinks = [
   },
   {
     name: "Email",
-    value: "kravionatech@gmail.com",
-    href: "mailto:kravionatech@gmail.com",
+    value: "contact@kraviona.com",
+    href: "mailto:contact@kraviona.com",
     icon: Mail,
   },
   {

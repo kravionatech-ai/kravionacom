@@ -3,6 +3,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { notFound } from "next/navigation";
 import { canonicalUrl, defaultRobots } from "@/app/seoConfig.js";
 import { API_URL } from "@/utils/api";
+import { normalizePublicContact } from "@/lib/publicContact";
 
 export const revalidate = 3600;
 
@@ -38,7 +39,7 @@ async function getCategoryData(slug) {
 
     return {
       category: categoryJson?.data || null,
-      posts: categoryPosts,
+      posts: normalizePublicContact(categoryPosts),
       pagination: postsJson?.pagination || null,
     };
   } catch {

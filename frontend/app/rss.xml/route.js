@@ -84,7 +84,7 @@ export async function GET(request) {
       <link>${escapeXml(url)}</link>
       <guid isPermaLink="true">${escapeXml(url)}</guid>
       <description>${description}</description>
-      <author>kravionatech@gmail.com (${escapeXml(post.author?.name || "Kraviona Team")})</author>
+      <author>contact@kraviona.com (${escapeXml(post.author?.name || "Kraviona Team")})</author>
       <category>${escapeXml(category)}</category>
       <pubDate>${validPubDate(post.publishedAt || post.createdAt)}</pubDate>
       ${enclosure}

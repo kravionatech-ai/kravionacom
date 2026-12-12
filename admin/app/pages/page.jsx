@@ -159,7 +159,7 @@ const buildAutoSchemaJson = (page) => {
       "@id": "https://www.kraviona.com/#org",
       name: "Kraviona Tech Solutions",
       url: "https://www.kraviona.com",
-      email: "hello@kraviona.com",
+      email: "contact@kraviona.com",
       telephone: "+91 96085 53167",
       address: {
         "@type": "PostalAddress",

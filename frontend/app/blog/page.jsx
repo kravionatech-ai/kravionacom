@@ -3,6 +3,7 @@ import { canonicalUrl, defaultRobots, SITE_NAME } from "@/app/seoConfig.js";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema } from "@/lib/schema";
 import { API_URL } from "@/utils/api";
+import { normalizePublicContact } from "@/lib/publicContact";
 
 export const revalidate = 3600;
 
@@ -59,7 +60,7 @@ async function getInitialPosts() {
     if (!response.ok) return { posts: [], pagination: null };
 
     const json = await response.json();
-    const posts = parsePosts(json).filter((post) => post?.slug);
+    const posts = normalizePublicContact(parsePosts(json).filter((post) => post?.slug));
     return { posts, pagination: json.pagination || null };
   } catch {
     return { posts: [], pagination: null };

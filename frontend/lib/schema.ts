@@ -1,5 +1,6 @@
 // Central schema definitions for Kraviona.com
 import { CONTACT_FAQS } from "./contactFaqs";
+import { PUBLIC_CONTACT_EMAIL } from "./publicContact";
 
 export const rootGraphSchema = {
   "@context": "https://schema.org",
@@ -13,7 +14,7 @@ export const rootGraphSchema = {
       description:
         "Kraviona is an AI-first technology and digital solutions company engineering intelligent software, autonomous AI agents, SaaS products, and automated digital systems for ambitious businesses globally.",
       telephone: "+91 96085 53167",
-      email: "hello@kraviona.com",
+      email: PUBLIC_CONTACT_EMAIL,
       address: {
         "@type": "PostalAddress",
         streetAddress: "East Delhi",
@@ -95,7 +96,7 @@ export const organizationSchema = {
       },
     },
   ],
-  email: "hello@kraviona.com",
+  email: PUBLIC_CONTACT_EMAIL,
   sameAs: [
     "https://www.linkedin.com/company/kravionai",
     "https://www.facebook.com/profile.php?id=61570716181916",
@@ -123,7 +124,7 @@ export const localBusinessSchema = {
   image: "https://www.kraviona.com/opengraph-image",
   url: "https://www.kraviona.com",
   telephone: "+91-96085-53167",
-  email: "hello@kraviona.com",
+  email: PUBLIC_CONTACT_EMAIL,
   priceRange: "₹₹",
   parentOrganization: { "@id": "https://www.kraviona.com/#org" },
   address: {

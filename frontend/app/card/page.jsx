@@ -57,7 +57,7 @@ const vcardSchema = {
         url: "https://www.kraviona.com",
         logo: "https://www.kraviona.com/full-logo.webp",
         telephone: "+91-9608553167",
-        email: "hello@kraviona.com",
+        email: "contact@kraviona.com",
         address: {
           "@type": "PostalAddress",
           addressLocality: "East Delhi",

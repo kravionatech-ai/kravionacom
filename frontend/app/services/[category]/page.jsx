@@ -597,7 +597,7 @@ export default async function ServicesDetails({ params }) {
     name: expert.name,
     jobTitle: expert.jobTitle,
     image: expert.image,
-    email: expert.email,
+    email: PUBLIC_CONTACT_EMAIL,
     telephone: expert.phone,
     url: `${SITE_URL}/about`,
     sameAs: [
@@ -812,7 +812,7 @@ export default async function ServicesDetails({ params }) {
               </p>
               <div className="grid grid-cols-2 gap-2 mb-5">
                 <a
-                  href={`mailto:${expert.email}`}
+                  href={`mailto:${PUBLIC_CONTACT_EMAIL}`}
                   className="flex items-center gap-2 rounded-xl bg-[#F5F7F8] px-3 py-3 text-xs font-bold text-[#1A2E33] hover:text-[#E8622A]"
                 >
                   <Mail className="h-4 w-4" />
@@ -846,7 +846,7 @@ export default async function ServicesDetails({ params }) {
                 <ContactLine
                   icon={<Mail className="h-4 w-4" />}
                   label="Email"
-                  value={expert.email}
+                  value={PUBLIC_CONTACT_EMAIL}
                 />
                 <ContactLine
                   icon={<Phone className="h-4 w-4" />}
@@ -1328,3 +1328,4 @@ function getOutcomeNote(outcome, service, index) {
     `This part of ${service.name.toLowerCase()} is handled with clear planning, practical execution, and simple communication.`
   );
 }
+import { PUBLIC_CONTACT_EMAIL } from "@/lib/publicContact";

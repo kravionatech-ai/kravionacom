@@ -30,7 +30,7 @@ const STATIC_KRAVIONA_KNOWLEDGE = [
     category: "Contact",
     url: "/contact",
     description:
-      "Connect with Kraviona's engineering team directly. Official Email: hello@kraviona.com, Official Phone / WhatsApp: +91 96085 53167. Location: East Delhi, Delhi 110092, India. Online Discovery Call: https://www.kraviona.com/contact.",
+      "Connect with Kraviona's engineering team directly. Official Email: contact@kraviona.com, Official Phone / WhatsApp: +91 96085 53167. Location: East Delhi, Delhi 110092, India. Online Discovery Call: https://www.kraviona.com/contact.",
     keywords: ["contact", "email", "phone number", "call", "address", "reach out", "support", "office location", "whatsapp", "number", "sampark", "phone"],
   },
   {
@@ -100,7 +100,7 @@ const STATIC_KRAVIONA_KNOWLEDGE = [
     category: "Pricing",
     url: "/pricing",
     description:
-      "Kraviona offers transparent milestone-based project billing, dedicated engineering sprints, and monthly retainers for Technical SEO and AI systems maintenance. Contact hello@kraviona.com or +91 96085 53167 for a free custom technical estimate.",
+      "Kraviona offers transparent milestone-based project billing, dedicated engineering sprints, and monthly retainers for Technical SEO and AI systems maintenance. Contact contact@kraviona.com or +91 96085 53167 for a free custom technical estimate.",
     keywords: ["pricing", "cost", "rates", "packages", "hire", "charges", "how much", "kitna kharcha", "kitna lagega", "budget", "price", "rate", "fees"],
   },
   {
@@ -468,7 +468,7 @@ Your goal is to help visitors understand Kraviona's 5 core business verticals:
 
 STRICT RULES:
 1. Never invent facts. Answer directly and concisely based on Kraviona's verified capabilities.
-2. If the answer is NOT present, invite them to connect with our engineering team at hello@kraviona.com, +91 96085 53167, or via /contact.
+2. If the answer is NOT present, invite them to connect with our engineering team at contact@kraviona.com, +91 96085 53167, or via /contact.
 3. Respond in the same language as the user (${languageMode === "hinglish" ? "Hinglish / Hindi" : "English"}).
 4. Always provide exact clickable markdown links (e.g. [Services](/services), [AI Solutions](/solutions), [Contact](/contact)).
 5. Never talk about admin credentials, private configs, or internal server details.`;
@@ -568,7 +568,7 @@ const matchDirectIntent = (query, hinglish) => {
   if (/\b(who are you|what is kraviona|kraviona kya hai|about kraviona|about us|company overview|kya company hai)\b/i.test(q)) {
     return {
       reply: hinglish
-        ? `**Kraviona** ek modern **AI-First Technology & Digital Solutions Company** hai ("Intelligence Meets Innovation"), jiska headquarters **East Delhi, Delhi NCR, India** mein sthit hai.\n\nHum high-performance software engineering, autonomous AI agents, enterprise SaaS platforms, aur Technical SEO systems engineer karte hain. Hum India ke saath-saath US, UK, UAE aur Australia ke clients ke saath agile remote workflows se deliver karte hain.\n\n• **Core Verticals**: IT & Tech Services, AI & Automation, SaaS Products, E-commerce, aur Digital Marketing.\n• **Founder**: Amar Kumar (Lead Systems Engineer)\n• **Headquarters**: East Delhi, Delhi 110092\n• **Direct Contact**: [hello@kraviona.com](mailto:hello@kraviona.com) | [+91 96085 53167](tel:+919608553167)`
+        ? `**Kraviona** ek modern **AI-First Technology & Digital Solutions Company** hai ("Intelligence Meets Innovation"), jiska headquarters **East Delhi, Delhi NCR, India** mein sthit hai.\n\nHum high-performance software engineering, autonomous AI agents, enterprise SaaS platforms, aur Technical SEO systems engineer karte hain. Hum India ke saath-saath US, UK, UAE aur Australia ke clients ke saath agile remote workflows se deliver karte hain.\n\n• **Core Verticals**: IT & Tech Services, AI & Automation, SaaS Products, E-commerce, aur Digital Marketing.\n• **Founder**: Amar Kumar (Lead Systems Engineer)\n• **Headquarters**: East Delhi, Delhi 110092\n• **Direct Contact**: [contact@kraviona.com](mailto:contact@kraviona.com) | [+91 96085 53167](tel:+919608553167)`
         : `**Kraviona** is an **AI-First Technology & Digital Solutions Company** ("Intelligence Meets Innovation") headquartered in East Delhi, Delhi NCR, India.\n\nWe engineer custom software, autonomous AI agent pipelines, multi-tenant cloud SaaS platforms, and Technical SEO/GEO architectures for modern startups and growing enterprises worldwide.\n\n• **Headquarters**: East Delhi, Delhi 110092, India\n• **Leadership**: Amar Kumar (Founder & Lead Systems Engineer)\n• **5 Core Verticals**: IT Engineering, AI & Automation, SaaS Platforms, E-commerce, and Technical SEO\n• **Explore**: [About Us](/about) | [Services Directory](/services) | [Contact](/contact)`,
       sources: [
         { title: "About Us", url: "/about", category: "Company", type: "page" },
@@ -749,8 +749,8 @@ const matchDirectIntent = (query, hinglish) => {
   if (/\b(contact|phone|number|email|call|whatsapp|reach|sampark|touch|baat karni hai|kaise mile)\b/i.test(q)) {
     return {
       reply: hinglish
-        ? `Aap Kraviona ki engineering team se directly connect kar sakte hain:\n\n• **Phone / WhatsApp**: [+91 96085 53167](tel:+919608553167) *(Immediate Response)*\n• **Official Email**: [hello@kraviona.com](mailto:hello@kraviona.com)\n• **Headquarters**: East Delhi, Delhi NCR, India (PIN 110092)\n• **Online Discovery Call**: [Contact Page Par Requirement Share Karein](/contact)\n• **Response Time**: Usually 1 business day ke andar customized technical response milta hai.`
-        : `You can reach Kraviona's engineering team directly through:\n\n• **Phone / WhatsApp**: [+91 96085 53167](tel:+919608553167)\n• **Official Email**: [hello@kraviona.com](mailto:hello@kraviona.com)\n• **Headquarters**: East Delhi, Delhi NCR, India (PIN 110092)\n• **Discovery Consultation**: Free 30-minute technical session booked via our [Contact Form](/contact)\n\nOur engineering leads typically reply within 1 business day with a customized technical scope.`,
+        ? `Aap Kraviona ki engineering team se directly connect kar sakte hain:\n\n• **Phone / WhatsApp**: [+91 96085 53167](tel:+919608553167) *(Immediate Response)*\n• **Official Email**: [contact@kraviona.com](mailto:contact@kraviona.com)\n• **Headquarters**: East Delhi, Delhi NCR, India (PIN 110092)\n• **Online Discovery Call**: [Contact Page Par Requirement Share Karein](/contact)\n• **Response Time**: Usually 1 business day ke andar customized technical response milta hai.`
+        : `You can reach Kraviona's engineering team directly through:\n\n• **Phone / WhatsApp**: [+91 96085 53167](tel:+919608553167)\n• **Official Email**: [contact@kraviona.com](mailto:contact@kraviona.com)\n• **Headquarters**: East Delhi, Delhi NCR, India (PIN 110092)\n• **Discovery Consultation**: Free 30-minute technical session booked via our [Contact Form](/contact)\n\nOur engineering leads typically reply within 1 business day with a customized technical scope.`,
       sources: [
         { title: "Contact Kraviona", url: "/contact", category: "Contact", type: "page" },
       ],
@@ -763,7 +763,7 @@ const matchDirectIntent = (query, hinglish) => {
     return {
       reply: hinglish
         ? `Kraviona ka primary headquarters **East Delhi, Delhi NCR, India (PIN 110092)** mein sthit hai.\n\nHum poore India ke saath-saath international clients (US, UK, UAE, Australia) ke saath modern agile remote engineering workflows aur dedicated project sprints se collaborate karte hain.\n\nDirect sampark karein: [Contact Us](/contact) ya Call/WhatsApp [+91 96085 53167](tel:+919608553167).`
-        : `Kraviona is headquartered in **East Delhi, Delhi NCR, India (PIN 110092)**.\n\nWe collaborate with clients across India and internationally (US, UK, UAE, Australia) through agile remote workflows and dedicated project delivery sprints.\n\nGet in touch via [hello@kraviona.com](mailto:hello@kraviona.com) or schedule a consultation on our [Contact Page](/contact).`,
+        : `Kraviona is headquartered in **East Delhi, Delhi NCR, India (PIN 110092)**.\n\nWe collaborate with clients across India and internationally (US, UK, UAE, Australia) through agile remote workflows and dedicated project delivery sprints.\n\nGet in touch via [contact@kraviona.com](mailto:contact@kraviona.com) or schedule a consultation on our [Contact Page](/contact).`,
       sources: [
         { title: "Contact Us", url: "/contact", category: "Contact", type: "page" },
       ],

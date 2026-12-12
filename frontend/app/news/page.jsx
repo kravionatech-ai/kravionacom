@@ -3,6 +3,7 @@ import { breadcrumbSchema, webPageSchema } from "@/lib/schema";
 import { defaultRobots, canonicalUrl } from "@/app/seoConfig.js";
 import { API_URL } from "@/utils/api";
 import NewsListingLayout from "@/components/News/NewsListingLayout";
+import { normalizePublicContact } from "@/lib/publicContact";
 
 export const revalidate = 3600;
 
@@ -74,7 +75,7 @@ async function getInitialNewsPosts() {
     );
     if (!res.ok) return { posts: [], pagination: {} };
     const json = await res.json();
-    return { posts: parsePosts(json), pagination: json?.pagination || {} };
+    return { posts: normalizePublicContact(parsePosts(json)), pagination: json?.pagination || {} };
   } catch {
     return { posts: [], pagination: {} };
   }

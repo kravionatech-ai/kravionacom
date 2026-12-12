@@ -286,7 +286,7 @@ export async function getAiPublicContent() {
       url: SITE_URL,
       description:
         "Kraviona Tech Solutions builds MERN stack applications, Next.js websites, technical SEO systems, AI automation workflows, and performance-focused digital products.",
-      contactEmail: "hello@kraviona.com",
+      contactEmail: PUBLIC_CONTACT_EMAIL,
       publicPhone: "+91 96085 53167",
     },
     staticPages: uniqueByUrl([...staticPages, ...cmsPages]),
@@ -306,3 +306,4 @@ export function textResponse(body) {
     },
   });
 }
+import { PUBLIC_CONTACT_EMAIL } from "@/lib/publicContact";

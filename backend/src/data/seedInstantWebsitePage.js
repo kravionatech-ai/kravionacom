@@ -1,15 +1,15 @@
+import { PUBLIC_CONTACT_EMAIL } from "../constants/publicContact.js";
+
 const CANONICAL_URL = "https://www.kraviona.com/instant-website-development-deployment";
 
 const faqs = [
   {
     question: "How fast can a website be built and deployed?",
-    answer:
-      "Kraviona targets a 7-day sprint from finalized scope and assets to live Vercel deployment [VERIFY]. Single-page launchpads can ship faster, while custom multi-role portals or complex third-party integrations require additional sprint time.",
+    answer: "Project timelines depend on the agreed scope, available content, and integrations. Contact us to discuss a schedule for your requirements.",
   },
   {
     question: "How much does a business website cost in India?",
-    answer:
-      "Kraviona's Starter builds begin at ₹25,000 onwards and Growth full-stack platforms start at ₹75,000 onwards, with exact pricing for instant 7-day deployment packages confirmed after scope discovery [VERIFY].",
+    answer: "Pricing depends on the agreed project scope. Contact us to discuss your requirements and request a proposal.",
   },
   {
     question: "Next.js vs WordPress for a business website — which is better?",
@@ -18,8 +18,7 @@ const faqs = [
   },
   {
     question: "What is included in your website development and deployment service?",
-    answer:
-      "Every build includes responsive Next.js UI engineering, Node.js/MongoDB backend setup if needed, technical SEO metadata, Schema.org JSON-LD, XML sitemap registration, custom domain SSL on Vercel, GA4/GTM setup, and an admin CMS.",
+    answer: "Deliverables vary by project. The agreed proposal will list the components and services included in your scope.",
   },
   {
     question: "Why deploy on Vercel instead of shared hosting?",
@@ -38,8 +37,7 @@ const faqs = [
   },
   {
     question: "Do I get full ownership of the source code and domain?",
-    answer:
-      "Yes. You retain full ownership of your custom codebase, domain DNS, Vercel deployment project, and MongoDB database with zero vendor lock-in [VERIFY].",
+    answer: "Ownership and handover terms are confirmed in writing as part of each project agreement.",
   },
   {
     question: "How do you optimize new websites for AI search engines (GEO & AEO)?",
@@ -62,7 +60,7 @@ const buildInstantWebsiteSchema = (updatedIso = "2026-12-10T00:00:00.000Z") => (
         width: 659,
         height: 226,
       },
-      email: "hello@kraviona.com",
+      email: PUBLIC_CONTACT_EMAIL,
       telephone: "+91 96085 53167",
       address: {
         "@type": "PostalAddress",
@@ -91,7 +89,7 @@ const buildInstantWebsiteSchema = (updatedIso = "2026-12-10T00:00:00.000Z") => (
       url: "https://www.kraviona.com",
       image: "https://www.kraviona.com/og-web-development.jpg",
       telephone: "+91-96085-53167",
-      email: "hello@kraviona.com",
+      email: PUBLIC_CONTACT_EMAIL,
       priceRange: "₹₹",
       parentOrganization: { "@id": "https://www.kraviona.com/#org" },
       address: {
@@ -125,7 +123,7 @@ const buildInstantWebsiteSchema = (updatedIso = "2026-12-10T00:00:00.000Z") => (
         priceSpecification: {
           "@type": "PriceSpecification",
           priceCurrency: "INR",
-          description: "Starter builds from ₹25,000 onwards; Growth platforms from ₹75,000 onwards [VERIFY]",
+          description: "Pricing is discussed after the project scope is agreed.",
         },
       },
     },
@@ -134,8 +132,7 @@ const buildInstantWebsiteSchema = (updatedIso = "2026-12-10T00:00:00.000Z") => (
       "@id": `${CANONICAL_URL}#webpage`,
       url: CANONICAL_URL,
       name: "Instant Website Development & Deployment | Kraviona",
-      description:
-        "Launch a fast Next.js website in 7 days with Kraviona Tech Solutions in Delhi. Full MERN stack, Vercel deployment, technical SEO, and AEO/GEO setup.",
+      description: "Discuss website development and deployment requirements with Kraviona Tech Solutions in Delhi.",
       inLanguage: "en-IN",
       datePublished: "2026-12-10T00:00:00.000Z",
       dateModified: updatedIso,
@@ -174,7 +171,7 @@ export const instantWebsitePageSeed = {
   status: "published",
   metaTitle: "Instant Website Development & Deployment | Kraviona",
   metaDescription:
-    "Launch a fast Next.js website in 7 days with Kraviona Tech Solutions in Delhi. Full MERN stack, Vercel deployment, technical SEO, and AEO/GEO setup.",
+    "Discuss website development and deployment requirements with Kraviona Tech Solutions in Delhi.",
   h1: "Instant Website Development & Deployment Service in Delhi",
   canonical: CANONICAL_URL,
   ogImage: "/og-web-development.jpg",
@@ -186,19 +183,17 @@ export const instantWebsitePageSeed = {
       "website development company in Delhi",
       "Next.js website development India",
       "MERN stack development agency",
-      "launch website in 7 days",
       "done-for-you website",
       "website deployment on Vercel",
     ],
   },
   hero: {
-    badge: "Done-For-You 7-Day Launch [VERIFY]",
+    badge: "Website Development & Deployment",
     eyebrow: "Website Development & Deployment Service • Delhi, India",
     title: "Instant Website Development & Deployment Service in Delhi",
-    highlight: "Launch in 7 Days [VERIFY]",
-    description:
-      "Kraviona Tech Solutions provides an instant website development and deployment service in Delhi, taking business websites from kickoff to live production on Vercel in 7 days [VERIFY]. Built on Next.js App Router and the MERN stack, every launch includes technical SEO, Schema.org JSON-LD, Core Web Vitals tuning, and automated SSL.",
-    ctaLabel: "Start Your 7-Day Launch",
+    highlight: "Delivery Based on Agreed Scope",
+    description: "Kraviona Tech Solutions provides website development and deployment services in Delhi. Project scope, delivery schedule, and deliverables are agreed before work begins.",
+    ctaLabel: "Discuss Your Project",
     ctaHref: "/contact",
     secondaryCtaLabel: "View Pricing & Plans",
     secondaryCtaHref: "/pricing",
@@ -211,7 +206,7 @@ export const instantWebsitePageSeed = {
       title: "What You Get with Our Done-For-You Website Development",
       subtitle: "Done-for-you website engineered for search, speed, and AI citations",
       directAnswer:
-        "A done-for-you website from Kraviona includes custom Next.js frontend engineering, mobile-responsive UI, MongoDB and Node.js API integration, technical SEO metadata, JSON-LD structured data, and automated Vercel production deployment. You receive full source code ownership, Google Search Console setup, GA4 tracking, and CMS editing access.",
+        "Project scope, deliverables, and handover terms are agreed in writing before work begins.",
       content:
         "Every build is structured around clean semantic HTML, canonical URL governance, and modular API connectivity so your marketing team can edit copy without developer bottlenecks.",
       items: [
@@ -247,49 +242,22 @@ export const instantWebsitePageSeed = {
         },
         {
           title: "Full Code & Domain Ownership",
-          description: "Direct handover of repository access, environment variables, and production deployment settings [VERIFY].",
+          description: "Ownership and handover terms are confirmed in the project agreement.",
           badge: "Handover",
         },
       ],
       order: 1,
-      isVisible: true,
+      isVisible: false,
     },
     {
       sectionId: "launch-process",
       sectionType: "process",
-      title: "How Fast Can a Website Be Built and Deployed? 7-Day Process",
-      subtitle: "Predictable sprint execution from discovery to live URL",
-      directAnswer:
-        "A production business website can be built and deployed in 7 days [VERIFY] using a structured sprint workflow. Days 1 to 2 cover keyword mapping and UI architecture, days 3 to 5 cover Next.js and API development, day 6 completes Core Web Vitals QA, and day 7 deploys live to Vercel.",
-      items: [
-        {
-          title: "Scope, Keyword Map & Wireframe",
-          timeline: "Day 1 [VERIFY]",
-          description: "Confirm target keywords, page structure, NAP entity details, and brand copy requirements.",
-        },
-        {
-          title: "Next.js UI & Component Engineering",
-          timeline: "Days 2–3 [VERIFY]",
-          description: "Build responsive App Router templates, accessible navigation, and above-the-fold hero rendering.",
-        },
-        {
-          title: "MongoDB CMS, APIs & JSON-LD Schema",
-          timeline: "Days 4–5 [VERIFY]",
-          description: "Connect dynamic API endpoints, Admin CMS fields, FAQs, and Organization/Service/FAQPage schemas.",
-        },
-        {
-          title: "Core Web Vitals & Technical SEO QA",
-          timeline: "Day 6 [VERIFY]",
-          description: "Audit LCP, CLS, canonical tags, robots rules, mobile parity, and broken-link checks.",
-        },
-        {
-          title: "Vercel Production Deploy & Indexing",
-          timeline: "Day 7 [VERIFY]",
-          description: "Cut over custom DNS, verify HTTPS redirects, update sitemap.xml, and submit URLs to Google Search Console.",
-        },
-      ],
+      title: "Project Delivery Process",
+      subtitle: "Stages and schedule depend on the agreed project scope",
+      directAnswer: "Project stages and schedule are confirmed during scoping and recorded in the project agreement.",
+      items: [],
       order: 2,
-      isVisible: true,
+      isVisible: false,
     },
     {
       sectionId: "tech-stack",
@@ -314,57 +282,53 @@ export const instantWebsitePageSeed = {
       sectionType: "pricing",
       title: "How Much Does a Business Website Cost in India?",
       subtitle: "Transparent packages with clear scope boundaries",
-      directAnswer:
-        "In India, Kraviona's website development packages start from ₹25,000 onwards for Starter builds and ₹75,000 onwards for Growth platforms, with final pricing confirmed after scope review [VERIFY]. Package tiers depend on page count, custom backend APIs, CMS workflows, third-party integrations, and technical SEO or GEO requirements.",
+      directAnswer: "Pricing and delivery schedules are agreed after reviewing project requirements.",
       items: [
         {
           title: "Starter Launchpad",
-          price: "₹25,000 onwards [VERIFY]",
-          timeline: "5–7 Days [VERIFY]",
+          price: "",
+          timeline: "",
           badge: "For Startups & Local Brands",
-          description: "Up to 5 core pages [VERIFY], Next.js App Router, responsive UI, contact form, basic technical SEO, and Vercel deploy.",
+          description: "Scope and deliverables are agreed in the project proposal.",
           link: "/contact",
         },
         {
           title: "Growth Business Website",
-          price: "₹75,000 onwards [VERIFY]",
-          timeline: "7–14 Days [VERIFY]",
-          badge: "Most Popular",
-          description: "Full MERN + Next.js platform, MongoDB Admin CMS, blog/news engine, complete JSON-LD schema, AEO/GEO setup, and GA4/GSC.",
+          price: "",
+          timeline: "",
+          badge: "",
+          description: "Scope and deliverables are agreed in the project proposal.",
           link: "/contact",
         },
         {
           title: "Custom SaaS / AI Launch",
-          price: "Custom Quote [VERIFY]",
-          timeline: "4–8 Weeks",
+          price: "",
+          timeline: "",
           badge: "Enterprise & SaaS",
-          description: "Multi-tenant SaaS MVP, custom dashboards, AI agent/RAG integration, payment webhooks, and performance SLA.",
+          description: "Scope and deliverables are agreed in the project proposal.",
           link: "/services/saas-development",
         },
       ],
       order: 4,
-      isVisible: true,
+      isVisible: false,
     },
     {
       sectionId: "portfolio-proof",
       sectionType: "portfolio",
-      title: "Portfolio Proof: Polytechub & TheWanderNova Deployments",
-      subtitle: "Real web engineering work without fabricated metrics",
-      directAnswer:
-        "Kraviona has engineered and deployed custom web platforms including Polytechub and TheWanderNova [VERIFY], alongside community platforms such as Alokworld.in. Each production build focuses on clean information architecture, fast page rendering, mobile usability, and search-ready technical foundations tailored to the client's specific business workflow.",
+      title: "Selected Project Work",
+      subtitle: "Project references will be added after confirmation",
+      directAnswer: "Contact us for information about relevant project experience.",
       items: [
         {
-          title: "Polytechub",
-          badge: "EdTech / Content Platform [VERIFY]",
-          description:
-            "Custom web development and deployment delivered by Kraviona Tech Solutions [VERIFY: confirm live URL, tech stack details, and launch timeline before publishing].",
+          title: "",
+          badge: "",
+          description: "",
           link: "/case-studies",
         },
         {
-          title: "TheWanderNova",
-          badge: "Travel / Digital Platform [VERIFY]",
-          description:
-            "Responsive web platform architecture built and deployed for search visibility and fast browsing [VERIFY: confirm live URL, scope, and deliverables].",
+          title: "",
+          badge: "",
+          description: "",
           link: "/gallery",
         },
         {
@@ -376,7 +340,7 @@ export const instantWebsitePageSeed = {
         },
       ],
       order: 5,
-      isVisible: true,
+      isVisible: false,
     },
     {
       sectionId: "platform-comparison",
@@ -387,7 +351,7 @@ export const instantWebsitePageSeed = {
         "For speed, security, and search visibility, custom Next.js website development on Vercel outperforms WordPress plugins and drag-and-drop template builders. WordPress requires ongoing plugin patching and caching tweaks, while template builders restrict code-level technical SEO and Schema control. Next.js ships lean HTML with full developer and CMS flexibility.",
       headers: ["Evaluation Factor", "Kraviona (Next.js + Vercel)", "WordPress", "Template Builders (Wix / Squarespace)"],
       rows: [
-        ["Typical Launch Time", "7-day structured sprint [VERIFY]", "1–3 weeks with theme/plugins", "2–7 days (DIY setup)"],
+        ["Typical Launch Time", "Scope dependent", "1–3 weeks with theme/plugins", "2–7 days (DIY setup)"],
         ["Core Web Vitals Control", "Full code-level LCP/CLS/JS control", "Depends on theme & cache plugins", "Limited platform script control"],
         ["Technical SEO & JSON-LD", "Custom Schema.org @graph & /llms.txt", "Via Yoast/RankMath plugins", "Basic built-in meta fields"],
         ["Security & Maintenance", "No PHP/plugin vulnerabilities; Edge TLS", "Frequent plugin & core updates needed", "Managed by vendor"],
@@ -400,10 +364,10 @@ export const instantWebsitePageSeed = {
     {
       sectionId: "bottom-cta",
       sectionType: "cta",
-      title: "Launch Your Business Website in 7 Days",
+      title: "Discuss Your Website Project",
       subtitle: "Founder-led engineering from East Delhi, India",
       directAnswer:
-        "Kraviona Tech Solutions is an AI-first technology and MERN stack development agency based in East Delhi, Delhi 110092, India. Contact Amar Kumar and the engineering team at hello@kraviona.com or +91 96085 53167 to scope your instant website development and deployment sprint.",
+        "Kraviona Tech Solutions is an AI-first technology and MERN stack development agency based in East Delhi, Delhi 110092, India. Contact Amar Kumar and the engineering team at contact@kraviona.com or +91 96085 53167 to scope your instant website development and deployment sprint.",
       items: [
         {
           title: "Book a 30-Minute Discovery Call",
@@ -421,7 +385,7 @@ export const instantWebsitePageSeed = {
   seo: {
     metaTitle: "Instant Website Development & Deployment | Kraviona",
     metaDescription:
-      "Launch a fast Next.js website in 7 days with Kraviona Tech Solutions in Delhi. Full MERN stack, Vercel deployment, technical SEO, and AEO/GEO setup.",
+      "Discuss website development and deployment requirements with Kraviona Tech Solutions in Delhi.",
     primaryKeyword: "instant website development",
     secondaryKeywords: [
       "website development and deployment service",
@@ -429,7 +393,6 @@ export const instantWebsitePageSeed = {
       "website development company in Delhi",
       "Next.js website development India",
       "MERN stack development agency",
-      "launch website in 7 days",
       "done-for-you website",
       "website deployment on Vercel",
     ],
@@ -440,7 +403,7 @@ export const instantWebsitePageSeed = {
     noIndex: false,
     ogTitle: "Instant Website Development & Deployment | Kraviona",
     ogDescription:
-      "Launch a fast Next.js website in 7 days with Kraviona Tech Solutions in Delhi. Full MERN stack, Vercel deployment, technical SEO, and AEO/GEO setup.",
+      "Discuss website development and deployment requirements with Kraviona Tech Solutions in Delhi.",
     ogImage: "/og-web-development.jpg",
     twitterCard: "summary_large_image",
     schemaType: "Service",

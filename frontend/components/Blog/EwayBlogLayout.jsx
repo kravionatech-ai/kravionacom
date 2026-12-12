@@ -23,6 +23,7 @@ import {
   getImageUrl,
 } from "@/utils/dataHelpers";
 import { API_URL } from "@/utils/api";
+import { normalizePublicContact } from "@/lib/publicContact";
 import { trackGAEvent } from "@/lib/analytics";
 
 const POSTS_FETCH_LIMIT = 12;
@@ -699,7 +700,7 @@ export default function EwayBlogLayout({
         if (!response.ok) throw new Error("Unable to load articles");
 
         const json = await response.json();
-        const posts = parsePosts(json).filter((post) => post?.slug);
+        const posts = normalizePublicContact(parsePosts(json).filter((post) => post?.slug));
         setArchivePosts(posts);
         setArchivePagination(json.pagination || null);
         if (isUnfilteredFirstPage) {

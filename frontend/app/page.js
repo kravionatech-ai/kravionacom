@@ -1,6 +1,7 @@
 import DeferredHomeSections from "@/components/Home/DeferredHomeSections";
 import { API_URL } from "@/utils/api";
 import { getDynamicPage } from "@/lib/pagesApi";
+import { normalizePublicContact } from "@/lib/publicContact";
 import HeroSection from "@/components/Home/HeroSection";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
@@ -257,7 +258,7 @@ async function getLatestPosts() {
     if (!response.ok) return [];
     const json = await response.json();
     const posts = Array.isArray(json?.data) ? json.data : [];
-    return posts.filter((post) => post?.slug).slice(0, 3);
+    return normalizePublicContact(posts.filter((post) => post?.slug).slice(0, 3));
   } catch {
     return [];
   }

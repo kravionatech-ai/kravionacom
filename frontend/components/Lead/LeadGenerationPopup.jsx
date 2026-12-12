@@ -361,11 +361,11 @@ const LeadGenerationPopup = () => {
                 +91 96085 53167
               </a>
               <a
-                href="mailto:kravionatech@gmail.com"
+                href="mailto:contact@kraviona.com"
                 className="mt-2 flex items-center gap-2 text-sm font-semibold text-white"
               >
                 <Mail className="h-4 w-4" />
-                kravionatech@gmail.com
+                contact@kraviona.com
               </a>
             </div>
           </div>
