@@ -21,10 +21,10 @@ async function readJson(response) {
 }
 
 function persistAuthCookies(data) {
-  // SameSite=Strict: cookie only sent on same-site requests (more secure).
+  // SameSite=Lax: cookie sent on top-level navigation to admin portal.
   // Do NOT use encodeURIComponent – JWT values are already URL-safe Base64
   // and double-encoding corrupts the token when the server decodes it.
-  const cookieOptions = "path=/; SameSite=Lax";
+  const cookieOptions = "path=/; SameSite=Lax; Max-Age=604800";
 
   document.cookie = `adminSession=1; ${cookieOptions}`;
 

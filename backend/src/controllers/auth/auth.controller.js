@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 import { generateOTP } from "../../utils/OTPGenerator.js";
 import { Auth } from "../../models/auth/auth.models.js";
 import tokenGenerate from "../../utils/tokenGeneration.js";
@@ -9,6 +10,75 @@ import { recordActivity } from "../../utils/activityLogger.js";
 import { hasOwn } from "../../utils/requestValues.js";
 
 const ADMIN_PANEL_ROLES = ["super_admin", "admin", "editor"];
+
+const parseDurationToMs = (value, fallbackMs) => {
+  if (typeof value === "number" && Number.isFinite(value) && value > 0) {
+    return value * 1000;
+  }
+  const str = String(value || "").trim().toLowerCase();
+  const match = str.match(/^(\d+)\s*(ms|s|m|h|d)$/);
+  if (!match) return fallbackMs;
+
+  const amount = Number(match[1]);
+  const unit = match[2];
+  const multipliers = {
+    ms: 1,
+    s: 1000,
+    m: 60 * 1000,
+    h: 60 * 60 * 1000,
+    d: 24 * 60 * 60 * 1000,
+  };
+  return amount * (multipliers[unit] || 1000);
+};
+
+const getAuthCookieBaseOptions = () => {
+  const isProd = config.NODE_ENV === "production";
+  return {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? "none" : "lax",
+    path: "/",
+  };
+};
+
+const issueAndSetAuthTokens = (res, user) => {
+  const token = tokenGenerate({
+    id: user._id,
+    email: user.email,
+    role: user.role,
+    isVerified: user.isVerified,
+    isActive: user.isActive,
+    accessSecret: config.JWT_SECRET,
+    refreshSecret: config.JWT_REFRESH_SECRET,
+    accessExpiresIn: config.JWT_EXPIRES_IN,
+    refreshExpiresIn: config.JWT_REFRESH_EXPIRES_IN,
+  });
+
+  const baseOptions = getAuthCookieBaseOptions();
+  const accessMaxAge = parseDurationToMs(config.JWT_EXPIRES_IN, 15 * 60 * 1000);
+  const refreshMaxAge = parseDurationToMs(
+    config.JWT_REFRESH_EXPIRES_IN,
+    7 * 24 * 60 * 60 * 1000
+  );
+
+  res.cookie("accessToken", token.accessToken, {
+    ...baseOptions,
+    maxAge: accessMaxAge,
+  });
+
+  res.cookie("refreshToken", token.refreshToken, {
+    ...baseOptions,
+    maxAge: refreshMaxAge,
+  });
+
+  return token;
+};
+
+const clearAuthCookies = (res) => {
+  const baseOptions = getAuthCookieBaseOptions();
+  res.clearCookie("accessToken", baseOptions);
+  res.clearCookie("refreshToken", baseOptions);
+};
 
 export const createAccount = async (req, res) => {
   try {
@@ -272,35 +342,9 @@ export const loginAccountWithPassword = async (req, res) => {
     await recordActivity(req, { userID: user._id, module: "security", action: "login", resourceName: "Admin panel" });
 
     // ==============================
-    // Generate Tokens
+    // Generate & Set Auth Cookies
     // ==============================
- const token = tokenGenerate({
-  id: user._id,
-  email: user.email,
-  role: user.role,
-  isVerified: user.isVerified,
-  isActive: user.isActive,
-  accessSecret: config.JWT_SECRET,
-  refreshSecret: config.JWT_REFRESH_SECRET,
-  accessExpiresIn: config.JWT_EXPIRES_IN,
-  refreshExpiresIn: config.JWT_REFRESH_EXPIRES_IN,
-});
-    // ==============================
-    // Set Cookies
-    // ==============================
- res.cookie("accessToken", token.accessToken, {
-  httpOnly: true,
-  secure: config.NODE_ENV === "production",
-  sameSite: config.NODE_ENV === "production" ? "none" : "lax",
-  maxAge: 60 * 60 * 1000*24,
-});
-
-res.cookie("refreshToken", token.refreshToken, {
-  httpOnly: true,
-  secure: config.NODE_ENV === "production",
-  sameSite: config.NODE_ENV === "production" ? "none" : "lax",
-  maxAge: 60 * 60 * 1000*24,
-});
+    issueAndSetAuthTokens(res, user);
 
     // ==============================
     // Response
@@ -332,9 +376,78 @@ res.cookie("refreshToken", token.refreshToken, {
 };
 
 
-// Verify OTP
-  
-// auto generate access token after 15 minus
+// Refresh access token using refreshToken cookie or header/body fallback
+export const refreshAccessToken = async (req, res) => {
+  try {
+    const incomingRefreshToken =
+      req.cookies?.refreshToken ||
+      req.body?.refreshToken ||
+      req.headers["x-refresh-token"];
+
+    if (!incomingRefreshToken) {
+      clearAuthCookies(res);
+      return res.status(401).json({
+        success: false,
+        message: "Refresh token is missing",
+      });
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(incomingRefreshToken, config.JWT_REFRESH_SECRET);
+    } catch {
+      clearAuthCookies(res);
+      return res.status(401).json({
+        success: false,
+        message: "Refresh token is invalid or expired",
+      });
+    }
+
+    const user = await Auth.findById(decoded.id).select(
+      "_id name email username phone role avatar isActive isVerified"
+    );
+
+    if (!user || !user.isActive || !user.isVerified) {
+      clearAuthCookies(res);
+      return res.status(401).json({
+        success: false,
+        message: "Account session is no longer valid",
+      });
+    }
+
+    if (!ADMIN_PANEL_ROLES.includes(user.role)) {
+      clearAuthCookies(res);
+      return res.status(403).json({
+        success: false,
+        message: "This account is not authorized to access the admin panel.",
+      });
+    }
+
+    issueAndSetAuthTokens(res, user);
+
+    return res.status(200).json({
+      success: true,
+      message: "Session refreshed",
+      data: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        username: user.username,
+        phone: user.phone,
+        avatar: user.avatar,
+        role: user.role,
+        isVerified: user.isVerified,
+        isActive: user.isActive,
+      },
+    });
+  } catch (error) {
+    console.error("Refresh token error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Unable to refresh session",
+    });
+  }
+};
 
 // get me
 export const getMe = async (req, res) => {
@@ -434,18 +547,7 @@ export const logoutUser = async (req, res) => {
         if (req.user?.id || req.user?._id) {
           await recordActivity(req, { userID: req.user.id || req.user._id, module: "security", action: "logout", resourceName: "Admin panel" });
         }
-        // IMPORTANT: yeh exact same options hone chahiye jo login/signin ke
-        // waqt cookie set karte time diye gaye the — naam, path, domain match
-        // hona zaroori hai, warna browser cookie clear nahi karega.
-        const cookieOptions = {
-            httpOnly: true,
-            secure: config.NODE_ENV === "production",
-            sameSite: config.NODE_ENV === "production" ? "none" : "lax",
-            path: "/",
-        };
-
-        res.clearCookie("accessToken", cookieOptions);
-        res.clearCookie("refreshToken", cookieOptions);
+        clearAuthCookies(res);
 
         return res.status(200).json({
             message: "Logged out successfully",

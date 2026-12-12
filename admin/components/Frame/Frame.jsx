@@ -13,7 +13,11 @@ import {
   Search,
 } from "lucide-react";
 import Sidebar from "./Sidebar";
-import { apiRequest } from "@/components/api";
+import {
+  apiRequest,
+  clearClientAuthCookies,
+  refreshAuthSession,
+} from "@/components/api";
 
 const COMMANDS = [
   { href: "/dashboard", label: "Dashboard", hint: "Performance overview" },
@@ -71,14 +75,29 @@ export default function Frame({ children }) {
   }, [loadAlerts]);
 
   useEffect(() => {
+    let active = true;
     apiRequest("/me")
-      .then((response) => setCurrentUser(response.data || null))
-      .catch(() => {
-        document.cookie = "adminSession=; path=/; SameSite=Lax; Max-Age=0";
-        document.cookie = "accessToken=; path=/; SameSite=Lax; Max-Age=0";
-        document.cookie = "refreshToken=; path=/; SameSite=Lax; Max-Age=0";
-        router.replace("/auth");
+      .then((response) => {
+        if (active) setCurrentUser(response.data || null);
+      })
+      .catch((err) => {
+        if (active && (err?.status === 401 || err?.status === 403 || err?.isAuthError)) {
+          clearClientAuthCookies();
+          router.replace("/auth");
+        }
       });
+
+    // Keep short-lived access tokens seamlessly refreshed while the admin tab is open
+    const refreshInterval = window.setInterval(() => {
+      if (typeof document === "undefined" || document.visibilityState === "visible") {
+        refreshAuthSession();
+      }
+    }, 10 * 60 * 1000);
+
+    return () => {
+      active = false;
+      window.clearInterval(refreshInterval);
+    };
   }, [router]);
 
   useEffect(() => {
@@ -115,9 +134,7 @@ export default function Frame({ children }) {
     } catch (error) {
       console.error("Logout request failed, redirecting anyway:", error);
     } finally {
-      document.cookie = "adminSession=; path=/; SameSite=Lax; Max-Age=0";
-      document.cookie = "accessToken=; path=/; SameSite=Lax; Max-Age=0";
-      document.cookie = "refreshToken=; path=/; SameSite=Lax; Max-Age=0";
+      clearClientAuthCookies();
       router.replace("/auth");
     }
   };

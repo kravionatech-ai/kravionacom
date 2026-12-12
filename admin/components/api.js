@@ -23,27 +23,107 @@ export async function readJson(response) {
   }
 }
 
+const ADMIN_SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
+let activeRefreshPromise = null;
+let hasTriggeredAuthRedirect = false;
+
+export function setClientAuthMarker() {
+  if (typeof document === "undefined") return;
+  document.cookie = `adminSession=1; path=/; SameSite=Lax; Max-Age=${ADMIN_SESSION_MAX_AGE_SECONDS}`;
+  hasTriggeredAuthRedirect = false;
+}
+
+export function clearClientAuthCookies() {
+  if (typeof document === "undefined") return;
+  document.cookie = "adminSession=; path=/; SameSite=Lax; Max-Age=0";
+  document.cookie = "accessToken=; path=/; SameSite=Lax; Max-Age=0";
+  document.cookie = "refreshToken=; path=/; SameSite=Lax; Max-Age=0";
+}
+
+function redirectToLoginOnce() {
+  if (typeof window === "undefined") return;
+  if (window.location.pathname.startsWith("/auth") || hasTriggeredAuthRedirect) {
+    return;
+  }
+  hasTriggeredAuthRedirect = true;
+  window.location.replace("/auth");
+}
+
+export async function refreshAuthSession() {
+  if (activeRefreshPromise) {
+    return activeRefreshPromise;
+  }
+
+  activeRefreshPromise = (async () => {
+    try {
+      const response = await fetch(apiUrl("/auth/refresh"), {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+      });
+      const data = await readJson(response);
+
+      if (!response.ok || data?.success === false) {
+        return false;
+      }
+
+      setClientAuthMarker();
+      return true;
+    } catch {
+      return false;
+    } finally {
+      activeRefreshPromise = null;
+    }
+  })();
+
+  return activeRefreshPromise;
+}
+
 export async function apiRequest(path, options = {}) {
-  const body = options.body;
+  const { _skipAuthRefresh = false, ...fetchOptions } = options;
+  const body = fetchOptions.body;
   const isFormData =
     typeof FormData !== "undefined" && body instanceof FormData;
 
   const headers = {
     ...(isFormData ? {} : { "Content-Type": "application/json" }),
-    ...(options.headers || {}),
+    ...(fetchOptions.headers || {}),
   };
 
-  const response = await fetch(apiUrl(path), {
-    credentials: "include",
-    ...options,
-    headers,
-  });
+  const executeFetch = () =>
+    fetch(apiUrl(path), {
+      credentials: "include",
+      ...fetchOptions,
+      headers,
+    });
+
+  let response = await executeFetch();
+  const normalizedPath = String(path || "").replace(/^\/+/, "").split("?")[0];
+  const isAuthEndpoint =
+    normalizedPath === "login" ||
+    normalizedPath === "auth/refresh" ||
+    normalizedPath === "refresh-token" ||
+    normalizedPath === "auth/logout";
+
+  if (response.status === 401 && !_skipAuthRefresh && !isAuthEndpoint) {
+    const refreshed = await refreshAuthSession();
+    if (refreshed) {
+      response = await executeFetch();
+    } else {
+      clearClientAuthCookies();
+      redirectToLoginOnce();
+    }
+  }
+
   const data = await readJson(response);
 
   if (!response.ok || data?.success === false) {
-    throw new Error(
+    const err = new Error(
       data?.message || data?.error || `Request failed with ${response.status}`,
     );
+    err.status = response.status;
+    err.isAuthError = response.status === 401 || response.status === 403;
+    throw err;
   }
 
   return data;

@@ -5,6 +5,7 @@ import app from "../src/apps/app.js";
 import { Webhook } from "svix";
 import jwt from "jsonwebtoken";
 import config from "../src/config/config.js";
+import { Auth } from "../src/models/auth/auth.models.js";
 
 const startTestServer = async (t) => {
   const server = app.listen(0, "127.0.0.1");
@@ -188,5 +189,66 @@ test("Email management endpoints reject unauthenticated and non-super_admin user
     }
   } finally {
     config.JWT_SECRET = originalJwtSecret;
+  }
+});
+
+test("POST /api/v1/auth/refresh rotates accessToken and refreshToken cookies and rejects invalid tokens", async (t) => {
+  const baseUrl = await startTestServer(t);
+  const originalJwtSecret = config.JWT_SECRET;
+  const originalRefreshSecret = config.JWT_REFRESH_SECRET;
+  const originalFindById = Auth.findById;
+
+  config.JWT_SECRET = "test-jwt-secret";
+  config.JWT_REFRESH_SECRET = "test-refresh-secret";
+
+  Auth.findById = () => ({
+    select: async () => ({
+      _id: "user-super-admin-1",
+      name: "Amar Kumar",
+      email: "admin@kraviona.com",
+      username: "amar",
+      phone: "9999999999",
+      avatar: "",
+      role: "super_admin",
+      isActive: true,
+      isVerified: true,
+    }),
+  });
+
+  try {
+    // 1. Missing token returns 401
+    const missingRes = await fetch(`${baseUrl}/auth/refresh`, { method: "POST" });
+    assert.equal(missingRes.status, 401);
+
+    // 2. Invalid token returns 401
+    const invalidRes = await fetch(`${baseUrl}/auth/refresh`, {
+      method: "POST",
+      headers: { Cookie: "refreshToken=invalid.token.value" },
+    });
+    assert.equal(invalidRes.status, 401);
+
+    // 3. Valid refresh token cookie issues fresh cookies
+    const validRefresh = jwt.sign({ id: "user-super-admin-1" }, config.JWT_REFRESH_SECRET, {
+      expiresIn: "7d",
+    });
+
+    const okRes = await fetch(`${baseUrl}/auth/refresh`, {
+      method: "POST",
+      headers: { Cookie: `refreshToken=${validRefresh}` },
+    });
+    assert.equal(okRes.status, 200);
+    const body = await okRes.json();
+    assert.equal(body.success, true);
+    assert.equal(body.data.role, "super_admin");
+
+    const setCookies = okRes.headers.getSetCookie?.() || [okRes.headers.get("set-cookie") || ""];
+    const joinedCookies = setCookies.join("; ");
+    assert.equal(joinedCookies.includes("accessToken="), true);
+    assert.equal(joinedCookies.includes("refreshToken="), true);
+    assert.equal(joinedCookies.includes("Max-Age=604800"), true);
+  } finally {
+    config.JWT_SECRET = originalJwtSecret;
+    config.JWT_REFRESH_SECRET = originalRefreshSecret;
+    Auth.findById = originalFindById;
   }
 });

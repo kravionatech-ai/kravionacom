@@ -35,7 +35,7 @@ import {
   User,
   X,
 } from "lucide-react";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Swal from "sweetalert2";
 
 const TABS = [
@@ -234,22 +234,29 @@ function EmailDetailModal({
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState("html");
   const [retrying, setRetrying] = useState(false);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   const loadEmail = useCallback(async () => {
+    if (!emailId) return;
     setLoading(true);
     try {
       const res = await apiRequest(`/emails/messages/${emailId}`);
       setEmail(res.data);
-      if (!res.data?.bodyHtml) {
-        setViewMode("text");
-      }
+      const hasHtml = Boolean(String(res.data?.bodyHtml || "").trim());
+      setViewMode(hasHtml ? "html" : "text");
     } catch (err) {
-      Swal.fire({ icon: "error", title: "Could not load email", text: err.message });
-      onClose();
+      if (err?.status !== 401) {
+        Swal.fire({ icon: "error", title: "Could not load email", text: err.message });
+      }
+      onCloseRef.current?.();
     } finally {
       setLoading(false);
     }
-  }, [emailId, onClose]);
+  }, [emailId]);
 
   useEffect(() => {
     const timer = setTimeout(loadEmail, 0);
@@ -588,6 +595,11 @@ function ResendDiagnosticsModal({ onClose, onSync }) {
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [registering, setRegistering] = useState(false);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   const loadConfig = useCallback(async () => {
     setLoading(true);
@@ -595,12 +607,14 @@ function ResendDiagnosticsModal({ onClose, onSync }) {
       const res = await apiRequest("/emails/config");
       setConfigData(res.data);
     } catch (err) {
-      Swal.fire({ icon: "error", title: "Could not load Resend config", text: err.message });
-      onClose();
+      if (err?.status !== 401) {
+        Swal.fire({ icon: "error", title: "Could not load Resend config", text: err.message });
+      }
+      onCloseRef.current?.();
     } finally {
       setLoading(false);
     }
-  }, [onClose]);
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(loadConfig, 0);
@@ -868,27 +882,42 @@ function ConversationDetailModal({
   const [showCcBcc, setShowCcBcc] = useState(false);
   const [sendingReply, setSendingReply] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
+  const onCloseRef = useRef(onClose);
+  const onConversationUpdatedRef = useRef(onConversationUpdated);
 
-  const loadThread = useCallback(async () => {
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    onConversationUpdatedRef.current = onConversationUpdated;
+  }, [onConversationUpdated]);
+
+  const loadThread = useCallback(async ({ notifyParent = false } = {}) => {
+    if (!conversationId) return;
     setLoading(true);
     try {
       const res = await apiRequest(`/emails/conversations/${conversationId}?markRead=true`);
       setData(res.data);
-      if (onConversationUpdated) onConversationUpdated();
+      if (notifyParent && onConversationUpdatedRef.current) {
+        onConversationUpdatedRef.current();
+      }
     } catch (err) {
-      Swal.fire({
-        icon: "error",
-        title: "Could not load conversation",
-        text: err.message,
-      });
-      onClose();
+      if (err?.status !== 401) {
+        Swal.fire({
+          icon: "error",
+          title: "Could not load conversation",
+          text: err.message,
+        });
+      }
+      onCloseRef.current?.();
     } finally {
       setLoading(false);
     }
-  }, [conversationId, onClose, onConversationUpdated]);
+  }, [conversationId]);
 
   useEffect(() => {
-    const timer = setTimeout(loadThread, 0);
+    const timer = setTimeout(() => loadThread({ notifyParent: true }), 0);
     return () => clearTimeout(timer);
   }, [loadThread]);
 
@@ -919,14 +948,14 @@ function ConversationDetailModal({
       setReplyCc("");
       setReplyBcc("");
       setPreviewMode(false);
-      await loadThread();
+      await loadThread({ notifyParent: true });
     } catch (err) {
       Swal.fire({
         icon: "error",
         title: "Failed to send reply",
         text: err.message || "Please check your Resend configuration.",
       });
-      await loadThread();
+      await loadThread({ notifyParent: false });
     } finally {
       setSendingReply(false);
     }
@@ -941,7 +970,7 @@ function ConversationDetailModal({
         method: "PATCH",
         body: JSON.stringify({ isArchived: nextArchived }),
       });
-      await loadThread();
+      await loadThread({ notifyParent: true });
     } catch (err) {
       Swal.fire({ icon: "error", title: "Archive update failed", text: err.message });
     }
@@ -956,7 +985,7 @@ function ConversationDetailModal({
         method: "PATCH",
         body: JSON.stringify({ status: nextStatus }),
       });
-      await loadThread();
+      await loadThread({ notifyParent: true });
     } catch (err) {
       Swal.fire({ icon: "error", title: "Status update failed", text: err.message });
     }
@@ -1644,6 +1673,18 @@ export default function MainMessagesPage() {
     const timer = setTimeout(fetchData, search.trim() ? 300 : 0);
     return () => clearTimeout(timer);
   }, [fetchData, search]);
+
+  const handleCloseEmail = useCallback(() => setSelectedEmailId(null), []);
+  const handleCloseConversation = useCallback(() => setSelectedConversationId(null), []);
+  const handleCloseCompose = useCallback(() => {
+    setIsComposeOpen(false);
+    setEditingDraft(null);
+  }, []);
+  const handleCloseDiagnostics = useCallback(() => setIsDiagnosticsOpen(false), []);
+  const handleRefreshAll = useCallback(() => {
+    fetchData();
+    fetchStats();
+  }, [fetchData, fetchStats]);
 
   const handleRetryFailed = async (message) => {
     setRetryingId(message._id);
@@ -2390,8 +2431,8 @@ export default function MainMessagesPage() {
       {selectedEmailId && (
         <EmailDetailModal
           emailId={selectedEmailId}
-          onClose={() => setSelectedEmailId(null)}
-          onOpenConversation={(convId) => setSelectedConversationId(convId)}
+          onClose={handleCloseEmail}
+          onOpenConversation={setSelectedConversationId}
           onEditDraft={(draft) => {
             setEditingDraft(draft);
             setIsComposeOpen(true);
@@ -2406,11 +2447,8 @@ export default function MainMessagesPage() {
         <ConversationDetailModal
           conversationId={selectedConversationId}
           senderIdentity={stats?.senderIdentity}
-          onClose={() => setSelectedConversationId(null)}
-          onConversationUpdated={() => {
-            fetchData();
-            fetchStats();
-          }}
+          onClose={handleCloseConversation}
+          onConversationUpdated={handleRefreshAll}
         />
       )}
 
@@ -2419,21 +2457,15 @@ export default function MainMessagesPage() {
         <ComposeEmailModal
           initialDraft={editingDraft}
           senderIdentity={stats?.senderIdentity}
-          onClose={() => {
-            setIsComposeOpen(false);
-            setEditingDraft(null);
-          }}
-          onEmailSent={() => {
-            fetchData();
-            fetchStats();
-          }}
+          onClose={handleCloseCompose}
+          onEmailSent={handleRefreshAll}
         />
       )}
 
       {/* Resend Diagnostics Modal */}
       {isDiagnosticsOpen && (
         <ResendDiagnosticsModal
-          onClose={() => setIsDiagnosticsOpen(false)}
+          onClose={handleCloseDiagnostics}
           onSync={handleSyncResend}
         />
       )}
