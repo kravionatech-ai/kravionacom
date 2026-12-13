@@ -8,6 +8,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   BarChart3,
+  Briefcase,
   CalendarDays,
   CalendarRange,
   Check,
@@ -19,11 +20,11 @@ import {
   FileText,
   Images,
   Inbox,
+  Mail,
   PenLine,
   RefreshCw,
   SearchCheck,
   TrendingUp,
-  Wallet,
 } from "lucide-react";
 import {
   Area,
@@ -65,17 +66,20 @@ const PERIODS = [
 
 const PIPELINE_COLORS = {
   New: "#0F5E63",
-  Contacted: "#1D8A91",
-  Qualified: "#2A9D8F",
+  Contacted: "#2563EB",
+  Qualified: "#1D8A91",
   Proposal: "#D97706",
-  Won: "#15803D",
+  Won: "#059669",
   Lost: "#94A3B8",
 };
 
-const FALLBACK_COLORS = ["#0F5E63", "#1D8A91", "#15803D", "#D97706", "#C9502F", "#64748B"];
+const SERIES_PALETTE = ["#0F5E63", "#2563EB", "#059669", "#D97706", "#7C3AED", "#64748B"];
 
 const formatNumber = (value) =>
   new Intl.NumberFormat("en-IN").format(Number(value || 0));
+
+const truncateLabel = (text = "", max = 16) =>
+  text.length > max ? `${text.slice(0, max - 1)}…` : text;
 
 const localDateInput = (date = new Date()) => {
   const offset = date.getTimezoneOffset() * 60000;
@@ -100,10 +104,30 @@ function computeChange(current, previous) {
   return Math.round(((current - previous) / previous) * 100);
 }
 
+function aggregateWeekly(rows = [], keys = []) {
+  if (!Array.isArray(rows) || rows.length <= 14) return rows;
+  const buckets = [];
+  for (let i = 0; i < rows.length; i += 7) {
+    const slice = rows.slice(i, i + 7);
+    const firstLabel = slice[0]?.label || "";
+    const lastLabel = slice[slice.length - 1]?.label || "";
+    const entry = {
+      label: firstLabel && lastLabel && firstLabel !== lastLabel
+        ? `${firstLabel.split(" ")[0]}–${lastLabel}`
+        : firstLabel,
+    };
+    keys.forEach((key) => {
+      entry[key] = slice.reduce((sum, item) => sum + Number(item?.[key] || 0), 0);
+    });
+    buckets.push(entry);
+  }
+  return buckets;
+}
+
 function RingGauge({
   percent = 0,
-  size = 56,
-  strokeWidth = 5,
+  size = 58,
+  strokeWidth = 5.5,
   color = "#0F5E63",
   label,
 }) {
@@ -158,34 +182,43 @@ function MetricKpiCard({
   ringPercent,
   ringColor = "#0F5E63",
   ringLabel,
+  badgeText,
+  badgeTone = "neutral",
   currentRaw,
   previous,
 }) {
   const change = computeChange(currentRaw, previous);
   const displayValue = typeof value === "string" ? value : formatNumber(value);
 
+  const badgeToneClasses = {
+    success: "bg-[#ECFDF3] text-[#156E3F]",
+    warning: "bg-[#FEF3C7] text-[#B45309]",
+    info: "bg-[#EFF6FF] text-[#1D4ED8]",
+    neutral: "bg-[#F2F4F3] text-[#5C6865]",
+  };
+
   return (
-    <div className="flex flex-col justify-between rounded-[8px] border border-[#E4E7E5] bg-white p-4 transition-colors hover:border-[#CFD5D2]">
+    <div className="flex flex-col justify-between rounded-[10px] border border-[#E4E7E5] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.03)] transition-all hover:border-[#CFD5D2]">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2.5">
           {Icon && (
             <span
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] ${accentBg}`}
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] ${accentBg}`}
             >
-              <Icon size={16} />
+              <Icon size={17} />
             </span>
           )}
-          <div>
-            <p className="text-[13px] font-medium text-[#17211F]">{title}</p>
+          <div className="min-w-0">
+            <p className="truncate text-[13px] font-semibold text-[#17211F]">{title}</p>
             {scopeTag && (
-              <p className="text-[11px] text-[#76827F]">{scopeTag}</p>
+              <p className="truncate text-[11px] text-[#76827F]">{scopeTag}</p>
             )}
           </div>
         </div>
 
-        {change !== null && (
+        {change !== null ? (
           <span
-            className={`tabular-nums inline-flex items-center gap-0.5 rounded-[4px] px-1.5 py-0.5 text-[11px] font-medium ${
+            className={`tabular-nums inline-flex shrink-0 items-center gap-0.5 rounded-[5px] px-1.5 py-0.5 text-[11px] font-semibold ${
               change >= 0
                 ? "bg-[#ECFDF3] text-[#156E3F]"
                 : "bg-[#FEF2F2] text-[#B91C1C]"
@@ -196,12 +229,20 @@ function MetricKpiCard({
             {change >= 0 ? "+" : ""}
             {change}%
           </span>
-        )}
+        ) : badgeText ? (
+          <span
+            className={`tabular-nums inline-flex shrink-0 items-center rounded-[5px] px-2 py-0.5 text-[11px] font-semibold ${
+              badgeToneClasses[badgeTone] || badgeToneClasses.neutral
+            }`}
+          >
+            {badgeText}
+          </span>
+        ) : null}
       </div>
 
       <div className="mt-4 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="tabular-nums truncate text-[26px] font-semibold leading-tight tracking-[-0.02em] text-[#17211F]">
+          <div className="tabular-nums truncate text-[28px] font-semibold leading-tight tracking-[-0.025em] text-[#17211F]">
             {displayValue}
           </div>
           {sublabel && (
@@ -216,8 +257,8 @@ function MetricKpiCard({
             percent={ringPercent}
             color={ringColor}
             label={ringLabel}
-            size={54}
-            strokeWidth={5}
+            size={56}
+            strokeWidth={5.5}
           />
         )}
       </div>
@@ -239,9 +280,14 @@ function MetricKpiCard({
 
 function ChartTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
+  const fullLabel = payload?.[0]?.payload?.fullTitle || label;
   return (
-    <div className="rounded-[6px] border border-[#E4E7E5] bg-white px-3 py-2 text-[12px] shadow-md">
-      {label ? <p className="mb-1.5 font-semibold text-[#17211F]">{label}</p> : null}
+    <div className="max-w-[240px] rounded-[8px] border border-[#E4E7E5] bg-white px-3 py-2 text-[12px] shadow-lg">
+      {fullLabel ? (
+        <p className="mb-1.5 line-clamp-2 font-semibold text-[#17211F]">
+          {fullLabel}
+        </p>
+      ) : null}
       <div className="space-y-1">
         {payload.map((entry) => (
           <p
@@ -264,7 +310,6 @@ function ChartTooltip({ active, payload, label }) {
     </div>
   );
 }
-
 export default function DashboardPage() {
   const [period, setPeriod] = useState("30d");
   const [customStart, setCustomStart] = useState(() =>
@@ -273,9 +318,10 @@ export default function DashboardPage() {
   const [customEnd, setCustomEnd] = useState(() => localDateInput());
   const [insights, setInsights] = useState(null);
   const [overview, setOverview] = useState(null);
-  const [timelineMode, setTimelineMode] = useState("content");
-  const [chartType, setChartType] = useState("bar");
+  const [mainChartTab, setMainChartTab] = useState("readership");
+  const [timelineChartStyle, setTimelineChartStyle] = useState("bar");
   const [contentRankMode, setContentRankMode] = useState("posts");
+  const [inquiryTab, setInquiryTab] = useState("auto");
   const [periodMenuOpen, setPeriodMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -334,6 +380,7 @@ export default function DashboardPage() {
   const summary = overview?.summary || {};
   const recentPosts = overview?.recent?.posts || [];
   const recentLeads = overview?.recent?.leads || [];
+  const recentMessages = overview?.recent?.messages || [];
   const recentMedia = overview?.recent?.media || [];
 
   const periodLabel =
@@ -426,41 +473,51 @@ export default function DashboardPage() {
     summary.newLeads,
     summary.unreadMessages,
   ]);
-  const timelineRows = useMemo(() => insights?.timeline || [], [insights?.timeline]);
 
-  const hasTimelineData = useMemo(
-    () =>
-      timelineRows.some(
-        (row) =>
-          row.posts ||
-          row.services ||
-          row.projects ||
-          row.media ||
-          row.activity ||
-          row.leads,
-      ),
-    [timelineRows],
-  );
+  const readershipChartData = useMemo(() => {
+    const source = insights?.topPosts || overview?.topPosts || [];
+    return source.slice(0, 7).map((post, idx) => ({
+      name: truncateLabel(post.title || `Post ${idx + 1}`, 15),
+      fullTitle: post.title || "Untitled",
+      views: Number(post.views || 0),
+      color: SERIES_PALETTE[idx % 4],
+    }));
+  }, [insights?.topPosts, overview?.topPosts]);
+
+  const rawTimeline = useMemo(() => insights?.timeline || [], [insights?.timeline]);
 
   const chartSeries = useMemo(() => {
     const definitions =
-      timelineMode === "content"
+      mainChartTab === "content"
         ? [
             { key: "posts", label: "Posts", color: "#0F5E63" },
-            { key: "services", label: "Services", color: "#1D8A91" },
+            { key: "services", label: "Services", color: "#2563EB" },
             { key: "projects", label: "Projects", color: "#D97706" },
           ]
         : [
             { key: "activity", label: "Audit events", color: "#0F5E63" },
-            { key: "media", label: "Uploads", color: "#1D8A91" },
+            { key: "media", label: "Uploads", color: "#2563EB" },
             ...(isWorkspace ? [{ key: "leads", label: "Leads", color: "#D97706" }] : []),
           ];
 
     return definitions.map((series) => ({
       ...series,
-      total: timelineRows.reduce((sum, row) => sum + Number(row?.[series.key] || 0), 0),
+      total: rawTimeline.reduce((sum, row) => sum + Number(row?.[series.key] || 0), 0),
     }));
-  }, [isWorkspace, timelineMode, timelineRows]);
+  }, [isWorkspace, mainChartTab, rawTimeline]);
+
+  const bucketedTimeline = useMemo(
+    () => aggregateWeekly(rawTimeline, chartSeries.map((s) => s.key)),
+    [rawTimeline, chartSeries],
+  );
+
+  const hasTimelineData = useMemo(
+    () =>
+      bucketedTimeline.some((row) =>
+        chartSeries.some((s) => Number(row?.[s.key] || 0) > 0),
+      ),
+    [bucketedTimeline, chartSeries],
+  );
 
   const seoBars = useMemo(() => {
     const total = Number(seo.total || 0);
@@ -468,8 +525,8 @@ export default function DashboardPage() {
     const pct = (count) => Math.round((Number(count || 0) / total) * 100);
     return [
       { label: "Indexed & published", count: seo.indexed || 0, total, pct: pct(seo.indexed), color: "#0F5E63" },
-      { label: "Meta title", count: seo.metaTitle || 0, total, pct: pct(seo.metaTitle), color: "#1D8A91" },
-      { label: "Meta description", count: seo.metaDescription || 0, total, pct: pct(seo.metaDescription), color: "#15803D" },
+      { label: "Meta title", count: seo.metaTitle || 0, total, pct: pct(seo.metaTitle), color: "#2563EB" },
+      { label: "Meta description", count: seo.metaDescription || 0, total, pct: pct(seo.metaDescription), color: "#059669" },
       { label: "OG social image", count: seo.ogImage || 0, total, pct: pct(seo.ogImage), color: "#D97706" },
     ];
   }, [seo]);
@@ -478,7 +535,7 @@ export default function DashboardPage() {
     const rows = (workspace?.pipeline || []).map((stage, idx) => ({
       name: stage.name,
       value: Number(stage.value || 0),
-      color: PIPELINE_COLORS[stage.name] || FALLBACK_COLORS[idx % FALLBACK_COLORS.length],
+      color: PIPELINE_COLORS[stage.name] || SERIES_PALETTE[idx % SERIES_PALETTE.length],
     }));
     const total = rows.reduce((sum, item) => sum + item.value, 0);
     return {
@@ -488,19 +545,42 @@ export default function DashboardPage() {
     };
   }, [workspace?.pipeline]);
 
-  const postStatusChart = useMemo(() => {
-    const rows = (overview?.breakdowns?.postStatuses || []).map((item, idx) => ({
+  const workspaceMixChart = useMemo(() => {
+    const mediaRows = (overview?.breakdowns?.mediaTypes || []).map((item, idx) => ({
+      name: `${String(item.name || "Other").toUpperCase()} assets`,
+      value: Number(item.value || 0),
+      color: SERIES_PALETTE[idx % SERIES_PALETTE.length],
+    }));
+    if (mediaRows.length > 0) {
+      const total = mediaRows.reduce((sum, item) => sum + item.value, 0);
+      return {
+        title: "Media & asset breakdown",
+        description: `Total storage: ${summary.mediaStorageLabel || "0 B"} across uploaded assets.`,
+        centerLabel: "Total assets",
+        href: "/media",
+        linkLabel: "Media library",
+        rows: mediaRows,
+        nonZero: mediaRows.filter((i) => i.value > 0),
+        total,
+      };
+    }
+    const postRows = (overview?.breakdowns?.postStatuses || []).map((item, idx) => ({
       name: item.name,
       value: Number(item.value || 0),
-      color: FALLBACK_COLORS[idx % FALLBACK_COLORS.length],
+      color: SERIES_PALETTE[idx % SERIES_PALETTE.length],
     }));
-    const total = rows.reduce((sum, item) => sum + item.value, 0);
+    const total = postRows.reduce((sum, item) => sum + item.value, 0);
     return {
-      rows,
-      nonZero: rows.filter((item) => item.value > 0),
+      title: "Content status mix",
+      description: "Distribution of articles across workflow states.",
+      centerLabel: "Articles",
+      href: "/blog",
+      linkLabel: "All posts",
+      rows: postRows,
+      nonZero: postRows.filter((i) => i.value > 0),
       total,
     };
-  }, [overview?.breakdowns?.postStatuses]);
+  }, [overview?.breakdowns?.mediaTypes, overview?.breakdowns?.postStatuses, summary.mediaStorageLabel]);
 
   const publishedSharePct = useMemo(() => {
     const total = Number(summary.postsTotal || seo.total || 0);
@@ -509,29 +589,33 @@ export default function DashboardPage() {
     return Math.round((pub / total) * 100);
   }, [kpis.published, seo.total, summary.postsTotal, summary.publishedPosts]);
 
+  const serviceLivePct = useMemo(() => {
+    const total = Number(workspace?.totalServices || kpis.activeServices || 0);
+    const active = Number(kpis.activeServices || 0);
+    if (!total) return 0;
+    return Math.min(100, Math.round((active / total) * 100));
+  }, [kpis.activeServices, workspace?.totalServices]);
+
+  const inboxHandledPct = useMemo(() => {
+    const total = Number(summary.messagesTotal || 0);
+    const unread = Number(summary.unreadMessages || 0);
+    if (!total) return 100;
+    return Math.max(0, Math.min(100, Math.round(((total - unread) / total) * 100)));
+  }, [summary.messagesTotal, summary.unreadMessages]);
+
   const quickShortcuts = useMemo(() => {
     const items = [
-      { label: "Write Post", href: "/blog/new", icon: PenLine, desc: "Create blog or news" },
-      { label: "Media Library", href: "/media", icon: Images, desc: "Upload & manage files" },
-      { label: "Content Planner", href: "/planner", icon: CalendarRange, desc: "Editorial schedule" },
+      { label: "Write Post", href: "/blog/new", icon: PenLine, desc: "Publish new article", bg: "bg-[#EBF4F4] text-[#0F5E63]" },
+      { label: "SEO & Analytics", href: "/settings/seo", icon: SearchCheck, desc: "Robots, sitemap, GA", bg: "bg-[#ECFDF3] text-[#15803D]" },
+      { label: "Email & Inbox", href: "/messages", icon: Mail, desc: `${summary.unreadMessages || 0} unread alerts`, bg: "bg-[#FEF3C7] text-[#B45309]" },
+      { label: "Media Library", href: "/media", icon: Images, desc: `${summary.mediaTotal || 0} stored files`, bg: "bg-[#EFF6FF] text-[#2563EB]" },
     ];
-    if (isWorkspace) {
-      items.splice(1, 0, {
-        label: "SEO & Analytics",
-        href: "/settings/seo",
-        icon: SearchCheck,
-        desc: "Robots, sitemap & GA",
-      });
-    } else {
-      items.splice(1, 0, {
-        label: "All Posts",
-        href: "/blog",
-        icon: FileText,
-        desc: "Browse all articles",
-      });
+    if (!isWorkspace) {
+      items[1] = { label: "All Posts", href: "/blog", icon: FileText, desc: "Manage articles", bg: "bg-[#ECFDF3] text-[#15803D]" };
+      items[2] = { label: "Content Planner", href: "/planner", icon: CalendarRange, desc: "Editorial calendar", bg: "bg-[#FEF3C7] text-[#B45309]" };
     }
     return items;
-  }, [isWorkspace]);
+  }, [isWorkspace, summary.mediaTotal, summary.unreadMessages]);
 
   const topPostMaxViews = useMemo(() => {
     const list = insights?.topPosts || [];
@@ -543,6 +627,9 @@ export default function DashboardPage() {
     return Math.max(1, ...list.map((s) => Number(s.inquiries || 0)));
   }, [insights?.servicePerformance]);
 
+  const showLeadsCardFirst =
+    inquiryTab === "leads" ||
+    (inquiryTab === "auto" && (recentLeads.length > 0 || Number(summary.leadsTotal || 0) > 0));
   return (
     <Frame>
       <PageHeader
@@ -642,11 +729,11 @@ export default function DashboardPage() {
           <div className="space-y-5">
             <MetricStripSkeleton count={4} />
             <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-              <div className="rounded-[8px] border border-[#E4E7E5] bg-white p-5 xl:col-span-8">
+              <div className="rounded-[10px] border border-[#E4E7E5] bg-white p-5 xl:col-span-8">
                 <SkeletonBlock className="h-5 w-48" />
                 <SkeletonBlock className="mt-4 h-72 w-full" />
               </div>
-              <div className="rounded-[8px] border border-[#E4E7E5] bg-white p-5 xl:col-span-4">
+              <div className="rounded-[10px] border border-[#E4E7E5] bg-white p-5 xl:col-span-4">
                 <SkeletonBlock className="h-5 w-36" />
                 <div className="mt-4 space-y-3">
                   <SkeletonBlock className="h-10 w-full" />
@@ -665,22 +752,18 @@ export default function DashboardPage() {
           />
         ) : (
           <>
-            {/* Row 1: 4 Separated Visual KPI Cards */}
+            {/* Row 1: 4 Live Data KPI Cards */}
             <section
               aria-label="Key metrics"
               className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
             >
               <MetricKpiCard
-                title="Posts created"
-                scopeTag={periodLabel}
-                value={kpis.posts}
+                title="Published Articles"
+                scopeTag={`+${formatNumber(kpis.posts)} added in period`}
+                value={summary.postsTotal ?? kpis.posts}
                 currentRaw={kpis.posts}
                 previous={comparison.posts}
-                sublabel={
-                  summary.postsTotal !== undefined
-                    ? `${formatNumber(summary.publishedPosts ?? kpis.published)} live · ${formatNumber(summary.postsTotal)} total`
-                    : `${formatNumber(kpis.published)} live · ${formatNumber(kpis.draft)} drafts`
-                }
+                sublabel={`${formatNumber(summary.publishedPosts ?? kpis.published)} live · ${formatNumber(summary.draftPosts ?? kpis.draft)} drafts`}
                 icon={FileText}
                 accentBg="bg-[#EBF4F4] text-[#0F5E63]"
                 ringPercent={publishedSharePct}
@@ -689,87 +772,100 @@ export default function DashboardPage() {
                 linkLabel="Manage posts"
               />
 
-              {isWorkspace ? (
+              <MetricKpiCard
+                title="Article Readership"
+                scopeTag="Lifetime total views"
+                value={summary.totalPostViews ?? 0}
+                badgeText={
+                  summary.averageViewsPerPublishedPost
+                    ? `${formatNumber(summary.averageViewsPerPublishedPost)} avg/post`
+                    : undefined
+                }
+                badgeTone="info"
+                sublabel={`${formatNumber(summary.totalPostEngagements ?? 0)} engagements · ${formatNumber(summary.totalPostComments ?? 0)} comments`}
+                icon={Eye}
+                accentBg="bg-[#EFF6FF] text-[#2563EB]"
+                ringPercent={Math.min(100, Math.round(Number(summary.postEngagementRate || 0) * 10))}
+                ringColor="#2563EB"
+                ringLabel={`${Number(summary.postEngagementRate || 0)}%`}
+                href="/blog"
+                linkLabel="View articles"
+              />
+
+              <MetricKpiCard
+                title="Active Services"
+                scopeTag="Live website catalog"
+                value={kpis.activeServices || 0}
+                badgeText={
+                  summary.publishedCategories !== undefined
+                    ? `${formatNumber(summary.publishedCategories)} categories`
+                    : undefined
+                }
+                badgeTone="success"
+                sublabel={`${formatNumber(kpis.activeProjects)} case studies · ${formatNumber(summary.mediaTotal ?? kpis.media)} media assets`}
+                icon={Briefcase}
+                accentBg="bg-[#ECFDF3] text-[#059669]"
+                ringPercent={serviceLivePct}
+                ringColor="#059669"
+                href="/services"
+                linkLabel="Manage services"
+              />
+
+              {isWorkspace && Number(summary.leadsTotal || 0) > 0 ? (
                 <MetricKpiCard
-                  title="Leads received"
+                  title="Leads & Pipeline"
                   scopeTag={periodLabel}
-                  value={kpis.leads}
+                  value={summary.leadsTotal}
                   currentRaw={kpis.leads}
                   previous={comparison.leads}
-                  sublabel={`${formatNumber(workspace?.openLeads ?? 0)} open · ${formatNumber(summary.wonLeads ?? 0)} won`}
+                  sublabel={`${formatNumber(workspace?.openLeads ?? 0)} open · ${formatCurrency(workspace?.wonValue || 0)} won`}
                   icon={Inbox}
-                  accentBg="bg-[#EFF6FF] text-[#1D4ED8]"
+                  accentBg="bg-[#FEF3C7] text-[#D97706]"
                   ringPercent={Number(summary.conversionRate || 0)}
-                  ringColor="#15803D"
+                  ringColor="#D97706"
                   ringLabel={`${Math.round(Number(summary.conversionRate || 0))}%`}
                   href="/leads"
                   linkLabel="Open pipeline"
                 />
               ) : (
                 <MetricKpiCard
-                  title="Article views"
-                  scopeTag="All accessible posts"
-                  value={summary.totalPostViews ?? 0}
-                  sublabel={`${formatNumber(summary.averageViewsPerPublishedPost ?? 0)} avg views per post`}
-                  icon={Eye}
-                  accentBg="bg-[#EFF6FF] text-[#1D4ED8]"
-                  ringPercent={publishedSharePct}
-                  ringColor="#1D8A91"
-                  href="/blog"
-                  linkLabel="View articles"
-                />
-              )}
-
-              <MetricKpiCard
-                title="SEO & indexing score"
-                scopeTag={`${formatNumber(seo.total)} posts checked`}
-                value={`${seo.score || kpis.seoScore || 0}%`}
-                sublabel={`${formatNumber(seo.indexed)} indexed · ${formatNumber(seo.noIndex)} noindex`}
-                icon={SearchCheck}
-                accentBg="bg-[#ECFDF3] text-[#15803D]"
-                ringPercent={Number(seo.score || kpis.seoScore || 0)}
-                ringColor="#15803D"
-                href={isWorkspace ? "/settings/seo" : "/blog"}
-                linkLabel={isWorkspace ? "SEO & crawlers" : "Fix metadata"}
-              />
-
-              {isWorkspace ? (
-                <MetricKpiCard
-                  title="Won revenue"
-                  scopeTag="All time · CMS & leads"
-                  value={formatCurrency(workspace?.wonValue || 0)}
-                  sublabel={`${formatNumber(summary.totalPostViews ?? 0)} views · ${formatNumber(summary.activeSubscribers ?? 0)} subscribers`}
-                  icon={Wallet}
-                  accentBg="bg-[#FFF7ED] text-[#C9502F]"
-                  ringPercent={Math.min(
-                    100,
-                    workspace?.totalPosts
-                      ? Math.round(((seo.indexed || 0) / workspace.totalPosts) * 100)
-                      : 0,
-                  )}
+                  title="Inbox & Audience"
+                  scopeTag="Customer messages"
+                  value={summary.messagesTotal ?? 0}
+                  badgeText={
+                    Number(summary.unreadMessages || 0) > 0
+                      ? `${formatNumber(summary.unreadMessages)} unread`
+                      : "All read"
+                  }
+                  badgeTone={Number(summary.unreadMessages || 0) > 0 ? "warning" : "success"}
+                  sublabel={`${formatNumber(summary.activeSubscribers ?? summary.subscribersTotal ?? 0)} subscribers · ${formatNumber(workspace?.activeUsers ?? 0)} team`}
+                  icon={Mail}
+                  accentBg="bg-[#FEF3C7] text-[#B45309]"
+                  ringPercent={inboxHandledPct}
                   ringColor="#D97706"
-                  ringLabel={`${formatNumber(kpis.activeServices)} srv`}
                   href="/messages"
-                  linkLabel="View inbox"
-                />
-              ) : (
-                <MetricKpiCard
-                  title="Media & catalog"
-                  scopeTag={periodLabel}
-                  value={kpis.media}
-                  sublabel={`${formatNumber(kpis.activeServices)} services · ${formatNumber(kpis.activeProjects)} projects`}
-                  icon={Images}
-                  accentBg="bg-[#FFF7ED] text-[#C9502F]"
-                  href="/media"
-                  linkLabel="Open media"
+                  linkLabel="Open inbox"
                 />
               )}
             </section>
-            {/* Row 2: Main Bar/Area Analytics + Action Queue & Quick Shortcuts */}
+
+            {/* Row 2: Rich Analytics Chart + Needs Attention & Quick Workspace */}
             <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
               <Panel
-                title="Publishing & activity trend"
-                description={`Daily volume for ${periodLabel.toLowerCase()}.`}
+                title={
+                  mainChartTab === "readership"
+                    ? "Top articles by readership"
+                    : mainChartTab === "content"
+                      ? "Content publishing trend"
+                      : "Workspace operations trend"
+                }
+                description={
+                  mainChartTab === "readership"
+                    ? "Views across your highest-traffic published articles."
+                    : rawTimeline.length > 14
+                      ? `Weekly rollup for ${periodLabel.toLowerCase()}.`
+                      : `Daily breakdown for ${periodLabel.toLowerCase()}.`
+                }
                 className="min-w-0 xl:col-span-8"
                 bodyClassName="p-4 sm:p-5"
                 action={
@@ -777,20 +873,31 @@ export default function DashboardPage() {
                     <div className="inline-flex rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] p-0.5 text-[12px]">
                       <button
                         type="button"
-                        onClick={() => setTimelineMode("content")}
+                        onClick={() => setMainChartTab("readership")}
                         className={`rounded-[4px] px-2.5 py-1 font-medium transition-colors ${
-                          timelineMode === "content"
+                          mainChartTab === "readership"
                             ? "bg-white text-[#17211F] shadow-2xs"
                             : "text-[#5C6865] hover:text-[#17211F]"
                         }`}
                       >
-                        Content
+                        Readership
                       </button>
                       <button
                         type="button"
-                        onClick={() => setTimelineMode("activity")}
+                        onClick={() => setMainChartTab("content")}
                         className={`rounded-[4px] px-2.5 py-1 font-medium transition-colors ${
-                          timelineMode === "activity"
+                          mainChartTab === "content"
+                            ? "bg-white text-[#17211F] shadow-2xs"
+                            : "text-[#5C6865] hover:text-[#17211F]"
+                        }`}
+                      >
+                        Publishing
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMainChartTab("activity")}
+                        className={`rounded-[4px] px-2.5 py-1 font-medium transition-colors ${
+                          mainChartTab === "activity"
                             ? "bg-white text-[#17211F] shadow-2xs"
                             : "text-[#5C6865] hover:text-[#17211F]"
                         }`}
@@ -799,38 +906,112 @@ export default function DashboardPage() {
                       </button>
                     </div>
 
-                    <div className="inline-flex rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] p-0.5">
-                      <button
-                        type="button"
-                        aria-label="Bar chart view"
-                        title="Bar chart"
-                        onClick={() => setChartType("bar")}
-                        className={`inline-flex h-6 w-7 items-center justify-center rounded-[4px] transition-colors ${
-                          chartType === "bar"
-                            ? "bg-white text-[#0F5E63] shadow-2xs"
-                            : "text-[#5C6865] hover:text-[#17211F]"
-                        }`}
-                      >
-                        <BarChart3 size={13} />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Trend area view"
-                        title="Area chart"
-                        onClick={() => setChartType("area")}
-                        className={`inline-flex h-6 w-7 items-center justify-center rounded-[4px] transition-colors ${
-                          chartType === "area"
-                            ? "bg-white text-[#0F5E63] shadow-2xs"
-                            : "text-[#5C6865] hover:text-[#17211F]"
-                        }`}
-                      >
-                        <TrendingUp size={13} />
-                      </button>
-                    </div>
+                    {mainChartTab !== "readership" && (
+                      <div className="inline-flex rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] p-0.5">
+                        <button
+                          type="button"
+                          aria-label="Bar chart view"
+                          title="Bar chart"
+                          onClick={() => setTimelineChartStyle("bar")}
+                          className={`inline-flex h-6 w-7 items-center justify-center rounded-[4px] transition-colors ${
+                            timelineChartStyle === "bar"
+                              ? "bg-white text-[#0F5E63] shadow-2xs"
+                              : "text-[#5C6865] hover:text-[#17211F]"
+                          }`}
+                        >
+                          <BarChart3 size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Trend area view"
+                          title="Area chart"
+                          onClick={() => setTimelineChartStyle("area")}
+                          className={`inline-flex h-6 w-7 items-center justify-center rounded-[4px] transition-colors ${
+                            timelineChartStyle === "area"
+                              ? "bg-white text-[#0F5E63] shadow-2xs"
+                              : "text-[#5C6865] hover:text-[#17211F]"
+                          }`}
+                        >
+                          <TrendingUp size={13} />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 }
               >
-                {hasTimelineData ? (
+                {mainChartTab === "readership" ? (
+                  readershipChartData.length > 0 ? (
+                    <>
+                      <div className="mb-4 flex flex-wrap items-center gap-2.5 text-[12px]">
+                        <div className="inline-flex items-center gap-2 rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] px-2.5 py-1">
+                          <span className="h-2.5 w-2.5 rounded-full bg-[#0F5E63]" />
+                          <span className="text-[#5C6865]">Total views</span>
+                          <span className="tabular-nums font-semibold text-[#17211F]">
+                            {formatNumber(summary.totalPostViews ?? 0)}
+                          </span>
+                        </div>
+                        <div className="inline-flex items-center gap-2 rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] px-2.5 py-1">
+                          <span className="h-2.5 w-2.5 rounded-full bg-[#2563EB]" />
+                          <span className="text-[#5C6865]">Avg / article</span>
+                          <span className="tabular-nums font-semibold text-[#17211F]">
+                            {formatNumber(summary.averageViewsPerPublishedPost ?? 0)}
+                          </span>
+                        </div>
+                        <div className="inline-flex items-center gap-2 rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] px-2.5 py-1">
+                          <span className="h-2.5 w-2.5 rounded-full bg-[#059669]" />
+                          <span className="text-[#5C6865]">Reactions</span>
+                          <span className="tabular-nums font-semibold text-[#17211F]">
+                            {formatNumber(summary.totalPostReactions ?? 0)}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="h-72 w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart
+                            data={readershipChartData}
+                            margin={{ top: 18, right: 12, left: -12, bottom: 4 }}
+                          >
+                            <CartesianGrid vertical={false} stroke="#ECEFED" />
+                            <XAxis
+                              dataKey="name"
+                              tickLine={false}
+                              axisLine={false}
+                              tick={{ fontSize: 11, fill: "#5C6865" }}
+                              interval={0}
+                            />
+                            <YAxis
+                              allowDecimals={false}
+                              tickLine={false}
+                              axisLine={false}
+                              tick={{ fontSize: 11, fill: "#5C6865" }}
+                            />
+                            <Tooltip
+                              content={<ChartTooltip />}
+                              cursor={{ fill: "#F2F4F3", opacity: 0.65 }}
+                            />
+                            <Bar
+                              dataKey="views"
+                              name="Views"
+                              radius={[6, 6, 0, 0]}
+                              maxBarSize={42}
+                            >
+                              {readershipChartData.map((entry) => (
+                                <Cell key={entry.fullTitle} fill={entry.color} />
+                              ))}
+                            </Bar>
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </>
+                  ) : (
+                    <EmptyState
+                      compact
+                      title="No article views yet"
+                      description="Published post readership will appear once articles receive views."
+                    />
+                  )
+                ) : hasTimelineData ? (
                   <>
                     <div className="mb-4 flex flex-wrap items-center gap-2.5">
                       {chartSeries.map((series) => (
@@ -852,11 +1033,11 @@ export default function DashboardPage() {
 
                     <div className="h-72 w-full">
                       <ResponsiveContainer width="100%" height="100%">
-                        {chartType === "bar" ? (
+                        {timelineChartStyle === "bar" ? (
                           <BarChart
-                            data={timelineRows}
-                            margin={{ top: 6, right: 8, left: -24, bottom: 0 }}
-                            barGap={3}
+                            data={bucketedTimeline}
+                            margin={{ top: 18, right: 12, left: -18, bottom: 4 }}
+                            barGap={4}
                           >
                             <CartesianGrid vertical={false} stroke="#ECEFED" />
                             <XAxis
@@ -864,7 +1045,7 @@ export default function DashboardPage() {
                               tickLine={false}
                               axisLine={false}
                               tick={{ fontSize: 11, fill: "#5C6865" }}
-                              minTickGap={22}
+                              minTickGap={18}
                             />
                             <YAxis
                               allowDecimals={false}
@@ -883,14 +1064,14 @@ export default function DashboardPage() {
                                 name={series.label}
                                 fill={series.color}
                                 radius={[4, 4, 0, 0]}
-                                maxBarSize={18}
+                                maxBarSize={24}
                               />
                             ))}
                           </BarChart>
                         ) : (
                           <AreaChart
-                            data={timelineRows}
-                            margin={{ top: 6, right: 8, left: -24, bottom: 0 }}
+                            data={bucketedTimeline}
+                            margin={{ top: 18, right: 12, left: -18, bottom: 4 }}
                           >
                             <defs>
                               <linearGradient id="kravionaPrimaryFill" x1="0" y1="0" x2="0" y2="1">
@@ -904,7 +1085,7 @@ export default function DashboardPage() {
                               tickLine={false}
                               axisLine={false}
                               tick={{ fontSize: 11, fill: "#5C6865" }}
-                              minTickGap={22}
+                              minTickGap={18}
                             />
                             <YAxis
                               allowDecimals={false}
@@ -933,7 +1114,7 @@ export default function DashboardPage() {
                   <EmptyState
                     compact
                     title="No activity in this period"
-                    description="Create posts, upload media, or adjust the date range to see daily trends."
+                    description="Adjust the date range or switch to Readership view to inspect traffic."
                   />
                 )}
               </Panel>
@@ -987,17 +1168,19 @@ export default function DashboardPage() {
                   bodyClassName="p-3"
                 >
                   <div className="grid grid-cols-2 gap-2.5">
-                    {quickShortcuts.map(({ label, href, icon: Icon, desc }) => (
+                    {quickShortcuts.map(({ label, href, icon: Icon, desc, bg }) => (
                       <Link
                         key={href}
                         href={href}
-                        className="group flex flex-col justify-between rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] p-3 transition-colors hover:border-[#0F5E63] hover:bg-white"
+                        className="group flex flex-col justify-between rounded-[8px] border border-[#E4E7E5] bg-[#F7F8F7]/70 p-3 transition-all hover:border-[#0F5E63] hover:bg-white"
                       >
-                        <span className="flex h-7 w-7 items-center justify-center rounded-[6px] border border-[#E4E7E5] bg-white text-[#0F5E63] transition-colors group-hover:bg-[#EBF4F4]">
-                          <Icon size={14} />
+                        <span
+                          className={`flex h-8 w-8 items-center justify-center rounded-[6px] ${bg}`}
+                        >
+                          <Icon size={15} />
                         </span>
                         <div className="mt-2.5">
-                          <p className="text-[12px] font-semibold text-[#17211F] group-hover:text-[#0F5E63]">
+                          <p className="text-[12.5px] font-semibold text-[#17211F] group-hover:text-[#0F5E63]">
                             {label}
                           </p>
                           <p className="mt-0.5 truncate text-[11px] text-[#5C6865]">
@@ -1010,8 +1193,7 @@ export default function DashboardPage() {
                 </Panel>
               </div>
             </div>
-
-            {/* Row 3: SEO Radial Ring + Pipeline Donut + Top Content / Service Demand */}
+            {/* Row 3: SEO Health + Lead Pipeline / Asset Mix Donut + Top Performing Content */}
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
               <Panel
                 title="SEO metadata & indexability"
@@ -1030,10 +1212,10 @@ export default function DashboardPage() {
               >
                 {seoBars.length > 0 ? (
                   <div className="space-y-4">
-                    <div className="flex items-center gap-4 rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] p-3">
+                    <div className="flex items-center gap-4 rounded-[8px] border border-[#E4E7E5] bg-[#F7F8F7] p-3">
                       <RingGauge
                         percent={seo.score || 0}
-                        size={64}
+                        size={62}
                         strokeWidth={6}
                         color="#0F5E63"
                       />
@@ -1074,7 +1256,8 @@ export default function DashboardPage() {
                   />
                 )}
               </Panel>
-              {isWorkspace && workspace ? (
+
+              {isWorkspace && pipelineChart.total > 0 ? (
                 <Panel
                   title="Lead pipeline distribution"
                   description="Active stages across non-archived leads."
@@ -1088,79 +1271,79 @@ export default function DashboardPage() {
                     </Link>
                   }
                 >
-                  {pipelineChart.total > 0 ? (
-                    <div className="space-y-4">
-                      <div className="relative h-44 w-full">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <PieChart>
-                            <Pie
-                              data={pipelineChart.nonZero}
-                              dataKey="value"
-                              nameKey="name"
-                              innerRadius={48}
-                              outerRadius={72}
-                              paddingAngle={2}
-                            >
-                              {pipelineChart.nonZero.map((entry) => (
-                                <Cell key={entry.name} fill={entry.color} />
-                              ))}
-                            </Pie>
-                            <Tooltip content={<ChartTooltip />} />
-                          </PieChart>
-                        </ResponsiveContainer>
-                        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                          <span className="tabular-nums text-[20px] font-semibold text-[#17211F]">
-                            {formatNumber(pipelineChart.total)}
-                          </span>
-                          <span className="text-[11px] text-[#5C6865]">Total leads</span>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[#E4E7E5] pt-3 text-[12px]">
-                        {pipelineChart.rows.map((stage) => (
-                          <div key={stage.name} className="flex items-center justify-between gap-2">
-                            <span className="flex items-center gap-1.5 truncate text-[#5C6865]">
-                              <span
-                                className="h-2 w-2 shrink-0 rounded-full"
-                                style={{ backgroundColor: stage.color }}
-                              />
-                              <span className="truncate">{stage.name}</span>
-                            </span>
-                            <span className="tabular-nums font-semibold text-[#17211F]">
-                              {formatNumber(stage.value)}
-                            </span>
-                          </div>
-                        ))}
+                  <div className="space-y-4">
+                    <div className="relative h-44 w-full">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie
+                            data={pipelineChart.nonZero}
+                            dataKey="value"
+                            nameKey="name"
+                            innerRadius={48}
+                            outerRadius={72}
+                            paddingAngle={2}
+                          >
+                            {pipelineChart.nonZero.map((entry) => (
+                              <Cell key={entry.name} fill={entry.color} />
+                            ))}
+                          </Pie>
+                          <Tooltip content={<ChartTooltip />} />
+                        </PieChart>
+                      </ResponsiveContainer>
+                      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                        <span className="tabular-nums text-[20px] font-semibold text-[#17211F]">
+                          {formatNumber(pipelineChart.total)}
+                        </span>
+                        <span className="text-[11px] text-[#5C6865]">Total leads</span>
                       </div>
                     </div>
-                  ) : (
-                    <EmptyState
-                      compact
-                      title="No pipeline leads yet"
-                      description="Lead status distribution will display once inquiries arrive."
-                    />
-                  )}
+
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[#E4E7E5] pt-3 text-[12px]">
+                      {pipelineChart.rows.map((stage) => (
+                        <div key={stage.name} className="flex items-center justify-between gap-2">
+                          <span className="flex items-center gap-1.5 truncate text-[#5C6865]">
+                            <span
+                              className="h-2 w-2 shrink-0 rounded-full"
+                              style={{ backgroundColor: stage.color }}
+                            />
+                            <span className="truncate">{stage.name}</span>
+                          </span>
+                          <span className="tabular-nums font-semibold text-[#17211F]">
+                            {formatNumber(stage.value)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </Panel>
               ) : (
                 <Panel
-                  title="Content breakdown"
-                  description="Accessible post statuses & media inventory."
+                  title={workspaceMixChart.title}
+                  description={workspaceMixChart.description}
                   bodyClassName="p-4 sm:p-5"
+                  action={
+                    <Link
+                      href={workspaceMixChart.href}
+                      className="text-[12px] font-medium text-[#0F5E63] hover:underline"
+                    >
+                      {workspaceMixChart.linkLabel}
+                    </Link>
+                  }
                 >
-                  {postStatusChart.total > 0 ? (
+                  {workspaceMixChart.total > 0 ? (
                     <div className="space-y-4">
                       <div className="relative h-44 w-full">
                         <ResponsiveContainer width="100%" height="100%">
                           <PieChart>
                             <Pie
-                              data={postStatusChart.nonZero}
+                              data={workspaceMixChart.nonZero}
                               dataKey="value"
                               nameKey="name"
                               innerRadius={48}
                               outerRadius={72}
                               paddingAngle={2}
                             >
-                              {postStatusChart.nonZero.map((entry) => (
+                              {workspaceMixChart.nonZero.map((entry) => (
                                 <Cell key={entry.name} fill={entry.color} />
                               ))}
                             </Pie>
@@ -1169,21 +1352,23 @@ export default function DashboardPage() {
                         </ResponsiveContainer>
                         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                           <span className="tabular-nums text-[20px] font-semibold text-[#17211F]">
-                            {formatNumber(postStatusChart.total)}
+                            {formatNumber(workspaceMixChart.total)}
                           </span>
-                          <span className="text-[11px] text-[#5C6865]">Articles</span>
+                          <span className="text-[11px] text-[#5C6865]">
+                            {workspaceMixChart.centerLabel}
+                          </span>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[#E4E7E5] pt-3 text-[12px]">
-                        {postStatusChart.rows.map((item) => (
+                        {workspaceMixChart.rows.map((item) => (
                           <div key={item.name} className="flex items-center justify-between gap-2">
-                            <span className="flex items-center gap-1.5 capitalize text-[#5C6865]">
+                            <span className="flex items-center gap-1.5 truncate text-[#5C6865]">
                               <span
                                 className="h-2 w-2 shrink-0 rounded-full"
                                 style={{ backgroundColor: item.color }}
                               />
-                              <span>{item.name}</span>
+                              <span className="truncate">{item.name}</span>
                             </span>
                             <span className="tabular-nums font-semibold text-[#17211F]">
                               {formatNumber(item.value)}
@@ -1195,19 +1380,19 @@ export default function DashboardPage() {
                   ) : (
                     <EmptyState
                       compact
-                      title="No posts recorded"
-                      description="Publish articles to view content distribution."
+                      title="No breakdown data yet"
+                      description="Upload assets or publish articles to populate this breakdown."
                     />
                   )}
                 </Panel>
               )}
 
               <Panel
-                title={contentRankMode === "posts" ? "Top performing posts" : "Service demand"}
+                title={contentRankMode === "posts" ? "Top performing posts" : "Active services catalog"}
                 description={
                   contentRankMode === "posts"
                     ? "Most read articles by total views."
-                    : "Inquiries mapped to active services."
+                    : "Published services and mapped lead inquiries."
                 }
                 bodyClassName="p-4 sm:p-5"
                 action={
@@ -1241,14 +1426,14 @@ export default function DashboardPage() {
               >
                 {contentRankMode === "posts" ? (
                   insights?.topPosts?.length > 0 ? (
-                    <div className="space-y-3">
+                    <div className="space-y-3.5">
                       {insights.topPosts.slice(0, 5).map((post, idx) => {
                         const widthPct = Math.max(
                           6,
                           Math.round((Number(post.views || 0) / topPostMaxViews) * 100),
                         );
                         return (
-                          <div key={post.slug || idx} className="space-y-1">
+                          <div key={post.slug || idx} className="space-y-1.5">
                             <div className="flex items-center justify-between gap-2 text-[12px]">
                               <span className="truncate font-medium text-[#17211F]">
                                 {idx + 1}. {post.title}
@@ -1275,24 +1460,24 @@ export default function DashboardPage() {
                     />
                   )
                 ) : insights?.servicePerformance?.length > 0 ? (
-                  <div className="space-y-3">
+                  <div className="space-y-3.5">
                     {insights.servicePerformance.slice(0, 6).map((service) => {
                       const widthPct = service.inquiries
                         ? Math.max(8, Math.round((service.inquiries / maxServiceInquiries) * 100))
-                        : 4;
+                        : 6;
                       return (
-                        <div key={service.name} className="space-y-1">
+                        <div key={service.name} className="space-y-1.5">
                           <div className="flex items-center justify-between gap-2 text-[12px]">
                             <span className="truncate font-medium text-[#17211F]">
                               {service.name}
                             </span>
-                            <span className="tabular-nums shrink-0 font-semibold text-[#17211F]">
+                            <span className="tabular-nums shrink-0 font-semibold text-[#2563EB]">
                               {formatNumber(service.inquiries)}
                             </span>
                           </div>
                           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#ECEFED]">
                             <div
-                              className="h-full rounded-full bg-[#1D8A91]"
+                              className="h-full rounded-full bg-[#2563EB]"
                               style={{ width: `${widthPct}%` }}
                             />
                           </div>
@@ -1310,7 +1495,7 @@ export default function DashboardPage() {
               </Panel>
             </div>
 
-            {/* Row 4: Recent Posts + Recent Leads/Media + Timeline Activity Feed */}
+            {/* Row 4: Recent Posts + Inbox Messages / Leads + Activity Timeline */}
             <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
               <Panel
                 title="Recent posts"
@@ -1356,50 +1541,117 @@ export default function DashboardPage() {
 
               {isWorkspace ? (
                 <Panel
-                  title="Recent leads"
-                  description="Latest website & service inquiries."
+                  title={showLeadsCardFirst ? "Recent leads" : "Recent inbox messages"}
+                  description={
+                    showLeadsCardFirst
+                      ? "Latest website & service inquiries."
+                      : "Latest contact & customer emails."
+                  }
                   className="min-w-0 xl:col-span-4"
                   action={
-                    <Link
-                      href="/leads"
-                      className="text-[12px] font-medium text-[#0F5E63] hover:underline"
-                    >
-                      View all
-                    </Link>
+                    <div className="flex items-center gap-2">
+                      <div className="inline-flex rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] p-0.5 text-[11px]">
+                        <button
+                          type="button"
+                          onClick={() => setInquiryTab("messages")}
+                          className={`rounded-[4px] px-2 py-0.5 font-medium transition-colors ${
+                            !showLeadsCardFirst
+                              ? "bg-white text-[#17211F] shadow-2xs"
+                              : "text-[#5C6865] hover:text-[#17211F]"
+                          }`}
+                        >
+                          Inbox
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setInquiryTab("leads")}
+                          className={`rounded-[4px] px-2 py-0.5 font-medium transition-colors ${
+                            showLeadsCardFirst
+                              ? "bg-white text-[#17211F] shadow-2xs"
+                              : "text-[#5C6865] hover:text-[#17211F]"
+                          }`}
+                        >
+                          Leads
+                        </button>
+                      </div>
+                      <Link
+                        href={showLeadsCardFirst ? "/leads" : "/messages"}
+                        className="text-[12px] font-medium text-[#0F5E63] hover:underline"
+                      >
+                        View all
+                      </Link>
+                    </div>
                   }
                 >
-                  {recentLeads.length > 0 ? (
+                  {showLeadsCardFirst ? (
+                    recentLeads.length > 0 ? (
+                      <div className="divide-y divide-[#E4E7E5]">
+                        {recentLeads.slice(0, 5).map((lead) => (
+                          <div
+                            key={lead._id}
+                            className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-[#F7F8F7]"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate text-[13px] font-medium text-[#17211F]">
+                                {lead.name || lead.email}
+                              </p>
+                              <p className="truncate text-[11px] text-[#5C6865]">
+                                {lead.service || lead.company || lead.source || "Website"} ·{" "}
+                                {formatDate(lead.createdAt)}
+                              </p>
+                            </div>
+                            <div className="flex shrink-0 flex-col items-end gap-1">
+                              <StatusBadge status={lead.status} />
+                              {lead.dealValue ? (
+                                <span className="tabular-nums text-[11px] font-medium text-[#17211F]">
+                                  {formatCurrency(lead.dealValue, lead.currency || "INR")}
+                                </span>
+                              ) : null}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <EmptyState
+                        compact
+                        title="No leads yet"
+                        description="Incoming sales inquiries will appear here."
+                      />
+                    )
+                  ) : recentMessages.length > 0 ? (
                     <div className="divide-y divide-[#E4E7E5]">
-                      {recentLeads.slice(0, 5).map((lead) => (
-                        <div
-                          key={lead._id}
-                          className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-[#F7F8F7]"
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate text-[13px] font-medium text-[#17211F]">
-                              {lead.name || lead.email}
-                            </p>
-                            <p className="truncate text-[11px] text-[#5C6865]">
-                              {lead.service || lead.company || lead.source || "Website"} ·{" "}
-                              {formatDate(lead.createdAt)}
-                            </p>
-                          </div>
-                          <div className="flex shrink-0 flex-col items-end gap-1">
-                            <StatusBadge status={lead.status} />
-                            {lead.dealValue ? (
-                              <span className="tabular-nums text-[11px] font-medium text-[#17211F]">
-                                {formatCurrency(lead.dealValue, lead.currency || "INR")}
-                              </span>
-                            ) : null}
-                          </div>
-                        </div>
-                      ))}
+                      {recentMessages.slice(0, 5).map((msg) => {
+                        const senderName = [msg.firstName, msg.lastName]
+                          .filter(Boolean)
+                          .join(" ") || msg.email;
+                        return (
+                          <Link
+                            key={msg._id}
+                            href="/messages"
+                            className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-[#F7F8F7]"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate text-[13px] font-medium text-[#17211F]">
+                                {senderName}
+                              </p>
+                              <p className="truncate text-[11px] text-[#5C6865]">
+                                {msg.subject || msg.email} · {formatDate(msg.createdAt)}
+                              </p>
+                            </div>
+                            <StatusBadge
+                              variant={msg.status === "unread" ? "warning" : "neutral"}
+                              label={msg.status || "received"}
+                              dot
+                            />
+                          </Link>
+                        );
+                      })}
                     </div>
                   ) : (
                     <EmptyState
                       compact
-                      title="No leads yet"
-                      description="Incoming sales inquiries will appear here."
+                      title="No inbox messages"
+                      description="Customer inquiries and form messages will appear here."
                     />
                   )}
                 </Panel>
