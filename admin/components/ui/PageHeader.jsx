@@ -13,7 +13,7 @@ export default function PageHeader({
     <div
       className={`${
         sticky ? "sticky top-14 z-30" : ""
-      } border-b border-[#E4E7E5] bg-[#F7F8F7] ${className}`}
+      } border-b border-[#E5E9F0] bg-[#F2F5F9]/95 backdrop-blur-xs ${className}`}
     >
       <div className="mx-auto max-w-[1440px] px-4 py-3 sm:px-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

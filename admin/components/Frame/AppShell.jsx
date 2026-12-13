@@ -239,7 +239,7 @@ export default function AppShell({ children }) {
   };
 
   return (
-    <div className="admin-shell flex min-h-dvh bg-[#F7F8F7] text-[#17211F]">
+    <div className="admin-shell flex min-h-dvh bg-[#F2F5F9] text-[#17211F]">
       <Sidebar
         onLogout={handleLogout}
         isOpen={mobileNavOpen}
@@ -250,7 +250,7 @@ export default function AppShell({ children }) {
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#E4E7E5] bg-white px-4 sm:px-6">
+        <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#E5E9F0] bg-white/95 px-4 backdrop-blur-xs sm:px-6">
           {/* Left: Mobile Drawer Trigger + Breadcrumb */}
           <div className="flex min-w-0 items-center gap-2.5">
             <button
@@ -299,7 +299,7 @@ export default function AppShell({ children }) {
               }}
               placeholder="Jump to page or action..."
               aria-label="Quick navigation search"
-              className="h-8 w-full rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] pl-9 pr-14 text-[13px] text-[#17211F] placeholder:text-[#76827F] transition-colors focus:border-[#0F5E63] focus:bg-white focus:outline-none"
+              className="h-9 w-full rounded-full border border-[#E5E9F0] bg-[#F2F5F9] pl-9 pr-14 text-[13px] text-[#17211F] placeholder:text-[#76827F] transition-colors focus:border-[#0F5E63] focus:bg-white focus:outline-none"
             />
             <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-[4px] border border-[#E4E7E5] bg-white px-1.5 py-0.5 font-sans text-[11px] font-medium text-[#5C6865]">
               ⌘K

@@ -24,6 +24,7 @@ import {
   Newspaper,
   PanelsTopLeft,
   PenLine,
+  Plus,
   RefreshCw,
   SearchCheck,
   ShieldCheck,
@@ -106,25 +107,19 @@ function NavLink({ item, pathname, collapsed, onClick }) {
       onClick={onClick}
       title={collapsed ? item.label : undefined}
       aria-current={active ? "page" : undefined}
-      className={`group relative flex h-8 items-center rounded-[6px] text-[13px] transition-colors ${
-        collapsed ? "mx-2 justify-center px-0" : "mx-2 gap-2.5 px-2.5"
+      className={`group relative flex h-9 items-center rounded-[8px] text-[13px] transition-all ${
+        collapsed ? "mx-2.5 justify-center px-0" : "mx-3 gap-2.5 px-3"
       } ${
         active
-          ? "bg-[#EBF4F4] font-medium text-[#0F5E63]"
-          : "font-normal text-[#5C6865] hover:bg-[#F2F4F3] hover:text-[#17211F]"
+          ? "bg-white font-semibold text-[#0B2E33] shadow-[0_2px_8px_rgba(0,0,0,0.16)]"
+          : "font-normal text-white/75 hover:bg-white/10 hover:text-white"
       }`}
     >
-      {active && !collapsed && (
-        <span
-          aria-hidden="true"
-          className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-r bg-[#0F5E63]"
-        />
-      )}
       <Icon
         size={16}
-        strokeWidth={active ? 2 : 1.75}
-        className={`shrink-0 ${
-          active ? "text-[#0F5E63]" : "text-[#5C6865] group-hover:text-[#17211F]"
+        strokeWidth={active ? 2.1 : 1.75}
+        className={`shrink-0 transition-colors ${
+          active ? "text-[#0F5E63]" : "text-white/65 group-hover:text-white"
         }`}
       />
       {!collapsed && <span className="truncate">{item.label}</span>}
@@ -168,33 +163,33 @@ export default function Sidebar({
 
       <aside
         aria-label="Primary sidebar"
-        className={`fixed inset-y-0 left-0 z-50 flex h-dvh flex-col border-r border-[#E4E7E5] bg-white transition-[transform,width] duration-200 lg:sticky lg:top-0 lg:z-20 lg:h-screen lg:shrink-0 lg:translate-x-0 ${
-          collapsed ? "w-[240px] lg:w-[64px]" : "w-[240px]"
+        className={`fixed inset-y-0 left-0 z-50 flex h-dvh flex-col bg-gradient-to-b from-[#0E3A40] via-[#0B2D33] to-[#081F24] text-white shadow-xl transition-[transform,width] duration-200 lg:sticky lg:top-0 lg:z-20 lg:h-screen lg:shrink-0 lg:translate-x-0 lg:shadow-none ${
+          collapsed ? "w-[248px] lg:w-[70px]" : "w-[248px]"
         } ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
         {/* Top Logo + Collapse Bar */}
         <div
-          className={`flex h-14 shrink-0 items-center border-b border-[#E4E7E5] ${
-            collapsed ? "justify-center px-2" : "justify-between px-3"
+          className={`flex h-14 shrink-0 items-center border-b border-white/10 ${
+            collapsed ? "justify-center px-2" : "justify-between px-3.5"
           }`}
         >
           <Link
             href="/dashboard"
             onClick={onClose}
-            className="flex min-w-0 items-center gap-2 rounded-[6px] px-1 py-1"
+            className="flex min-w-0 items-center gap-2 rounded-[8px] bg-white px-2.5 py-1 shadow-xs"
             title="Kraviona Admin"
           >
             {collapsed ? (
               <img
                 src="/brand-logo.png"
                 alt="Kraviona"
-                className="h-7 w-7 shrink-0 rounded-[6px] object-contain"
+                className="h-6 w-6 shrink-0 object-contain"
               />
             ) : (
               <img
                 src="/full-logo.webp"
                 alt="Kraviona"
-                className="h-7 w-auto object-contain"
+                className="h-6 w-auto object-contain"
               />
             )}
           </Link>
@@ -204,7 +199,7 @@ export default function Sidebar({
             onClick={onToggleCollapse}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="hidden h-7 w-7 items-center justify-center rounded-[6px] text-[#5C6865] transition-colors hover:bg-[#F2F4F3] hover:text-[#17211F] lg:inline-flex"
+            className="hidden h-7 w-7 items-center justify-center rounded-[6px] text-white/70 transition-colors hover:bg-white/10 hover:text-white lg:inline-flex"
           >
             {collapsed ? <ChevronsRight size={15} /> : <ChevronsLeft size={15} />}
           </button>
@@ -213,10 +208,25 @@ export default function Sidebar({
             type="button"
             onClick={onClose}
             aria-label="Close navigation"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-[#5C6865] hover:bg-[#F2F4F3] hover:text-[#17211F] lg:hidden"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-white/70 hover:bg-white/10 hover:text-white lg:hidden"
           >
             <X size={16} />
           </button>
+        </div>
+
+        {/* Featured Quick Create CTA */}
+        <div className="shrink-0 px-3 pt-3 pb-1">
+          <Link
+            href="/blog/new"
+            onClick={onClose}
+            title="New post"
+            className={`flex h-9 items-center justify-center gap-2 rounded-[8px] bg-[#D9532F] text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-[#C24523] ${
+              collapsed ? "px-0" : "px-3"
+            }`}
+          >
+            <Plus size={16} strokeWidth={2.3} />
+            {!collapsed && <span>Create New Post</span>}
+          </Link>
         </div>
 
         {/* Scrollable Navigation Groups ONLY */}
@@ -225,11 +235,11 @@ export default function Sidebar({
             {visibleGroups.map((group, groupIndex) => (
               <div key={group.id}>
                 {!collapsed ? (
-                  <p className="px-4 pb-1.5 text-[11px] font-medium uppercase tracking-[0.06em] text-[#76827F]">
+                  <p className="px-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-white/45">
                     {group.label}
                   </p>
                 ) : groupIndex > 0 ? (
-                  <div className="mx-3 mb-2 border-t border-[#E4E7E5]" />
+                  <div className="mx-3 mb-2 border-t border-white/10" />
                 ) : null}
 
                 <nav className="space-y-0.5" aria-label={`${group.label} navigation`}>
@@ -248,21 +258,21 @@ export default function Sidebar({
           </div>
         </div>
 
-        {/* Bottom User Profile & Logout (Only place profile is displayed) */}
-        <div className="shrink-0 border-t border-[#E4E7E5] bg-white p-2.5">
+        {/* Bottom User Profile & Logout */}
+        <div className="shrink-0 border-t border-white/10 bg-black/15 p-2.5">
           {collapsed ? (
             <div className="flex flex-col items-center gap-2">
               <Link
                 href="/account"
                 onClick={onClose}
                 title={currentUser?.name ? `${currentUser.name} (${currentUser.role?.replace("_", " ")})` : "My Account"}
-                className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-[#E4E7E5] bg-[#EBF4F4] text-[12px] font-semibold text-[#0F5E63] hover:border-[#CFD5D2]"
+                className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-white/15 bg-white/10 text-[12px] font-semibold text-white hover:bg-white/20"
               >
                 {currentUser?.avatar ? (
                   <img
                     src={currentUser.avatar}
                     alt=""
-                    className="h-full w-full rounded-[5px] object-cover"
+                    className="h-full w-full rounded-[7px] object-cover"
                   />
                 ) : (
                   initials
@@ -273,34 +283,34 @@ export default function Sidebar({
                 onClick={onLogout}
                 title="Sign out"
                 aria-label="Sign out"
-                className="flex h-8 w-8 items-center justify-center rounded-[6px] text-[#5C6865] transition-colors hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+                className="flex h-8 w-8 items-center justify-center rounded-[8px] text-white/65 transition-colors hover:bg-red-500/20 hover:text-red-200"
               >
                 <LogOut size={15} />
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 rounded-[10px] border border-white/10 bg-white/[0.06] p-1.5">
               <Link
                 href="/account"
                 onClick={onClose}
-                className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[6px] p-1.5 transition-colors hover:bg-[#F2F4F3]"
+                className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[7px] p-1 transition-colors hover:bg-white/10"
               >
                 {currentUser?.avatar ? (
                   <img
                     src={currentUser.avatar}
                     alt=""
-                    className="h-8 w-8 shrink-0 rounded-[6px] border border-[#E4E7E5] object-cover"
+                    className="h-8 w-8 shrink-0 rounded-[7px] border border-white/15 object-cover"
                   />
                 ) : (
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[#EBF4F4] text-[12px] font-semibold text-[#0F5E63]">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] bg-white text-[12px] font-bold text-[#0B2E33]">
                     {initials}
                   </span>
                 )}
                 <div className="min-w-0">
-                  <p className="truncate text-[13px] font-medium text-[#17211F]">
+                  <p className="truncate text-[13px] font-semibold text-white">
                     {currentUser?.name || "Admin account"}
                   </p>
-                  <p className="truncate text-[11px] capitalize text-[#5C6865]">
+                  <p className="truncate text-[11px] capitalize text-white/60">
                     {currentUser?.role ? currentUser.role.replace(/_/g, " ") : "Signed in"}
                   </p>
                 </div>
@@ -311,7 +321,7 @@ export default function Sidebar({
                 onClick={onLogout}
                 title="Sign out"
                 aria-label="Sign out"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-[#5C6865] transition-colors hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] text-white/65 transition-colors hover:bg-red-500/20 hover:text-red-200"
               >
                 <LogOut size={15} />
               </button>

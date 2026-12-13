@@ -133,10 +133,10 @@ export function Field({
 export function Panel({ title, description, action, className = "", bodyClassName = "", children }) {
   return (
     <section
-      className={`rounded-[8px] border border-[#E4E7E5] bg-white ${className}`}
+      className={`rounded-[14px] border border-[#E5E9F0] bg-white shadow-[0_2px_10px_rgba(15,23,42,0.03)] ${className}`}
     >
       {(title || description || action) && (
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E7E5] px-4 py-3">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF2F6] px-5 py-3.5">
           <div className="min-w-0">
             {title && (
               <h2 className="text-[14px] font-semibold text-[#17211F]">{title}</h2>
