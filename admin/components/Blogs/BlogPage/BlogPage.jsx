@@ -383,7 +383,7 @@ export default function BlogPage() {
           </>
         }
         toolbar={
-          <div className="flex w-full flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex w-full flex-col gap-2.5 xl:flex-row xl:items-center xl:justify-between">
             <div className="flex flex-wrap items-center gap-1 rounded-[6px] border border-[#E4E7E5] bg-white p-0.5">
               {statusTabs.map((tab) => {
                 const active = status === tab.value;
@@ -413,7 +413,7 @@ export default function BlogPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="relative min-w-[210px] flex-1 sm:flex-initial">
+              <div className="relative w-full sm:w-52">
                 <Search
                   size={14}
                   className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#76827F]"
@@ -433,7 +433,7 @@ export default function BlogPage() {
                   setPage(1);
                   setCategoryFilter(event.target.value);
                 }}
-                className="h-8 w-auto text-[13px]"
+                className="h-8 w-auto max-w-[180px] text-[13px]"
               >
                 <option value="all">All categories</option>
                 {categories.map((cat) => (
@@ -450,7 +450,7 @@ export default function BlogPage() {
                   setPage(1);
                   setContentTypeFilter(event.target.value);
                 }}
-                className="h-8 w-auto text-[13px]"
+                className="h-8 w-auto max-w-[180px] text-[13px]"
               >
                 <option value="all">All types</option>
                 <option value="blog">Blog posts</option>
@@ -464,7 +464,7 @@ export default function BlogPage() {
                   setPage(1);
                   setIndexability(event.target.value);
                 }}
-                className="h-8 w-auto text-[13px]"
+                className="h-8 w-auto max-w-[180px] text-[13px]"
               >
                 <option value="all">
                   All indexing ({pagination.indexabilityCounts?.noIndex || 0} noindex)

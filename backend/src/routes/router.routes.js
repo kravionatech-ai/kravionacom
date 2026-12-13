@@ -22,7 +22,7 @@ import { createService, deleteService, getPublicServiceBySlug, getServices, seed
 import { createPage, deletePage, getAdminPageByIdOrSlug, getAdminPages, getAllPublicPages, getPublicPageBySlug, seedInitialPages, updatePage } from "../controllers/pages/pages.controller.js";
 import { getPublicKey, subscribeToBlogPush, unsubscribeFromBlogPush } from "../controllers/notifications/blog-push.controller.js";
 import { createCareer, deleteCareer, getAdminCareers, getPublicCareerBySlug, getPublicCareers, updateCareer } from "../controllers/careers/careers.controller.js";
-import { getCodeInjection, getSetting, updateSetting } from "../controllers/settings/siteSettings.controller.js";
+import { getCodeInjection, getPublicSeoSettings, getSeoBundle, getSetting, syncSeoDefaults, updateSeoBundle, updateSetting } from "../controllers/settings/siteSettings.controller.js";
 import { createRedirect, deleteRedirect, getPublicRedirects, getRedirects, updateRedirect } from "../controllers/settings/redirects.controller.js";
 import { chatbotSecurityMiddleware } from "../middleware/chatbot.security.js";
 import { chatWithAssistant, getChatbotHealth, getSuggestions, syncChatbotIndex, getAdminChatLogs, deleteAdminChatLog } from "../controllers/chatbot/chatbot.controller.js";
@@ -229,6 +229,10 @@ Router.post('/emails/test-send', verifyToken, testSendEmail);
 
 // ─── Site Settings ───────────────────────────────────────────────────────────
 Router.get('/public/settings/code-injection', getCodeInjection);
+Router.get('/public/settings/seo', getPublicSeoSettings);
+Router.get('/admin/settings/seo/bundle', verifyToken, getSeoBundle);
+Router.put('/admin/settings/seo/bundle', verifyToken, updateSeoBundle);
+Router.post('/admin/settings/seo/sync-defaults', verifyToken, syncSeoDefaults);
 Router.get('/admin/settings/:key', verifyToken, getSetting);
 Router.put('/admin/settings/:key', verifyToken, updateSetting);
 

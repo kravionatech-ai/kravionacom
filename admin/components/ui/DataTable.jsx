@@ -96,10 +96,10 @@ export default function DataTable({
       >
         <div className={`relative overflow-auto ${maxHeightClass}`}>
           <table className="w-full border-collapse text-left text-[13px]">
-            <thead className="sticky top-0 z-20 bg-[#F7F8F7]">
+            <thead className="sticky top-0 z-10 bg-[#F7F8F7]">
               <tr className="border-b border-[#E4E7E5]">
                 {selectable && (
-                  <th className="sticky left-0 z-30 w-10 bg-[#F7F8F7] px-3 py-2.5 text-center">
+                  <th className="sticky left-0 z-20 w-10 bg-[#F7F8F7] px-3 py-2.5 text-center">
                     <input
                       type="checkbox"
                       aria-label="Select all visible rows"
@@ -129,9 +129,9 @@ export default function DataTable({
                       style={column.width ? { minWidth: column.width } : undefined}
                       className={`whitespace-nowrap px-3.5 py-2.5 text-[12px] font-medium text-[#5C6865] ${alignClass} ${
                         isFirst
-                          ? `sticky ${leftOffset} z-30 bg-[#F7F8F7] shadow-[inset_-1px_0_0_#E4E7E5]`
+                          ? `sticky ${leftOffset} z-20 bg-[#F7F8F7] shadow-[inset_-1px_0_0_#E4E7E5]`
                           : isLast
-                            ? "sticky right-0 z-30 bg-[#F7F8F7] shadow-[inset_1px_0_0_#E4E7E5]"
+                            ? "sticky right-0 z-20 bg-[#F7F8F7] shadow-[inset_1px_0_0_#E4E7E5]"
                             : ""
                       } ${column.headerClassName || ""}`}
                     >
@@ -161,7 +161,7 @@ export default function DataTable({
                     {selectable && (
                       <td
                         onClick={(event) => event.stopPropagation()}
-                        className={`sticky left-0 z-10 w-10 px-3 py-2.5 text-center ${rowBg}`}
+                        className={`sticky left-0 z-[5] w-10 px-3 py-2.5 text-center ${rowBg}`}
                       >
                         <input
                           type="checkbox"
@@ -188,9 +188,9 @@ export default function DataTable({
                           key={column.key}
                           className={`px-3.5 py-2.5 align-middle text-[#17211F] ${alignClass} ${
                             isFirst
-                              ? `sticky ${leftOffset} z-10 ${rowBg} shadow-[inset_-1px_0_0_#E4E7E5]`
+                              ? `sticky ${leftOffset} z-[5] ${rowBg} shadow-[inset_-1px_0_0_#E4E7E5]`
                               : isLast
-                                ? `sticky right-0 z-10 ${rowBg} shadow-[inset_1px_0_0_#E4E7E5]`
+                                ? `sticky right-0 z-[5] ${rowBg} shadow-[inset_1px_0_0_#E4E7E5]`
                                 : ""
                           } ${column.cellClassName || ""}`}
                         >
@@ -206,7 +206,7 @@ export default function DataTable({
         </div>
 
         {pagination && (total > 0 || totalPages > 1) && (
-          <div className="sticky bottom-0 z-20 flex flex-col gap-2 border-t border-[#E4E7E5] bg-white px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="sticky bottom-0 z-10 flex flex-col gap-2 border-t border-[#E4E7E5] bg-white px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
             <p className="tabular-nums text-[12px] text-[#5C6865]">
               Showing <span className="font-medium text-[#17211F]">{firstItem}–{lastItem}</span> of{" "}
               <span className="font-medium text-[#17211F]">{total}</span>{" "}

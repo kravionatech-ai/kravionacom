@@ -47,7 +47,11 @@ export const Button = forwardRef(function Button(
 });
 
 const controlBase =
-  "w-full rounded-[6px] border border-[#E4E7E5] bg-white text-[14px] text-[#17211F] placeholder:text-[#76827F] transition-colors focus:border-[#0F5E63] focus:outline-none disabled:cursor-not-allowed disabled:bg-[#F2F4F3] disabled:text-[#5C6865]";
+  "rounded-[6px] border border-[#E4E7E5] bg-white text-[14px] text-[#17211F] placeholder:text-[#76827F] transition-colors focus:border-[#0F5E63] focus:outline-none disabled:cursor-not-allowed disabled:bg-[#F2F4F3] disabled:text-[#5C6865]";
+
+function controlWidth(className = "") {
+  return /(?:^|\s)w-/.test(className) ? "" : "w-full";
+}
 
 export const Input = forwardRef(function Input(
   { className = "", error = false, ...props },
@@ -56,7 +60,7 @@ export const Input = forwardRef(function Input(
   return (
     <input
       ref={ref}
-      className={`${controlBase} h-9 px-3 ${
+      className={`${controlBase} ${controlWidth(className)} h-9 px-3 ${
         error ? "border-[#B91C1C] focus:border-[#B91C1C]" : ""
       } ${className}`}
       {...props}
@@ -71,7 +75,7 @@ export const Select = forwardRef(function Select(
   return (
     <select
       ref={ref}
-      className={`${controlBase} h-9 px-2.5 ${
+      className={`${controlBase} ${controlWidth(className)} h-9 px-2.5 ${
         error ? "border-[#B91C1C] focus:border-[#B91C1C]" : ""
       } ${className}`}
       {...props}
@@ -89,7 +93,7 @@ export const Textarea = forwardRef(function Textarea(
     <textarea
       ref={ref}
       rows={rows}
-      className={`${controlBase} resize-y px-3 py-2 ${
+      className={`${controlBase} ${controlWidth(className)} resize-y px-3 py-2 ${
         error ? "border-[#B91C1C] focus:border-[#B91C1C]" : ""
       } ${className}`}
       {...props}

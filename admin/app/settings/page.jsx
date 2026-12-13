@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Database,
   ExternalLink,
+  Globe2,
   RefreshCw,
 } from "lucide-react";
 import { toast } from "react-toastify";
@@ -34,6 +35,7 @@ const DEFAULT_PREFS = {
 };
 
 const QUICK_LINKS = [
+  { label: "SEO & Analytics", href: "/settings/seo", icon: Globe2 },
   { label: "Redirects", href: "/settings/redirects", icon: ArrowLeftRight },
   { label: "Dashboard", href: "/dashboard", icon: BarChart3 },
   { label: "Comments", href: "/comments", icon: Bell },
@@ -70,8 +72,8 @@ function ToggleRow({ label, description, checked, onChange }) {
         }`}
       >
         <span
-          className={`absolute top-0.5 h-4 w-4 rounded-full bg-[#FFFFFF] transition-transform ${
-            checked ? "translate-x-5" : "translate-x-0.5"
+          className={`absolute left-[3px] top-[3px] h-4 w-4 rounded-full bg-[#FFFFFF] shadow-xs transition-transform ${
+            checked ? "translate-x-5" : "translate-x-0"
           }`}
         />
       </button>

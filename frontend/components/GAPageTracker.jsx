@@ -3,13 +3,13 @@
 import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
-export default function GAPageTracker() {
+export default function GAPageTracker({ measurementId = "G-WKDGR26N2Q" }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const isInitialMount = useRef(true);
+  const activeId = (measurementId || "G-WKDGR26N2Q").trim();
 
   useEffect(() => {
-    // Initial page_view is pushed by ThirdPartyScripts on mount.
     if (isInitialMount.current) {
       isInitialMount.current = false;
       return;
@@ -27,12 +27,12 @@ export default function GAPageTracker() {
       send_page_view: true,
     });
 
-    if (typeof window.gtag === "function") {
-      window.gtag("config", "G-WKDGR26N2Q", {
+    if (activeId && typeof window.gtag === "function") {
+      window.gtag("config", activeId, {
         page_path: url,
       });
     }
-  }, [pathname, searchParams]);
+  }, [pathname, searchParams, activeId]);
 
   return null;
 }

@@ -27,26 +27,27 @@ const COMMANDS = [
   { href: "/planner/keywords", label: "Keywords & Clusters", section: "Content", hint: "Keyword research & mapping" },
   { href: "/planner/seo-queue", label: "SEO Fix Queue", section: "Content", hint: "Pending technical SEO fixes" },
   { href: "/blog", label: "All Posts", section: "Content", hint: "Manage blog & news posts" },
-  { href: "/blog/new", label: "Create Post", section: "Content", hint: "Write and publish a new article" },
+  { href: "/blog/new", label: "Write Post", section: "Content", hint: "Create and publish a new article" },
   { href: "/category", label: "Categories", section: "Content", hint: "Organize post categories", superAdminOnly: true },
   { href: "/media", label: "Media Library", section: "Content", hint: "Images, videos & documents" },
-  { href: "/content-decay", label: "Content Decay", section: "Content", hint: "Identify stale posts needing refresh" },
-  { href: "/pages", label: "Website Pages", section: "Website", hint: "Manage public site pages & SEO" },
+  { href: "/content-decay", label: "Content Refresh", section: "Content", hint: "Identify stale posts and content decay" },
+  { href: "/pages", label: "Website Pages", section: "Website", hint: "Manage public site pages & metadata" },
+  { href: "/settings/seo", label: "SEO & Analytics", section: "Website", hint: "robots.txt, sitemap, llms.txt, GSC, GA4, AdSense & tags", superAdminOnly: true },
   { href: "/events", label: "Events & Offers", section: "Website", hint: "Popups, banners & promotions" },
   { href: "/services", label: "Services", section: "Website", hint: "Manage service offerings" },
-  { href: "/portfolio", label: "Portfolio", section: "Website", hint: "Manage case studies" },
+  { href: "/portfolio", label: "Case Studies", section: "Website", hint: "Manage portfolio & client projects" },
   { href: "/careers", label: "Careers", section: "Website", hint: "Open roles & job listings" },
-  { href: "/team", label: "Team", section: "Website", hint: "Team directory & profiles", superAdminOnly: true },
-  { href: "/leads", label: "Leads", section: "Workspace", hint: "Sales pipeline & inquiries", superAdminOnly: true },
-  { href: "/messages", label: "Email & Inbox", section: "Workspace", hint: "Customer inbox & email logs", superAdminOnly: true },
-  { href: "/chatbot-logs", label: "AI Chatbot Logs", section: "Workspace", hint: "Visitor queries & citations" },
-  { href: "/newsletters", label: "Audience", section: "Workspace", hint: "Newsletter subscribers", superAdminOnly: true },
-  { href: "/comments", label: "Comment Moderation", section: "Workspace", hint: "Approve or reject comments", superAdminOnly: true },
-  { href: "/users", label: "Users", section: "Admin", hint: "Manage admin accounts & roles", superAdminOnly: true },
-  { href: "/login-history", label: "Login History", section: "Admin", hint: "Audit sign-in activity" },
-  { href: "/settings", label: "Settings", section: "Admin", hint: "Workspace preferences", superAdminOnly: true },
-  { href: "/settings/redirects", label: "Redirects", section: "Admin", hint: "301/302 URL redirect rules", superAdminOnly: true },
-  { href: "/account", label: "My Account", section: "Admin", hint: "Profile & password settings" },
+  { href: "/team", label: "Team Members", section: "Website", hint: "Team directory & profiles", superAdminOnly: true },
+  { href: "/leads", label: "Sales Leads", section: "Inbox & Audience", hint: "Sales pipeline & inquiries", superAdminOnly: true },
+  { href: "/messages", label: "Email & Inbox", section: "Inbox & Audience", hint: "Customer inbox & email logs", superAdminOnly: true },
+  { href: "/chatbot-logs", label: "Chat Transcripts", section: "Inbox & Audience", hint: "AI chatbot logs, visitor queries & citations" },
+  { href: "/newsletters", label: "Subscribers", section: "Inbox & Audience", hint: "Audience & newsletter subscribers", superAdminOnly: true },
+  { href: "/comments", label: "Comments", section: "Inbox & Audience", hint: "Comment moderation & approvals", superAdminOnly: true },
+  { href: "/users", label: "Admin Users", section: "Administration", hint: "Manage admin accounts & roles", superAdminOnly: true },
+  { href: "/login-history", label: "Login Activity", section: "Administration", hint: "Audit sign-in history" },
+  { href: "/settings", label: "General Settings", section: "Administration", hint: "Workspace preferences", superAdminOnly: true },
+  { href: "/settings/redirects", label: "URL Redirects", section: "Administration", hint: "301/302 URL redirect rules", superAdminOnly: true },
+  { href: "/account", label: "My Profile", section: "Administration", hint: "Account & password settings" },
 ];
 
 const EXTRA_BREADCRUMBS = [
@@ -249,7 +250,7 @@ export default function AppShell({ children }) {
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#E4E7E5] bg-white px-4 sm:px-6">
+        <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#E4E7E5] bg-white px-4 sm:px-6">
           {/* Left: Mobile Drawer Trigger + Breadcrumb */}
           <div className="flex min-w-0 items-center gap-2.5">
             <button
@@ -423,7 +424,7 @@ export default function AppShell({ children }) {
           </div>
         </header>
 
-        <main className="relative min-h-[calc(100dvh-3.5rem)] min-w-0 flex-1">
+        <main className="relative min-h-[calc(100dvh-3.5rem)] min-w-0 flex-1 overflow-x-clip">
           {children}
         </main>
       </div>

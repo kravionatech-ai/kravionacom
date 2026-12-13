@@ -2,8 +2,9 @@ import {
   getAiPublicContent,
   textResponse,
 } from "../ai-content.js";
+import { getPublicSiteSeoSettings } from "@/lib/siteSettings";
 
-export const revalidate = 3600;
+export const revalidate = 300;
 export const dynamic = "force-dynamic";
 
 const formatList = (items, includeCategory = false) =>
@@ -20,6 +21,13 @@ const formatList = (items, includeCategory = false) =>
     .join("\n");
 
 export async function GET() {
+  const settings = await getPublicSiteSeoSettings();
+  const mode = settings?.seoSettings?.llmsMode || "custom";
+
+  if (mode === "custom" && settings?.llmsOverride?.trim()) {
+    return textResponse(`${settings.llmsOverride.trim()}\n`);
+  }
+
   const content = await getAiPublicContent();
 
   const body = `# ${content.site.name}

@@ -26,6 +26,7 @@ import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import KravionaAIAssistant from "@/components/AIAssistant/KravionaAIAssistant";
 import SiteEventPopup from "@/components/Events/SiteEventPopup";
 import { rootGraphSchema } from "@/lib/schema";
+import { getPublicSiteSeoSettings } from "@/lib/siteSettings";
 
 import {
   SITE_URL,
@@ -46,110 +47,149 @@ export const viewport = {
   ],
 };
 
-/* SEO Metadata */
-export const metadata = {
-  metadataBase: new URL(SITE_URL),
+export async function generateMetadata() {
+  const settings = await getPublicSiteSeoSettings();
+  const seo = settings?.seoSettings || {};
+  const integrations = settings?.analyticsIntegrations || {};
 
-  title: {
-    default: "Kraviona — AI-First Technology & Digital Solutions Company",
-    template: "%s | Kraviona",
-  },
+  const titleDefault =
+    seo.siteTitleDefault || "Kraviona — AI-First Technology & Digital Solutions Company";
+  const titleTemplate = seo.titleTemplate || "%s | Kraviona";
+  const metaDescription =
+    seo.metaDescription ||
+    "Kraviona is an AI-first technology company building intelligent software, AI agents, SaaS products, and automated digital solutions that help businesses scale.";
+  const ogTitle = seo.ogTitle || titleDefault;
+  const ogDescription =
+    seo.ogDescription ||
+    "Building Intelligent Businesses Through AI, Technology & Automation. Kraviona builds intelligent software, AI agents, SaaS products, and automated digital systems.";
+  const ogImage = seo.ogImage || DEFAULT_OG_IMAGE;
+  const twitterHandle = seo.twitterHandle || SITE_TWITTER;
+  const siteBrandName = seo.siteName || "Kraviona";
+  const allowIndex = seo.defaultRobotsIndex !== false;
+  const allowFollow = seo.defaultRobotsFollow !== false;
 
-  description:
-    "Kraviona is an AI-first technology company building intelligent software, AI agents, SaaS products, and automated digital solutions that help businesses scale.",
+  const verification = {};
+  if (integrations.googleSearchConsoleVerification?.trim()) {
+    verification.google = integrations.googleSearchConsoleVerification.trim();
+  }
+  if (integrations.yandexVerification?.trim()) {
+    verification.yandex = integrations.yandexVerification.trim();
+  }
+  if (integrations.bingSiteVerification?.trim()) {
+    verification.other = {
+      "msvalidate.01": integrations.bingSiteVerification.trim(),
+    };
+  }
 
-  authors: [
-    {
-      name: "Kraviona",
+  const other = {};
+  if (integrations.googleAdsenseEnabled !== false && integrations.googleAdsenseAccount?.trim()) {
+    other["google-adsense-account"] = integrations.googleAdsenseAccount.trim();
+  }
+
+  return {
+    metadataBase: new URL(SITE_URL),
+
+    title: {
+      default: titleDefault,
+      template: titleTemplate,
+    },
+
+    description: metaDescription,
+
+    authors: [
+      {
+        name: siteBrandName,
+        url: SITE_URL,
+      },
+    ],
+
+    creator: siteBrandName,
+
+    publisher: siteBrandName,
+
+    robots: {
+      ...defaultRobots,
+      index: allowIndex,
+      follow: allowFollow,
+      googleBot: {
+        ...defaultRobots.googleBot,
+        index: allowIndex,
+        follow: allowFollow,
+      },
+    },
+
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
       url: SITE_URL,
+      title: ogTitle,
+      description: ogDescription,
+      siteName: siteBrandName || SITE_NAME,
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: DEFAULT_OG_IMAGE_ALT,
+        },
+      ],
     },
-  ],
 
-  creator: "Kraviona",
+    twitter: {
+      card: "summary_large_image",
+      site: twitterHandle,
+      creator: twitterHandle,
+      title: ogTitle,
+      description: ogDescription,
+      images: [ogImage],
+    },
 
-  publisher: "Kraviona",
-
-  robots: defaultRobots,
-
-  openGraph: {
-    type: "website",
-
-    locale: "en_IN",
-
-    url: SITE_URL,
-
-    title: "Kraviona — AI-First Technology & Digital Solutions Company",
-
-    description:
-      "Building Intelligent Businesses Through AI, Technology & Automation. Kraviona builds intelligent software, AI agents, SaaS products, and automated digital systems.",
-
-    siteName: "Kraviona",
-
-    images: [
-      {
-        url: DEFAULT_OG_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: DEFAULT_OG_IMAGE_ALT,
+    alternates: {
+      languages: {
+        "en-IN": SITE_URL,
       },
-    ],
-  },
-
-  twitter: {
-    card: "summary_large_image",
-
-    site: SITE_TWITTER,
-
-    creator: SITE_TWITTER,
-
-    title: "Kraviona — AI-First Technology & Digital Solutions Company",
-
-    description:
-      "Building Intelligent Businesses Through AI, Technology & Automation. Custom AI agents, intelligent software, and enterprise automation.",
-
-    images: [DEFAULT_OG_IMAGE],
-  },
-
-  alternates: {
-    languages: {
-      "en-IN": SITE_URL,
-    },
-    types: {
-      "application/rss+xml": `${SITE_URL}/rss.xml`,
-      "text/plain": `${SITE_URL}/llms.txt`,
-    },
-  },
-
-  icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "32x32", type: "image/x-icon" },
-      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
-      { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
-    ],
-    apple: [
-      {
-        url: "/apple-touch-icon.png",
-        sizes: "180x180",
-        type: "image/png",
+      types: {
+        "application/rss+xml": `${SITE_URL}/rss.xml`,
+        "text/plain": `${SITE_URL}/llms.txt`,
       },
-    ],
-  },
+    },
 
-  manifest: "/site.webmanifest",
+    icons: {
+      icon: [
+        { url: "/favicon.ico", sizes: "32x32", type: "image/x-icon" },
+        { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+        { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
+      ],
+      apple: [
+        {
+          url: "/apple-touch-icon.png",
+          sizes: "180x180",
+          type: "image/png",
+        },
+      ],
+    },
 
-  verification: {
-    google: "yYmrp2HizDB-EGRruieHxpCxHFLCqmFsQblkGULJHtc",
-  },
+    manifest: "/site.webmanifest",
 
-  other: {
-    "google-adsense-account": "ca-pub-2639855770462648",
-  },
+    verification,
 
-  category: "technology",
-  classification: "AI-First Technology & Digital Solutions",
-};
+    other,
 
-export default function RootLayout({ children }) {
+    category: "technology",
+    classification: "AI-First Technology & Digital Solutions",
+  };
+}
+
+export default async function RootLayout({ children }) {
+  const settings = await getPublicSiteSeoSettings();
+  const integrations = settings?.analyticsIntegrations || {};
+  const gtmId = (integrations.googleTagManagerId || "GTM-5LX2JWGD").trim();
+  const gtmEnabled = integrations.googleTagManagerEnabled !== false && Boolean(gtmId);
+  const gaMeasurementId = (integrations.googleAnalyticsId || "G-WKDGR26N2Q").trim();
+  const bodyCode = settings?.bodyCode || "";
+  const footerCode = settings?.footerCode || "";
+  const headerCode = settings?.headerCode || "";
+
   return (
     <html
       lang="en"
@@ -168,7 +208,7 @@ export default function RootLayout({ children }) {
 
       <body className="font-sans antialiased bg-[#F7F5F1] text-[#5A7A82]">
         <Suspense fallback={null}>
-          <GAPageTracker />
+          <GAPageTracker measurementId={gaMeasurementId} />
         </Suspense>
         <a
           href="#main-content"
@@ -178,18 +218,26 @@ export default function RootLayout({ children }) {
         </a>
         <JsonLd data={rootGraphSchema} />
 
-        {/* Google Tag Manager (noscript) */}
-        <noscript>
-          <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-5LX2JWGD"
-            height="0"
-            width="0"
-            style={{
-              display: "none",
-              visibility: "hidden",
-            }}
+        {gtmEnabled && (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${encodeURIComponent(gtmId)}`}
+              height="0"
+              width="0"
+              style={{
+                display: "none",
+                visibility: "hidden",
+              }}
+            />
+          </noscript>
+        )}
+
+        {bodyCode.trim() ? (
+          <div
+            data-kraviona-body-injection=""
+            dangerouslySetInnerHTML={{ __html: bodyCode }}
           />
-        </noscript>
+        ) : null}
 
         <Header />
 
@@ -201,8 +249,14 @@ export default function RootLayout({ children }) {
         <SiteEventPopup />
         <WhatsAppFloat />
         <KravionaAIAssistant />
-        <ThirdPartyScripts />
+        <ThirdPartyScripts analyticsConfig={integrations} headerCode={headerCode} />
 
+        {footerCode.trim() ? (
+          <div
+            data-kraviona-footer-injection=""
+            dangerouslySetInnerHTML={{ __html: footerCode }}
+          />
+        ) : null}
       </body>
     </html>
   );

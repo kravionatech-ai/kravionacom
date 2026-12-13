@@ -12,7 +12,7 @@ export default function PageHeader({
   return (
     <div
       className={`${
-        sticky ? "sticky top-14 z-20" : ""
+        sticky ? "sticky top-14 z-30" : ""
       } border-b border-[#E4E7E5] bg-[#F7F8F7] ${className}`}
     >
       <div className="mx-auto max-w-[1440px] px-4 py-3 sm:px-6">

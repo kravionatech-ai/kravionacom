@@ -137,7 +137,7 @@ export async function fetchJson(path) {
   return {};
 }
 
-export async function getPublishedPosts(contentType) {
+export async function getPublishedPosts(contentType, customExcludedSlugs) {
   const posts = [];
   let page = 1;
   let hasNextPage = true;
@@ -161,8 +161,9 @@ export async function getPublishedPosts(contentType) {
     console.error(`[SITEMAP_POSTS_ERROR:${contentType || "all"}]`, error?.message);
   }
 
+  const excluded = Array.isArray(customExcludedSlugs) ? customExcludedSlugs : EXCLUDED_SLUGS;
   return posts.filter(
-    (post) => post?.slug && !post?.isNoIndex && !EXCLUDED_SLUGS.includes(post.slug)
+    (post) => post?.slug && !post?.isNoIndex && !excluded.includes(post.slug)
   );
 }
 
@@ -325,9 +326,9 @@ export function extractPostImage(post) {
   return null;
 }
 
-export function buildBlogPostRoutes(posts = []) {
+export function buildBlogPostRoutes(posts = [], excludedSlugs = EXCLUDED_SLUGS) {
   return posts
-    .filter((post) => !EXCLUDED_SLUGS.includes(post.slug) && isBlogPost(post))
+    .filter((post) => !excludedSlugs.includes(post.slug) && isBlogPost(post))
     .map((post) => {
       const lastModified = getNewestIsoDate(
         post.updatedAt,
@@ -347,9 +348,9 @@ export function buildBlogPostRoutes(posts = []) {
     });
 }
 
-export function buildNewsPostRoutes(posts = []) {
+export function buildNewsPostRoutes(posts = [], excludedSlugs = EXCLUDED_SLUGS) {
   return posts
-    .filter((post) => !EXCLUDED_SLUGS.includes(post.slug) && isNewsPost(post))
+    .filter((post) => !excludedSlugs.includes(post.slug) && isNewsPost(post))
     .map((post) => {
       const lastModified = getNewestIsoDate(
         post.updatedAt,
@@ -369,11 +370,11 @@ export function buildNewsPostRoutes(posts = []) {
     });
 }
 
-export function buildCategoryPostsRoutes(categorySlug, posts = []) {
+export function buildCategoryPostsRoutes(categorySlug, posts = [], excludedSlugs = EXCLUDED_SLUGS) {
   const filtered = posts.filter(
     (post) =>
       post.category?.slug?.toLowerCase() === categorySlug?.toLowerCase() &&
-      !EXCLUDED_SLUGS.includes(post.slug)
+      !excludedSlugs.includes(post.slug)
   );
 
   return filtered.map((post) => {
@@ -476,4 +477,72 @@ export function formatSitemapIndexXml(sitemaps = []) {
 
   xml += `</sitemapindex>`;
   return xml;
+}
+
+export function normalizeSitemapSettings(sitemapSettings) {
+  const s = sitemapSettings && typeof sitemapSettings === "object" ? sitemapSettings : {};
+  const excludedSlugs = Array.isArray(s.excludedSlugs)
+    ? s.excludedSlugs.map((item) => String(item || "").trim()).filter(Boolean)
+    : EXCLUDED_SLUGS;
+  const excludedPaths = Array.isArray(s.excludedPaths)
+    ? s.excludedPaths
+        .map((item) => String(item || "").trim())
+        .filter(Boolean)
+        .map((p) => (p.startsWith("http") ? p.replace(/^https?:\/\/[^/]+/i, "") : p.startsWith("/") ? p : `/${p}`))
+    : [];
+  const customUrls = Array.isArray(s.customUrls) ? s.customUrls : [];
+
+  return {
+    includePages: s.includePages !== false,
+    includeServices: s.includeServices !== false,
+    includeCategories: s.includeCategories !== false,
+    includeCareers: s.includeCareers !== false,
+    includeNews: s.includeNews !== false,
+    includeBlog: s.includeBlog !== false,
+    includeCategorySubSitemaps: s.includeCategorySubSitemaps !== false,
+    excludedSlugs,
+    excludedPaths,
+    customUrls,
+  };
+}
+
+export function buildCustomUrlRoutes(customUrls = []) {
+  return (Array.isArray(customUrls) ? customUrls : [])
+    .map((entry) => {
+      if (typeof entry === "string") {
+        const clean = entry.trim();
+        if (!clean) return null;
+        return createRoute({ path: clean, changeFrequency: "weekly", priority: 0.7 });
+      }
+      if (entry && typeof entry === "object" && entry.url) {
+        return createRoute({
+          path: String(entry.url).trim(),
+          changeFrequency: entry.changeFrequency || "weekly",
+          priority: typeof entry.priority === "number" ? entry.priority : Number(entry.priority) || 0.7,
+          lastModified: entry.lastModified,
+        });
+      }
+      return null;
+    })
+    .filter(Boolean);
+}
+
+export function applySitemapExclusions(routes = [], config) {
+  const { excludedSlugs = EXCLUDED_SLUGS, excludedPaths = [] } = normalizeSitemapSettings(config);
+  const slugSet = new Set(excludedSlugs.map((s) => s.toLowerCase()));
+  const pathSet = new Set(excludedPaths.map((p) => p.replace(/\/+$/, "").toLowerCase() || "/"));
+
+  return routes.filter((route) => {
+    if (!route?.url) return false;
+    try {
+      const parsed = new URL(route.url);
+      const pathname = parsed.pathname.replace(/\/+$/, "").toLowerCase() || "/";
+      if (pathSet.has(pathname)) return false;
+      const lastSeg = pathname.split("/").filter(Boolean).pop();
+      if (lastSeg && slugSet.has(lastSeg.toLowerCase())) return false;
+      return true;
+    } catch {
+      return false;
+    }
+  });
 }

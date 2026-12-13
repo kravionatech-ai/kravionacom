@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
+import { getPublicSiteSeoSettings } from "@/lib/siteSettings";
 import {
-  BASE_URL,
   getPublishedPosts,
   getPublishedCategories,
   getPublishedServices,
@@ -13,6 +13,9 @@ import {
   buildBlogPostRoutes,
   buildNewsPostRoutes,
   buildCategoryPostsRoutes,
+  buildCustomUrlRoutes,
+  applySitemapExclusions,
+  normalizeSitemapSettings,
   mergeRoutes,
   formatUrlSetXml,
   createRoute,
@@ -21,107 +24,89 @@ import {
 } from "@/lib/sitemapData";
 
 export const dynamic = "force-dynamic";
-export const revalidate = 3600;
+export const revalidate = 300;
+
+function xmlResponse(routes, maxAge = 3600) {
+  return new NextResponse(formatUrlSetXml(routes), {
+    status: 200,
+    headers: {
+      "Content-Type": "application/xml; charset=utf-8",
+      "Cache-Control": `public, s-maxage=${maxAge}, stale-while-revalidate=${maxAge * 24}`,
+    },
+  });
+}
 
 export async function GET(request, context) {
   try {
     const params = await context.params;
     const rawId = params?.id || "";
-
-    // Normalize id by stripping .xml extension
     const cleanId = String(rawId).replace(/\.xml$/i, "").trim().toLowerCase();
 
     if (!cleanId) {
       return new NextResponse("Sitemap not found", { status: 404 });
     }
 
-    // 1. Core Pages Sitemap (Static + Dynamic CMS Pages)
+    const settings = await getPublicSiteSeoSettings();
+    const smConfig = normalizeSitemapSettings(settings?.sitemapSettings);
+
     if (cleanId === "pages") {
+      if (!smConfig.includePages) return new NextResponse("Sitemap disabled", { status: 404 });
       const dynamicPages = await getPublishedDynamicPages();
-      const routes = buildPagesRoutes(dynamicPages);
-      return new NextResponse(formatUrlSetXml(routes), {
-        status: 200,
-        headers: {
-          "Content-Type": "application/xml; charset=utf-8",
-          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
-        },
-      });
+      const routes = applySitemapExclusions(
+        mergeRoutes([
+          ...buildPagesRoutes(dynamicPages),
+          ...buildCustomUrlRoutes(smConfig.customUrls),
+        ]),
+        smConfig
+      );
+      return xmlResponse(routes);
     }
 
-    // 2. Services Sitemap (Hubs + Detailed Service Landing Pages)
     if (cleanId === "services") {
+      if (!smConfig.includeServices) return new NextResponse("Sitemap disabled", { status: 404 });
       const services = await getPublishedServices();
-      const routes = buildServiceRoutes(services);
-      return new NextResponse(formatUrlSetXml(routes), {
-        status: 200,
-        headers: {
-          "Content-Type": "application/xml; charset=utf-8",
-          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
-        },
-      });
+      return xmlResponse(applySitemapExclusions(buildServiceRoutes(services), smConfig));
     }
 
-    // 3. Category Archive Pages Sitemap (/category/[slug])
     if (cleanId === "categories") {
+      if (!smConfig.includeCategories) return new NextResponse("Sitemap disabled", { status: 404 });
       const [allPosts, categories] = await Promise.all([
-        getPublishedPosts(),
+        getPublishedPosts(undefined, smConfig.excludedSlugs),
         getPublishedCategories(),
       ]);
-      const routes = buildCategoryArchiveRoutes(allPosts, categories);
-      return new NextResponse(formatUrlSetXml(routes), {
-        status: 200,
-        headers: {
-          "Content-Type": "application/xml; charset=utf-8",
-          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
-        },
-      });
+      return xmlResponse(
+        applySitemapExclusions(buildCategoryArchiveRoutes(allPosts, categories), smConfig)
+      );
     }
 
-    // 4. Careers Sitemap
     if (cleanId === "careers") {
+      if (!smConfig.includeCareers) return new NextResponse("Sitemap disabled", { status: 404 });
       const careers = await getPublishedCareers();
-      const routes = buildCareerRoutes(careers);
-      return new NextResponse(formatUrlSetXml(routes), {
-        status: 200,
-        headers: {
-          "Content-Type": "application/xml; charset=utf-8",
-          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
-        },
-      });
+      return xmlResponse(applySitemapExclusions(buildCareerRoutes(careers), smConfig));
     }
 
-    // 5. News Articles Sitemap
     if (cleanId === "news") {
-      const allPosts = await getPublishedPosts();
+      if (!smConfig.includeNews) return new NextResponse("Sitemap disabled", { status: 404 });
+      const allPosts = await getPublishedPosts(undefined, smConfig.excludedSlugs);
       const newsPosts = allPosts.filter(isNewsPost);
-      const routes = buildNewsPostRoutes(newsPosts);
-      return new NextResponse(formatUrlSetXml(routes), {
-        status: 200,
-        headers: {
-          "Content-Type": "application/xml; charset=utf-8",
-          "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=7200",
-        },
-      });
+      return xmlResponse(
+        applySitemapExclusions(buildNewsPostRoutes(newsPosts, smConfig.excludedSlugs), smConfig),
+        1800
+      );
     }
 
-    // 6. All Blog Posts Sitemap
     if (cleanId === "blog" || cleanId === "posts") {
-      const allPosts = await getPublishedPosts();
+      if (!smConfig.includeBlog) return new NextResponse("Sitemap disabled", { status: 404 });
+      const allPosts = await getPublishedPosts(undefined, smConfig.excludedSlugs);
       const blogPosts = allPosts.filter(isBlogPost);
-      const routes = buildBlogPostRoutes(blogPosts);
-      return new NextResponse(formatUrlSetXml(routes), {
-        status: 200,
-        headers: {
-          "Content-Type": "application/xml; charset=utf-8",
-          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
-        },
-      });
+      return xmlResponse(
+        applySitemapExclusions(buildBlogPostRoutes(blogPosts, smConfig.excludedSlugs), smConfig)
+      );
     }
 
-    // 7. Full Merged Sitemap ("all")
     if (cleanId === "all") {
       const [allPosts, categories, services, careers, dynamicPages] = await Promise.all([
-        getPublishedPosts(),
+        getPublishedPosts(undefined, smConfig.excludedSlugs),
         getPublishedCategories(),
         getPublishedServices(),
         getPublishedCareers(),
@@ -132,26 +117,22 @@ export async function GET(request, context) {
       const newsPosts = allPosts.filter(isNewsPost);
 
       const allRoutes = mergeRoutes([
-        ...buildPagesRoutes(dynamicPages),
-        ...buildServiceRoutes(services),
-        ...buildCareerRoutes(careers),
-        ...buildCategoryArchiveRoutes(allPosts, categories),
-        ...buildBlogPostRoutes(blogPosts),
-        ...buildNewsPostRoutes(newsPosts),
+        ...(smConfig.includePages ? buildPagesRoutes(dynamicPages) : []),
+        ...(smConfig.includeServices ? buildServiceRoutes(services) : []),
+        ...(smConfig.includeCareers ? buildCareerRoutes(careers) : []),
+        ...(smConfig.includeCategories ? buildCategoryArchiveRoutes(allPosts, categories) : []),
+        ...(smConfig.includeBlog ? buildBlogPostRoutes(blogPosts, smConfig.excludedSlugs) : []),
+        ...(smConfig.includeNews ? buildNewsPostRoutes(newsPosts, smConfig.excludedSlugs) : []),
+        ...buildCustomUrlRoutes(smConfig.customUrls),
       ]);
 
-      return new NextResponse(formatUrlSetXml(allRoutes), {
-        status: 200,
-        headers: {
-          "Content-Type": "application/xml; charset=utf-8",
-          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
-        },
-      });
+      return xmlResponse(applySitemapExclusions(allRoutes, smConfig));
     }
 
-    // 8. Category-Wise Sitemaps
-    // Support category-specific sitemaps: e.g. "category-ai-and-automation" or "category-technical-seo"
-    // Also supports direct category slug e.g. "ai-and-automation"
+    if (!smConfig.includeCategorySubSitemaps) {
+      return new NextResponse("Sitemap disabled", { status: 404 });
+    }
+
     let categorySlug = cleanId;
     if (cleanId.startsWith("category-")) {
       categorySlug = cleanId.replace(/^category-/, "");
@@ -161,7 +142,7 @@ export async function GET(request, context) {
 
     const [categories, allPosts] = await Promise.all([
       getPublishedCategories(),
-      getPublishedPosts(),
+      getPublishedPosts(undefined, smConfig.excludedSlugs),
     ]);
 
     const matchingCategory = categories.find(
@@ -172,11 +153,13 @@ export async function GET(request, context) {
       (post) => post.category?.slug?.toLowerCase() === categorySlug.toLowerCase()
     );
 
-    // If category exists or posts exist in this category:
     if (matchingCategory || categoryPosts.length > 0) {
-      const postRoutes = buildCategoryPostsRoutes(categorySlug, allPosts);
+      const postRoutes = buildCategoryPostsRoutes(
+        categorySlug,
+        allPosts,
+        smConfig.excludedSlugs
+      );
 
-      // Prepend the category archive landing page URL
       const categoryLandingRoute = createRoute({
         path: `/category/${categorySlug}`,
         changeFrequency: "weekly",
@@ -187,15 +170,12 @@ export async function GET(request, context) {
           matchingCategory?.createdAt,
       });
 
-      const finalRoutes = mergeRoutes([categoryLandingRoute, ...postRoutes]);
+      const finalRoutes = applySitemapExclusions(
+        mergeRoutes([categoryLandingRoute, ...postRoutes]),
+        smConfig
+      );
 
-      return new NextResponse(formatUrlSetXml(finalRoutes), {
-        status: 200,
-        headers: {
-          "Content-Type": "application/xml; charset=utf-8",
-          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
-        },
-      });
+      return xmlResponse(finalRoutes);
     }
 
     return new NextResponse(`Sitemap "${cleanId}" not found`, {

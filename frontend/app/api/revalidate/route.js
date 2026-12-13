@@ -71,8 +71,11 @@ export async function POST(request) {
         revalidatePath("/sitemap_index.xml");
         revalidatePath("/sitemap/pages.xml");
         revalidatePath("/sitemap/[id]");
+        revalidatePath("/robots.txt");
         revalidatePath("/llms.txt");
-        revalidated.paths.push("/sitemap.xml", "/sitemap/pages.xml", "/llms.txt");
+        revalidatePath("/ai.txt");
+        revalidatePath("/ads.txt");
+        revalidated.paths.push("/sitemap.xml", "/sitemap/pages.xml", "/robots.txt", "/llms.txt", "/ai.txt", "/ads.txt");
       } catch (err) {
         console.error("[REVALIDATE_SITEMAP_ERROR]", err?.message);
       }
