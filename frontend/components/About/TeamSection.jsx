@@ -33,7 +33,7 @@ export default async function TeamSection() {
   const initial = founder.name?.trim()?.charAt(0)?.toUpperCase() || "K";
 
   return (
-    <section className="relative overflow-hidden bg-primary-tint py-20 md:py-24 font-sans">
+    <section className="relative overflow-hidden bg-primary-tint py-14 md:py-16 font-sans">
       <div className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 left-0 h-64 w-64 rounded-full bg-accent/10 blur-3xl" />
 

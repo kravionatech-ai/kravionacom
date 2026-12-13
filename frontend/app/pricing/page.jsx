@@ -285,7 +285,7 @@ const Pricing = () => {
         ]}
       />
 
-      <section className="border-b border-primary/10 bg-hero-gradient px-6 py-16 md:py-20 lg:px-8">
+      <section className="border-b border-primary/10 bg-hero-gradient px-6 py-12 md:py-14 lg:px-8">
         <div className="mx-auto max-w-4xl text-center">
           <nav
             aria-label="Breadcrumb"
@@ -314,7 +314,7 @@ const Pricing = () => {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
+      <div className="mx-auto max-w-[1340px] px-6 py-12 lg:px-10">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {pricingTiers.map((tier) => (
             <article

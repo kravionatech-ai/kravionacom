@@ -176,7 +176,7 @@ const TeamPage = async () => {
       />
 
       <section className="border-b border-primary/10 bg-hero-gradient">
-        <div className="mx-auto grid max-w-7xl gap-12 px-6 py-16 md:grid-cols-[1fr_380px] md:items-center lg:px-8 lg:py-20">
+        <div className="mx-auto grid max-w-[1340px] gap-12 px-6 py-16 md:grid-cols-[1fr_380px] md:items-center lg:px-8 lg:py-14">
           <div>
             <nav
               aria-label="Breadcrumb"
@@ -281,7 +281,7 @@ const TeamPage = async () => {
       </section>
 
       <section className="border-b border-primary/10 bg-white">
-        <div className="mx-auto grid max-w-7xl gap-6 px-6 py-14 md:grid-cols-3 lg:px-8">
+        <div className="mx-auto grid max-w-[1340px] gap-6 px-6 py-14 md:grid-cols-3 lg:px-8">
           {pillars.map(({ title, description, icon: Icon }) => (
             <div
               key={title}
@@ -302,7 +302,7 @@ const TeamPage = async () => {
       </section>
 
       <section className="bg-surface">
-        <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
+        <div className="mx-auto max-w-[1340px] px-6 py-16 lg:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.22em] text-accent-dark">
@@ -400,7 +400,7 @@ const TeamPage = async () => {
       </section>
 
       <section className="border-t border-primary/10 bg-primary-tint">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-16 md:flex-row md:items-center md:justify-between lg:px-8">
+        <div className="mx-auto flex max-w-[1340px] flex-col gap-6 px-6 py-16 md:flex-row md:items-center md:justify-between lg:px-8">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-accent-dark">
               Start Collaborating

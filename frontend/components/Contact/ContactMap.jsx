@@ -6,8 +6,8 @@ import { MapPin, Clock, ExternalLink } from "lucide-react";
 
 const ContactMap = () => {
   return (
-    <section className="relative bg-surface py-16 md:py-20 font-sans">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+    <section className="relative bg-surface py-12 md:py-14 font-sans">
+      <div className="mx-auto max-w-[1340px] px-6 sm:px-8 lg:px-10">
         <div className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-primary/15 bg-white p-6 shadow-xs sm:flex-row sm:items-center">
           <div className="flex items-start gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-tint text-accent-dark">

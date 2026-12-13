@@ -42,7 +42,7 @@ const AboutBanner = ({ dynamicHero }) => {
     "Kraviona is an AI-first software engineering studio in Delhi NCR. We partner with founders and growing teams to ship resilient web platforms, practical automation workflows, and search-ready digital products.";
 
   return (
-    <section className="relative overflow-hidden border-b border-primary/10 bg-hero-gradient py-16 md:py-24 font-sans">
+    <section className="relative overflow-hidden border-b border-primary/10 bg-hero-gradient py-12 md:py-16 font-sans">
       <div className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-primary/10 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 left-10 h-80 w-80 rounded-full bg-accent/10 blur-3xl" />
 

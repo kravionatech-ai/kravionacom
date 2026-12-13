@@ -27,8 +27,8 @@ const values = [
 
 const CoreValues = () => {
   return (
-    <section className="border-b border-primary/10 bg-surface py-20 md:py-24 font-sans">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+    <section className="border-b border-primary/10 bg-surface py-14 md:py-16 font-sans">
+      <div className="mx-auto max-w-[1340px] px-6 sm:px-8 lg:px-10">
         <div className="mx-auto mb-14 max-w-2xl text-center">
           <span className="text-xs font-bold uppercase tracking-[0.22em] text-accent-dark">
             How We Work

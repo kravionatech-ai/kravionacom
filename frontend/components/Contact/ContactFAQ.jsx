@@ -12,7 +12,7 @@ const ContactFAQ = () => {
   };
 
   return (
-    <section className="border-t border-primary/10 bg-white py-20 font-sans">
+    <section className="border-t border-primary/10 bg-white py-14 md:py-16 font-sans">
       <div className="mx-auto max-w-4xl px-6 lg:px-8">
         <div className="mb-12 text-center">
           <span className="text-xs font-bold uppercase tracking-[0.22em] text-accent-dark">

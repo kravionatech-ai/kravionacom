@@ -43,7 +43,7 @@ const ContactBanner = ({ dynamicHero }) => {
     "Tell us what you want to build, automate, or optimize. You speak directly with senior engineers—no sales layers, no vague estimates.";
 
   return (
-    <section className="relative w-full overflow-hidden border-b border-primary/10 bg-hero-gradient py-16 md:py-24 font-sans">
+    <section className="relative w-full overflow-hidden border-b border-primary/10 bg-hero-gradient py-10 md:py-14 font-sans">
       <div className="absolute inset-0 z-0">
         <Image
           src="/images/office/contact-consultation.webp"
@@ -57,7 +57,7 @@ const ContactBanner = ({ dynamicHero }) => {
         <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/95 to-primary-tint/70" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-[1340px] px-6 sm:px-8 lg:px-10">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -103,7 +103,7 @@ const ContactBanner = ({ dynamicHero }) => {
             </span>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             <a
               href="mailto:contact@kraviona.com"
               className="inline-flex items-center gap-2.5 rounded-full border border-primary/15 bg-white px-4 py-2.5 text-sm font-semibold text-dark shadow-brand-sm transition hover:border-primary/40 hover:text-primary"

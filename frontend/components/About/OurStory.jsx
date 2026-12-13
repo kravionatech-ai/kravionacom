@@ -28,8 +28,8 @@ const stats = [
 
 const OurStory = () => {
   return (
-    <section className="border-b border-primary/10 bg-white py-20 md:py-24 font-sans">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+    <section className="border-b border-primary/10 bg-white py-14 md:py-16 font-sans">
+      <div className="mx-auto max-w-[1340px] px-6 sm:px-8 lg:px-10">
         <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-16">
           {/* Left: The Story */}
           <motion.div

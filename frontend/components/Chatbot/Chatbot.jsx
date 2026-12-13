@@ -280,7 +280,7 @@ export default function Chatbot() {
             <X className="w-4 h-4 transition-transform" />
           ) : (
             <div className="relative flex items-center justify-center">
-              <KravionaRobotIcon className="w-8 h-8" />
+              <KravionaRobotIcon variant="dark" className="w-7 h-7" />
               <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#d85e3d] opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#d85e3d]"></span>
@@ -306,7 +306,7 @@ export default function Chatbot() {
           <div className="flex items-center justify-between px-3.5 py-2.5 bg-gradient-to-r from-[#0f5960] via-[#0d4248] to-[#0a454b] text-white select-none">
             <div className="flex items-center gap-2">
               <div className="relative flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 border border-white/20 text-white shadow-inner">
-                <KravionaRobotIcon className="w-6 h-6" />
+                <KravionaRobotIcon variant="dark" className="w-5 h-5" />
                 <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-400 ring-1.5 ring-[#0f5960]"></span>
               </div>
               <div>
@@ -357,7 +357,7 @@ export default function Chatbot() {
               >
                 {msg.sender === "bot" && (
                   <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white border border-slate-200 text-[#0f5960] shadow-2xs">
-                    <KravionaRobotIcon className="w-6 h-6" />
+                    <KravionaRobotIcon variant="dark" className="w-5 h-5" />
                   </div>
                 )}
 
@@ -414,7 +414,7 @@ export default function Chatbot() {
             {isLoading && (
               <div className="flex gap-2 justify-start items-center">
                 <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white border border-slate-200 text-[#0f5960] shadow-2xs">
-                  <KravionaRobotIcon className="w-6 h-6" />
+                  <KravionaRobotIcon variant="dark" className="w-5 h-5" />
                 </div>
                 <div className="bg-white border border-slate-200/90 rounded-xl rounded-bl-none px-3 py-2 shadow-xs flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#0f5960] animate-bounce"></span>

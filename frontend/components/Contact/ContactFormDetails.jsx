@@ -167,9 +167,9 @@ const ContactFormDetails = () => {
   };
 
   return (
-    <section className="relative bg-primary-tint py-16 text-primary md:py-24 font-sans">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16 items-start">
+    <section className="relative bg-primary-tint py-10 text-primary md:py-14 font-sans">
+      <div className="mx-auto max-w-[1340px] px-6 sm:px-8 lg:px-10">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10 items-stretch">
           {/* Left Side: Direct Channels & Process */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -190,7 +190,7 @@ const ContactFormDetails = () => {
               Whether you are launching an AI product, migrating to Next.js, fixing Core Web Vitals, or automating internal workflows, share your goals and we&apos;ll map out the cleanest technical path.
             </p>
 
-            <div className="mt-8 space-y-4">
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <ContactChannelCard
                 icon={Mail}
                 label="Email"
@@ -223,7 +223,7 @@ const ContactFormDetails = () => {
               />
             </div>
 
-            <div className="mt-8 rounded-2xl border border-primary/15 bg-white/80 p-6 shadow-xs">
+            <div className="mt-5 rounded-2xl border border-primary/15 bg-white/85 p-5 shadow-xs flex-1 flex flex-col justify-center">
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-dark">
                 What Happens Next
               </p>
@@ -249,7 +249,7 @@ const ContactFormDetails = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
-            className="lg:col-span-7 rounded-3xl border border-primary/15 bg-white p-6 shadow-card sm:p-10"
+            className="lg:col-span-7 flex flex-col justify-between rounded-3xl border border-primary/15 bg-white p-6 shadow-card sm:p-8"
           >
             <div className="mb-6">
               <h3 className="text-2xl font-extrabold text-primary">
@@ -280,8 +280,8 @@ const ContactFormDetails = () => {
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormInput
                   label="First Name *"
                   name="firstName"
@@ -299,7 +299,7 @@ const ContactFormDetails = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormInput
                   label="Work Email *"
                   type="email"
@@ -341,9 +341,9 @@ const ContactFormDetails = () => {
                   value={formData.message}
                   onChange={handleChange}
                   placeholder="Share your goals, current website URL (if any), and target launch timeline."
-                  rows={4}
+                  rows={3}
                   minLength={5}
-                  className="w-full resize-none rounded-xl border border-primary/15 bg-surface px-4 py-3.5 text-sm font-medium text-primary outline-none transition-all placeholder-gray-400 focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
+                  className="w-full resize-none rounded-xl border border-primary/15 bg-surface px-4 py-2.5 text-sm font-medium text-primary outline-none transition-all placeholder-gray-400 focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
                   required
                 />
               </div>
@@ -358,7 +358,7 @@ const ContactFormDetails = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-white shadow-brand-sm transition-all ${
+                  className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-6 py-2.5 text-sm font-bold text-white shadow-brand-sm transition-all ${
                     isSubmitting
                       ? "cursor-not-allowed bg-gray-400 shadow-none"
                       : "bg-accent-dark hover:brightness-95 hover:shadow-md"
@@ -372,7 +372,7 @@ const ContactFormDetails = () => {
                   href="https://calendly.com/kravionatech"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-primary/20 bg-primary-tint px-5 py-3.5 text-sm font-bold text-primary transition-colors hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-primary/20 bg-primary-tint px-5 py-2.5 text-sm font-bold text-primary transition-colors hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <Calendar className="h-4 w-4" />
                   Book 30-Min Call
@@ -399,7 +399,7 @@ const FormInput = ({ label, name, required = false, ...props }) => (
       name={name}
       required={required}
       {...props}
-      className="w-full rounded-xl border border-primary/15 bg-surface px-4 py-3.5 text-sm font-medium text-primary outline-none transition-all placeholder-gray-400 focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
+      className="w-full rounded-xl border border-primary/15 bg-surface px-4 py-2.5 text-sm font-medium text-primary outline-none transition-all placeholder-gray-400 focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
     />
   </div>
 );
@@ -409,16 +409,16 @@ const ContactChannelCard = ({ icon: Icon, label, value, href, hint, external }) 
     href={href}
     target={external ? "_blank" : undefined}
     rel={external ? "noopener noreferrer" : undefined}
-    className="group flex items-start gap-4 rounded-2xl border border-primary/15 bg-white p-4 shadow-xs transition-all hover:border-primary/40 hover:shadow-brand-sm"
+    className="group flex items-start gap-3 rounded-2xl border border-primary/15 bg-white p-3.5 shadow-xs transition-all hover:border-primary/40 hover:shadow-brand-sm"
   >
-    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-tint text-primary transition-colors group-hover:bg-primary group-hover:text-white">
-      <Icon className="h-5 w-5" />
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-tint text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+      <Icon className="h-4 w-4" />
     </div>
     <div className="min-w-0">
       <p className="text-[11px] font-bold uppercase tracking-wider text-brand-muted">
         {label}
       </p>
-      <p className="truncate text-base font-bold text-primary group-hover:text-accent-dark transition-colors">
+      <p className="truncate text-sm font-bold text-primary group-hover:text-accent-dark transition-colors">
         {value}
       </p>
       {hint && <p className="mt-0.5 text-xs text-brand-muted">{hint}</p>}

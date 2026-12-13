@@ -239,18 +239,18 @@ export default function AssistantChatPanel({
     <div
       className={`fixed z-[70] flex flex-col bg-white shadow-[0_24px_60px_rgba(15,45,52,0.28)] border border-[#0F5960]/15 overflow-hidden transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 ${
         isExpanded
-          ? "inset-3 sm:inset-auto sm:bottom-22 sm:right-6 sm:w-[540px] sm:max-w-[calc(100vw-2.5rem)] sm:h-[660px] sm:max-h-[calc(100vh-6.5rem)] rounded-3xl"
-          : "inset-x-3 bottom-20 top-16 sm:top-auto sm:bottom-22 sm:right-6 sm:inset-x-auto sm:w-[400px] sm:max-w-[calc(100vw-2.5rem)] sm:h-[560px] sm:max-h-[calc(100vh-6.5rem)] rounded-3xl"
+          ? "inset-3 sm:inset-auto sm:bottom-20 sm:right-6 sm:w-[540px] sm:max-w-[calc(100vw-2.5rem)] sm:h-[min(640px,calc(100dvh-6rem))] rounded-3xl"
+          : "inset-x-3 bottom-20 top-16 sm:top-auto sm:bottom-20 sm:right-6 sm:inset-x-auto sm:w-[400px] sm:max-w-[calc(100vw-2.5rem)] sm:h-[min(540px,calc(100dvh-6rem))] rounded-3xl"
       }`}
       role="dialog"
       aria-modal="true"
       aria-label="Kraviona AI Assistant"
     >
       {/* Clean Single-Row Header */}
-      <div className="flex items-center justify-between gap-2 px-4 py-3 bg-gradient-to-r from-[#132B31] via-[#1A3840] to-[#0F5960] text-white select-none border-b border-white/10">
+      <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-3 bg-gradient-to-r from-[#132B31] via-[#1A3840] to-[#0F5960] text-white select-none border-b border-white/10">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAF3F5] border border-white/25 shadow-sm">
-            <KravionaRobotIcon className="w-7 h-7" />
+          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 border border-white/20 shadow-sm">
+            <KravionaRobotIcon variant="dark" className="w-6 h-6" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -310,7 +310,7 @@ export default function AssistantChatPanel({
       </div>
 
       {/* Scrollbar-free Wrapping Quick Action Pills */}
-      <div className="px-3.5 py-2.5 bg-[#F4F8F9] border-b border-[#0F5960]/10 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#1A3840]">
+      <div className="shrink-0 px-3.5 py-2.5 bg-[#F4F8F9] border-b border-[#0F5960]/10 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#1A3840]">
         <button
           type="button"
           onClick={onReadPage}
@@ -369,8 +369,8 @@ export default function AssistantChatPanel({
           return (
             <div key={msg.id} className={`flex gap-2.5 ${msg.sender === "user" ? "justify-end" : "justify-start"}`}>
               {msg.sender === "bot" && (
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#EAF3F5] border border-[#0F5960]/20 shadow-xs mt-0.5">
-                  <KravionaRobotIcon className="w-5 h-5" />
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#1A3840] shadow-xs mt-0.5">
+                  <KravionaRobotIcon variant="dark" className="w-4.5 h-4.5" />
                 </div>
               )}
 
@@ -444,8 +444,8 @@ export default function AssistantChatPanel({
 
         {isLoading && (
           <div className="flex gap-2.5 justify-start items-center">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#EAF3F5] border border-[#0F5960]/20 shadow-xs">
-              <KravionaRobotIcon className="w-5 h-5" />
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#1A3840] shadow-xs">
+              <KravionaRobotIcon variant="dark" className="w-4.5 h-4.5" />
             </div>
             <div className="bg-white border border-slate-200/90 rounded-2xl rounded-bl-sm px-3.5 py-2.5 shadow-xs flex items-center gap-1.5">
               <span className="h-1.5 w-1.5 rounded-full bg-[#0f5960] animate-bounce" />
@@ -459,8 +459,8 @@ export default function AssistantChatPanel({
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Separated Pill Composer — zero overlapping scrollbar */}
-      <div className="p-3 bg-white border-t border-slate-200/90">
+      {/* Separated Pill Composer — zero inner focus outline, zero clipped footer */}
+      <div className="shrink-0 px-3.5 pt-2.5 pb-3 bg-white border-t border-slate-200/90">
         <div className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 focus-within:border-[#0F5960] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0F5960]/15 transition-all">
           <textarea
             ref={textareaRef}
@@ -474,7 +474,8 @@ export default function AssistantChatPanel({
             placeholder="Ask about services, SEO, or pricing..."
             maxLength={600}
             disabled={isLoading}
-            className="flex-1 min-w-0 bg-transparent py-1 text-[12.5px] leading-5 text-slate-900 placeholder:text-slate-400 outline-none resize-none max-h-[92px] overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden disabled:opacity-60"
+            style={{ outline: "none", boxShadow: "none" }}
+            className="flex-1 min-w-0 border-0 bg-transparent py-1 text-[12.5px] leading-5 text-slate-900 placeholder:text-slate-400 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 resize-none max-h-[92px] overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden disabled:opacity-60"
           />
           <button
             type="button"

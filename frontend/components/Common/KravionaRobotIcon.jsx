@@ -3,69 +3,81 @@
 import React from "react";
 
 /**
- * Sleek Kraviona Robot Mascot icon matched to brand teal (#0F5960 / #1A3840)
- * and warm coral (#E8622A) with glowing expressive visor eyes.
+ * Sleek geometric Kraviona Robot icon.
+ * - variant="dark": crisp white silhouette + mint LED eyes + coral antenna node (for dark teal circular dock)
+ * - variant="light": deep teal silhouette + glowing sky-mint visor eyes + coral antenna node (for light surfaces)
  */
-export function KravionaRobotIcon({ className = "w-7 h-7" }) {
+export function KravionaRobotIcon({ className = "w-6 h-6", variant = "light" }) {
+  const isDark = variant === "dark";
+
   return (
     <svg
-      viewBox="0 0 64 64"
+      viewBox="0 0 32 32"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id="kravBotShell" x1="12" y1="14" x2="52" y2="54" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="100%" stopColor="#DCECEF" />
-        </linearGradient>
-        <linearGradient id="kravBotVisor" x1="16" y1="24" x2="48" y2="46" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#1A3840" />
-          <stop offset="100%" stopColor="#0A2026" />
-        </linearGradient>
-      </defs>
-
       {/* Antenna */}
-      <path d="M32 10V17" stroke="#0F5960" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="32" cy="8.5" r="4" fill="#E8622A" />
-      <circle cx="31" cy="7.5" r="1.3" fill="#FFD6C4" />
-
-      {/* Side Ear Pods */}
-      <rect x="7" y="27" width="6" height="14" rx="3" fill="#E8622A" />
-      <rect x="51" y="27" width="6" height="14" rx="3" fill="#E8622A" />
-
-      {/* Robot Head Shell */}
-      <rect
-        x="11"
-        y="17"
-        width="42"
-        height="34"
-        rx="14"
-        fill="url(#kravBotShell)"
-        stroke="#0F5960"
-        strokeWidth="2.2"
-      />
-
-      {/* Glossy Visor */}
-      <rect x="16" y="23" width="32" height="22" rx="9" fill="url(#kravBotVisor)" />
-
-      {/* Expressive Glowing Eyes */}
-      <circle cx="25.5" cy="33" r="3.4" fill="#38BDF8" />
-      <circle cx="38.5" cy="33" r="3.4" fill="#38BDF8" />
-      <circle cx="26.5" cy="31.8" r="1.2" fill="#FFFFFF" />
-      <circle cx="39.5" cy="31.8" r="1.2" fill="#FFFFFF" />
-
-      {/* Friendly Smile */}
       <path
-        d="M27.5 39.5C29.5 41.8 34.5 41.8 36.5 39.5"
-        stroke="#5EEAD4"
+        d="M16 4.5V8"
+        stroke={isDark ? "#EAF3F5" : "#0F5960"}
         strokeWidth="2.2"
         strokeLinecap="round"
       />
+      <circle cx="16" cy="4" r="2" fill="#E8622A" />
 
-      {/* Neck / Collar Base */}
-      <rect x="24" y="51" width="16" height="5" rx="2.5" fill="#0F5960" />
+      {/* Side Ear Sensors */}
+      <rect
+        x="3.5"
+        y="13.5"
+        width="2.5"
+        height="7"
+        rx="1.25"
+        fill={isDark ? "#F28C5E" : "#E8622A"}
+      />
+      <rect
+        x="26"
+        y="13.5"
+        width="2.5"
+        height="7"
+        rx="1.25"
+        fill={isDark ? "#F28C5E" : "#E8622A"}
+      />
+
+      {/* Sleek Head Chassis */}
+      <rect
+        x="6"
+        y="8"
+        width="20"
+        height="17"
+        rx="7.5"
+        fill={isDark ? "#FFFFFF" : "#1A3840"}
+      />
+
+      {/* Visor Glass */}
+      <rect
+        x="9"
+        y="11.5"
+        width="14"
+        height="9.5"
+        rx="4.2"
+        fill={isDark ? "#0D2A31" : "#0B2228"}
+      />
+
+      {/* Glowing Pill Eyes */}
+      <rect x="11.8" y="14.2" width="2.6" height="3.8" rx="1.3" fill="#38BDF8" />
+      <rect x="17.6" y="14.2" width="2.6" height="3.8" rx="1.3" fill="#38BDF8" />
+
+      {/* Subtle Bottom Accent Bar */}
+      <rect
+        x="12.5"
+        y="22.3"
+        width="7"
+        height="1.5"
+        rx="0.75"
+        fill={isDark ? "#0F5960" : "#5EEAD4"}
+      />
     </svg>
   );
 }
