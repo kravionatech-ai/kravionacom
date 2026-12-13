@@ -1,131 +1,151 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
-  Activity,
-  BarChart3,
-  BriefcaseBusiness,
+  AlertCircle,
+  ArrowDownRight,
+  ArrowUpRight,
   CalendarDays,
-  CheckCircle2,
   ChevronDown,
-  Database,
-  FileText,
-  FolderKanban,
-  Layers3,
-  MousePointerClick,
+  Check,
   RefreshCw,
-  SearchCheck,
-  ShieldCheck,
-  Sparkles,
-  TrendingUp,
-  UserCheck,
-  UserCog,
-  Users,
 } from "lucide-react";
 import {
   Area,
   AreaChart,
-  Bar,
-  BarChart,
   CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
 import Frame from "@/components/Frame/Frame";
-import { apiRequest } from "@/components/api";
-import { ContentLoader, EmptyState } from "@/components/AsyncState";
+import { apiRequest, formatCurrency, formatDate } from "@/components/api";
+import {
+  Button,
+  EmptyState,
+  ErrorState,
+  MetricStripSkeleton,
+  PageHeader,
+  Panel,
+  SkeletonBlock,
+  StatusBadge,
+} from "@/components/ui";
 
-const periods = [
-  ["today", "Today"], ["yesterday", "Yesterday"], ["7d", "Last 7 days"],
-  ["30d", "Last 30 days"], ["90d", "Last 90 days"], ["this-month", "This month"], ["last-month", "Last month"],
+const PERIODS = [
+  { value: "today", label: "Today" },
+  { value: "yesterday", label: "Yesterday" },
+  { value: "7d", label: "Last 7 days" },
+  { value: "30d", label: "Last 30 days" },
+  { value: "90d", label: "Last 90 days" },
+  { value: "this-month", label: "This month" },
+  { value: "last-month", label: "Last month" },
+  { value: "custom", label: "Custom range" },
 ];
 
-const chartColors = ["#0f5960", "#e35d3d", "#f7c56d", "#5c9baa"];
-const number = (value) => new Intl.NumberFormat("en-IN").format(Number(value || 0));
-const currency = (value) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value || 0));
+const formatNumber = (value) =>
+  new Intl.NumberFormat("en-IN").format(Number(value || 0));
+
 const localDateInput = (date = new Date()) => {
   const offset = date.getTimezoneOffset() * 60000;
   return new Date(date.getTime() - offset).toISOString().slice(0, 10);
 };
-const displayDate = (value) => new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+
 const relativeTime = (value) => {
-  const seconds = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 1000));
+  if (!value) return "—";
+  const seconds = Math.max(
+    0,
+    Math.floor((Date.now() - new Date(value).getTime()) / 1000),
+  );
   if (seconds < 60) return "just now";
   if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
   if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
   return `${Math.floor(seconds / 86400)}d ago`;
 };
 
-function Card({ icon: Icon, label, value, previous, detail, tone = "teal" }) {
-  const tones = {
-    teal: "bg-[#0f5960]/10 text-[#0f5960]", orange: "bg-[#e35d3d]/10 text-[#e35d3d]",
-    gold: "bg-[#f7c56d]/25 text-[#8a5b09]", blue: "bg-[#5c9baa]/15 text-[#276370]",
-  };
-  const hasComparison = typeof previous === "number";
-  const change = hasComparison ? (previous === 0 ? (Number(value) ? 100 : 0) : Math.round(((Number(value) - previous) / previous) * 100)) : null;
-  const display = typeof value === "string" ? value : number(value);
-  return <article className="group relative overflow-hidden rounded-2xl border border-[#0f5960]/12 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#0f5960]/25 hover:shadow-lg hover:shadow-[#0f5960]/10">
-    <div className="absolute right-0 top-0 h-20 w-20 rounded-bl-full bg-[#0f5960]/[0.035] transition group-hover:bg-[#f7c56d]/15" />
-    <div className="relative flex items-start justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[0.14em] text-[#5d7679]">{label}</p><p className="mt-2 text-3xl font-black tracking-tight text-[#123f46]">{display}</p></div><span className={`flex h-11 w-11 items-center justify-center rounded-xl ${tones[tone]}`}><Icon size={20} /></span></div>
-    <div className="relative mt-4 flex items-center justify-between gap-2"><p className="text-xs text-slate-500">{detail}</p>{hasComparison && <span className={`inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-1 text-[10px] font-black ${change >= 0 ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}><TrendingUp size={11} className={change < 0 ? "rotate-90" : ""}/>{change >= 0 ? "+" : ""}{change}%</span>}</div>
-    <div className="relative mt-3 flex gap-1">{[35, 58, 44, 72, 62, 86, 76].map((height, index) => <i key={index} className="h-1 flex-1 rounded-full bg-[#0f5960]/10" style={{ opacity: 0.35 + index / 15, transform: `scaleY(${height / 100})` }} />)}</div>
-  </article>;
+function computeChange(current, previous) {
+  if (typeof previous !== "number" || previous <= 0) return null;
+  if (typeof current !== "number") return null;
+  return Math.round(((current - previous) / previous) * 100);
+}
+
+function MetricCell({ label, scopeTag, value, sublabel, previous, currentRaw }) {
+  const change = computeChange(currentRaw, previous);
+  const displayValue = typeof value === "string" ? value : formatNumber(value);
+
+  return (
+    <div className="flex flex-col justify-between p-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[12px] font-medium text-[#5C6865]">{label}</span>
+        {scopeTag && (
+          <span className="rounded-[4px] border border-[#E4E7E5] bg-[#F7F8F7] px-1.5 py-0.5 text-[11px] font-medium text-[#5C6865]">
+            {scopeTag}
+          </span>
+        )}
+      </div>
+
+      <div className="mt-2 flex items-baseline justify-between gap-2">
+        <span className="tabular-nums text-[22px] font-semibold tracking-[-0.02em] text-[#17211F]">
+          {displayValue}
+        </span>
+
+        {change !== null && (
+          <span
+            className={`tabular-nums inline-flex items-center gap-0.5 rounded-[4px] px-1.5 py-0.5 text-[11px] font-medium ${
+              change >= 0
+                ? "bg-[#ECFDF3] text-[#156E3F]"
+                : "bg-[#FEF2F2] text-[#B91C1C]"
+            }`}
+            title={`Previous period: ${formatNumber(previous)}`}
+          >
+            {change >= 0 ? (
+              <ArrowUpRight size={12} />
+            ) : (
+              <ArrowDownRight size={12} />
+            )}
+            {change >= 0 ? "+" : ""}
+            {change}%
+          </span>
+        )}
+      </div>
+
+      {sublabel && (
+        <p className="tabular-nums mt-1.5 text-[12px] text-[#5C6865]">{sublabel}</p>
+      )}
+    </div>
+  );
 }
 
 function ChartTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
-  return <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs shadow-xl"><p className="mb-1 font-bold text-slate-800">{label}</p>{payload.map((entry) => <p key={entry.dataKey} style={{ color: entry.color }} className="capitalize">{entry.name}: {number(entry.value)}</p>)}</div>;
-}
-
-function SectionTitle({ icon: Icon, title, description, action }) {
-  return <div className="mb-5 flex items-start justify-between gap-4"><div className="flex gap-3"><span className="mt-0.5 rounded-xl bg-[#0f5960]/10 p-2 text-[#0f5960]"><Icon size={18} /></span><div><h2 className="font-bold text-slate-900">{title}</h2><p className="mt-0.5 text-xs text-slate-500">{description}</p></div></div>{action}</div>;
-}
-
-function ModuleBadge({ module }) {
-  const palette = {
-    security: "border-[#f3bd67]/50 bg-[#fff3d7] text-[#76500b]",
-    blog: "border-[#d85e3d]/20 bg-[#fff1ec] text-[#b94b31]",
-    service: "border-[#0f5960]/20 bg-[#e7f1f0] text-[#0a454b]",
-    portfolio: "border-[#5c9baa]/25 bg-[#edf7f8] text-[#276370]",
-    media: "border-violet-200 bg-violet-50 text-violet-700",
-    profile: "border-slate-200 bg-slate-50 text-slate-600",
-  };
-  return <span className={`inline-flex h-7 shrink-0 items-center rounded-lg border px-2 text-[10px] font-black uppercase tracking-[0.08em] ${palette[module] || palette.profile}`}>{module}</span>;
-}
-
-function ExecutiveOverview({ workspace }) {
-  if (!workspace) return null;
-  const roleTotal = workspace.roleDistribution?.reduce((total, item) => total + item.value, 0) || 0;
-  const pipelineMax = Math.max(...(workspace.pipeline?.map((item) => item.value) || [0]), 1);
-
-  return <section className="mb-6 rounded-2xl border border-[#0f5960]/15 bg-[#0b363d] p-5 text-white shadow-xl shadow-[#0f5960]/10">
-    <div className="mb-5 flex items-start gap-3"><span className="rounded-xl bg-white/10 p-2 text-[#f7d994]"><UserCog size={18} /></span><div><h2 className="font-bold">Super admin control plane</h2><p className="mt-0.5 text-xs text-[#bcd5d3]">Live workforce, access and commercial health across the complete workspace.</p></div></div>
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {[
-        [UserCheck, "Active accounts", `${number(workspace.activeUsers)} / ${number(workspace.totalUsers)}`, "Users with workspace access"],
-        [Users, "Team directory", `${number(workspace.activeTeam)} / ${number(workspace.totalTeam)}`, "Active and total profiles"],
-        [BriefcaseBusiness, "Open pipeline", number(workspace.openLeads), "Leads requiring follow-up"],
-        [TrendingUp, "Won value", currency(workspace.wonValue), "Lifetime converted deal value"],
-      ].map(([Icon, label, value, detail]) => <div key={label} className="rounded-xl border border-white/10 bg-white/[0.07] p-4"><div className="mb-3 flex items-center justify-between"><p className="text-[10px] font-black uppercase tracking-[0.13em] text-[#a9cfcc]">{label}</p><Icon size={17} className="text-[#f7d994]" /></div><p className="text-xl font-black tracking-tight">{value}</p><p className="mt-1 text-[11px] text-[#bcd5d3]">{detail}</p></div>)}
+  return (
+    <div className="rounded-[6px] border border-[#E4E7E5] bg-white px-3 py-2 text-[12px] shadow-md">
+      <p className="mb-1 font-semibold text-[#17211F]">{label}</p>
+      {payload.map((entry) => (
+        <p key={entry.dataKey} className="tabular-nums flex items-center gap-2 text-[#5C6865]">
+          <span
+            className="h-2 w-2 rounded-full"
+            style={{ backgroundColor: entry.color }}
+          />
+          <span className="capitalize">{entry.name}:</span>
+          <span className="font-medium text-[#17211F]">
+            {formatNumber(entry.value)}
+          </span>
+        </p>
+      ))}
     </div>
-    <div className="mt-4 grid gap-4 lg:grid-cols-2">
-      <div className="rounded-xl border border-white/10 bg-white/[0.06] p-4"><div className="mb-4 flex items-center justify-between"><div><p className="text-sm font-bold">Access by role</p><p className="text-[11px] text-[#bcd5d3]">Account distribution and privilege footprint</p></div><span className="rounded-lg bg-white/10 px-2 py-1 text-xs font-bold">{number(roleTotal)} users</span></div><div className="space-y-3">{workspace.roleDistribution?.map((item, index) => <div key={item.name}><div className="mb-1 flex justify-between text-xs"><span className="capitalize text-[#dcebea]">{item.name.replace("_", " ")}</span><b>{number(item.value)}</b></div><div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full" style={{ width: `${roleTotal ? Math.max((item.value / roleTotal) * 100, 4) : 0}%`, background: chartColors[index % chartColors.length] }} /></div></div>)}</div></div>
-      <div className="rounded-xl border border-white/10 bg-white/[0.06] p-4"><div className="mb-4 flex items-center justify-between"><div><p className="text-sm font-bold">Lead pipeline</p><p className="text-[11px] text-[#bcd5d3]">Current stage distribution</p></div><span className="rounded-lg bg-white/10 px-2 py-1 text-xs font-bold">{number(workspace.loginsInRange)} logins in range</span></div><div className="grid grid-cols-3 gap-2 sm:grid-cols-6">{workspace.pipeline?.map((item, index) => <div key={item.name} className="flex min-h-24 flex-col justify-end rounded-lg bg-slate-950/15 p-2"><div className="mb-2 rounded-full bg-white/10"><div className="rounded-full bg-[#f7c56d]" style={{ height: `${Math.max((item.value / pipelineMax) * 34, item.value ? 5 : 2)}px`, opacity: 0.55 + index / 14 }} /></div><b className="text-base">{number(item.value)}</b><span className="truncate text-[9px] uppercase tracking-wide text-[#bcd5d3]">{item.name}</span></div>)}</div></div>
-    </div>
-    <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-semibold text-[#dcebea]"><span className="rounded-full border border-white/10 px-3 py-1.5">{number(workspace.totalPosts)} total posts</span><span className="rounded-full border border-white/10 px-3 py-1.5">{number(workspace.totalServices)} services</span><span className="rounded-full border border-white/10 px-3 py-1.5">{number(workspace.totalProjects)} projects</span></div>
-  </section>;
+  );
 }
 
 export default function DashboardPage() {
   const [period, setPeriod] = useState("30d");
-  const [customStart, setCustomStart] = useState(() => localDateInput(new Date(Date.now() - 29 * 86400000)));
+  const [customStart, setCustomStart] = useState(() =>
+    localDateInput(new Date(Date.now() - 29 * 86400000)),
+  );
   const [customEnd, setCustomEnd] = useState(() => localDateInput());
-  const [analytics, setAnalytics] = useState(null);
+  const [insights, setInsights] = useState(null);
+  const [overview, setOverview] = useState(null);
   const [timelineMode, setTimelineMode] = useState("content");
   const [periodMenuOpen, setPeriodMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -135,7 +155,12 @@ export default function DashboardPage() {
   useEffect(() => {
     const closeMenu = (event) => {
       if (event.type === "keydown" && event.key !== "Escape") return;
-      if (event.type === "mousedown" && periodMenuRef.current?.contains(event.target)) return;
+      if (
+        event.type === "mousedown" &&
+        periodMenuRef.current?.contains(event.target)
+      ) {
+        return;
+      }
       setPeriodMenuOpen(false);
     };
     document.addEventListener("mousedown", closeMenu);
@@ -147,85 +172,818 @@ export default function DashboardPage() {
   }, []);
 
   const loadAnalytics = useCallback(async () => {
-    setLoading(true); setError("");
+    setLoading(true);
+    setError("");
     try {
-      const query = period === "custom" ? `range=custom&start=${customStart}&end=${customEnd}` : `range=${period}`;
-      const response = await apiRequest(`/analytics/insights?${query}`);
-      setAnalytics(response.data);
+      const query =
+        period === "custom"
+          ? `range=custom&start=${customStart}&end=${customEnd}`
+          : `range=${period}`;
+      const [insightsRes, dashboardRes] = await Promise.all([
+        apiRequest(`/analytics/insights?${query}`),
+        apiRequest("/analytics/dashboard").catch(() => null),
+      ]);
+      setInsights(insightsRes.data || null);
+      setOverview(dashboardRes?.data || null);
+    } catch (requestError) {
+      setError(requestError.message || "Unable to load analytics.");
+    } finally {
+      setLoading(false);
     }
-    catch (requestError) { setError(requestError.message || "Unable to load analytics."); }
-    finally { setLoading(false); }
   }, [period, customStart, customEnd]);
 
   useEffect(() => {
-    const timeout = setTimeout(loadAnalytics, 0);
-    return () => clearTimeout(timeout);
+    const timeout = window.setTimeout(loadAnalytics, 0);
+    return () => window.clearTimeout(timeout);
   }, [loadAnalytics]);
 
-  const seoData = useMemo(() => {
-    const seo = analytics?.seo;
-    if (!seo?.total) return [];
-    return [{ name: "Indexed", value: seo.indexed }, { name: "No index", value: seo.noIndex }, { name: "Needs SEO", value: Math.max(0, seo.total - seo.indexed - seo.noIndex) }];
-  }, [analytics]);
+  const isWorkspace = insights?.scope === "workspace";
+  const kpis = insights?.kpis || {};
+  const comparison = insights?.comparison || {};
+  const seo = useMemo(() => insights?.seo || {}, [insights?.seo]);
+  const workspace = insights?.workspace || null;
+  const summary = overview?.summary || {};
+  const recentPosts = overview?.recent?.posts || [];
+  const recentLeads = overview?.recent?.leads || [];
 
-  const kpis = analytics?.kpis || {};
-  const comparison = analytics?.comparison || {};
-  const scopeLabel = analytics?.scope === "workspace" ? "Workspace analytics" : "My analytics";
-  const periodLabel = [...periods, ["custom", "Custom range"]].find(([value]) => value === period)?.[1] || "Last 30 days";
-  const rangeLabel = analytics?.range ? `${displayDate(analytics.range.start)} – ${displayDate(analytics.range.end)}` : "";
+  const periodLabel =
+    PERIODS.find((item) => item.value === period)?.label || "Last 30 days";
+  const rangeLabel = insights?.range
+    ? `${formatDate(insights.range.start)} – ${formatDate(insights.range.end)}`
+    : "";
 
-  return <Frame>
-    <main className="min-h-full bg-[#f4f8f7] px-4 py-6 sm:px-6 lg:px-9 lg:py-8">
-      <div className="mx-auto max-w-[1600px]">
-        <section className="relative isolate z-10 mb-6 rounded-[28px] border border-[#0f5960]/20 bg-gradient-to-br from-[#0b363d] via-[#0f5960] to-[#1a6870] p-5 text-white shadow-2xl shadow-[#0f5960]/20 sm:p-6">
-          <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]"><div className="absolute -right-20 -top-16 h-72 w-72 rounded-full bg-[#f7c56d]/15 blur-3xl"/></div>
-          <div className="relative flex flex-col justify-between gap-5 xl:flex-row xl:items-center"><div><div className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-[#f7d994]"><Sparkles size={13} /> {analytics?.scope === "workspace" ? "Executive command center" : "Personal content command center"}</div><h1 className="text-3xl font-black tracking-tight">{scopeLabel}</h1><p className="mt-1.5 max-w-2xl text-sm leading-6 text-[#dcebea]">Secure, date-wise content growth, SEO quality and operational activity—always scoped to your access.</p><div className="mt-4 flex flex-wrap gap-2"><span className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-[#e5f2f1]">Role-safe reporting</span><span className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-[#e5f2f1]">Live audit stream</span>{analytics?.system && <span className="rounded-full border border-emerald-300/25 bg-emerald-300/10 px-3 py-1.5 text-xs font-semibold text-emerald-100">System {analytics.system.database}</span>}</div></div>
-            <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/15 bg-slate-950/10 p-2.5 backdrop-blur-sm"><div ref={periodMenuRef} className="relative"><button type="button" aria-expanded={periodMenuOpen} aria-haspopup="menu" onClick={() => setPeriodMenuOpen((open) => !open)} className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/15 bg-[#123f46] px-3 text-sm font-bold text-white shadow-inner shadow-black/10"><CalendarDays className="text-[#f7d994]" size={16}/><span className="flex flex-col items-start leading-tight"><span>{periodLabel}</span>{rangeLabel && <span className="mt-0.5 text-[9px] font-medium text-[#a9cfcc]">{rangeLabel}</span>}</span><ChevronDown className={`text-[#f7d994] transition ${periodMenuOpen ? "rotate-180" : ""}`} size={15}/></button>{periodMenuOpen && <div role="menu" className="absolute left-0 top-[calc(100%+8px)] z-50 w-56 overflow-hidden rounded-xl border border-[#0f5960]/20 bg-white p-1.5 text-slate-800 shadow-2xl sm:left-auto sm:right-0">{[...periods, ["custom", "Custom range"]].map(([value, label]) => <button key={value} type="button" role="menuitem" onClick={() => { setPeriod(value); setPeriodMenuOpen(false); }} className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-semibold transition ${period === value ? "bg-[#e7f1f0] text-[#0f5960]" : "hover:bg-slate-50"}`}>{label}{period === value && <CheckCircle2 size={14}/>}</button>)}</div>}</div>{period === "custom" && <><input aria-label="Custom range start date" type="date" value={customStart} max={customEnd} onChange={(event) => setCustomStart(event.target.value)} className="h-11 min-w-0 rounded-xl border border-white/15 bg-[#123f46] px-3 text-sm text-white outline-none [color-scheme:dark]"/><input aria-label="Custom range end date" type="date" value={customEnd} min={customStart} max={localDateInput()} onChange={(event) => setCustomEnd(event.target.value)} className="h-11 min-w-0 rounded-xl border border-white/15 bg-[#123f46] px-3 text-sm text-white outline-none [color-scheme:dark]"/></>}<button type="button" onClick={loadAnalytics} disabled={loading} className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#f7c56d] px-4 text-sm font-bold text-[#123f46] shadow-lg shadow-[#f7c56d]/15 transition hover:bg-[#ffe09c] disabled:opacity-60"><RefreshCw size={16} className={loading ? "animate-spin" : ""} /> Refresh</button></div>
+  const pendingComments = useMemo(() => {
+    const rows = overview?.breakdowns?.commentStatuses || [];
+    const entry = rows.find((item) => String(item.name).toLowerCase() === "pending");
+    return Number(entry?.value || 0);
+  }, [overview?.breakdowns?.commentStatuses]);
+
+  const attentionItems = useMemo(() => {
+    if (!insights) return [];
+    const items = [];
+    const missingMeta = Math.max(0, (seo.total || 0) - (seo.metaDescription || 0));
+
+    if (isWorkspace && Number(summary.newLeads || 0) > 0) {
+      items.push({
+        id: "new-leads",
+        label: "New leads awaiting follow-up",
+        count: summary.newLeads,
+        href: "/leads",
+        tone: "info",
+      });
+    }
+    if (isWorkspace && Number(summary.unreadMessages || 0) > 0) {
+      items.push({
+        id: "unread-messages",
+        label: "Unread inbox messages",
+        count: summary.unreadMessages,
+        href: "/messages",
+        tone: "warning",
+      });
+    }
+    if (isWorkspace && pendingComments > 0) {
+      items.push({
+        id: "pending-comments",
+        label: "Comments pending moderation",
+        count: pendingComments,
+        href: "/comments",
+        tone: "warning",
+      });
+    }
+    if (Number(summary.draftPosts || 0) > 0) {
+      items.push({
+        id: "draft-posts",
+        label: "Draft posts unpublished",
+        count: summary.draftPosts,
+        href: "/blog",
+        tone: "neutral",
+      });
+    }
+    if (missingMeta > 0) {
+      items.push({
+        id: "missing-meta",
+        label: "Posts missing meta descriptions",
+        count: missingMeta,
+        href: "/blog",
+        tone: "warning",
+      });
+    }
+    if (Number(seo.noIndex || 0) > 0) {
+      items.push({
+        id: "noindex-posts",
+        label: "Posts marked noindex",
+        count: seo.noIndex,
+        href: "/blog",
+        tone: "danger",
+      });
+    }
+
+    return items;
+  }, [insights, isWorkspace, pendingComments, seo.metaDescription, seo.noIndex, seo.total, summary.draftPosts, summary.newLeads, summary.unreadMessages]);
+
+  const hasTimelineData = Boolean(
+    insights?.timeline?.some(
+      (row) =>
+        row.posts ||
+        row.services ||
+        row.projects ||
+        row.media ||
+        row.activity ||
+        row.leads,
+    ),
+  );
+
+  const seoBars = useMemo(() => {
+    const total = Number(seo.total || 0);
+    if (!total) return [];
+    const pct = (count) => Math.round((Number(count || 0) / total) * 100);
+    return [
+      { label: "Indexed & published", count: seo.indexed || 0, total, pct: pct(seo.indexed) },
+      { label: "Meta title", count: seo.metaTitle || 0, total, pct: pct(seo.metaTitle) },
+      { label: "Meta description", count: seo.metaDescription || 0, total, pct: pct(seo.metaDescription) },
+      { label: "OG image", count: seo.ogImage || 0, total, pct: pct(seo.ogImage) },
+    ];
+  }, [seo]);
+  return (
+    <Frame>
+      <PageHeader
+        title="Dashboard"
+        description={
+          rangeLabel
+            ? `${isWorkspace ? "Workspace scope" : "Personal scope"} · ${rangeLabel}`
+            : isWorkspace
+              ? "Workspace scope"
+              : "Personal scope"
+        }
+        actions={
+          <>
+            <div ref={periodMenuRef} className="relative">
+              <button
+                type="button"
+                aria-expanded={periodMenuOpen}
+                aria-haspopup="menu"
+                onClick={() => setPeriodMenuOpen((open) => !open)}
+                className="inline-flex h-9 items-center gap-2 rounded-[6px] border border-[#E4E7E5] bg-white px-3 text-[13px] font-medium text-[#17211F] transition-colors hover:border-[#CFD5D2] hover:bg-[#F7F8F7]"
+              >
+                <CalendarDays size={14} className="text-[#5C6865]" />
+                <span>{periodLabel}</span>
+                <ChevronDown
+                  size={14}
+                  className={`text-[#5C6865] transition-transform ${
+                    periodMenuOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {periodMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 top-[calc(100%+6px)] z-40 w-48 rounded-[8px] border border-[#E4E7E5] bg-white p-1 shadow-lg"
+                >
+                  {PERIODS.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setPeriod(option.value);
+                        setPeriodMenuOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between rounded-[6px] px-2.5 py-1.5 text-left text-[13px] transition-colors ${
+                        period === option.value
+                          ? "bg-[#EBF4F4] font-medium text-[#0F5E63]"
+                          : "text-[#17211F] hover:bg-[#F2F4F3]"
+                      }`}
+                    >
+                      <span>{option.label}</span>
+                      {period === option.value && <Check size={14} />}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {period === "custom" && (
+              <div className="flex items-center gap-1.5">
+                <input
+                  aria-label="Start date"
+                  type="date"
+                  value={customStart}
+                  max={customEnd}
+                  onChange={(event) => setCustomStart(event.target.value)}
+                  className="h-9 rounded-[6px] border border-[#E4E7E5] bg-white px-2.5 text-[13px] text-[#17211F] focus:border-[#0F5E63] focus:outline-none"
+                />
+                <span className="text-[12px] text-[#5C6865]">to</span>
+                <input
+                  aria-label="End date"
+                  type="date"
+                  value={customEnd}
+                  min={customStart}
+                  max={localDateInput()}
+                  onChange={(event) => setCustomEnd(event.target.value)}
+                  className="h-9 rounded-[6px] border border-[#E4E7E5] bg-white px-2.5 text-[13px] text-[#17211F] focus:border-[#0F5E63] focus:outline-none"
+                />
+              </div>
+            )}
+
+            <Button
+              variant="secondary"
+              onClick={loadAnalytics}
+              disabled={loading}
+            >
+              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+              <span>Refresh</span>
+            </Button>
+          </>
+        }
+      />
+
+      <div className="mx-auto max-w-[1440px] space-y-5 px-4 py-5 sm:px-6">
+        {loading && !insights ? (
+          <div className="space-y-5">
+            <MetricStripSkeleton count={4} />
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+              <div className="rounded-[8px] border border-[#E4E7E5] bg-white p-4 lg:col-span-2">
+                <SkeletonBlock className="h-5 w-40" />
+                <SkeletonBlock className="mt-4 h-64 w-full" />
+              </div>
+              <div className="rounded-[8px] border border-[#E4E7E5] bg-white p-4">
+                <SkeletonBlock className="h-5 w-36" />
+                <div className="mt-4 space-y-3">
+                  <SkeletonBlock className="h-8 w-full" />
+                  <SkeletonBlock className="h-8 w-full" />
+                  <SkeletonBlock className="h-8 w-full" />
+                </div>
+              </div>
+            </div>
           </div>
-        </section>
+        ) : error ? (
+          <ErrorState
+            title="Unable to load dashboard analytics"
+            message={error}
+            onRetry={loadAnalytics}
+            retrying={loading}
+          />
+        ) : (
+          <>
+            {/* Key Metrics Strip */}
+            <section
+              aria-label="Key metrics"
+              className={`grid grid-cols-1 divide-y divide-[#E4E7E5] rounded-[8px] border border-[#E4E7E5] bg-white sm:grid-cols-2 sm:divide-y-0 ${
+                isWorkspace
+                  ? "lg:grid-cols-5 lg:divide-x"
+                  : "lg:grid-cols-4 lg:divide-x"
+              }`}
+            >
+              <MetricCell
+                label="Posts created"
+                scopeTag="Period"
+                value={kpis.posts}
+                currentRaw={kpis.posts}
+                previous={comparison.posts}
+                sublabel={
+                  summary.postsTotal !== undefined
+                    ? `${formatNumber(kpis.published)} published · ${formatNumber(summary.postsTotal)} total`
+                    : `${formatNumber(kpis.published)} published · ${formatNumber(kpis.draft)} drafts`
+                }
+              />
 
-        {loading ? <div className="rounded-2xl border border-slate-200 bg-white"><ContentLoader label="Loading analytics dashboard…" /></div> : error ? <div className="rounded-2xl border border-rose-200 bg-rose-50"><EmptyState title="Analytics could not be loaded." message={error} /></div> : <>
-          <section className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {analytics?.scope === "workspace" && <Card icon={Users} label="New users" value={kpis.users} previous={comparison.users} detail="Accounts created in selected period" tone="blue" />}
-            <Card icon={Layers3} label={analytics?.scope === "workspace" ? "Services" : "My services"} value={kpis.services} previous={comparison.services} detail={`${number(kpis.activeServices)} active in your accessible catalog`} />
-            <Card icon={FileText} label={analytics?.scope === "workspace" ? "Blog posts" : "My blog posts"} value={kpis.posts} detail={`${number(kpis.published)} published · ${number(kpis.draft)} drafts`} tone="orange" />
-            <Card icon={FolderKanban} label={analytics?.scope === "workspace" ? "Projects" : "My projects"} value={kpis.projects} previous={comparison.projects} detail={`${number(kpis.activeProjects)} active portfolio entries`} tone="gold" />
-            {analytics?.scope === "workspace" && <Card icon={MousePointerClick} label="Leads received" value={kpis.leads} previous={comparison.leads} detail="Website inquiries in selected period" tone="blue" />}
-            <Card icon={SearchCheck} label="SEO coverage" value={`${kpis.seoScore || 0}%`} detail="Meta title, description and OG image coverage" tone="gold" />
-          </section>
+              {isWorkspace ? (
+                <MetricCell
+                  label="Leads received"
+                  scopeTag="Period"
+                  value={kpis.leads}
+                  currentRaw={kpis.leads}
+                  previous={comparison.leads}
+                  sublabel={`${formatNumber(workspace?.openLeads ?? 0)} open pipeline total`}
+                />
+              ) : (
+                <MetricCell
+                  label="Media uploaded"
+                  scopeTag="Period"
+                  value={kpis.media}
+                  sublabel={
+                    summary.mediaTotal !== undefined
+                      ? `${formatNumber(summary.mediaTotal)} total files`
+                      : "Files added in period"
+                  }
+                />
+              )}
 
-          <ExecutiveOverview workspace={analytics?.workspace} />
+              <MetricCell
+                label="Active catalog"
+                scopeTag="Total"
+                value={Number(kpis.activeServices || 0) + Number(kpis.activeProjects || 0)}
+                sublabel={`${formatNumber(kpis.activeServices)} services · ${formatNumber(kpis.activeProjects)} projects`}
+              />
 
-          <section className="mb-6 grid grid-cols-1 gap-5 xl:grid-cols-3">
-            <article className="rounded-2xl border border-[#0f5960]/12 bg-white p-5 shadow-sm xl:col-span-2"><SectionTitle icon={BarChart3} title="Performance timeline" description="Switch between content growth and operational activity." action={<div className="flex rounded-xl bg-[#e7f1f0] p-1 text-xs font-bold"><button onClick={() => setTimelineMode("content")} className={`rounded-lg px-3 py-1.5 ${timelineMode === "content" ? "bg-white text-[#0f5960] shadow-sm" : "text-[#5d7679]"}`}>Content</button><button onClick={() => setTimelineMode("activity")} className={`rounded-lg px-3 py-1.5 ${timelineMode === "activity" ? "bg-white text-[#0f5960] shadow-sm" : "text-[#5d7679]"}`}>Activity</button></div>} />
-              {analytics?.timeline?.some((row) => row.posts || row.services || row.projects || row.media || row.activity || row.leads) ? <div className="h-80"><ResponsiveContainer width="100%" height="100%"><AreaChart data={analytics.timeline} margin={{ top: 10, right: 6, left: -20, bottom: 0 }}><defs><linearGradient id="kravionaPosts" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#0f5960" stopOpacity={0.3}/><stop offset="100%" stopColor="#0f5960" stopOpacity={0}/></linearGradient></defs><CartesianGrid vertical={false} stroke="#e2e8f0"/><XAxis dataKey="label" tickLine={false} axisLine={false} tick={{fontSize: 11, fill:"#64748b"}} minTickGap={22}/><YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{fontSize: 11, fill:"#64748b"}}/><Tooltip content={<ChartTooltip/>}/>{timelineMode === "content" ? <><Area type="monotone" dataKey="posts" name="Posts" stroke="#0f5960" strokeWidth={2.5} fill="url(#kravionaPosts)"/><Area type="monotone" dataKey="services" name="Services" stroke="#e35d3d" strokeWidth={2} fill="transparent"/><Area type="monotone" dataKey="projects" name="Projects" stroke="#f7a723" strokeWidth={2} fill="transparent"/></> : <><Area type="monotone" dataKey="activity" name="Activity" stroke="#0f5960" strokeWidth={2.5} fill="url(#kravionaPosts)"/><Area type="monotone" dataKey="media" name="Uploads" stroke="#e35d3d" strokeWidth={2} fill="transparent"/>{analytics?.scope === "workspace" && <Area type="monotone" dataKey="leads" name="Leads" stroke="#f7a723" strokeWidth={2} fill="transparent"/>}</>}</AreaChart></ResponsiveContainer></div> : <EmptyState title="No analytics data found for the selected period." message="Create or update content to begin tracking its performance." />}
-            </article>
-            <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><SectionTitle icon={SearchCheck} title="SEO intelligence" description="Metadata coverage across accessible blog content." />
-              {seoData.length ? <><div className="h-48"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={seoData} dataKey="value" nameKey="name" innerRadius={48} outerRadius={78} paddingAngle={3}>{seoData.map((item, index) => <Cell key={item.name} fill={chartColors[index]} />)}</Pie><Tooltip content={<ChartTooltip/>}/></PieChart></ResponsiveContainer></div><div className="space-y-2">{seoData.map((item, index) => <div key={item.name} className="flex items-center justify-between text-sm"><span className="flex items-center gap-2 text-slate-600"><i className="h-2.5 w-2.5 rounded-full" style={{background:chartColors[index]}} />{item.name}</span><b>{number(item.value)}</b></div>)}</div><div className="mt-4 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">{analytics.seo.metaDescription < analytics.seo.total ? `${analytics.seo.total - analytics.seo.metaDescription} item(s) need a meta description.` : "All accessible posts have meta descriptions."}</div></> : <EmptyState title="No SEO data found." message="Add a blog post to see SEO coverage and recommendations." />}
-            </article>
-          </section>
+              <MetricCell
+                label="SEO coverage"
+                scopeTag="All posts"
+                value={`${kpis.seoScore || 0}%`}
+                sublabel={`${formatNumber(seo.indexed)} of ${formatNumber(seo.total)} indexed`}
+              />
 
-          <section className="mb-6 grid grid-cols-1 gap-5 xl:grid-cols-2">
-            <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><SectionTitle icon={Layers3} title="Service performance" description={analytics?.scope === "workspace" ? "Inquiry counts for services in the selected period." : "Your service inventory. Lead totals are visible to super admins."} />
-              {analytics?.servicePerformance?.length ? <div className="h-72"><ResponsiveContainer width="100%" height="100%"><BarChart data={analytics.servicePerformance} layout="vertical" margin={{left:10,right:20}}><CartesianGrid horizontal={false} stroke="#e2e8f0"/><XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false}/><YAxis type="category" dataKey="name" width={115} tickLine={false} axisLine={false} tick={{fontSize:11,fill:"#475569"}}/><Tooltip content={<ChartTooltip/>}/><Bar dataKey="inquiries" name="Inquiries" fill="#0f5960" radius={[0,7,7,0]}/></BarChart></ResponsiveContainer></div> : <EmptyState title="No services found." message="Your services will appear here when you create them." />}
-            </article>
-            <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><SectionTitle icon={FileText} title="Top content" description="Ranked by tracked lifetime post views." />
-              <div className="divide-y divide-slate-100">{analytics?.topPosts?.length ? analytics.topPosts.map((post, index) => <div key={post.slug} className="flex items-center gap-3 py-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#0f5960]/10 text-xs font-black text-[#0f5960]">{index + 1}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-slate-800">{post.title}</p><p className="mt-0.5 text-xs text-slate-500">{post.status} · {post.readTime} min read</p></div><b className="text-sm text-slate-700">{number(post.views)}</b></div>) : <EmptyState title="No blog posts found." message="No data found for the selected period." />}</div>
-            </article>
-          </section>
+              {isWorkspace && (
+                <MetricCell
+                  label="Won deal value"
+                  scopeTag="All time"
+                  value={formatCurrency(workspace?.wonValue || 0)}
+                  sublabel={`${formatNumber(summary.wonLeads ?? 0)} won · ${formatNumber(workspace?.activeUsers ?? 0)} active users`}
+                />
+              )}
+            </section>
 
-          <section className="mb-6 grid grid-cols-1 gap-5 xl:grid-cols-3">
-            <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><SectionTitle icon={Activity} title="Activity heatmap" description="Login and CMS actions by day." />
-              <div className="grid grid-cols-10 gap-1.5 sm:grid-cols-[repeat(15,minmax(0,1fr))]">{analytics?.heatmap?.map((day) => <span key={day.date} title={`${day.date}: ${day.value} events`} className="aspect-square rounded-[4px]" style={{background:day.value >= 5 ? "#0f5960" : day.value >= 3 ? "#3c8086" : day.value >= 1 ? "#a8d3d2" : "#e8eeee"}} />)}</div><p className="mt-4 text-xs text-slate-500">Darker tiles indicate more recorded activity.</p>
-            </article>
-            <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-2"><SectionTitle icon={Activity} title="Live activity & audit trail" description="Only events you are permitted to view are shown here." />
-              <div className="max-h-80 divide-y divide-slate-100 overflow-auto">{analytics?.activity?.length ? analytics.activity.map((item) => <div key={item.id} className="flex gap-3 py-3"><div>{item.avatar ? <img src={item.avatar} alt="" className="h-9 w-9 rounded-full object-cover"/> : <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f7c56d] text-xs font-bold text-[#123f46]">{item.user.slice(0,2).toUpperCase()}</span>}</div><div className="min-w-0 flex-1"><p className="text-sm text-slate-700"><b>{item.user}</b> <span className="capitalize">{item.action}</span> <span className="font-medium">{item.resourceName || item.module}</span></p><p className="mt-0.5 text-xs text-slate-500">{item.module} · {relativeTime(item.createdAt)} {item.ipAddress ? `· ${item.ipAddress}` : ""}</p></div><ModuleBadge module={item.module}/></div>) : <EmptyState title="No activity found." message="Activity will be recorded after logins and content changes." />}</div>
-            </article>
-          </section>
+            {/* Items Needing Attention */}
+            <Panel
+              title="Items needing attention"
+              description="Actionable items across your accessible content and workspace queues."
+              action={
+                <span className="tabular-nums text-[12px] font-medium text-[#5C6865]">
+                  {attentionItems.length} {attentionItems.length === 1 ? "item" : "items"}
+                </span>
+              }
+            >
+              {attentionItems.length > 0 ? (
+                <div className="divide-y divide-[#E4E7E5]">
+                  {attentionItems.map((item) => (
+                    <Link
+                      key={item.id}
+                      href={item.href}
+                      className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13px] transition-colors hover:bg-[#F7F8F7]"
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <AlertCircle size={15} className="shrink-0 text-[#5C6865]" />
+                        <span className="truncate font-medium text-[#17211F]">
+                          {item.label}
+                        </span>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <StatusBadge
+                          variant={item.tone}
+                          label={formatNumber(item.count)}
+                          className="tabular-nums"
+                        />
+                        <span className="text-[12px] font-medium text-[#0F5E63]">
+                          Review
+                        </span>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <div className="px-4 py-5 text-[13px] text-[#5C6865]">
+                  Everything looks clean. No pending moderation, missing SEO metadata, or unread alerts.
+                </div>
+              )}
+            </Panel>
 
-          <section className="grid grid-cols-1 gap-5 lg:grid-cols-2"><article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><SectionTitle icon={MousePointerClick} title="Visitor tracking" description="Website visitors, page views and conversion events." /><div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5"><p className="font-semibold text-slate-800">Tracking not connected</p><p className="mt-1 text-sm text-slate-500">{analytics?.tracking?.message}</p></div></article>{analytics?.system && <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><SectionTitle icon={ShieldCheck} title="System & audit health" description="Visible to super admins only." /><div className="grid grid-cols-2 gap-3"><div className="rounded-xl bg-emerald-50 p-4"><Database className="mb-2 text-emerald-600" size={18}/><p className="text-xs text-emerald-800">Database</p><p className="font-bold capitalize text-emerald-900">{analytics.system.database}</p></div><div className="rounded-xl bg-[#0f5960]/8 p-4"><Activity className="mb-2 text-[#0f5960]" size={18}/><p className="text-xs text-slate-600">Recent audit events</p><p className="font-bold text-slate-900">{number(analytics.system.auditEvents)}</p></div></div></article>}</section>
-        </>}
+            {/* Timeline & SEO Coverage */}
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+              <Panel
+                title="Activity & output timeline"
+                description={`Daily breakdown for ${periodLabel.toLowerCase()}.`}
+                className="lg:col-span-2"
+                bodyClassName="p-4"
+                action={
+                  <div className="inline-flex rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] p-0.5 text-[12px]">
+                    <button
+                      type="button"
+                      onClick={() => setTimelineMode("content")}
+                      className={`rounded-[4px] px-2.5 py-1 font-medium transition-colors ${
+                        timelineMode === "content"
+                          ? "bg-white text-[#17211F] shadow-2xs"
+                          : "text-[#5C6865] hover:text-[#17211F]"
+                      }`}
+                    >
+                      Content
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTimelineMode("activity")}
+                      className={`rounded-[4px] px-2.5 py-1 font-medium transition-colors ${
+                        timelineMode === "activity"
+                          ? "bg-white text-[#17211F] shadow-2xs"
+                          : "text-[#5C6865] hover:text-[#17211F]"
+                      }`}
+                    >
+                      Operations
+                    </button>
+                  </div>
+                }
+              >
+                {hasTimelineData ? (
+                  <div className="h-64 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart
+                        data={insights.timeline}
+                        margin={{ top: 8, right: 8, left: -24, bottom: 0 }}
+                      >
+                        <defs>
+                          <linearGradient id="kravionaPrimaryFill" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="#0F5E63" stopOpacity={0.14} />
+                            <stop offset="100%" stopColor="#0F5E63" stopOpacity={0} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid vertical={false} stroke="#E4E7E5" />
+                        <XAxis
+                          dataKey="label"
+                          tickLine={false}
+                          axisLine={false}
+                          tick={{ fontSize: 11, fill: "#5C6865" }}
+                          minTickGap={24}
+                        />
+                        <YAxis
+                          allowDecimals={false}
+                          tickLine={false}
+                          axisLine={false}
+                          tick={{ fontSize: 11, fill: "#5C6865" }}
+                        />
+                        <Tooltip content={<ChartTooltip />} />
+                        {timelineMode === "content" ? (
+                          <>
+                            <Area
+                              type="monotone"
+                              dataKey="posts"
+                              name="Posts"
+                              stroke="#0F5E63"
+                              strokeWidth={2}
+                              fill="url(#kravionaPrimaryFill)"
+                            />
+                            <Area
+                              type="monotone"
+                              dataKey="services"
+                              name="Services"
+                              stroke="#5C6865"
+                              strokeWidth={1.75}
+                              fill="transparent"
+                            />
+                            <Area
+                              type="monotone"
+                              dataKey="projects"
+                              name="Projects"
+                              stroke="#9A5209"
+                              strokeWidth={1.75}
+                              fill="transparent"
+                            />
+                          </>
+                        ) : (
+                          <>
+                            <Area
+                              type="monotone"
+                              dataKey="activity"
+                              name="Audit events"
+                              stroke="#0F5E63"
+                              strokeWidth={2}
+                              fill="url(#kravionaPrimaryFill)"
+                            />
+                            <Area
+                              type="monotone"
+                              dataKey="media"
+                              name="Uploads"
+                              stroke="#5C6865"
+                              strokeWidth={1.75}
+                              fill="transparent"
+                            />
+                            {isWorkspace && (
+                              <Area
+                                type="monotone"
+                                dataKey="leads"
+                                name="Leads"
+                                stroke="#9A5209"
+                                strokeWidth={1.75}
+                                fill="transparent"
+                              />
+                            )}
+                          </>
+                        )}
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
+                ) : (
+                  <EmptyState
+                    compact
+                    title="No activity in this period"
+                    description="Create posts, upload media, or adjust the date range to see daily trends."
+                  />
+                )}
+              </Panel>
+
+              <Panel
+                title="SEO metadata health"
+                description="Totals across all accessible blog posts."
+                bodyClassName="p-4"
+              >
+                {seoBars.length > 0 ? (
+                  <div className="space-y-3.5">
+                    {seoBars.map((bar) => (
+                      <div key={bar.label}>
+                        <div className="mb-1 flex items-center justify-between text-[13px]">
+                          <span className="text-[#17211F]">{bar.label}</span>
+                          <span className="tabular-nums font-medium text-[#5C6865]">
+                            {formatNumber(bar.count)}/{formatNumber(bar.total)} ({bar.pct}%)
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F2F4F3]">
+                          <div
+                            className="h-full rounded-full bg-[#0F5E63]"
+                            style={{ width: `${bar.pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+
+                    <div className="border-t border-[#E4E7E5] pt-3 text-[12px] text-[#5C6865]">
+                      <span className="tabular-nums font-medium text-[#17211F]">
+                        {formatNumber(seo.noIndex)}
+                      </span>{" "}
+                      post(s) marked as <code className="rounded bg-[#F2F4F3] px-1 py-0.5 text-[11px]">noindex</code>.
+                    </div>
+                  </div>
+                ) : (
+                  <EmptyState
+                    compact
+                    title="No posts yet"
+                    description="Publish or save a post to track SEO metadata coverage."
+                  />
+                )}
+              </Panel>
+            </div>
+
+            {/* Recent Posts & Recent Leads (or Top Posts for non-super-admin) */}
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <Panel
+                title="Recent posts"
+                description="Latest updated articles."
+                action={
+                  <Link
+                    href="/blog"
+                    className="text-[12px] font-medium text-[#0F5E63] hover:underline"
+                  >
+                    View all
+                  </Link>
+                }
+              >
+                {recentPosts.length > 0 ? (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-[13px]">
+                      <thead className="border-b border-[#E4E7E5] bg-[#F7F8F7] text-[12px] font-medium text-[#5C6865]">
+                        <tr>
+                          <th className="px-4 py-2">Title</th>
+                          <th className="px-3 py-2">Status</th>
+                          <th className="px-3 py-2 text-right">Views</th>
+                          <th className="px-4 py-2 text-right">Updated</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E4E7E5]">
+                        {recentPosts.map((post) => (
+                          <tr key={post._id || post.slug} className="hover:bg-[#F7F8F7]">
+                            <td className="max-w-[240px] px-4 py-2.5">
+                              <Link
+                                href={`/blog/edit/${post._id}`}
+                                className="block truncate font-medium text-[#17211F] hover:text-[#0F5E63]"
+                              >
+                                {post.title || "Untitled"}
+                              </Link>
+                            </td>
+                            <td className="px-3 py-2.5">
+                              <StatusBadge status={post.status} dot />
+                            </td>
+                            <td className="tabular-nums px-3 py-2.5 text-right text-[#5C6865]">
+                              {formatNumber(post.views)}
+                            </td>
+                            <td className="tabular-nums whitespace-nowrap px-4 py-2.5 text-right text-[#5C6865]">
+                              {formatDate(post.updatedAt || post.createdAt)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <EmptyState
+                    compact
+                    title="No posts yet"
+                    description="Create your first post to see it listed here."
+                  />
+                )}
+              </Panel>
+
+              {isWorkspace ? (
+                <Panel
+                  title="Recent leads"
+                  description="Latest website and service inquiries."
+                  action={
+                    <Link
+                      href="/leads"
+                      className="text-[12px] font-medium text-[#0F5E63] hover:underline"
+                    >
+                      View all
+                    </Link>
+                  }
+                >
+                  {recentLeads.length > 0 ? (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-[13px]">
+                        <thead className="border-b border-[#E4E7E5] bg-[#F7F8F7] text-[12px] font-medium text-[#5C6865]">
+                          <tr>
+                            <th className="px-4 py-2">Contact</th>
+                            <th className="px-3 py-2">Status</th>
+                            <th className="px-3 py-2 text-right">Value</th>
+                            <th className="px-4 py-2 text-right">Received</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#E4E7E5]">
+                          {recentLeads.map((lead) => (
+                            <tr key={lead._id} className="hover:bg-[#F7F8F7]">
+                              <td className="max-w-[220px] px-4 py-2.5">
+                                <p className="truncate font-medium text-[#17211F]">
+                                  {lead.name || lead.email}
+                                </p>
+                                <p className="truncate text-[12px] text-[#5C6865]">
+                                  {lead.service || lead.company || lead.source || "Website"}
+                                </p>
+                              </td>
+                              <td className="px-3 py-2.5">
+                                <StatusBadge status={lead.status} />
+                              </td>
+                              <td className="tabular-nums px-3 py-2.5 text-right text-[#17211F]">
+                                {lead.dealValue
+                                  ? formatCurrency(lead.dealValue, lead.currency || "INR")
+                                  : "—"}
+                              </td>
+                              <td className="tabular-nums whitespace-nowrap px-4 py-2.5 text-right text-[#5C6865]">
+                                {formatDate(lead.createdAt)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <EmptyState
+                      compact
+                      title="No leads yet"
+                      description="Incoming sales and service inquiries will appear here."
+                    />
+                  )}
+                </Panel>
+              ) : (
+                <Panel
+                  title="Top posts by views"
+                  description="Lifetime views across your published posts."
+                >
+                  {insights?.topPosts?.length > 0 ? (
+                    <div className="divide-y divide-[#E4E7E5]">
+                      {insights.topPosts.map((post, index) => (
+                        <div
+                          key={post.slug}
+                          className="flex items-center justify-between gap-3 px-4 py-2.5"
+                        >
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <span className="tabular-nums w-5 text-[12px] font-medium text-[#76827F]">
+                              {index + 1}.
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-[13px] font-medium text-[#17211F]">
+                                {post.title}
+                              </p>
+                              <p className="text-[12px] text-[#5C6865]">
+                                {post.status} · {post.readTime} min read
+                              </p>
+                            </div>
+                          </div>
+                          <span className="tabular-nums shrink-0 text-[13px] font-medium text-[#17211F]">
+                            {formatNumber(post.views)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <EmptyState
+                      compact
+                      title="No views recorded yet"
+                      description="Published posts with view data will appear here."
+                    />
+                  )}
+                </Panel>
+              )}
+            </div>
+
+            {/* Activity Feed & Workspace Pipeline / System */}
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+              <Panel
+                title="Recent activity"
+                description="Audit trail and sign-in events scoped to your role."
+                className="lg:col-span-2"
+              >
+                {insights?.activity?.length > 0 ? (
+                  <div className="max-h-80 divide-y divide-[#E4E7E5] overflow-y-auto">
+                    {insights.activity.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13px]"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-[#17211F]">
+                            <span className="font-medium">{item.user}</span>{" "}
+                            <span className="text-[#5C6865]">{item.action}</span>{" "}
+                            <span className="font-medium">
+                              {item.resourceName || item.module}
+                            </span>
+                          </p>
+                          <p className="tabular-nums mt-0.5 text-[12px] text-[#5C6865]">
+                            {item.module} · {relativeTime(item.createdAt)}
+                            {item.ipAddress ? ` · ${item.ipAddress}` : ""}
+                          </p>
+                        </div>
+                        <StatusBadge status={item.module} />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState
+                    compact
+                    title="No activity in this period"
+                    description="Logins and content edits will appear here."
+                  />
+                )}
+              </Panel>
+
+              {isWorkspace && workspace ? (
+                <Panel
+                  title="Lead pipeline & system"
+                  description="Current non-archived stages and database status."
+                  bodyClassName="p-4 space-y-4"
+                >
+                  <div className="space-y-2">
+                    {workspace.pipeline?.map((stage) => (
+                      <div
+                        key={stage.name}
+                        className="flex items-center justify-between text-[13px]"
+                      >
+                        <span className="text-[#5C6865]">{stage.name}</span>
+                        <span className="tabular-nums font-medium text-[#17211F]">
+                          {formatNumber(stage.value)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {insights?.system && (
+                    <div className="space-y-2 border-t border-[#E4E7E5] pt-3 text-[12px]">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[#5C6865]">Database</span>
+                        <StatusBadge
+                          status={insights.system.database}
+                          dot
+                        />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[#5C6865]">Audit events (period)</span>
+                        <span className="tabular-nums font-medium text-[#17211F]">
+                          {formatNumber(insights.system.auditEvents)}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </Panel>
+              ) : (
+                <Panel
+                  title="Content inventory"
+                  description="Your accessible totals."
+                  bodyClassName="p-4 space-y-2.5 text-[13px]"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#5C6865]">Total posts</span>
+                    <span className="tabular-nums font-medium text-[#17211F]">
+                      {formatNumber(summary.postsTotal ?? kpis.posts)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#5C6865]">Published</span>
+                    <span className="tabular-nums font-medium text-[#17211F]">
+                      {formatNumber(summary.publishedPosts ?? kpis.published)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#5C6865]">Drafts</span>
+                    <span className="tabular-nums font-medium text-[#17211F]">
+                      {formatNumber(summary.draftPosts ?? kpis.draft)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#5C6865]">Total media files</span>
+                    <span className="tabular-nums font-medium text-[#17211F]">
+                      {formatNumber(summary.mediaTotal ?? kpis.media)}
+                    </span>
+                  </div>
+                </Panel>
+              )}
+            </div>
+          </>
+        )}
       </div>
-    </main>
-  </Frame>;
+    </Frame>
+  );
 }

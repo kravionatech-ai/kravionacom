@@ -2,55 +2,66 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { toast } from "react-toastify";
 import {
-  Calendar,
-  CheckCircle2,
-  Clock,
   Edit3,
-  ExternalLink,
   Eye,
   Megaphone,
-  MousePointerClick,
   Plus,
   RefreshCw,
   Search,
   Sparkles,
-  Tag,
   Trash2,
   X,
-  XCircle,
 } from "lucide-react";
 import Frame from "@/components/Frame/Frame";
-import { apiRequest } from "@/components/api";
-import Swal from "sweetalert2";
-import { ContentLoader, EmptyState } from "@/components/AsyncState";
+import { apiRequest, formatDate } from "@/components/api";
+import {
+  Button,
+  ConfirmDialog,
+  DataTable,
+  Input,
+  PageHeader,
+  Select,
+  StatusBadge,
+} from "@/components/ui";
 
 const EVENT_TYPES = [
-  { id: "all", label: "All Types" },
-  { id: "offer", label: "Offers & Discounts" },
-  { id: "event", label: "Live Events" },
+  { id: "all", label: "All types" },
+  { id: "offer", label: "Offers & discounts" },
+  { id: "event", label: "Live events" },
   { id: "webinar", label: "Webinars" },
   { id: "announcement", label: "Announcements" },
 ];
 
 const DISPLAY_FORMATS = {
-  modal_popup: "Modal Popup",
-  top_banner: "Top Banner",
-  floating_card: "Floating Card",
+  modal_popup: "Modal popup",
+  top_banner: "Top banner",
+  floating_card: "Floating card",
 };
 
 export default function EventsPage() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [togglingId, setTogglingId] = useState(null);
   const [previewEvent, setPreviewEvent] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSearch(searchInput.trim()), 250);
+    return () => window.clearTimeout(timer);
+  }, [searchInput]);
 
   const fetchEvents = useCallback(async () => {
     try {
       setLoading(true);
+      setError("");
       const params = new URLSearchParams();
       if (search) params.append("search", search);
       if (typeFilter !== "all") params.append("type", typeFilter);
@@ -59,422 +70,355 @@ export default function EventsPage() {
       const res = await apiRequest(`admin/events?${params.toString()}`);
       setEvents(res.events || []);
     } catch (err) {
-      console.error("Failed to load events:", err);
-      Swal.fire({
-        icon: "error",
-        title: "Failed to load events",
-        text: err.message || "An unexpected error occurred",
-        confirmButtonColor: "#173F43",
-      });
+      setError(err.message || "Unable to load events.");
     } finally {
       setLoading(false);
     }
   }, [search, typeFilter, statusFilter]);
 
   useEffect(() => {
-    fetchEvents();
+    const timer = window.setTimeout(fetchEvents, 0);
+    return () => window.clearTimeout(timer);
   }, [fetchEvents]);
 
-  const handleToggle = async (event) => {
+  const handleToggle = useCallback(async (event) => {
     try {
       setTogglingId(event._id);
       const res = await apiRequest(`admin/events/${event._id}/toggle`, {
         method: "PATCH",
       });
-
       setEvents((prev) =>
-        prev.map((e) => (e._id === event._id ? { ...e, isActive: res.isActive } : e))
+        prev.map((e) => (e._id === event._id ? { ...e, isActive: res.isActive } : e)),
       );
-
-      Swal.fire({
-        toast: true,
-        position: "top-end",
-        icon: "success",
-        title: `"${event.title}" is now ${res.isActive ? "ACTIVE on website" : "INACTIVE"}`,
-        showConfirmButton: false,
-        timer: 3000,
-      });
+      toast.success(
+        `"${event.title}" is now ${res.isActive ? "active on website" : "inactive"}.`,
+      );
     } catch (err) {
-      Swal.fire({
-        icon: "error",
-        title: "Toggle failed",
-        text: err.message,
-        confirmButtonColor: "#173F43",
-      });
+      toast.error(err.message || "Failed to toggle status.");
     } finally {
       setTogglingId(null);
     }
-  };
+  }, []);
 
-  const handleDelete = async (event) => {
-    const result = await Swal.fire({
-      title: "Delete Event & Offer?",
-      text: `Are you sure you want to permanently delete "${event.title}"? This cannot be undone.`,
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#EF4444",
-      cancelButtonColor: "#6B7280",
-      confirmButtonText: "Yes, Delete",
-    });
-
-    if (result.isConfirmed) {
-      try {
-        await apiRequest(`admin/events/${event._id}`, { method: "DELETE" });
-        setEvents((prev) => prev.filter((e) => e._id !== event._id));
-        Swal.fire({
-          icon: "success",
-          title: "Deleted!",
-          text: "The event has been deleted.",
-          timer: 2000,
-          showConfirmButton: false,
-        });
-      } catch (err) {
-        Swal.fire({
-          icon: "error",
-          title: "Delete Failed",
-          text: err.message,
-          confirmButtonColor: "#173F43",
-        });
-      }
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await apiRequest(`admin/events/${deleteTarget._id}`, { method: "DELETE" });
+      setEvents((prev) => prev.filter((e) => e._id !== deleteTarget._id));
+      toast.success("Event deleted.");
+      setDeleteTarget(null);
+    } catch (err) {
+      toast.error(err.message || "Failed to delete event.");
+    } finally {
+      setDeleting(false);
     }
   };
 
   const activeCount = useMemo(() => events.filter((e) => e.isActive).length, [events]);
-  const totalViews = useMemo(() => events.reduce((sum, e) => sum + (e.viewsCount || 0), 0), [events]);
-  const totalClicks = useMemo(() => events.reduce((sum, e) => sum + (e.clicksCount || 0), 0), [events]);
+  const totalViews = useMemo(
+    () => events.reduce((sum, e) => sum + (e.viewsCount || 0), 0),
+    [events],
+  );
+  const totalClicks = useMemo(
+    () => events.reduce((sum, e) => sum + (e.clicksCount || 0), 0),
+    [events],
+  );
+
+  const columns = useMemo(
+    () => [
+      {
+        key: "title",
+        label: "Campaign",
+        width: "280px",
+        render: (event) => (
+          <div className="min-w-0 max-w-[260px]">
+            <Link
+              href={`/events/${event._id}`}
+              className="block truncate font-medium text-[#17211F] hover:text-[#0F5E63]"
+            >
+              {event.title}
+            </Link>
+            <p className="truncate text-[12px] text-[#5C6865]">
+              {event.subtitle || event.badge || "Offer"}
+            </p>
+          </div>
+        ),
+      },
+      {
+        key: "format",
+        label: "Format",
+        render: (event) => (
+          <span className="text-[12px] text-[#5C6865]">
+            {DISPLAY_FORMATS[event.displayType] || "Modal popup"}
+          </span>
+        ),
+      },
+      {
+        key: "status",
+        label: "Status",
+        render: (event) => (
+          <button
+            type="button"
+            onClick={() => handleToggle(event)}
+            disabled={togglingId === event._id}
+            className="cursor-pointer disabled:opacity-50"
+            title="Click to toggle active status"
+          >
+            <StatusBadge
+              status={event.isActive ? "active" : "inactive"}
+              label={event.isActive ? "Active" : "Inactive"}
+              dot
+            />
+          </button>
+        ),
+      },
+      {
+        key: "impressions",
+        label: "Views / Clicks",
+        align: "right",
+        render: (event) => (
+          <span className="tabular-nums text-[12px] text-[#17211F]">
+            {(event.viewsCount || 0).toLocaleString()} / {(event.clicksCount || 0).toLocaleString()}
+          </span>
+        ),
+      },
+      {
+        key: "endDate",
+        label: "Ends",
+        align: "right",
+        render: (event) => (
+          <span className="tabular-nums whitespace-nowrap text-[12px] text-[#5C6865]">
+            {event.endDate ? formatDate(event.endDate) : "Ongoing"}
+          </span>
+        ),
+      },
+      {
+        key: "actions",
+        label: "Actions",
+        align: "right",
+        render: (event) => (
+          <div className="inline-flex items-center justify-end gap-1">
+            <button
+              type="button"
+              onClick={() => setPreviewEvent(event)}
+              title="Live preview"
+              aria-label={`Preview ${event.title}`}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-[#5C6865] hover:bg-[#F2F4F3] hover:text-[#17211F]"
+            >
+              <Eye size={14} />
+            </button>
+            <Link
+              href={`/events/${event._id}`}
+              title="Edit event"
+              aria-label={`Edit ${event.title}`}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-[#5C6865] hover:bg-[#EBF4F4] hover:text-[#0F5E63]"
+            >
+              <Edit3 size={14} />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setDeleteTarget(event)}
+              title="Delete event"
+              aria-label={`Delete ${event.title}`}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-[#5C6865] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+            >
+              <Trash2 size={14} />
+            </button>
+          </div>
+        ),
+      },
+    ],
+    [handleToggle, togglingId],
+  );
 
   return (
     <Frame>
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#00CBA9]">
-              <Sparkles className="h-4 w-4" />
-              <span>Marketing &amp; Growth Engine</span>
-            </div>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-              Events, Popups &amp; Promotional Offers
-            </h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Manage client-facing popups, seasonal discounts, webinar announcements, and event notifications.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={fetchEvents}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 shadow-xs hover:bg-slate-50 transition-colors"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+      <PageHeader
+        title="Events & Offers"
+        description="Manage website popups, banners, webinars, and promotional offers."
+        actions={
+          <>
+            <Button variant="secondary" onClick={fetchEvents} disabled={loading}>
+              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
               <span>Refresh</span>
-            </button>
-
+            </Button>
             <Link
               href="/events/new"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#173F43] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#123337] transition-colors"
+              className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-[#0F5E63] px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-[#0B4A4E]"
             >
-              <Plus className="h-4 w-4" />
-              <span>Create Event / Offer</span>
+              <Plus size={15} />
+              <span>Create event</span>
             </Link>
+          </>
+        }
+        toolbar={
+          <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative w-full sm:max-w-xs">
+              <Search
+                size={14}
+                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#76827F]"
+              />
+              <Input
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Search title, badge, subtitle..."
+                className="h-8 pl-8 text-[13px]"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Select
+                aria-label="Filter by event type"
+                value={typeFilter}
+                onChange={(e) => setTypeFilter(e.target.value)}
+                className="h-8 w-auto text-[13px]"
+              >
+                {EVENT_TYPES.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label}
+                  </option>
+                ))}
+              </Select>
+
+              <Select
+                aria-label="Filter by status"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="h-8 w-auto text-[13px]"
+              >
+                <option value="all">All statuses</option>
+                <option value="active">Active only</option>
+                <option value="inactive">Inactive only</option>
+              </Select>
+            </div>
+          </div>
+        }
+      />
+
+      <div className="mx-auto max-w-[1440px] space-y-5 px-4 py-5 sm:px-6">
+        <div className="grid grid-cols-2 divide-y divide-[#E4E7E5] rounded-[8px] border border-[#E4E7E5] bg-white sm:grid-cols-4 sm:divide-y-0 sm:divide-x">
+          <div className="p-4">
+            <p className="text-[12px] font-medium text-[#5C6865]">Total campaigns</p>
+            <p className="tabular-nums mt-1 text-[20px] font-semibold text-[#17211F]">
+              {events.length}
+            </p>
+          </div>
+          <div className="p-4">
+            <p className="text-[12px] font-medium text-[#5C6865]">Active on site</p>
+            <p className="tabular-nums mt-1 text-[20px] font-semibold text-[#156E3F]">
+              {activeCount}
+            </p>
+          </div>
+          <div className="p-4">
+            <p className="text-[12px] font-medium text-[#5C6865]">Total impressions</p>
+            <p className="tabular-nums mt-1 text-[20px] font-semibold text-[#17211F]">
+              {totalViews.toLocaleString()}
+            </p>
+          </div>
+          <div className="p-4">
+            <p className="text-[12px] font-medium text-[#5C6865]">CTA clicks</p>
+            <p className="tabular-nums mt-1 text-[20px] font-semibold text-[#0F5E63]">
+              {totalClicks.toLocaleString()}
+            </p>
           </div>
         </div>
 
-        {/* Quick Stats Cards */}
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-xs">
-            <div className="flex items-center justify-between text-slate-500">
-              <span className="text-xs font-medium uppercase tracking-wider">Total Campaigns</span>
-              <Megaphone className="h-4 w-4 text-[#173F43]" />
-            </div>
-            <p className="mt-2 text-2xl font-bold text-slate-900">{events.length}</p>
-          </div>
-
-          <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-4 shadow-xs">
-            <div className="flex items-center justify-between text-emerald-700">
-              <span className="text-xs font-medium uppercase tracking-wider">Active on Site</span>
-              <CheckCircle2 className="h-4 w-4" />
-            </div>
-            <p className="mt-2 text-2xl font-bold text-emerald-800">{activeCount}</p>
-          </div>
-
-          <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-xs">
-            <div className="flex items-center justify-between text-slate-500">
-              <span className="text-xs font-medium uppercase tracking-wider">Total Impressions</span>
-              <Eye className="h-4 w-4 text-blue-600" />
-            </div>
-            <p className="mt-2 text-2xl font-bold text-slate-900">{totalViews.toLocaleString()}</p>
-          </div>
-
-          <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-xs">
-            <div className="flex items-center justify-between text-slate-500">
-              <span className="text-xs font-medium uppercase tracking-wider">CTA Clicks</span>
-              <MousePointerClick className="h-4 w-4 text-[#F15A35]" />
-            </div>
-            <p className="mt-2 text-2xl font-bold text-[#F15A35]">{totalClicks.toLocaleString()}</p>
-          </div>
-        </div>
-
-        {/* Filter & Search Bar */}
-        <div className="flex flex-col gap-3 rounded-xl border border-slate-200/80 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Search by event title, badge, or subtitle..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 py-2 pl-9 pr-4 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#00CBA9] focus:outline-none focus:ring-1 focus:ring-[#00CBA9]"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-[#00CBA9] focus:outline-none"
-            >
-              {EVENT_TYPES.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-[#00CBA9] focus:outline-none"
-            >
-              <option value="all">All Statuses</option>
-              <option value="active">Active Only</option>
-              <option value="inactive">Inactive Only</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Event List */}
-        {loading ? (
-          <ContentLoader message="Loading events & offers..." />
-        ) : events.length === 0 ? (
-          <EmptyState
-            title="No events or offers found"
-            description="Create your first promotional offer or event popup to showcase on kraviona.com."
-            action={
+        <DataTable
+          columns={columns}
+          rows={events}
+          loading={loading}
+          error={error}
+          onRetry={fetchEvents}
+          emptyProps={{
+            icon: Megaphone,
+            title: "No events or offers found",
+            description: "Create a promotional offer, webinar, or announcement popup for kraviona.com.",
+            action: (
               <Link
                 href="/events/new"
-                className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#173F43] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#123337]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-[#0F5E63] px-3.5 text-[13px] font-medium text-white hover:bg-[#0B4A4E]"
               >
-                <Plus className="h-4 w-4" />
-                <span>Create New Event</span>
+                <Plus size={15} />
+                Create event
               </Link>
-            }
-          />
-        ) : (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {events.map((event) => {
-              const isScheduled = event.startDate || event.endDate;
-              const isPast = event.endDate && new Date(event.endDate) < new Date();
+            ),
+          }}
+        />
+      </div>
 
-              return (
-                <div
-                  key={event._id}
-                  className={`relative flex flex-col justify-between rounded-xl border bg-white p-5 shadow-xs transition-all ${
-                    event.isActive
-                      ? "border-[#00CBA9]/40 ring-1 ring-[#00CBA9]/20"
-                      : "border-slate-200 opacity-80"
-                  }`}
-                >
-                  <div>
-                    {/* Top Tag Row */}
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white"
-                          style={{ backgroundColor: event.badgeColor || "#F15A35" }}
-                        >
-                          <Tag className="h-3 w-3" />
-                          <span>{event.badge || "Offer"}</span>
-                        </span>
+      {previewEvent && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211F]/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setPreviewEvent(null)}
+        >
+          <div
+            className="relative w-full max-w-lg overflow-hidden rounded-[8px] border border-[#2C3A37] bg-[#123035] p-6 text-white shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setPreviewEvent(null)}
+              aria-label="Close preview"
+              className="absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-[6px] bg-white/10 text-white/80 hover:bg-white/20"
+            >
+              <X className="h-4 w-4" />
+            </button>
 
-                        <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                          {DISPLAY_FORMATS[event.displayType] || "Modal Popup"}
-                        </span>
-                      </div>
+            <div
+              className="mb-3 inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-white"
+              style={{ backgroundColor: previewEvent.badgeColor || "#0F5E63" }}
+            >
+              <Sparkles className="h-3 w-3" />
+              <span>{previewEvent.badge || "Special Offer"}</span>
+            </div>
 
-                      {/* Active Status Switch */}
-                      <button
-                        type="button"
-                        onClick={() => handleToggle(event)}
-                        disabled={togglingId === event._id}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-all ${
-                          event.isActive
-                            ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
-                            : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                        }`}
-                      >
-                        {event.isActive ? (
-                          <>
-                            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                            <span>Active (Live)</span>
-                          </>
-                        ) : (
-                          <>
-                            <span className="h-2 w-2 rounded-full bg-slate-400" />
-                            <span>Inactive</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
+            <h2 className="text-[20px] font-semibold leading-snug">{previewEvent.title}</h2>
+            {previewEvent.subtitle && (
+              <p className="mt-1 text-[13px] font-medium text-[#A6E2DD]">
+                {previewEvent.subtitle}
+              </p>
+            )}
+            {previewEvent.description && (
+              <p className="mt-3 text-[13px] leading-relaxed text-white/80">
+                {previewEvent.description}
+              </p>
+            )}
 
-                    {/* Title & Subtitle */}
-                    <h3 className="mt-3 text-base font-bold text-slate-900 line-clamp-2">
-                      {event.title}
-                    </h3>
-
-                    {event.subtitle && (
-                      <p className="mt-1 text-xs font-medium text-[#173F43] line-clamp-1">
-                        {event.subtitle}
-                      </p>
-                    )}
-
-                    {event.description && (
-                      <p className="mt-2 text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                        {event.description}
-                      </p>
-                    )}
-
-                    {/* Meta Info */}
-                    <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3 text-[11px] text-slate-500">
-                      <div className="flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5 text-slate-400" />
-                        <span>Delay: {event.showDelaySeconds || 3}s</span>
-                      </div>
-
-                      {isScheduled && (
-                        <div className="flex items-center gap-1">
-                          <Calendar className="h-3.5 w-3.5 text-slate-400" />
-                          <span>
-                            {event.endDate
-                              ? `Until ${new Date(event.endDate).toLocaleDateString()}`
-                              : "Ongoing"}
-                          </span>
-                        </div>
-                      )}
-
-                      <div className="flex items-center gap-1">
-                        <Eye className="h-3.5 w-3.5 text-slate-400" />
-                        <span>{event.viewsCount || 0} views</span>
-                      </div>
-
-                      <div className="flex items-center gap-1">
-                        <MousePointerClick className="h-3.5 w-3.5 text-slate-400" />
-                        <span>{event.clicksCount || 0} clicks</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Actions Row */}
-                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                    <button
-                      onClick={() => setPreviewEvent(event)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#173F43] hover:text-[#00CBA9] transition-colors"
-                    >
-                      <Eye className="h-3.5 w-3.5" />
-                      <span>Live Preview</span>
-                    </button>
-
-                    <div className="flex items-center gap-2">
-                      <Link
-                        href={`/events/${event._id}`}
-                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
-                      >
-                        <Edit3 className="h-3.5 w-3.5" />
-                        <span>Edit</span>
-                      </Link>
-
-                      <button
-                        onClick={() => handleDelete(event)}
-                        className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100 transition-colors"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        <span>Delete</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Modal Popup Preview Simulator */}
-        {previewEvent && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-            <div className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-white/20 bg-gradient-to-b from-[#102629] via-[#173F43] to-[#0D1F21] p-6 text-white shadow-2xl">
-              {/* Close Button */}
-              <button
-                onClick={() => setPreviewEvent(null)}
-                className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white"
+            <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+              <a
+                href={previewEvent.ctaLink || "#"}
+                target="_blank"
+                rel="noreferrer"
+                className="flex-1 rounded-[6px] bg-[#0F5E63] py-2.5 text-center text-[13px] font-medium text-white hover:bg-[#0B4A4E]"
               >
-                <X className="h-4 w-4" />
-              </button>
-
-              {/* Badge */}
-              <div className="mb-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider text-white"
-                style={{ backgroundColor: previewEvent.badgeColor || "#F15A35" }}
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>{previewEvent.badge || "Special Offer"}</span>
-              </div>
-
-              {/* Title */}
-              <h2 className="text-xl font-bold leading-tight sm:text-2xl">
-                {previewEvent.title}
-              </h2>
-
-              {/* Subtitle */}
-              {previewEvent.subtitle && (
-                <p className="mt-1 text-xs font-semibold text-[#00CBA9]">
-                  {previewEvent.subtitle}
-                </p>
-              )}
-
-              {/* Description */}
-              {previewEvent.description && (
-                <p className="mt-3 text-sm leading-relaxed text-white/80">
-                  {previewEvent.description}
-                </p>
-              )}
-
-              {/* Action Buttons */}
-              <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                {previewEvent.ctaText || "Claim Offer"}
+              </a>
+              {previewEvent.secondaryCtaText && (
                 <a
-                  href={previewEvent.ctaLink || "#"}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex-1 rounded-xl bg-[#F15A35] py-3 text-center text-sm font-bold text-white shadow-md hover:bg-[#d94a28] transition-colors"
+                  href={previewEvent.secondaryCtaLink || "#"}
+                  className="rounded-[6px] border border-white/20 bg-white/5 px-4 py-2.5 text-center text-[13px] font-medium text-white"
                 >
-                  {previewEvent.ctaText || "Claim Offer"}
+                  {previewEvent.secondaryCtaText}
                 </a>
-
-                {previewEvent.secondaryCtaText && (
-                  <a
-                    href={previewEvent.secondaryCtaLink || "#"}
-                    className="rounded-xl border border-white/20 bg-white/5 py-3 px-4 text-center text-sm font-semibold text-white/90 hover:bg-white/10 transition-colors"
-                  >
-                    {previewEvent.secondaryCtaText}
-                  </a>
-                )}
-              </div>
-
-              <div className="mt-4 text-center text-[11px] text-white/50">
-                This is a live preview of how the popup renders on kraviona.com
-              </div>
+              )}
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete event?"
+        description={`"${deleteTarget?.title || "This event"}" will be permanently removed.`}
+        confirmLabel="Delete event"
+        variant="danger"
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </Frame>
   );
 }

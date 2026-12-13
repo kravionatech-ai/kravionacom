@@ -1,114 +1,78 @@
 "use client";
 
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Download, Mail, Plus, RefreshCw, Search, Trash2, X } from "lucide-react";
+import { toast } from "react-toastify";
 import { apiRequest, formatDate } from "@/components/api";
 import {
-  Check,
-  Download,
-  Loader2,
-  Mail,
-  Plus,
-  RefreshCw,
-  Search,
-  Trash2,
-  UserCheck,
-  UserX,
-  X,
-} from "lucide-react";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import Swal from "sweetalert2";
-import Pagination from "@/components/Pagination";
-
-const STATUS_STYLES = {
-  subscriber: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  subscriber_blocked: "border-red-200 bg-red-50 text-red-600",
-};
-
-function StatusPill({ status }) {
-  const key = status || "subscriber";
-
-  return (
-    <span
-      className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold capitalize ${
-        STATUS_STYLES[key] || STATUS_STYLES.subscriber
-      }`}
-    >
-      {key.replace("_", " ")}
-    </span>
-  );
-}
-
-function StatCard({ icon: Icon, label, value }) {
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium text-slate-400">{label}</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900">{value}</p>
-        </div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#235056]/10 text-[#235056]">
-          <Icon size={18} />
-        </div>
-      </div>
-    </div>
-  );
-}
+  Button,
+  ConfirmDialog,
+  DataTable,
+  Field,
+  Input,
+  PageHeader,
+  Panel,
+  StatusBadge,
+  StickySaveBar,
+} from "@/components/ui";
 
 function AddSubscriberModal({ email, onEmailChange, onClose, onSubmit, saving }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211F]/40 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="add-subscriber-title"
+    >
+      <div className="flex w-full max-w-md flex-col overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF]">
+        <div className="flex items-center justify-between border-b border-[#E4E7E5] px-5 py-3.5">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[#d26c51]">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-[#5C6865]">
               Newsletter
             </p>
-            <h2 className="text-lg font-bold text-slate-900">Add subscriber</h2>
+            <h2
+              id="add-subscriber-title"
+              className="mt-0.5 text-[15px] font-semibold text-[#17211F]"
+            >
+              Add subscriber
+            </h2>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={onClose}
-            className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
             aria-label="Close"
+            className="h-8 w-8 p-0"
           >
-            <X size={18} />
-          </button>
+            <X className="h-4 w-4" />
+          </Button>
         </div>
 
-        <form onSubmit={onSubmit} className="px-6 py-5">
-          <label className="block">
-            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Email
-            </span>
-            <input
+        <form onSubmit={onSubmit} className="p-5">
+          <Field label="Email" required>
+            <Input
               autoFocus
               required
               type="email"
               value={email}
               onChange={(event) => onEmailChange(event.target.value)}
               placeholder="subscriber@example.com"
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-[#235056] focus:ring-2 focus:ring-[#235056]/10"
             />
-          </label>
+          </Field>
         </form>
 
-        <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50 px-6 py-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={onSubmit}
-            disabled={saving}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#235056] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1a3d42] disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            {saving ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
-            Add
-          </button>
-        </div>
+        <StickySaveBar
+          dirty={Boolean(email.trim())}
+          saving={saving}
+          onSave={onSubmit}
+          onCancel={onClose}
+          saveLabel="Add subscriber"
+          cancelLabel="Cancel"
+          dirtyLabel="Ready to add subscriber"
+          cleanLabel="Enter an email address"
+          className="border-t border-[#E4E7E5] rounded-none"
+        />
       </div>
     </div>
   );
@@ -116,6 +80,7 @@ function AddSubscriberModal({ email, onEmailChange, onClose, onSubmit, saving })
 
 export default function MainNewslettersPage() {
   const [subscribers, setSubscribers] = useState([]);
+  const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -123,51 +88,45 @@ export default function MainNewslettersPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [saving, setSaving] = useState(false);
-  const [deletingId, setDeletingId] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [page, setPage] = useState(1);
-  const [pagination, setPagination] = useState(null);
 
   const fetchSubscribers = useCallback(async () => {
     setLoading(true);
     setError("");
-
     try {
       const params = new URLSearchParams({ page: String(page), limit: "20" });
       if (search.trim()) params.set("search", search.trim());
       if (statusFilter !== "All") params.set("status", statusFilter);
+
       const result = await apiRequest(`/newslatter?${params.toString()}`);
-      const nextSubscribers = Array.isArray(result.data) ? result.data : [];
-      setSubscribers(
-        nextSubscribers.sort(
-          (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0),
-        ),
-      );
+      setSubscribers(Array.isArray(result.data) ? result.data : []);
       setPagination(result.pagination || null);
     } catch (err) {
       setError(err.message || "Could not load subscribers.");
       setSubscribers([]);
+      setPagination(null);
     } finally {
       setLoading(false);
     }
   }, [page, search, statusFilter]);
 
   useEffect(() => {
-    const timeout = setTimeout(fetchSubscribers, 0);
-    return () => clearTimeout(timeout);
-  }, [fetchSubscribers]);
-
-  const filteredSubscribers = useMemo(() => {
-    return subscribers;
-  }, [subscribers]);
+    const timeout = window.setTimeout(fetchSubscribers, search.trim() ? 250 : 0);
+    return () => window.clearTimeout(timeout);
+  }, [fetchSubscribers, search]);
 
   const stats = useMemo(() => {
     const active = subscribers.filter(
-      (subscriber) => subscriber.status !== "subscriber_blocked",
+      (subscriber) => subscriber.status !== "subscriber_blocked"
     ).length;
     const blocked = subscribers.filter(
-      (subscriber) => subscriber.status === "subscriber_blocked",
+      (subscriber) => subscriber.status === "subscriber_blocked"
     ).length;
-    const latest = subscribers[0]?.createdAt ? formatDate(subscribers[0].createdAt) : "-";
+    const latest = subscribers[0]?.createdAt
+      ? formatDate(subscribers[0].createdAt)
+      : "—";
 
     return {
       total: pagination?.total ?? subscribers.length,
@@ -178,8 +137,7 @@ export default function MainNewslettersPage() {
   }, [pagination, subscribers]);
 
   const handleAdd = async (event) => {
-    event?.preventDefault?.();
-
+    if (event) event.preventDefault();
     if (!email.trim()) return;
 
     setSaving(true);
@@ -191,59 +149,34 @@ export default function MainNewslettersPage() {
       await fetchSubscribers();
       setEmail("");
       setAddOpen(false);
-      Swal.fire({
-        icon: "success",
-        title: "Subscriber added",
-        timer: 1200,
-        showConfirmButton: false,
-      });
+      toast.success("Subscriber added");
     } catch (err) {
-      Swal.fire({
-        icon: "error",
-        title: "Unable to add subscriber",
-        text: err.message || "Please try again.",
-      });
+      toast.error(err.message || "Unable to add subscriber");
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (subscriber) => {
-    const confirm = await Swal.fire({
-      icon: "warning",
-      title: "Delete subscriber?",
-      text: subscriber.email,
-      showCancelButton: true,
-      confirmButtonText: "Delete",
-      confirmButtonColor: "#ef4444",
-    });
-
-    if (!confirm.isConfirmed) return;
-
-    setDeletingId(subscriber._id);
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      await apiRequest(`/newslatter/${subscriber._id}`, { method: "DELETE" });
+      await apiRequest(`/newslatter/${deleteTarget._id}`, {
+        method: "DELETE",
+      });
+      toast.success("Subscriber deleted");
+      setDeleteTarget(null);
       await fetchSubscribers();
-      Swal.fire({
-        icon: "success",
-        title: "Subscriber deleted",
-        timer: 1200,
-        showConfirmButton: false,
-      });
     } catch (err) {
-      Swal.fire({
-        icon: "error",
-        title: "Delete failed",
-        text: err.message || "Please try again.",
-      });
+      toast.error(err.message || "Delete failed");
     } finally {
-      setDeletingId("");
+      setDeleting(false);
     }
   };
 
   const exportCsv = () => {
     const headers = ["Email", "Status", "Created"];
-    const rows = filteredSubscribers.map((subscriber) => [
+    const rows = subscribers.map((subscriber) => [
       subscriber.email,
       subscriber.status,
       formatDate(subscriber.createdAt),
@@ -252,11 +185,11 @@ export default function MainNewslettersPage() {
       .map((row) =>
         row
           .map((cell) => `"${String(cell || "").replaceAll('"', '""')}"`)
-          .join(","),
+          .join(",")
       )
       .join("\n");
     const url = URL.createObjectURL(
-      new Blob([csv], { type: "text/csv;charset=utf-8;" }),
+      new Blob([csv], { type: "text/csv;charset=utf-8;" })
     );
     const link = document.createElement("a");
     link.href = url;
@@ -265,220 +198,219 @@ export default function MainNewslettersPage() {
     URL.revokeObjectURL(url);
   };
 
+  const columns = useMemo(
+    () => [
+      {
+        key: "email",
+        header: "Email",
+        cellClassName: "min-w-[260px] font-medium text-[#17211F]",
+        render: (subscriber) => subscriber.email,
+      },
+      {
+        key: "status",
+        header: "Status",
+        render: (subscriber) => {
+          const isBlocked = subscriber.status === "subscriber_blocked";
+          return (
+            <StatusBadge
+              variant={isBlocked ? "danger" : "success"}
+              label={(subscriber.status || "subscriber").replace("_", " ")}
+              dot
+            />
+          );
+        },
+      },
+      {
+        key: "createdAt",
+        header: "Created",
+        cellClassName: "whitespace-nowrap text-[12px] text-[#5C6865] tabular-nums",
+        render: (subscriber) => formatDate(subscriber.createdAt),
+      },
+      {
+        key: "actions",
+        header: "Actions",
+        headerClassName: "text-right",
+        cellClassName: "text-right whitespace-nowrap",
+        render: (subscriber) => (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setDeleteTarget(subscriber)}
+            title="Delete subscriber"
+            aria-label={`Delete ${subscriber.email}`}
+            className="h-8 w-8 p-0 text-[#B91C1C] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
+        ),
+      },
+    ],
+    []
+  );
+
   return (
-    <div className="min-h-full w-full bg-[#F8F9FB] p-4 sm:p-6 lg:p-8">
-      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <div className="mb-2 flex items-center gap-2">
-            <span className="h-0.5 w-5 rounded-full bg-[#d26c51]" />
-            <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
-              Sales & Audience
-            </p>
-          </div>
-          <h1 className="text-2xl font-bold text-slate-950">
-            Newsletter Subscribers
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Keep the mailing list clean and ready for campaigns.
-          </p>
-        </div>
+    <>
+      <PageHeader
+        title="Newsletter Subscribers"
+        description="Manage audience subscribers, filter status, and export CSV lists."
+        meta={`${stats.total} subscribers`}
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              onClick={fetchSubscribers}
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+              />
+              Refresh
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              onClick={exportCsv}
+              disabled={!subscribers.length}
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              onClick={() => setAddOpen(true)}
+            >
+              <Plus className="h-4 w-4" />
+              Add subscriber
+            </Button>
+          </>
+        }
+      />
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={fetchSubscribers}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
-          >
-            <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
-            Refresh
-          </button>
-          <button
-            type="button"
-            onClick={exportCsv}
-            disabled={!filteredSubscribers.length}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Download size={15} />
-            Export
-          </button>
-          <button
-            type="button"
-            onClick={() => setAddOpen(true)}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#235056] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1a3d42]"
-          >
-            <Plus size={16} />
-            Add subscriber
-          </button>
-        </div>
-      </div>
-
-      <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          icon={Mail}
-          label="Total subscribers"
-          value={loading ? "-" : stats.total}
-        />
-        <StatCard
-          icon={UserCheck}
-          label="Active"
-          value={loading ? "-" : stats.active}
-        />
-        <StatCard
-          icon={UserX}
-          label="Blocked"
-          value={loading ? "-" : stats.blocked}
-        />
-        <StatCard
-          icon={Check}
-          label="Latest signup"
-          value={loading ? "-" : stats.latest}
-        />
-      </div>
-
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 xl:flex-row xl:items-center xl:justify-between">
-          <div className="relative w-full xl:max-w-sm">
-            <Search
-              size={15}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-            />
-            <input
-              type="text"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-              placeholder="Search email..."
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm outline-none transition focus:border-[#235056] focus:bg-white focus:ring-2 focus:ring-[#235056]/10"
-            />
-          </div>
-
-          <div className="flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1">
-            {["All", "subscriber", "subscriber_blocked"].map((status) => (
-              <button
-                type="button"
-                key={status}
-                onClick={() => {
-                  setStatusFilter(status);
-                  setPage(1);
-                }}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold capitalize transition ${
-                  statusFilter === status
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-500 hover:text-slate-700"
-                }`}
-              >
-                {status.replace("_", " ")}
-              </button>
+      <div className="mx-auto max-w-[1440px] space-y-5 p-4 sm:p-6">
+        <div className="overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF]">
+          <div className="grid grid-cols-2 divide-y divide-[#E4E7E5] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+            {[
+              ["Total subscribers", loading ? "—" : stats.total, "Matching API filter"],
+              ["Active (page)", loading ? "—" : stats.active, "Subscribed addresses"],
+              ["Blocked (page)", loading ? "—" : stats.blocked, "Opted out / blocked"],
+              ["Latest signup", loading ? "—" : stats.latest, "Most recent on page"],
+            ].map(([label, value, sub]) => (
+              <div key={label} className="px-4 py-3.5">
+                <div className="text-[11px] font-medium text-[#5C6865]">
+                  {label}
+                </div>
+                <div className="mt-1 text-[22px] font-semibold text-[#17211F] tabular-nums">
+                  {value}
+                </div>
+                <div className="mt-0.5 text-[11px] text-[#76827F]">{sub}</div>
+              </div>
             ))}
           </div>
         </div>
 
-        {error && (
-          <div className="border-b border-red-100 bg-red-50 px-5 py-3 text-sm text-red-600">
-            {error}
-          </div>
-        )}
-
-        <div className="overflow-x-auto">
-          <table className="w-full whitespace-nowrap text-left">
-            <thead>
-              <tr className="border-b border-slate-100 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                <th className="px-5 py-3">Email</th>
-                <th className="px-5 py-3">Status</th>
-                <th className="px-5 py-3">Created</th>
-                <th className="px-5 py-3 text-center">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {loading ? (
-                <tr>
-                  <td colSpan={4} className="px-5 py-14 text-center">
-                    <div className="flex flex-col items-center gap-2 text-slate-400">
-                      <Loader2 size={24} className="animate-spin" />
-                      <span className="text-sm">Loading subscribers...</span>
-                    </div>
-                  </td>
-                </tr>
-              ) : filteredSubscribers.length ? (
-                filteredSubscribers.map((subscriber) => (
-                  <tr
-                    key={subscriber._id}
-                    className="transition hover:bg-[#235056]/[0.03]"
+        <Panel
+          title="Audience list"
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] p-0.5">
+                {["All", "subscriber", "subscriber_blocked"].map((status) => (
+                  <button
+                    type="button"
+                    key={status}
+                    onClick={() => {
+                      setStatusFilter(status);
+                      setPage(1);
+                    }}
+                    className={`rounded-[4px] px-2.5 py-1 text-[12px] font-medium capitalize transition-colors ${
+                      statusFilter === status
+                        ? "border border-[#E4E7E5] bg-[#FFFFFF] text-[#17211F]"
+                        : "border border-transparent text-[#5C6865] hover:text-[#17211F]"
+                    }`}
                   >
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#235056]/10 text-[#235056]">
-                          <Mail size={16} />
-                        </div>
-                        <p className="text-sm font-semibold text-slate-900">
-                          {subscriber.email}
-                        </p>
-                      </div>
-                    </td>
-                    <td className="px-5 py-4">
-                      <StatusPill status={subscriber.status} />
-                    </td>
-                    <td className="px-5 py-4 text-xs text-slate-400">
-                      {formatDate(subscriber.createdAt)}
-                    </td>
-                    <td className="px-5 py-4">
-                      <div className="flex items-center justify-center">
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(subscriber)}
-                          disabled={deletingId === subscriber._id}
-                          className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
-                          title="Delete"
-                        >
-                          {deletingId === subscriber._id ? (
-                            <Loader2 size={15} className="animate-spin" />
-                          ) : (
-                            <Trash2 size={15} />
-                          )}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={4} className="px-5 py-16 text-center">
-                    <div className="mx-auto flex max-w-sm flex-col items-center gap-3">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-300">
-                        <Mail size={22} />
-                      </div>
-                      <p className="text-sm font-medium text-slate-500">
-                        No subscribers match the current view.
-                      </p>
-                    </div>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+                    {status.replace("_", " ")}
+                  </button>
+                ))}
+              </div>
 
-        <Pagination
-          page={pagination?.page || page}
-          totalPages={pagination?.totalPages || 1}
-          total={pagination?.total || 0}
-          limit={pagination?.limit || 20}
-          itemLabel="subscribers"
-          onPageChange={setPage}
+              <div className="relative w-64">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#76827F]" />
+                <Input
+                  type="text"
+                  value={search}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Search email..."
+                  className="pl-9"
+                />
+              </div>
+            </div>
+          }
+          bodyClassName="p-0"
+        >
+          <DataTable
+            columns={columns}
+            rows={subscribers}
+            loading={loading}
+            error={error}
+            onRetry={fetchSubscribers}
+            stickyFirst
+            stickyLast
+            className="border-0 rounded-none"
+            pagination={{
+              page: pagination?.page || page,
+              totalPages: pagination?.totalPages || 1,
+              total: pagination?.total || 0,
+              limit: pagination?.limit || 20,
+              itemLabel: "subscribers",
+              onPageChange: setPage,
+            }}
+            emptyProps={{
+              icon: Mail,
+              title: "No subscribers found",
+              description: "No subscribers match the current search or status filter.",
+              action: (
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  onClick={() => setAddOpen(true)}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Add subscriber
+                </Button>
+              ),
+            }}
+          />
+        </Panel>
+
+        {addOpen ? (
+          <AddSubscriberModal
+            email={email}
+            onEmailChange={setEmail}
+            onClose={() => setAddOpen(false)}
+            onSubmit={handleAdd}
+            saving={saving}
+          />
+        ) : null}
+
+        <ConfirmDialog
+          open={Boolean(deleteTarget)}
+          title="Delete subscriber"
+          description={`Remove "${deleteTarget?.email}" from the newsletter list?`}
+          confirmLabel="Delete"
+          variant="danger"
+          loading={deleting}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setDeleteTarget(null)}
         />
       </div>
-
-      {addOpen && (
-        <AddSubscriberModal
-          email={email}
-          onEmailChange={setEmail}
-          onClose={() => setAddOpen(false)}
-          onSubmit={handleAdd}
-          saving={saving}
-        />
-      )}
-    </div>
+    </>
   );
 }

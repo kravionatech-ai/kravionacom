@@ -1,25 +1,34 @@
 "use client";
 
-import Frame from "@/components/Frame/Frame";
-import { apiRequest, formatDate } from "@/components/api";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Briefcase,
   Edit3,
-  Loader2,
   Plus,
   RefreshCw,
   Search,
   Star,
   Trash2,
-  UserRound,
   Users,
   X,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import Pagination from "@/components/Pagination";
+import { toast } from "react-toastify";
+import Frame from "@/components/Frame/Frame";
+import { apiRequest, formatDate } from "@/components/api";
 import AvatarPicker from "@/components/AvatarPicker";
 import DepartmentSelect from "@/components/DepartmentSelect";
-import Swal from "sweetalert2";
+import {
+  Button,
+  ConfirmDialog,
+  DataTable,
+  Field,
+  Input,
+  PageHeader,
+  Panel,
+  Select,
+  StatusBadge,
+  StickySaveBar,
+  Textarea,
+} from "@/components/ui";
 
 const STATUS_OPTIONS = ["all", "active", "inactive"];
 
@@ -49,19 +58,31 @@ function initials(name = "") {
   );
 }
 
-function MemberAvatar({ member, size = "md" }) {
+function MemberAvatar({ member }) {
   const [failedSource, setFailedSource] = useState("");
   const source = member.avatar;
-  const classes = size === "lg" ? "h-16 w-16" : "h-11 w-11";
 
   if (source && failedSource !== source) {
-    return <img src={source} alt={`${member.name} profile`} onError={() => setFailedSource(source)} className={`${classes} shrink-0 rounded-full border-2 border-[#e7f1f0] object-cover`} />;
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={source}
+        alt={`${member.name} profile`}
+        onError={() => setFailedSource(source)}
+        className="h-9 w-9 shrink-0 rounded-[6px] border border-[#E4E7E5] object-cover"
+      />
+    );
   }
 
-  return <span className={`flex ${classes} shrink-0 items-center justify-center rounded-full bg-[#0f5960] text-sm font-bold text-white`}>{initials(member.name)}</span>;
+  return (
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-[#E4E7E5] bg-[#EBF4F4] text-[12px] font-semibold text-[#0F5E63]">
+      {initials(member.name)}
+    </span>
+  );
 }
 
 function buildMemberForm(member = {}) {
+  if (!member || !member._id) return { ...EMPTY_MEMBER };
   return {
     name: member.name || "",
     email: member.email || "",
@@ -75,7 +96,9 @@ function buildMemberForm(member = {}) {
     isFeatured: member.isFeatured || false,
     status: member.status || "active",
     socialLinks: Array.isArray(member.socialLinks)
-      ? member.socialLinks.map((link) => `${link.name || "Social"} | ${link.url || ""}`).join("\n")
+      ? member.socialLinks
+          .map((link) => `${link.name || "Social"} | ${link.url || ""}`)
+          .join("\n")
       : "",
   };
 }
@@ -88,113 +111,72 @@ function parseSocialLinks(value = "") {
     .map(([name, url]) => ({ name: name || "Social", url }));
 }
 
-function StatCard({ label, value, icon: Icon, tone = "text-[#235056]" }) {
-  return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="mb-3 flex items-center justify-between">
-        <Icon className={tone} size={18} />
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-          {label}
-        </span>
-      </div>
-      <p className="text-2xl font-bold text-slate-950">{value}</p>
-    </div>
-  );
-}
+function TeamModal({ member, departments, saving, onClose, onSubmit }) {
+  const initialSnapshot = useMemo(() => buildMemberForm(member), [member]);
+  const [form, setForm] = useState(initialSnapshot);
 
-function Field({ label, children }) {
-  return (
-    <label className="block">
-      <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">
-        {label}
-      </span>
-      {children}
-    </label>
+  const dirty = useMemo(
+    () => JSON.stringify(form) !== JSON.stringify(initialSnapshot),
+    [form, initialSnapshot]
   );
-}
 
-function Input(props) {
-  return (
-    <input
-      {...props}
-      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-[#235056] focus:ring-2 focus:ring-[#235056]/10"
-    />
-  );
-}
+  const changeForm = (key, value) => {
+    setForm((current) => ({ ...current, [key]: value }));
+  };
 
-function Select(props) {
-  return (
-    <select
-      {...props}
-      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-[#235056] focus:ring-2 focus:ring-[#235056]/10"
-    />
-  );
-}
+  const handleSubmit = (event) => {
+    if (event) event.preventDefault();
+    onSubmit(form);
+  };
 
-function Textarea(props) {
-  return (
-    <textarea
-      {...props}
-      className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-[#235056] focus:ring-2 focus:ring-[#235056]/10"
-    />
-  );
-}
+  const isEditing = Boolean(member?._id);
 
-function FeaturedToggle({ checked, onChange }) {
   return (
-    <button
-      type="button"
-      onClick={() => onChange(!checked)}
-      className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition ${
-        checked
-          ? "border-amber-200 bg-amber-50 text-amber-700"
-          : "border-slate-200 bg-slate-50 text-slate-600"
-      }`}
-      aria-pressed={checked}
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211F]/40 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="team-modal-title"
     >
-      <Star size={15} />
-      Featured
-    </button>
-  );
-}
-
-function TeamModal({ form, departments, isEditing, saving, onChange, onClose, onSubmit }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4">
-      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF]">
+        <div className="flex items-center justify-between border-b border-[#E4E7E5] px-5 py-3.5 sm:px-6">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[#d26c51]">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-[#5C6865]">
               Team Directory
             </p>
-            <h2 className="text-lg font-bold text-slate-950">
+            <h2
+              id="team-modal-title"
+              className="mt-0.5 text-[16px] font-semibold text-[#17211F]"
+            >
               {isEditing ? "Edit team member" : "Add team member"}
             </h2>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={onClose}
-            className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
             aria-label="Close"
+            className="h-8 w-8 p-0"
           >
-            <X size={18} />
-          </button>
+            <X className="h-4 w-4" />
+          </Button>
         </div>
 
-        <form onSubmit={onSubmit} className="flex-1 overflow-y-auto px-6 py-5">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-5 py-4 sm:px-6">
           <div className="grid gap-4 md:grid-cols-2">
-            <Field label="Name">
+            <Field label="Name" required>
               <Input
                 value={form.name}
-                onChange={(event) => onChange("name", event.target.value)}
+                onChange={(event) => changeForm("name", event.target.value)}
                 placeholder="Team member name"
                 required
               />
             </Field>
-            <Field label="Designation">
+            <Field label="Designation" required>
               <Input
                 value={form.designation}
-                onChange={(event) => onChange("designation", event.target.value)}
+                onChange={(event) => changeForm("designation", event.target.value)}
                 placeholder="MERN Stack Developer"
                 required
               />
@@ -203,70 +185,53 @@ function TeamModal({ form, departments, isEditing, saving, onChange, onClose, on
               <Input
                 type="email"
                 value={form.email}
-                onChange={(event) => onChange("email", event.target.value)}
+                onChange={(event) => changeForm("email", event.target.value)}
                 placeholder="member@example.com"
               />
             </Field>
             <Field label="Phone">
               <Input
                 value={form.phone}
-                onChange={(event) => onChange("phone", event.target.value)}
+                onChange={(event) => changeForm("phone", event.target.value)}
                 placeholder="+91..."
               />
             </Field>
-            <Field label="Department">
-              <DepartmentSelect value={form.department} departments={departments} onChange={(value) => onChange("department", value)} required />
-            </Field>
-            {/* Team profiles are independent from user accounts. */}
-            {/*
-            <Field label="Linked user account">
-              <Select value={form.userID} onChange={(event) => { const account = accounts.find((item) => item._id === event.target.value); onChange("userID", event.target.value); onChange("role", account?.role || ""); onChange("isVerified", account?.isVerified ?? false); if (account) onChange("department", account.profile?.department || account.teamMember?.department || form.department); }}>
-                <option value="">No linked user account</option>
-                {accounts.map((account) => <option key={account._id} value={account._id}>{account.name} · {account.email} ({account.role.replace("_", " ")})</option>)}
-              </Select>
-              <p className="mt-1.5 text-xs text-slate-500">Link a user to verify their Kraviona Team ID.</p>
-            </Field>
-            <Field label="Linked account role">
-              <Select disabled={!form.userID} value={form.role} onChange={(event) => onChange("role", event.target.value)}>
-                <option value="">Select role</option>
-                {USER_ROLES.map((role) => <option key={role} value={role}>{role.replace("_", " ")}</option>)}
-              </Select>
-              <p className="mt-1.5 text-xs text-slate-500">Saving this form updates the linked account role.</p>
-            </Field>
-            <label className={`flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm font-semibold ${form.userID ? "border-slate-200 bg-slate-50 text-slate-700" : "border-slate-100 bg-slate-50 text-slate-400"}`}>
-              <input
-                type="checkbox"
-                checked={form.isVerified}
-                disabled={!form.userID}
-                onChange={(event) => onChange("isVerified", event.target.checked)}
-                className="h-4 w-4 accent-[#0f5960]"
+            <Field label="Department" required>
+              <DepartmentSelect
+                value={form.department}
+                departments={departments}
+                onChange={(value) => changeForm("department", value)}
+                required
               />
-              Verified linked account
-            </label>
-            */}
+            </Field>
             <Field label="Display order">
               <Input
                 type="number"
                 value={form.order}
-                onChange={(event) => onChange("order", event.target.value)}
+                onChange={(event) => changeForm("order", event.target.value)}
                 min="0"
               />
             </Field>
-            <AvatarPicker label="Profile image" name={form.name} value={form.avatar} onChange={(value) => onChange("avatar", value)} />
+            <AvatarPicker
+              label="Profile image"
+              name={form.name}
+              value={form.avatar}
+              onChange={(value) => changeForm("avatar", value)}
+            />
             <Field label="Status">
               <Select
                 value={form.status}
-                onChange={(event) => onChange("status", event.target.value)}
+                onChange={(event) => changeForm("status", event.target.value)}
               >
                 <option value="active">active</option>
                 <option value="inactive">inactive</option>
               </Select>
             </Field>
             <div className="md:col-span-2">
-              <Field label="Skills">
+              <Field label="Skills" hint="Comma separated">
                 <Input
                   value={form.skills}
-                  onChange={(event) => onChange("skills", event.target.value)}
+                  onChange={(event) => changeForm("skills", event.target.value)}
                   placeholder="React, Node.js, SEO"
                 />
               </Field>
@@ -274,50 +239,56 @@ function TeamModal({ form, departments, isEditing, saving, onChange, onClose, on
             <div className="md:col-span-2">
               <Field label="Bio">
                 <Textarea
-                  rows={4}
+                  rows={3}
                   value={form.bio}
-                  onChange={(event) => onChange("bio", event.target.value)}
+                  onChange={(event) => changeForm("bio", event.target.value)}
                   placeholder="Short team profile"
                 />
               </Field>
             </div>
             <div className="md:col-span-2">
-              <Field label="Social links">
+              <Field label="Social links" hint="Platform | URL per line">
                 <Textarea
                   rows={3}
                   value={form.socialLinks}
-                  onChange={(event) => onChange("socialLinks", event.target.value)}
-                  placeholder={"LinkedIn | https://linkedin.com/in/name\nWebsite | https://example.com"}
+                  onChange={(event) =>
+                    changeForm("socialLinks", event.target.value)
+                  }
+                  placeholder={
+                    "LinkedIn | https://linkedin.com/in/name\nWebsite | https://example.com"
+                  }
                 />
               </Field>
             </div>
           </div>
 
-          <div className="mt-5">
-            <FeaturedToggle
-              checked={form.isFeatured}
-              onChange={(value) => onChange("isFeatured", value)}
-            />
-          </div>
-
-          <div className="mt-6 flex justify-end gap-3 border-t border-slate-100 pt-5">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#235056] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#d26c51] disabled:opacity-60"
-            >
-              {saving && <Loader2 className="animate-spin" size={16} />}
-              {isEditing ? "Save member" : "Add member"}
-            </button>
+          <div className="mt-4">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] px-3 py-2 text-[13px] font-medium text-[#17211F]">
+              <input
+                type="checkbox"
+                checked={form.isFeatured}
+                onChange={(event) =>
+                  changeForm("isFeatured", event.target.checked)
+                }
+                className="h-4 w-4 rounded border-[#CFD5D2] accent-[#0F5E63]"
+              />
+              <Star className="h-3.5 w-3.5 text-[#9A5209]" />
+              Featured member
+            </label>
           </div>
         </form>
+
+        <StickySaveBar
+          dirty={dirty || !isEditing}
+          saving={saving}
+          onSave={handleSubmit}
+          onCancel={onClose}
+          saveLabel={isEditing ? "Save member" : "Add member"}
+          cancelLabel="Cancel"
+          dirtyLabel={isEditing ? "Unsaved changes" : "New team member"}
+          cleanLabel="No changes"
+          className="border-t border-[#E4E7E5] rounded-none"
+        />
       </div>
     </div>
   );
@@ -334,8 +305,9 @@ export default function TeamPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [editingMember, setEditingMember] = useState(null);
-  const [form, setForm] = useState(EMPTY_MEMBER);
   const [modalOpen, setModalOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [page, setPage] = useState(1);
 
   const countMap = useMemo(
@@ -344,12 +316,12 @@ export default function TeamPage() {
         acc[item.label] = item.value;
         return acc;
       }, {}),
-    [counts],
+    [counts]
   );
 
   const featuredCount = useMemo(
     () => members.filter((member) => member.isFeatured).length,
-    [members],
+    [members]
   );
 
   const fetchMembers = useCallback(async () => {
@@ -363,7 +335,9 @@ export default function TeamPage() {
       const response = await apiRequest(`/team?${params.toString()}`);
       setMembers(Array.isArray(response.data) ? response.data : []);
       setCounts(Array.isArray(response.counts) ? response.counts : []);
-      setDepartments(Array.isArray(response.departments) ? response.departments : []);
+      setDepartments(
+        Array.isArray(response.departments) ? response.departments : []
+      );
       setPagination(response.pagination || { total: 0 });
     } catch (err) {
       setError(err.message || "Unable to load team members");
@@ -373,33 +347,26 @@ export default function TeamPage() {
   }, [page, search, status]);
 
   useEffect(() => {
-    const timeout = setTimeout(fetchMembers, 250);
-    return () => clearTimeout(timeout);
+    const timeout = window.setTimeout(fetchMembers, 250);
+    return () => window.clearTimeout(timeout);
   }, [fetchMembers]);
 
   const openCreate = () => {
     setEditingMember(null);
-    setForm({ ...EMPTY_MEMBER });
     setModalOpen(true);
   };
 
   const openEdit = (member) => {
     setEditingMember(member);
-    setForm(buildMemberForm(member));
     setModalOpen(true);
   };
 
   const closeModal = () => {
     setEditingMember(null);
-    setForm({ ...EMPTY_MEMBER });
     setModalOpen(false);
   };
 
-  const changeForm = (key, value) => {
-    setForm((current) => ({ ...current, [key]: value }));
-  };
-
-  const buildPayload = () => ({
+  const buildPayload = (form) => ({
     name: form.name,
     email: form.email,
     phone: form.phone,
@@ -417,8 +384,7 @@ export default function TeamPage() {
     socialLinks: parseSocialLinks(form.socialLinks),
   });
 
-  const submitMember = async (event) => {
-    event.preventDefault();
+  const submitMember = async (form) => {
     try {
       setSaving(true);
       setError("");
@@ -426,308 +392,306 @@ export default function TeamPage() {
       if (editingMember) {
         const response = await apiRequest(`/team/${editingMember._id}`, {
           method: "PATCH",
-          body: JSON.stringify(buildPayload()),
+          body: JSON.stringify(buildPayload(form)),
         });
         setMembers((current) =>
           current.map((member) =>
-            member._id === editingMember._id ? response.data || member : member,
-          ),
+            member._id === editingMember._id ? response.data || member : member
+          )
         );
+        toast.success("Team member updated");
       } else {
         const response = await apiRequest("/team", {
           method: "POST",
-          body: JSON.stringify(buildPayload()),
+          body: JSON.stringify(buildPayload(form)),
         });
         setMembers((current) => [response.data, ...current].filter(Boolean));
+        toast.success("Team member added");
       }
 
       closeModal();
       fetchMembers();
     } catch (err) {
-      setError(err.message || "Unable to save team member");
+      const msg = err.message || "Unable to save team member";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
   };
 
-  const deleteMember = async (member) => {
-    const confirmation = await Swal.fire({
-      icon: "warning",
-      title: "Delete team member?",
-      text: `Are you sure you want to permanently delete "${member.name}"? This action cannot be undone.`,
-      showCancelButton: true,
-      confirmButtonText: "Yes, Delete",
-      confirmButtonColor: "#dc2626",
-      cancelButtonColor: "#64748b",
-    });
-
-    if (!confirmation.isConfirmed) return;
-
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
     try {
+      setDeleting(true);
       setError("");
-      await apiRequest(`/team/${member._id}`, { method: "DELETE" });
-      setMembers((current) => current.filter((item) => item._id !== member._id));
+      await apiRequest(`/team/${deleteTarget._id}`, { method: "DELETE" });
+      setMembers((current) =>
+        current.filter((item) => item._id !== deleteTarget._id)
+      );
+      toast.success(`${deleteTarget.name} removed`);
+      setDeleteTarget(null);
       fetchMembers();
-      await Swal.fire({
-        icon: "success",
-        title: "Team Member Deleted",
-        text: `${member.name} has been removed.`,
-        timer: 1500,
-        showConfirmButton: false,
-      });
     } catch (err) {
       const message = err.message || "Unable to delete team member";
       setError(message);
-      Swal.fire({
-        icon: "error",
-        title: "Delete Failed",
-        text: message,
-      });
+      toast.error(message);
+    } finally {
+      setDeleting(false);
     }
   };
 
+  const columns = useMemo(
+    () => [
+      {
+        key: "member",
+        header: "Member",
+        cellClassName: "min-w-[260px]",
+        render: (member) => (
+          <div className="flex items-center gap-3">
+            <MemberAvatar member={member} />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <p className="font-semibold text-[#17211F]">{member.name}</p>
+                {member.isFeatured ? (
+                  <StatusBadge variant="warning" label="Featured" />
+                ) : null}
+              </div>
+              <p className="text-[12px] text-[#5C6865]">{member.designation}</p>
+              <p className="text-[11px] text-[#76827F]">
+                {member.email || "No email"}
+              </p>
+            </div>
+          </div>
+        ),
+      },
+      {
+        key: "department",
+        header: "Department",
+        cellClassName: "text-[13px] font-medium text-[#17211F]",
+        render: (member) => member.department || "General",
+      },
+      {
+        key: "skills",
+        header: "Skills",
+        render: (member) => (
+          <div className="flex max-w-[240px] flex-wrap gap-1">
+            {(member.skills || []).slice(0, 4).map((skill) => (
+              <span
+                key={skill}
+                className="rounded-[4px] border border-[#E4E7E5] bg-[#F7F8F7] px-1.5 py-0.5 text-[11px] font-medium text-[#5C6865]"
+              >
+                {skill}
+              </span>
+            ))}
+            {!member.skills?.length ? (
+              <span className="text-[12px] text-[#76827F]">No skills</span>
+            ) : null}
+          </div>
+        ),
+      },
+      {
+        key: "status",
+        header: "Status",
+        render: (member) => (
+          <StatusBadge
+            variant={member.status === "active" ? "success" : "neutral"}
+            label={member.status}
+            dot
+          />
+        ),
+      },
+      {
+        key: "createdAt",
+        header: "Created",
+        cellClassName: "whitespace-nowrap text-[13px] text-[#5C6865] tabular-nums",
+        render: (member) => formatDate(member.createdAt),
+      },
+      {
+        key: "actions",
+        header: "Actions",
+        headerClassName: "text-right",
+        cellClassName: "text-right whitespace-nowrap",
+        render: (member) => (
+          <div className="inline-flex items-center gap-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => openEdit(member)}
+              aria-label={`Edit ${member.name}`}
+              title="Edit team member"
+              className="h-8 w-8 p-0"
+            >
+              <Edit3 className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setDeleteTarget(member)}
+              aria-label={`Delete ${member.name}`}
+              title="Delete team member"
+              className="h-8 w-8 p-0 text-[#B91C1C] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        ),
+      },
+    ],
+    []
+  );
+
   return (
     <Frame>
-      <div className="min-h-full bg-[#f4f6f8] p-6 lg:p-8">
-        <div className="mb-6 flex flex-col gap-4 rounded-lg border border-slate-200 bg-white p-5 shadow-sm lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <p className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-[#d26c51]">
-              Company & Team
-            </p>
-            <h1 className="text-2xl font-bold text-slate-950">Team Members</h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Manage public team profiles, departments, ordering, and featured members.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <button
+      <PageHeader
+        title="Team Members"
+        description="Manage public team profiles, departments, ordering, and featured members."
+        meta={`${pagination.total || 0} members`}
+        actions={
+          <>
+            <Button
               type="button"
+              variant="secondary"
+              size="md"
               onClick={fetchMembers}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
             >
-              <RefreshCw size={16} />
+              <RefreshCw className="h-3.5 w-3.5" />
               Refresh
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="primary"
+              size="md"
               onClick={openCreate}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#235056] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d26c51]"
             >
-              <Plus size={16} />
-              Add Member
-            </button>
+              <Plus className="h-4 w-4" />
+              Add member
+            </Button>
+          </>
+        }
+      />
+
+      <div className="mx-auto max-w-[1440px] space-y-5 p-4 sm:p-6">
+        <div className="overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF]">
+          <div className="grid grid-cols-2 divide-y divide-[#E4E7E5] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+            {[
+              ["Total members", pagination.total || 0, "Public directory"],
+              ["Active", countMap.active || 0, "Shown on website"],
+              ["Featured", featuredCount, "Highlighted profiles"],
+              ["Inactive", countMap.inactive || 0, "Hidden from public"],
+            ].map(([label, value, sub]) => (
+              <div key={label} className="px-4 py-3.5">
+                <div className="text-[11px] font-medium text-[#5C6865]">
+                  {label}
+                </div>
+                <div className="mt-1 text-[22px] font-semibold text-[#17211F] tabular-nums">
+                  {value}
+                </div>
+                <div className="mt-0.5 text-[11px] text-[#76827F]">{sub}</div>
+              </div>
+            ))}
           </div>
         </div>
 
-        <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-4">
-          <StatCard label="Total" value={pagination.total || 0} icon={Users} />
-          <StatCard
-            label="Active"
-            value={countMap.active || 0}
-            icon={UserRound}
-            tone="text-emerald-600"
-          />
-          <StatCard
-            label="Featured"
-            value={featuredCount}
-            icon={Star}
-            tone="text-amber-600"
-          />
-          <StatCard
-            label="Inactive"
-            value={countMap.inactive || 0}
-            icon={Briefcase}
-            tone="text-slate-600"
-          />
-        </div>
+        <Panel
+          title="Directory"
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] p-0.5">
+                {STATUS_OPTIONS.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => {
+                      setStatus(item);
+                      setPage(1);
+                    }}
+                    className={`rounded-[4px] px-2.5 py-1 text-[12px] font-medium capitalize transition-colors ${
+                      status === item
+                        ? "border border-[#E4E7E5] bg-[#FFFFFF] text-[#17211F]"
+                        : "border border-transparent text-[#5C6865] hover:text-[#17211F]"
+                    }`}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
 
-        <div className="mb-5 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-wrap gap-2">
-              {STATUS_OPTIONS.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => {
-                    setStatus(item);
+              <div className="relative w-64">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#76827F]" />
+                <Input
+                  value={search}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
                     setPage(1);
                   }}
-                  className={`rounded-lg border px-3 py-2 text-sm font-semibold capitalize transition ${
-                    status === item
-                      ? "border-[#d26c51] bg-[#d26c51] text-white"
-                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                  }`}
+                  placeholder="Search team..."
+                  className="pl-9"
+                />
+              </div>
+            </div>
+          }
+          bodyClassName="p-0"
+        >
+          <DataTable
+            columns={columns}
+            rows={members}
+            loading={loading}
+            error={error}
+            onRetry={fetchMembers}
+            stickyFirst
+            stickyLast
+            className="border-0 rounded-none"
+            pagination={{
+              page: pagination.page || page,
+              totalPages: pagination.totalPages || 1,
+              total: pagination.total || 0,
+              limit: pagination.limit || 20,
+              itemLabel: "team members",
+              onPageChange: setPage,
+            }}
+            emptyProps={{
+              icon: Users,
+              title: "No team members found",
+              description: "Add a public team member profile or adjust your filters.",
+              action: (
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  onClick={openCreate}
                 >
-                  {item}
-                </button>
-              ))}
-            </div>
-
-            <label className="relative block w-full lg:w-80">
-              <Search
-                size={16}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-              />
-              <input
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setPage(1);
-                }}
-                placeholder="Search team..."
-                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm outline-none transition focus:border-[#d26c51] focus:bg-white"
-              />
-            </label>
-          </div>
-        </div>
-
-        {error ? (
-          <div className="mb-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
-            {error}
-          </div>
-        ) : null}
-
-        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-          {loading ? (
-            <div className="flex min-h-[320px] items-center justify-center gap-3 text-sm font-semibold text-slate-500">
-              <Loader2 className="animate-spin" size={18} />
-              Loading team...
-            </div>
-          ) : members.length ? (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200">
-                <thead className="bg-slate-50">
-                  <tr>
-                    <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Member
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Department
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Skills
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Status
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Created
-                    </th>
-                    <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {members.map((member) => (
-                    <tr key={member._id} className="align-top">
-                      <td className="px-4 py-4">
-                        <div className="flex items-center gap-3">
-                          <MemberAvatar member={member} />
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <p className="font-semibold text-slate-950">
-                                {member.name}
-                              </p>
-                              {member.isFeatured ? (
-                                <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">
-                                  <Star size={11} />
-                                  Featured
-                                </span>
-                              ) : null}
-                            </div>
-                            <p className="text-xs text-slate-500">
-                              {member.designation}
-                            </p>
-                            <p className="mt-1 text-xs text-slate-400">
-                              {member.email || "No email"}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-4 text-sm font-medium text-slate-700">
-                        {member.department || "General"}
-                      </td>
-                      <td className="px-4 py-4">
-                        <div className="flex max-w-xs flex-wrap gap-1.5">
-                          {(member.skills || []).slice(0, 4).map((skill) => (
-                            <span
-                              key={skill}
-                              className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600"
-                            >
-                              {skill}
-                            </span>
-                          ))}
-                          {!member.skills?.length ? (
-                            <span className="text-xs text-slate-400">No skills</span>
-                          ) : null}
-                        </div>
-                      </td>
-                      <td className="px-4 py-4">
-                        <span
-                          className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-bold capitalize ${
-                            member.status === "active"
-                              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                              : "border-slate-200 bg-slate-50 text-slate-600"
-                          }`}
-                        >
-                          {member.status}
-                        </span>
-                      </td>
-                      <td className="px-4 py-4 text-sm text-slate-500">
-                        {formatDate(member.createdAt)}
-                      </td>
-                      <td className="px-4 py-4">
-                        <div className="flex justify-end gap-2">
-                          <button
-                            type="button"
-                            onClick={() => openEdit(member)}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50"
-                            aria-label="Edit team member"
-                          >
-                            <Edit3 size={15} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => deleteMember(member)}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-rose-100 bg-rose-50 text-rose-600 transition hover:bg-rose-100"
-                            aria-label="Delete team member"
-                          >
-                            <Trash2 size={15} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="flex min-h-[300px] items-center justify-center text-sm font-medium text-slate-500">
-              No team members found.
-            </div>
-          )}
-          <Pagination
-            page={pagination.page || page}
-            totalPages={pagination.totalPages || 1}
-            total={pagination.total || 0}
-            limit={pagination.limit || 20}
-            itemLabel="team members"
-            onPageChange={setPage}
+                  <Plus className="h-3.5 w-3.5" />
+                  Add member
+                </Button>
+              ),
+            }}
           />
-        </div>
+        </Panel>
 
-        {modalOpen && (
+        {modalOpen ? (
           <TeamModal
-            form={form}
+            key={editingMember?._id || "new-member"}
+            member={editingMember}
             departments={departments}
-            isEditing={Boolean(editingMember)}
             saving={saving}
-            onChange={changeForm}
             onClose={closeModal}
             onSubmit={submitMember}
           />
-        )}
+        ) : null}
+
+        <ConfirmDialog
+          open={Boolean(deleteTarget)}
+          title="Delete team member"
+          description={`Permanently delete "${deleteTarget?.name}"? This action cannot be undone.`}
+          confirmLabel="Delete"
+          variant="danger"
+          loading={deleting}
+          onConfirm={confirmDelete}
+          onCancel={() => setDeleteTarget(null)}
+        />
       </div>
     </Frame>
   );

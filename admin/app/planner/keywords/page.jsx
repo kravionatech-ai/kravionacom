@@ -1,4 +1,3 @@
-// NEW FILE - PLANNER FEATURE - DO NOT BREAK EXISTING CODE
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
@@ -6,11 +5,13 @@ import Frame from "@/components/Frame/Frame";
 import PlannerNav from "@/components/planner/PlannerNav";
 import KeywordTable from "@/components/planner/KeywordTable";
 import { apiRequest } from "@/components/api";
+import { PageHeader } from "@/components/ui";
 
 export default function KeywordPlannerPage() {
   const [keywords, setKeywords] = useState([]);
   const [clusters, setClusters] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [teamUsers, setTeamUsers] = useState([]);
   const [currentUser, setCurrentUser] = useState(null);
 
@@ -20,8 +21,8 @@ export default function KeywordPlannerPage() {
       if (res?.data || res?.users) {
         setTeamUsers(res.data || res.users || []);
       }
-    } catch (e) {
-      // Fallback
+    } catch {
+      // Optional user list fallback
     }
   }, []);
 
@@ -31,14 +32,15 @@ export default function KeywordPlannerPage() {
       if (res?.user || res?.data) {
         setCurrentUser(res.user || res.data);
       }
-    } catch (e) {
-      // Fallback
+    } catch {
+      // Optional session fallback
     }
   }, []);
 
   const fetchKeywords = useCallback(async () => {
     try {
       setLoading(true);
+      setError("");
       const res = await apiRequest("/planner/keywords");
       if (res?.keywords) {
         setKeywords(res.keywords);
@@ -47,45 +49,42 @@ export default function KeywordPlannerPage() {
         setClusters(res.clusters);
       }
     } catch (err) {
-      console.error("Failed to fetch keywords:", err);
+      setError(err.message || "Failed to fetch keywords.");
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchUsers();
-    fetchMe();
+    const id = window.setTimeout(() => {
+      fetchUsers();
+      fetchMe();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [fetchUsers, fetchMe]);
 
   useEffect(() => {
-    fetchKeywords();
+    const id = window.setTimeout(() => {
+      fetchKeywords();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [fetchKeywords]);
 
   return (
     <Frame>
-      <div className="space-y-6 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-        {/* Header & Tabs */}
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                Keyword &amp; Topic Cluster Planner
-              </h1>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Research keywords, organize topical clusters, and convert keywords into editorial tasks.
-              </p>
-            </div>
-          </div>
+      <PageHeader
+        title="Keywords & Topic Clusters"
+        description="Research keywords, organize topical clusters, and schedule editorial tasks."
+        meta={`${keywords.length} keywords`}
+        toolbar={<PlannerNav />}
+      />
 
-          <PlannerNav />
-        </div>
-
-        {/* Keyword Table Component */}
+      <div className="mx-auto max-w-[1440px] space-y-5 p-4 sm:p-6">
         <KeywordTable
           keywords={keywords}
           clusters={clusters}
           loading={loading}
+          error={error}
           teamUsers={teamUsers}
           onRefresh={fetchKeywords}
           currentUserRole={currentUser?.role}

@@ -1,15 +1,22 @@
-// NEW FILE - PLANNER FEATURE - DO NOT BREAK EXISTING CODE
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import { Plus } from "lucide-react";
+import { toast } from "react-toastify";
 import Frame from "@/components/Frame/Frame";
 import PlannerNav from "@/components/planner/PlannerNav";
 import ContentCalendar from "@/components/planner/ContentCalendar";
 import DayDetailPanel from "@/components/planner/DayDetailPanel";
 import ContentPlanForm from "@/components/planner/ContentPlanForm";
 import { apiRequest } from "@/components/api";
-import { Loader2 } from "lucide-react";
-import Swal from "sweetalert2";
+import {
+  Button,
+  ConfirmDialog,
+  ErrorState,
+  MetricStripSkeleton,
+  PageHeader,
+  SkeletonBlock,
+} from "@/components/ui";
 
 export default function PlannerPage() {
   const now = new Date();
@@ -21,44 +28,44 @@ export default function PlannerPage() {
   const [teamUsers, setTeamUsers] = useState([]);
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  // Day panel state
   const [selectedDate, setSelectedDate] = useState(null);
   const [dayPanelOpen, setDayPanelOpen] = useState(false);
 
-  // Form modal state
   const [formOpen, setFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [formDefaultDate, setFormDefaultDate] = useState(null);
 
-  // Fetch users for assignees
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
   const fetchUsers = useCallback(async () => {
     try {
       const res = await apiRequest("/users");
       if (res?.data || res?.users) {
         setTeamUsers(res.data || res.users || []);
       }
-    } catch (e) {
-      // Users fallback
+    } catch {
+      // Optional user list fallback
     }
   }, []);
 
-  // Fetch current user
   const fetchMe = useCallback(async () => {
     try {
       const res = await apiRequest("/me");
       if (res?.user || res?.data) {
         setCurrentUser(res.user || res.data);
       }
-    } catch (e) {
-      // Fallback
+    } catch {
+      // Optional session fallback
     }
   }, []);
 
-  // Fetch calendar items and monthly stats
   const fetchCalendar = useCallback(async () => {
     try {
       setLoading(true);
+      setError("");
       const [calRes, statsRes] = await Promise.all([
         apiRequest(`/planner/items/calendar?month=${month}&year=${year}`),
         apiRequest(`/planner/items/stats?month=${month}&year=${year}`),
@@ -71,19 +78,25 @@ export default function PlannerPage() {
         setStats(statsRes.stats);
       }
     } catch (err) {
-      console.error("Failed to load planner data:", err);
+      setError(err.message || "Failed to load editorial calendar.");
     } finally {
       setLoading(false);
     }
   }, [month, year]);
 
   useEffect(() => {
-    fetchUsers();
-    fetchMe();
+    const id = window.setTimeout(() => {
+      fetchUsers();
+      fetchMe();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [fetchUsers, fetchMe]);
 
   useEffect(() => {
-    fetchCalendar();
+    const id = window.setTimeout(() => {
+      fetchCalendar();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [fetchCalendar]);
 
   const handleMonthChange = (newMonth, newYear) => {
@@ -107,69 +120,59 @@ export default function PlannerPage() {
     setFormOpen(true);
   };
 
-  const handleDeleteClick = async (itemId) => {
-    const confirmation = await Swal.fire({
-      title: "Delete Task?",
-      text: "Are you sure you want to delete this planned task? This action cannot be undone.",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#dc2626",
-      cancelButtonColor: "#64748b",
-      confirmButtonText: "Yes, Delete",
-      cancelButtonText: "Cancel",
-    });
-
-    if (!confirmation.isConfirmed) return;
-
-    try {
-      await apiRequest(`/planner/items/${itemId}`, { method: "DELETE" });
-      await Swal.fire({
-        icon: "success",
-        title: "Task Deleted",
-        text: "The planned task has been deleted.",
-        timer: 1500,
-        showConfirmButton: false,
-      });
-      fetchCalendar();
-    } catch (err) {
-      Swal.fire({
-        icon: "error",
-        title: "Delete Failed",
-        text: err.message || "Failed to delete task.",
-      });
-    }
+  const handleDeleteRequest = (itemId, title = "this planned task") => {
+    setDeleteTarget({ id: itemId, title });
   };
 
-  const handleItemSaved = () => {
-    fetchCalendar();
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      setDeleting(true);
+      await apiRequest(`/planner/items/${deleteTarget.id}`, {
+        method: "DELETE",
+      });
+      toast.success("Planned task deleted");
+      setDeleteTarget(null);
+      fetchCalendar();
+    } catch (err) {
+      toast.error(err.message || "Failed to delete task");
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const activeDayData = selectedDate ? calendarData[selectedDate] : null;
 
   return (
     <Frame>
-      <div className="space-y-6 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-        {/* Planner Header & Navigation */}
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                Content Planner &amp; Editorial Calendar
-              </h1>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Plan, assign, and track publishing schedules across all content channels.
-              </p>
-            </div>
-          </div>
+      <PageHeader
+        title="Content Planner"
+        description="Plan, assign, and track publishing schedules across content channels."
+        actions={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            onClick={() => handleNewTaskClick()}
+          >
+            <Plus className="h-4 w-4" />
+            Add task
+          </Button>
+        }
+        toolbar={<PlannerNav />}
+      />
 
-          <PlannerNav />
-        </div>
-
-        {/* Calendar Main Grid */}
-        {loading && Object.keys(calendarData).length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-24 text-slate-400">
-            <Loader2 size={32} className="animate-spin text-[#123f46] mb-3" />
-            <p className="text-sm font-medium">Loading Editorial Calendar...</p>
+      <div className="mx-auto max-w-[1440px] space-y-5 p-4 sm:p-6">
+        {error && Object.keys(calendarData).length === 0 ? (
+          <ErrorState
+            title="Could not load editorial calendar"
+            description={error}
+            onRetry={fetchCalendar}
+          />
+        ) : loading && Object.keys(calendarData).length === 0 ? (
+          <div className="space-y-4">
+            <MetricStripSkeleton count={6} />
+            <SkeletonBlock className="h-[520px] w-full" />
           </div>
         ) : (
           <ContentCalendar
@@ -183,27 +186,36 @@ export default function PlannerPage() {
           />
         )}
 
-        {/* Day Detail Sidebar */}
         <DayDetailPanel
           isOpen={dayPanelOpen}
           onClose={() => setDayPanelOpen(false)}
           selectedDate={selectedDate}
           dayData={activeDayData}
-          onItemUpdated={handleItemSaved}
+          onItemUpdated={fetchCalendar}
           onAddNewClick={handleNewTaskClick}
           onEditClick={handleEditClick}
-          onDeleteClick={handleDeleteClick}
+          onDeleteClick={handleDeleteRequest}
           currentUserRole={currentUser?.role}
         />
 
-        {/* Content Plan Form Modal */}
         <ContentPlanForm
           isOpen={formOpen}
           onClose={() => setFormOpen(false)}
           initialData={editingItem}
-          onSaved={handleItemSaved}
+          onSaved={fetchCalendar}
           defaultDate={formDefaultDate}
           teamUsers={teamUsers}
+        />
+
+        <ConfirmDialog
+          open={Boolean(deleteTarget)}
+          title="Delete planned task"
+          description={`Are you sure you want to delete "${deleteTarget?.title}"? This action cannot be undone.`}
+          confirmLabel="Delete"
+          variant="danger"
+          loading={deleting}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setDeleteTarget(null)}
         />
       </div>
     </Frame>

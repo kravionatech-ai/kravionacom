@@ -1,103 +1,35 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
-import {
-  Search,
-  Plus,
-  Pencil,
-  Trash2,
-  Eye,
-  FileText,
-  CheckCircle2,
-  Clock,
-  Archive,
-  ChevronsUpDown,
-  Loader2,
-} from "lucide-react";
-import Swal from "sweetalert2"; // Make sure you have this installed
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { toast } from "react-toastify";
+import {
+  Eye,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Search,
+  Tag,
+  Trash2,
+} from "lucide-react";
+import { apiRequest, formatDate } from "@/components/api";
 import PreviewCat from "./PreviewCat";
 import EditCategory from "./EditCategory";
-import Pagination from "../Pagination";
-
-/* ----------------------------------------------------------------------
- * KRAVIONA — Admin · Categories 
- * Matches the layout style of the "Manage Posts" page
- * Stack: React + Tailwind (core utilities only) + lucide-react
- * ------------------------------------------------------------------- */
-
-// --- Theme Colors ---
-const BRAND = "#235056"; // Dark teal from your sidebar/buttons
-const ACCENT = "#d26c51"; // Red accent for the tiny dash
-
-/* ------------------------------ Components --------------------------------- */
-
-// 1. Metric Card (Matches the top 4 cards in the screenshot)
-function MetricCard({ title, count, subtitle, icon: Icon, colorClass }) {
-  return (
-    <div className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${colorClass}`}>
-        <Icon className="h-5 w-5" />
-      </div>
-      <div>
-        <div className="text-xl font-bold text-slate-900">{count}</div>
-        <div className="text-xs font-medium text-slate-500">
-          <span className="font-semibold text-slate-700">{title}</span>
-          {subtitle && <span className="ml-1 text-slate-400">{subtitle}</span>}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// 2. Status Badge (Matches the outline badges in the screenshot)
-function StatusBadge({ status }) {
-  const s = status?.toLowerCase() || "";
-  
-  if (s === "published") {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-        <CheckCircle2 className="h-3.5 w-3.5" />
-        Published
-      </span>
-    );
-  }
-  
-  if (s === "draft") {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
-        <Clock className="h-3.5 w-3.5" />
-        Draft
-      </span>
-    );
-  }
-
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600">
-      <Archive className="h-3.5 w-3.5" />
-      Archived
-    </span>
-  );
-}
-
-// 3. Sortable Header
-function SortHeader({ label, align = "left" }) {
-  return (
-    <th className={`px-5 py-3 text-${align} text-[11px] font-bold uppercase tracking-wider text-slate-400`}>
-      <div className={`flex items-center gap-1 ${align === "right" ? "justify-end" : ""}`}>
-        {label}
-        <ChevronsUpDown className="h-3 w-3 text-slate-300" />
-      </div>
-    </th>
-  );
-}
-
-/* --------------------------- Main Page ----------------------------- */
+import {
+  Button,
+  ConfirmDialog,
+  DataTable,
+  Input,
+  PageHeader,
+  StatusBadge,
+} from "@/components/ui";
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({
@@ -106,17 +38,28 @@ export default function CategoriesPage() {
     limit: 20,
     totalPages: 1,
   });
-  const [prevCatID,setPrevCatID]= useState('')
-  const [prevCat,setPrevCat]=useState(false)
 
-  const [editID, setEditID] = useState('');
+  const [prevCatID, setPrevCatID] = useState("");
+  const [prevCat, setPrevCat] = useState(false);
+  const [editID, setEditID] = useState("");
   const [editOpen, setEditOpen] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setPage(1);
+      setSearch(searchInput.trim());
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchInput]);
 
-  // Fetch from Real API
   const fetchCategories = useCallback(async () => {
     try {
       setLoading(true);
+      setError("");
       const params = new URLSearchParams({
         page: String(page),
         limit: "20",
@@ -124,326 +67,305 @@ export default function CategoriesPage() {
       if (statusFilter !== "All") {
         params.set("status", statusFilter.toLowerCase());
       }
-      if (search.trim()) params.set("search", search.trim());
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/categories/all?${params}`,
-        {
-          method: "GET",
-          credentials: "include", // Required if relying on HTTPOnly Cookies
-        }
+      if (search) params.set("search", search);
+
+      const result = await apiRequest(`/categories/all?${params.toString()}`);
+      setCategories(result.data || []);
+      setPagination(
+        result.pagination || {
+          total: result.data?.length || 0,
+          page,
+          limit: 20,
+          totalPages: 1,
+        },
       );
-      const result = await response.json();
-      
-      if (result.success) {
-        setCategories(result.data || []);
-        setPagination(
-          result.pagination || {
-            total: result.data?.length || 0,
-            page,
-            limit: 20,
-            totalPages: 1,
-          },
-        );
-      } else {
-        throw new Error(result.message || "Failed to load categories.");
-      }
+      setSelectedIds([]);
     } catch (err) {
-      console.error(err);
-      Swal.fire({
-        icon: "error",
-        title: "Error",
-        text: "Could not fetch categories from the server.",
-        confirmButtonColor: BRAND,
-      });
+      setError(err.message || "Could not load categories.");
     } finally {
       setLoading(false);
     }
   }, [page, search, statusFilter]);
 
-
-const deleteCategory = async (id, categoryName = "this category") => {
-  const confirmation = await Swal.fire({
-    title: "Delete Category?",
-    text: `Are you sure you want to permanently delete "${categoryName}"? This action cannot be undone.`,
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonColor: "#dc2626",
-    cancelButtonColor: "#64748b",
-    confirmButtonText: "Yes, Delete It",
-    cancelButtonText: "Cancel",
-  });
-
-  if (!confirmation.isConfirmed) return;
-
-  try {
-    setLoading(true);
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/category/${id}`,
-      {
-        method: "DELETE",
-        credentials: "include", 
-      }
-    );
-    
-    const result = await response.json();
-
-    if (response.ok && result.success !== false) {
-      
-      await fetchCategories();
-
-
-      Swal.fire({
-        icon: "success",
-        title: "Deleted!",
-        text: "The category has been deleted successfully.",
-        confirmButtonColor: BRAND,
-      });
-
-    } else {
-      throw new Error(result.message || "Failed to delete the category.");
-    }
-  } catch (err) {
-    console.error("Delete category error:", err);
-    Swal.fire({
-      icon: "error",
-      title: "Error",
-      text: err.message || "Could not delete the category from the server.",
-      confirmButtonColor: BRAND,
-    });
-  } finally {
-    setLoading(false);
-  }
-};
-
   useEffect(() => {
-    const timeout = setTimeout(fetchCategories, 0);
-    return () => clearTimeout(timeout);
+    const timeout = window.setTimeout(fetchCategories, 0);
+    return () => window.clearTimeout(timeout);
   }, [fetchCategories]);
 
-  // Calculate Metrics safely from real data
-  const totalCategories = pagination.total;
-  const publishedCount = categories.filter((c) => c.status?.toLowerCase() === "published").length;
-  const draftCount = categories.filter((c) => c.status?.toLowerCase() === "draft").length;
-  const archivedCount = categories.filter((c) => c.status?.toLowerCase() === "archived").length;
-  const totalTaggedPosts = categories.reduce((sum, c) => sum + (c.postCount || 0), 0);
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setBusy(true);
+    try {
+      await apiRequest(`/category/${deleteTarget._id}`, { method: "DELETE" });
+      toast.success("Category deleted.");
+      setDeleteTarget(null);
+      await fetchCategories();
+    } catch (err) {
+      toast.error(err.message || "Could not delete category.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
-  const displayCategories = categories;
+  const confirmBulkDelete = async () => {
+    if (selectedIds.length === 0) return;
+    setBusy(true);
+    try {
+      await Promise.all(
+        selectedIds.map((id) => apiRequest(`/category/${id}`, { method: "DELETE" })),
+      );
+      toast.success(`Deleted ${selectedIds.length} category(s).`);
+      setBulkDeleteOpen(false);
+      setSelectedIds([]);
+      await fetchCategories();
+    } catch (err) {
+      toast.error(err.message || "Bulk delete failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const columns = useMemo(
+    () => [
+      {
+        key: "name",
+        label: "Category",
+        width: "260px",
+        render: (cat) => (
+          <div className="min-w-0 max-w-[240px]">
+            <p className="truncate font-medium text-[#17211F]">{cat.name}</p>
+            <p className="truncate font-mono text-[11px] text-[#5C6865]">
+              /{cat.slug}
+            </p>
+          </div>
+        ),
+      },
+      {
+        key: "contentType",
+        label: "Type",
+        render: (cat) => (
+          <span className="text-[12px] capitalize text-[#5C6865]">
+            {cat.contentType || "all"}
+          </span>
+        ),
+      },
+      {
+        key: "status",
+        label: "Status",
+        render: (cat) => <StatusBadge status={cat.status} dot />,
+      },
+      {
+        key: "postCount",
+        label: "Posts",
+        align: "right",
+        render: (cat) => (
+          <span className="tabular-nums text-[13px] text-[#17211F]">
+            {cat.postCount || 0}
+          </span>
+        ),
+      },
+      {
+        key: "createdAt",
+        label: "Created",
+        align: "right",
+        render: (cat) => (
+          <span className="tabular-nums whitespace-nowrap text-[12px] text-[#5C6865]">
+            {formatDate(cat.createdAt)}
+          </span>
+        ),
+      },
+      {
+        key: "actions",
+        label: "Actions",
+        align: "right",
+        render: (cat) => (
+          <div className="inline-flex items-center justify-end gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                setPrevCatID(cat._id);
+                setPrevCat(true);
+              }}
+              title="Preview category"
+              aria-label={`Preview ${cat.name}`}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-[#5C6865] transition-colors hover:bg-[#F2F4F3] hover:text-[#17211F]"
+            >
+              <Eye size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEditID(cat._id);
+                setEditOpen(true);
+              }}
+              title="Edit category"
+              aria-label={`Edit ${cat.name}`}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-[#5C6865] transition-colors hover:bg-[#EBF4F4] hover:text-[#0F5E63]"
+            >
+              <Pencil size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setDeleteTarget(cat)}
+              title="Delete category"
+              aria-label={`Delete ${cat.name}`}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-[#5C6865] transition-colors hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+            >
+              <Trash2 size={14} />
+            </button>
+          </div>
+        ),
+      },
+    ],
+    [],
+  );
 
   return (
     <>
-    <div className="w-full bg-[#fcfcfc] p-4 sm:p-6 lg:p-8 min-h-screen">
-      <div className="mx-auto w-full max-w-7xl">
-        
-        {/* --- Header Section --- */}
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <div className="mb-2 flex items-center gap-2">
-              <span className="h-0.5 w-4 rounded-full" style={{ backgroundColor: ACCENT }} />
-              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                Blog Engine
-              </span>
+      <PageHeader
+        title="Categories"
+        description="Organize blog posts and tech news by topical category."
+        meta={
+          <span className="tabular-nums rounded-[6px] border border-[#E4E7E5] bg-white px-2 py-0.5 text-[12px] font-medium text-[#5C6865]">
+            {pagination.total || 0} total
+          </span>
+        }
+        actions={
+          <>
+            <Button variant="secondary" onClick={fetchCategories} disabled={loading}>
+              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+              <span>Refresh</span>
+            </Button>
+            <Link
+              href="/category/new"
+              className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-[#0F5E63] px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-[#0B4A4E]"
+            >
+              <Plus size={15} />
+              <span>Add category</span>
+            </Link>
+          </>
+        }
+        toolbar={
+          <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="inline-flex rounded-[6px] border border-[#E4E7E5] bg-white p-0.5">
+              {["All", "Published", "Draft", "Archived"].map((tab) => {
+                const active = statusFilter === tab;
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => {
+                      setStatusFilter(tab);
+                      setPage(1);
+                    }}
+                    className={`rounded-[4px] px-2.5 py-1 text-[12px] font-medium transition-colors ${
+                      active
+                        ? "bg-[#EBF4F4] text-[#0F5E63]"
+                        : "text-[#5C6865] hover:bg-[#F7F8F7] hover:text-[#17211F]"
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                );
+              })}
             </div>
-            <h1 className="text-3xl font-extrabold text-slate-900">Categories</h1>
+
+            <div className="relative w-full sm:max-w-xs">
+              <Search
+                size={14}
+                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#76827F]"
+              />
+              <Input
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Search by name or slug..."
+                className="h-8 pl-8 text-[13px]"
+              />
+            </div>
           </div>
-          <Link href={"/category/new"}>
-          <button
-            className="flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
-            style={{ backgroundColor: BRAND }}
-          >
-            <Plus className="h-4 w-4" strokeWidth={2.5} />
-            Add category
-          </button></Link>
-        </div>
+        }
+      />
 
-        {/* --- Metric Cards --- */}
-        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <MetricCard 
-            count={loading ? "-" : totalCategories} 
-            title="Total categories" 
-            icon={FileText} 
-            colorClass="bg-slate-100 text-slate-600" 
-          />
-          <MetricCard 
-            count={loading ? "-" : publishedCount} 
-            title="Published" 
-            icon={CheckCircle2} 
-            colorClass="bg-emerald-50 text-emerald-600" 
-          />
-          <MetricCard 
-            count={loading ? "-" : draftCount} 
-            title="Drafts" 
-            icon={Clock} 
-            colorClass="bg-amber-50 text-amber-600" 
-          />
-          <MetricCard 
-            count={loading ? "-" : totalTaggedPosts} 
-            title="Total posts" 
-            subtitle="tagged"
-            icon={Eye} 
-            colorClass="bg-sky-50 text-sky-600" 
-          />
-        </div>
-
-        {/* --- Toolbar (Search & Filters) --- */}
-        <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          {/* Search */}
-          <div className="relative w-full sm:max-w-md">
-            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Search by name, slug..."
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-              className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-shadow focus:border-[#235056] focus:ring-1 focus:ring-[#235056]"
-            />
-          </div>
-
-          {/* Filter Segment Control */}
-          <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1">
-            {[
-              { label: "All", count: totalCategories },
-              { label: "Published", count: publishedCount },
-              { label: "Draft", count: draftCount },
-              { label: "Archived", count: archivedCount },
-            ].map((tab) => {
-              const isActive = statusFilter === tab.label;
-              return (
-                <button
-                  key={tab.label}
-                  onClick={() => {
-                    setStatusFilter(tab.label);
-                    setPage(1);
-                  }}
-                  className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold transition-all ${
-                    isActive
-                      ? "bg-white text-slate-800 shadow-sm border border-slate-200/50"
-                      : "text-slate-500 hover:text-slate-700 hover:bg-slate-100"
-                  }`}
-                >
-                  {tab.label}
-                  <span className={`text-[11px] ${isActive ? "text-slate-500" : "text-slate-400"}`}>
-                    {loading ? "-" : tab.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* --- Table --- */}
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm whitespace-nowrap">
-              <thead className="border-b border-slate-100 bg-white">
-                <tr>
-                  <SortHeader label="Name" />
-                  <SortHeader label="Status" />
-                  <SortHeader label="Posts" align="center" />
-                  <SortHeader label="Date" />
-                  <th className="px-5 py-3 text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700">
-                {loading ? (
-                  <tr>
-                    <td colSpan={5} className="py-12 text-center text-slate-500">
-                      <div className="flex flex-col items-center justify-center gap-2">
-                        <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
-                        <span>Loading categories...</span>
-                      </div>
-                    </td>
-                  </tr>
-                ) : displayCategories.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="py-12 text-center text-slate-500">
-                      No categories found for &quot;{statusFilter}&quot;.
-                    </td>
-                  </tr>
-                ) : (
-                  displayCategories.map((category) => (
-                    <tr key={category._id} className="transition-colors hover:bg-slate-50/70 group">
-                      
-                      {/* Name & Slug Column */}
-                      <td className="px-5 py-3">
-                        <div className="font-semibold text-slate-900">{category.name}</div>
-                        <div className="mt-0.5 text-xs text-slate-400">/{category.slug}</div>
-                      </td>
-
-                      {/* Status Column */}
-                      <td className="px-5 py-3">
-                        <StatusBadge status={category.status} />
-                      </td>
-
-                      {/* Posts Count Column */}
-                      <td className="px-5 py-3 text-center">
-                        <span className="font-semibold text-slate-700">{category.postCount || 0}</span>
-                      </td>
-
-                      {/* Date Column */}
-                      <td className="px-5 py-3 text-slate-500">
-                        {new Date(category.createdAt).toLocaleDateString("en-US", {
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric"
-                        })}
-                      </td>
-
-                      {/* Actions Column */}
-                      <td className="px-5 py-3">
-                        <div className="flex items-center justify-end gap-1 text-slate-400">
-                          <button className="rounded-md p-1.5 transition-colors hover:bg-slate-100 hover:text-slate-700">
-                            <Eye onClick={()=>{
-                               setPrevCatID(category._id)
-
-
-                              setPrevCat(true)
-                            }} className="h-4 w-4" />
-                          </button>
-                          <button className="rounded-md p-1.5 transition-colors hover:bg-slate-100 hover:text-[#235056]">
-                            <Pencil onClick={()=>{
-                              setEditID(category._id);
-                              setEditOpen(true);
-                            }} className="h-4 w-4" />
-                          </button>
-                          <button onClick={()=>{
-                            deleteCategory(category._id, category.title || category.name || "this category")
-                          }} className="rounded-md p-1.5 transition-colors hover:bg-red-50 hover:text-red-600">
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </td>
-                      
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-          <Pagination
-            page={pagination.page}
-            totalPages={pagination.totalPages}
-            total={pagination.total}
-            limit={pagination.limit}
-            itemLabel="categories"
-            onPageChange={setPage}
-          />
-        </div>
-
+      <div className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6">
+        <DataTable
+          columns={columns}
+          rows={categories}
+          loading={loading}
+          error={error}
+          onRetry={fetchCategories}
+          selectable
+          selectedIds={selectedIds}
+          onSelectionChange={setSelectedIds}
+          bulkActions={
+            <button
+              type="button"
+              onClick={() => setBulkDeleteOpen(true)}
+              className="inline-flex h-7 items-center gap-1 rounded-[6px] bg-[#B91C1C] px-2.5 text-[12px] font-medium text-white hover:bg-[#991B1B]"
+            >
+              <Trash2 size={12} />
+              Delete
+            </button>
+          }
+          pagination={{
+            page: pagination.page || page,
+            totalPages: pagination.totalPages || 1,
+            total: pagination.total || 0,
+            limit: pagination.limit || 20,
+            itemLabel: "categories",
+            onPageChange: setPage,
+          }}
+          emptyProps={{
+            icon: Tag,
+            title: search || statusFilter !== "All" ? "No matching categories" : "No categories yet",
+            description:
+              search || statusFilter !== "All"
+                ? "Try clearing your search or status filter."
+                : "Create your first category to group blog posts.",
+            action: (
+              <Link
+                href="/category/new"
+                className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-[#0F5E63] px-3.5 text-[13px] font-medium text-white hover:bg-[#0B4A4E]"
+              >
+                <Plus size={15} />
+                Add category
+              </Link>
+            ),
+          }}
+        />
       </div>
-    </div>
 
-    {
-      prevCat && <PreviewCat
-      id={prevCatID} setPreviewCat={setPrevCat}/>
-    }
+      {prevCat && <PreviewCat id={prevCatID} setPreviewCat={setPrevCat} />}
+      {editOpen && (
+        <EditCategory
+          id={editID}
+          setEditPageOpen={(val) => {
+            setEditOpen(val);
+            if (!val) fetchCategories();
+          }}
+        />
+      )}
 
-    {editOpen && <EditCategory id={editID} setEditPageOpen={setEditOpen} />}
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete category?"
+        description={`"${deleteTarget?.name || "This category"}" will be permanently removed.`}
+        confirmLabel="Delete category"
+        variant="danger"
+        loading={busy}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
 
+      <ConfirmDialog
+        open={bulkDeleteOpen}
+        title={`Delete ${selectedIds.length} category(s)?`}
+        description="Selected categories will be permanently removed. This cannot be undone."
+        confirmLabel="Delete selected"
+        variant="danger"
+        loading={busy}
+        onConfirm={confirmBulkDelete}
+        onCancel={() => setBulkDeleteOpen(false)}
+      />
     </>
   );
 }

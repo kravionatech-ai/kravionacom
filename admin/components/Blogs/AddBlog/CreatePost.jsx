@@ -1,19 +1,18 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { toast } from "react-toastify";
 import {
   AlertCircle,
   ArrowLeft,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
   ClipboardPaste,
   Edit3,
   FileText,
   HelpCircle,
-  Lightbulb,
   Loader2,
   Newspaper,
   Plus,
@@ -36,8 +35,19 @@ import {
   parseSmartPaste,
   stripHtml,
 } from "./blogHelpers";
-
-const cx = (...classes) => classes.filter(Boolean).join(" ");
+import {
+  Button,
+  ErrorState,
+  Field,
+  Input,
+  PageHeader,
+  Panel,
+  Select,
+  SkeletonBlock,
+  StatusBadge,
+  StickySaveBar,
+  Textarea,
+} from "@/components/ui";
 
 const toDateTimeLocalValue = (value) => {
   if (!value) return "";
@@ -47,83 +57,27 @@ const toDateTimeLocalValue = (value) => {
   return new Date(date.getTime() - offsetMs).toISOString().slice(0, 16);
 };
 
-// ─── Shared UI Primitives (Kraviona Palette) ─────────────────────────────────
-const Input = React.forwardRef(({ className, error, ...props }, ref) => (
-  <input
-    ref={ref}
-    {...props}
-    className={cx(
-      "h-10 w-full rounded-xl border bg-white px-3.5 text-sm text-[#123f46] outline-none transition placeholder:text-[#8aa2a6]",
-      error
-        ? "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100"
-        : "border-[#0f5960]/20 focus:border-[#0f5960] focus:ring-2 focus:ring-[#0f5960]/12",
-      className,
-    )}
-  />
-));
-Input.displayName = "Input";
-
-const Textarea = ({ className, error, rows = 3, ...props }) => (
-  <textarea
-    rows={rows}
-    {...props}
-    className={cx(
-      "w-full resize-y rounded-xl border bg-white px-3.5 py-2.5 text-sm leading-relaxed text-[#123f46] outline-none transition placeholder:text-[#8aa2a6]",
-      error
-        ? "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100"
-        : "border-[#0f5960]/20 focus:border-[#0f5960] focus:ring-2 focus:ring-[#0f5960]/12",
-      className,
-    )}
-  />
-);
-
-const Field = ({ label, required, hint, error, rightSlot, children, className }) => (
-  <div className={cx("flex flex-col gap-1.5", className)}>
-    {(label || rightSlot) && (
-      <div className="flex items-center justify-between gap-2">
-        {label && (
-          <label className="text-xs font-bold uppercase tracking-wider text-[#4f6b6f]">
-            {label}
-            {required && <span className="ml-0.5 text-[#d85e3d]">*</span>}
-          </label>
-        )}
-        {rightSlot}
-      </div>
-    )}
-    {children}
-    {error ? (
-      <p className="flex items-center gap-1 text-xs font-medium text-red-600">
-        <AlertCircle size={12} /> {error}
-      </p>
-    ) : hint ? (
-      <p className="text-xs text-[#5d7679]">{hint}</p>
-    ) : null}
-  </div>
-);
-
 const Toggle = ({ checked, onChange, label, description }) => (
-  <label className="flex cursor-pointer items-start gap-3">
+  <label className="flex cursor-pointer items-start gap-2.5">
     <button
       type="button"
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={cx(
-        "relative mt-0.5 h-5 w-9 shrink-0 rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#0f5960]/30",
-        checked ? "bg-[#0f5960]" : "bg-[#dce6e5]",
-      )}
+      className={`relative mt-0.5 h-5 w-9 shrink-0 rounded-full transition-colors ${
+        checked ? "bg-[#0F5E63]" : "bg-[#CFD5D2]"
+      }`}
     >
       <span
-        className={cx(
-          "absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-200",
-          checked ? "translate-x-4" : "translate-x-0",
-        )}
+        className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-2xs transition-transform ${
+          checked ? "translate-x-4" : "translate-x-0"
+        }`}
       />
     </button>
     {(label || description) && (
       <div>
-        {label && <p className="text-sm font-semibold text-[#123f46]">{label}</p>}
-        {description && <p className="text-xs text-[#5d7679]">{description}</p>}
+        {label && <p className="text-[13px] font-medium text-[#17211F]">{label}</p>}
+        {description && <p className="text-[12px] text-[#5C6865]">{description}</p>}
       </div>
     )}
   </label>
@@ -151,19 +105,19 @@ const TagInput = ({ tags, setTags, placeholder = "Type or paste comma-separated 
 
   return (
     <div
-      className="flex min-h-[42px] cursor-text flex-wrap items-center gap-1.5 rounded-xl border border-[#0f5960]/20 bg-white p-2 transition focus-within:border-[#0f5960] focus-within:ring-2 focus-within:ring-[#0f5960]/12"
+      className="flex min-h-[38px] cursor-text flex-wrap items-center gap-1.5 rounded-[6px] border border-[#E4E7E5] bg-white px-2.5 py-1.5 transition-colors focus-within:border-[#0F5E63]"
       onClick={(e) => e.currentTarget.querySelector("input")?.focus()}
     >
       {tags.map((tag, i) => (
         <span
           key={`${tag}-${i}`}
-          className="inline-flex items-center gap-1 rounded-full border border-[#0f5960]/20 bg-[#edf5f4] px-2.5 py-0.5 text-xs font-semibold text-[#0f5960]"
+          className="inline-flex items-center gap-1 rounded-[4px] border border-[#E4E7E5] bg-[#F7F8F7] px-2 py-0.5 text-[12px] font-medium text-[#17211F]"
         >
           {tag}
           <button
             type="button"
             onClick={() => setTags(tags.filter((_, idx) => idx !== i))}
-            className="text-[#5d7679] hover:text-[#b94b31]"
+            className="text-[#5C6865] hover:text-[#B91C1C]"
             aria-label={`Remove ${tag}`}
           >
             <X size={11} />
@@ -192,7 +146,7 @@ const TagInput = ({ tags, setTags, placeholder = "Type or paste comma-separated 
         }}
         onBlur={() => input.trim() && addMany(input)}
         placeholder={tags.length === 0 ? placeholder : ""}
-        className="min-w-[120px] flex-1 bg-transparent py-0.5 text-sm text-[#123f46] outline-none placeholder:text-[#8aa2a6]"
+        className="min-w-[110px] flex-1 bg-transparent py-0.5 text-[13px] text-[#17211F] outline-none placeholder:text-[#76827F]"
       />
     </div>
   );
@@ -202,24 +156,39 @@ const CharBar = ({ value, min, ideal, max }) => {
   const len = value?.length ?? 0;
   const pct = Math.min((len / max) * 100, 100);
   const color =
-    len === 0 ? "#8aa2a6" : len < min ? "#d97706" : len <= ideal ? "#0f5960" : len <= max ? "#d97706" : "#dc2626";
+    len === 0
+      ? "#76827F"
+      : len < min
+        ? "#D97706"
+        : len <= ideal
+          ? "#0F5E63"
+          : len <= max
+            ? "#D97706"
+            : "#B91C1C";
   const label =
-    len === 0 ? "Auto-filled on save" : len < min ? "Short" : len <= ideal ? "Ideal" : len <= max ? "Long" : "Too long";
+    len === 0
+      ? "Auto-filled on save"
+      : len < min
+        ? "Short"
+        : len <= ideal
+          ? "Ideal"
+          : len <= max
+            ? "Long"
+            : "Too long";
 
   return (
     <div className="space-y-1">
-      <div className="h-1 overflow-hidden rounded-full bg-[#edf5f4]">
+      <div className="h-1 overflow-hidden rounded-full bg-[#F2F4F3]">
         <div className="h-full rounded-full transition-all duration-300" style={{ width: `${pct}%`, background: color }} />
       </div>
       <div className="flex justify-between text-[11px]">
         <span className="font-medium" style={{ color }}>{label}</span>
-        <span className="tabular-nums text-[#5d7679]">{len}/{max}</span>
+        <span className="tabular-nums text-[#5C6865]">{len}/{max}</span>
       </div>
     </div>
   );
 };
 
-// ─── Initial State & Normalizer (Full Backend Compatibility) ──────────────────
 const INITIAL = {
   title: "",
   slug: "",
@@ -422,24 +391,24 @@ const buildPayload = (data, status, categoryPrefix) => {
     category: data.category,
   };
 };
-
-// ─── Main Component ───────────────────────────────────────────────────────────
 export default function CreatePost({ mode = "create", postId }) {
   const router = useRouter();
   const isEdit = mode === "edit";
   const [data, setData] = useState(() => getInitialData());
+  const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(getInitialData()));
   const [categories, setCategories] = useState([]);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [initializing, setInitializing] = useState(isEdit);
   const [loadError, setLoadError] = useState("");
-  const [toast, setToast] = useState(null);
   const [editingSlug, setEditingSlug] = useState(false);
   const [seoOpen, setSeoOpen] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [smartPasteOpen, setSmartPasteOpen] = useState(false);
   const [smartPasteText, setSmartPasteText] = useState("");
   const isSlugManuallyEdited = useRef(false);
+
+  const isDirty = useMemo(() => JSON.stringify(data) !== savedSnapshot, [data, savedSnapshot]);
 
   useEffect(() => {
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/categories`)
@@ -448,42 +417,33 @@ export default function CreatePost({ mode = "create", postId }) {
       .catch(() => {});
   }, []);
 
-  useEffect(() => {
-    if (!toast) return undefined;
-    const t = window.setTimeout(() => setToast(null), 4000);
-    return () => window.clearTimeout(t);
-  }, [toast]);
-
-  useEffect(() => {
+  const loadPost = useCallback(async () => {
     if (!isEdit || !postId) return;
-    let ignore = false;
-
-    const fetchPost = async () => {
-      setInitializing(true);
-      setLoadError("");
-      try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/private/post/${postId}`, {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-        });
-        const json = await res.json();
-        if (!res.ok || !json.success) throw new Error(json.message || "Failed to load post");
-        if (ignore) return;
-        isSlugManuallyEdited.current = true;
-        setData(normalizePostForForm(json.data || {}));
-      } catch (err) {
-        if (!ignore) setLoadError(err.message || "Failed to load post");
-      } finally {
-        if (!ignore) setInitializing(false);
-      }
-    };
-
-    fetchPost();
-    return () => {
-      ignore = true;
-    };
+    setInitializing(true);
+    setLoadError("");
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/private/post/${postId}`, {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error(json.message || "Failed to load post");
+      isSlugManuallyEdited.current = true;
+      const normalized = normalizePostForForm(json.data || {});
+      setData(normalized);
+      setSavedSnapshot(JSON.stringify(normalized));
+    } catch (err) {
+      setLoadError(err.message || "Failed to load post");
+    } finally {
+      setInitializing(false);
+    }
   }, [isEdit, postId]);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(loadPost, 0);
+    return () => window.clearTimeout(timeout);
+  }, [loadPost]);
 
   const selectedCat = categories.find((c) => c.name === data.category || c.slug === data.category);
   const categoryPrefix = selectedCat?.slug || (data.contentType === "news" ? "news" : "blog");
@@ -504,7 +464,18 @@ export default function CreatePost({ mode = "create", postId }) {
 
   const handleAutoFillSeoAeo = () => {
     setData((prev) => autoFillSeoAeoFields(prev, categoryPrefix));
-    setToast({ tone: "success", message: "SEO, GEO & AEO fields auto-filled from your post!" });
+    toast.success("SEO, GEO & AEO fields auto-filled from your post.");
+  };
+
+  const handleDiscard = () => {
+    try {
+      const parsed = JSON.parse(savedSnapshot);
+      setData(parsed);
+      setErrors({});
+      toast.info("Changes discarded.");
+    } catch {
+      // ignore parse fallback
+    }
   };
 
   const handleApplySmartPaste = () => {
@@ -533,12 +504,11 @@ export default function CreatePost({ mode = "create", postId }) {
     });
     setSmartPasteText("");
     setSmartPasteOpen(false);
-    setToast({ tone: "success", message: "Pasted draft applied! Review & publish when ready." });
+    toast.success("Pasted draft applied.");
   };
 
   const handleSubmit = useCallback(
     async (submitStatus) => {
-      // Auto-fill excerpt from body if empty and body has content so quick copy-paste saves smoothly
       let workingData = data;
       const plainBody = stripHtml(data.content);
       if (!data.excerpt.trim() && plainBody.length >= 10) {
@@ -549,7 +519,7 @@ export default function CreatePost({ mode = "create", postId }) {
       const errs = validate(workingData, submitStatus);
       setErrors(errs);
       if (Object.keys(errs).length > 0) {
-        setToast({ tone: "error", message: "Please fill the highlighted required fields." });
+        toast.error("Please fill the highlighted required fields.");
         return;
       }
 
@@ -573,25 +543,27 @@ export default function CreatePost({ mode = "create", postId }) {
         }
 
         setErrors({});
-        setToast({
-          tone: "success",
-          message:
-            submitStatus === "published"
-              ? "Post published!"
-              : submitStatus === "scheduled"
-                ? "Post scheduled!"
-                : "Draft saved!",
-        });
+        toast.success(
+          submitStatus === "published"
+            ? "Post published."
+            : submitStatus === "scheduled"
+              ? "Post scheduled."
+              : "Draft saved.",
+        );
 
         if (isEdit && json.data) {
-          setData(normalizePostForForm(json.data));
+          const normalized = normalizePostForForm(json.data);
+          setData(normalized);
+          setSavedSnapshot(JSON.stringify(normalized));
         } else if (!isEdit) {
-          setData(getInitialData());
+          const fresh = getInitialData();
+          setData(fresh);
+          setSavedSnapshot(JSON.stringify(fresh));
           isSlugManuallyEdited.current = false;
-          window.setTimeout(() => router.push("/blog"), 650);
+          window.setTimeout(() => router.push("/blog"), 500);
         }
       } catch (err) {
-        setToast({ tone: "error", message: err.message || "Something went wrong." });
+        toast.error(err.message || "Something went wrong.");
       } finally {
         setLoading(false);
       }
@@ -601,10 +573,17 @@ export default function CreatePost({ mode = "create", postId }) {
 
   if (initializing) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center">
-        <div className="flex items-center gap-3 text-sm font-semibold text-[#5d7679]">
-          <Loader2 size={18} className="animate-spin text-[#0f5960]" />
-          Loading post...
+      <div className="mx-auto max-w-[1440px] space-y-5 px-4 py-6 sm:px-6">
+        <SkeletonBlock className="h-12 w-full" />
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="space-y-4">
+            <SkeletonBlock className="h-44 w-full" />
+            <SkeletonBlock className="h-96 w-full" />
+          </div>
+          <div className="space-y-4">
+            <SkeletonBlock className="h-40 w-full" />
+            <SkeletonBlock className="h-48 w-full" />
+          </div>
         </div>
       </div>
     );
@@ -612,176 +591,138 @@ export default function CreatePost({ mode = "create", postId }) {
 
   if (loadError) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center p-6">
-        <div className="max-w-md rounded-2xl border border-red-200 bg-white p-6 text-center shadow-sm">
-          <AlertCircle size={24} className="mx-auto text-red-500" />
-          <h1 className="mt-3 text-lg font-bold text-[#123f46]">Could not load post</h1>
-          <p className="mt-2 text-sm text-[#5d7679]">{loadError}</p>
-          <button
-            type="button"
-            onClick={() => router.push("/blog")}
-            className="mt-5 rounded-xl bg-[#0f5960] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0a454b]"
-          >
-            Back to posts
-          </button>
-        </div>
+      <div className="mx-auto max-w-xl px-4 py-12">
+        <ErrorState
+          title="Could not load post"
+          message={loadError}
+          onRetry={loadPost}
+        />
       </div>
     );
   }
 
-  const scoreTone =
-    seoReport.score >= 80
-      ? "text-[#0f5960] bg-[#dcebea]"
-      : seoReport.score >= 55
-        ? "text-[#8a5b09] bg-[#fff3d7]"
-        : "text-[#b94b31] bg-[#fff1ec]";
+  const scoreVariant =
+    seoReport.score >= 80 ? "success" : seoReport.score >= 55 ? "warning" : "danger";
 
   return (
-    <div className="post-editor-page mx-auto max-w-[1400px] px-4 py-5 sm:px-6 lg:px-8">
-      {toast && (
-        <div
-          role="status"
-          className={cx(
-            "fixed bottom-5 right-5 z-[70] flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-xl",
-            toast.tone === "success" ? "bg-[#0f5960]" : "bg-[#b94b31]",
-          )}
-        >
-          {toast.tone === "success" ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
-          {toast.message}
-        </div>
-      )}
-
-      {/* ── Single Clean Action Bar ── */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0f5960]/15 bg-white px-4 py-3 shadow-xs sm:px-5">
-        <div className="flex min-w-0 items-center gap-3">
-          <Link
-            href="/blog"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#0f5960]/15 bg-[#f8fbfa] text-[#0f5960] transition hover:bg-[#dcebea]"
-            title="Back to all posts"
-          >
-            <ArrowLeft size={16} />
-          </Link>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h1 className="truncate text-base font-bold text-[#123f46]">
-                {data.title.trim() || (isEdit ? "Edit Post" : "Create New Post")}
-              </h1>
-              <span className="rounded-full bg-[#edf5f4] px-2.5 py-0.5 text-[11px] font-bold capitalize text-[#0f5960]">
-                {data.status}
+    <div className="post-editor-page flex min-h-[calc(100dvh-3.5rem)] flex-col">
+      <PageHeader
+        title={data.title.trim() || (isEdit ? "Edit Post" : "Create Post")}
+        meta={<StatusBadge status={data.status} dot />}
+        description={`${seoReport.wordCount} words · ${readingTime} min read · SEO/GEO/AEO ${seoReport.score}/100`}
+        actions={
+          <>
+            <Link
+              href="/blog"
+              className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-[#E4E7E5] bg-white px-3 text-[13px] font-medium text-[#17211F] transition-colors hover:bg-[#F7F8F7]"
+            >
+              <ArrowLeft size={14} />
+              <span>All posts</span>
+            </Link>
+            <Button variant="secondary" onClick={() => setSmartPasteOpen(true)}>
+              <ClipboardPaste size={14} />
+              <span>Quick paste</span>
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => handleSubmit("draft")}
+              disabled={loading}
+            >
+              <Save size={14} />
+              <span>Save draft</span>
+            </Button>
+            <Button
+              variant="primary"
+              onClick={() =>
+                handleSubmit(data.status === "scheduled" ? "scheduled" : "published")
+              }
+              disabled={loading}
+            >
+              {loading ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+              <span>
+                {loading
+                  ? "Saving..."
+                  : data.status === "scheduled"
+                    ? "Schedule"
+                    : isEdit
+                      ? "Update & publish"
+                      : "Publish post"}
               </span>
-            </div>
-            <p className="text-xs text-[#5d7679]">
-              {seoReport.wordCount} words · {readingTime} min read · SEO/GEO/AEO{" "}
-              <span className="font-bold text-[#123f46]">{seoReport.score}/100</span>
-            </p>
-          </div>
-        </div>
+            </Button>
+          </>
+        }
+      />
+      <div className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+          {/* LEFT COLUMN */}
+          <div className="min-w-0 space-y-5">
+            {/* 1. Core Post Details */}
+            <Panel bodyClassName="space-y-4 p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="inline-flex rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] p-0.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setData((p) => ({
+                        ...p,
+                        contentType: "blog",
+                        schemaType: p.schemaType === "NewsArticle" ? "BlogPosting" : p.schemaType,
+                      }))
+                    }
+                    className={`inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-[12px] font-medium transition-colors ${
+                      (data.contentType || "blog") === "blog"
+                        ? "bg-white text-[#17211F] shadow-2xs"
+                        : "text-[#5C6865] hover:text-[#17211F]"
+                    }`}
+                  >
+                    <FileText size={13} /> Blog post
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setData((p) => ({
+                        ...p,
+                        contentType: "news",
+                        schemaType: "NewsArticle",
+                      }))
+                    }
+                    className={`inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-[12px] font-medium transition-colors ${
+                      data.contentType === "news"
+                        ? "bg-white text-[#17211F] shadow-2xs"
+                        : "text-[#5C6865] hover:text-[#17211F]"
+                    }`}
+                  >
+                    <Newspaper size={13} /> Tech news
+                  </button>
+                </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSmartPasteOpen(true)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#0f5960]/25 bg-[#edf5f4] px-3.5 text-xs font-bold text-[#0f5960] transition hover:bg-[#dcebea]"
-          >
-            <ClipboardPaste size={14} /> Quick Paste Draft
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSubmit("draft")}
-            disabled={loading}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#0f5960]/20 bg-white px-3.5 text-xs font-semibold text-[#123f46] transition hover:bg-[#f8fbfa] disabled:opacity-50"
-          >
-            <Save size={14} /> {isEdit ? "Save Draft" : "Save Draft"}
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSubmit(data.status === "scheduled" ? "scheduled" : "published")}
-            disabled={loading}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#d85e3d] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#b94b31] disabled:opacity-50"
-          >
-            {loading ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-            {loading ? "Saving..." : isEdit ? "Update & Publish" : "Publish Post"}
-          </button>
-        </div>
-      </div>
-
-      {/* ── Main 2-Column Studio ── */}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_330px]">
-        {/* LEFT COLUMN */}
-        <div className="min-w-0 space-y-6">
-          {/* 1. Core Post Card */}
-          <section className="rounded-2xl border border-[#0f5960]/15 bg-white p-5 shadow-xs sm:p-6">
-            {/* Compact Content Type Toggle */}
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex rounded-xl border border-[#0f5960]/15 bg-[#f8fbfa] p-1">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setData((p) => ({
-                      ...p,
-                      contentType: "blog",
-                      schemaType: p.schemaType === "NewsArticle" ? "BlogPosting" : p.schemaType,
-                    }))
-                  }
-                  className={cx(
-                    "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition",
-                    (data.contentType || "blog") === "blog"
-                      ? "bg-[#0f5960] text-white shadow-xs"
-                      : "text-[#5d7679] hover:text-[#123f46]",
-                  )}
-                >
-                  <FileText size={13} /> Blog Post
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setData((p) => ({
-                      ...p,
-                      contentType: "news",
-                      schemaType: "NewsArticle",
-                    }))
-                  }
-                  className={cx(
-                    "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition",
-                    data.contentType === "news"
-                      ? "bg-[#d85e3d] text-white shadow-xs"
-                      : "text-[#5d7679] hover:text-[#123f46]",
-                  )}
-                >
-                  <Newspaper size={13} /> Tech News
-                </button>
+                <span className="text-[12px] text-[#5C6865]">
+                  URL:{" "}
+                  <span className="font-mono text-[#17211F]">
+                    kraviona.com/{categoryPrefix}/{data.slug || "your-slug"}
+                  </span>
+                </span>
               </div>
-              <span className="text-xs text-[#5d7679]">
-                URL: <span className="font-medium text-[#123f46]">kraviona.com/{categoryPrefix}/{data.slug || "your-slug"}</span>
-              </span>
-            </div>
 
-            <div className="space-y-4">
-              {/* Title */}
               <Field
-                label="Post Title"
+                label="Post title"
                 required
                 error={errors.title}
-                rightSlot={
-                  <span className="text-[11px] tabular-nums text-[#5d7679]">
-                    {data.title.length}/200
-                  </span>
-                }
+                hint={`${data.title.length}/200`}
               >
                 <Input
                   value={data.title}
                   onChange={(e) => handleTitleChange(e.target.value)}
                   placeholder="Write a clear, keyword-rich headline..."
                   maxLength={200}
-                  error={errors.title}
-                  className="h-12 text-base font-bold sm:text-lg"
+                  error={Boolean(errors.title)}
+                  className="h-10 text-[15px] font-semibold"
                 />
               </Field>
 
-              {/* Inline Slug Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#0f5960]/12 bg-[#f8fbfa] px-3 py-2 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] px-3 py-2 text-[12px]">
                 <div className="flex min-w-0 flex-1 items-center gap-1.5">
-                  <span className="font-semibold text-[#5d7679]">Slug:</span>
+                  <span className="font-medium text-[#5C6865]">Slug:</span>
                   {editingSlug ? (
                     <input
                       type="text"
@@ -790,20 +731,20 @@ export default function CreatePost({ mode = "create", postId }) {
                         isSlugManuallyEdited.current = true;
                         set("slug")(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""));
                       }}
-                      className="h-7 flex-1 rounded-lg border border-[#0f5960]/25 bg-white px-2 text-xs font-medium text-[#123f46] outline-none focus:border-[#0f5960]"
+                      className="h-7 flex-1 rounded-[4px] border border-[#CFD5D2] bg-white px-2 font-mono text-[12px] text-[#17211F] outline-none focus:border-[#0F5E63]"
                       placeholder="your-post-slug"
                     />
                   ) : (
-                    <span className="truncate font-medium text-[#0f5960]">
+                    <span className="truncate font-mono text-[#0F5E63]">
                       /{categoryPrefix}/{data.slug || "auto-generated-from-title"}
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-3">
                   <button
                     type="button"
                     onClick={() => setEditingSlug((v) => !v)}
-                    className="inline-flex items-center gap-1 font-semibold text-[#0f5960] hover:underline"
+                    className="inline-flex items-center gap-1 font-medium text-[#0F5E63] hover:underline"
                   >
                     <Edit3 size={12} /> {editingSlug ? "Done" : "Edit"}
                   </button>
@@ -813,123 +754,61 @@ export default function CreatePost({ mode = "create", postId }) {
                       isSlugManuallyEdited.current = false;
                       set("slug")(generateSlug(data.title));
                     }}
-                    className="inline-flex items-center gap-1 font-semibold text-[#5d7679] hover:text-[#123f46]"
+                    className="inline-flex items-center gap-1 font-medium text-[#5C6865] hover:text-[#17211F]"
                     title="Regenerate from title"
                   >
                     <RotateCcw size={12} /> Reset
                   </button>
                 </div>
               </div>
-              {errors.slug && (
-                <p className="flex items-center gap-1 text-xs font-medium text-red-600">
-                  <AlertCircle size={12} /> {errors.slug}
+              {errors.slug && <p className="text-[12px] text-[#B91C1C]">{errors.slug}</p>}
+
+              <Field
+                label="Summary / Excerpt"
+                required
+                error={errors.excerpt}
+                hint={`${data.excerpt.length}/300`}
+              >
+                <Textarea
+                  rows={2}
+                  maxLength={300}
+                  value={data.excerpt}
+                  onChange={(e) => set("excerpt")(e.target.value)}
+                  placeholder="2-sentence summary shown on blog cards and used as default Meta Description."
+                  error={Boolean(errors.excerpt)}
+                />
+              </Field>
+            </Panel>
+
+            {/* 2. Article Editor */}
+            <Panel
+              title="Article content"
+              description="Use H2 headings to auto-generate the table of contents."
+              bodyClassName="p-4"
+            >
+              <div className={errors.content ? "rounded-[8px] ring-1 ring-[#B91C1C]" : ""}>
+                <TiptapEditor value={data.content} onChange={set("content")} />
+              </div>
+              {errors.content && (
+                <p className="mt-2 flex items-center gap-1 text-[12px] text-[#B91C1C]">
+                  <AlertCircle size={12} /> {errors.content}
                 </p>
               )}
+            </Panel>
 
-              {/* Category + Summary */}
-              <div className="grid gap-4 sm:grid-cols-3">
-                <Field label="Category" required error={errors.category}>
-                  <select
-                    value={data.category}
-                    onChange={(e) => set("category")(e.target.value)}
-                    className={cx(
-                      "h-10 w-full rounded-xl border bg-white px-3 text-sm font-medium text-[#123f46] outline-none transition",
-                      errors.category
-                        ? "border-red-400"
-                        : "border-[#0f5960]/20 focus:border-[#0f5960]",
-                    )}
-                  >
-                    <option value="">Select category…</option>
-                    {categories.map((c) => (
-                      <option key={c._id || c.slug || c.name} value={c.name}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-
-                <Field
-                  label="Summary / Excerpt"
-                  required
-                  error={errors.excerpt}
-                  className="sm:col-span-2"
-                  rightSlot={
-                    <span className="text-[11px] tabular-nums text-[#5d7679]">
-                      {data.excerpt.length}/300
-                    </span>
-                  }
-                >
-                  <Textarea
-                    rows={2}
-                    maxLength={300}
-                    value={data.excerpt}
-                    onChange={(e) => set("excerpt")(e.target.value)}
-                    placeholder="2-sentence summary shown on blog cards & used as default Meta Description."
-                    error={errors.excerpt}
-                  />
-                </Field>
-              </div>
-            </div>
-          </section>
-
-          {/* 2. Rich Text Editor (Always Preserved!) */}
-          <section className="rounded-2xl border border-[#0f5960]/15 bg-white p-4 shadow-xs sm:p-5">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-sm font-bold text-[#123f46]">Article Content *</h2>
-                <p className="text-xs text-[#5d7679]">
-                  Paste directly from ChatGPT, Claude, Google Docs, Word, or Markdown — formatting stays clean.
-                </p>
-              </div>
-              <span className="rounded-full bg-[#edf5f4] px-2.5 py-1 text-[11px] font-semibold text-[#0f5960]">
-                Use H2 headings for AEO Table of Contents
-              </span>
-            </div>
-
-            <div className={errors.content ? "rounded-xl ring-2 ring-red-400" : ""}>
-              <TiptapEditor value={data.content} onChange={set("content")} />
-            </div>
-            {errors.content && (
-              <p className="mt-2 flex items-center gap-1 text-xs font-medium text-red-600">
-                <AlertCircle size={12} /> {errors.content}
-              </p>
-            )}
-          </section>
-
-          {/* 3. AEO & GEO Boosters (Simple & High Impact) */}
-          <section className="rounded-2xl border border-[#0f5960]/15 bg-white p-5 shadow-xs sm:p-6">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#0f5960]/10 pb-4">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#fff1ec] text-[#d85e3d]">
-                  <Sparkles size={16} />
-                </span>
-                <div>
-                  <h2 className="text-sm font-bold text-[#123f46]">AEO & GEO Optimization</h2>
-                  <p className="text-xs text-[#5d7679]">
-                    Helps Google Featured Snippets, ChatGPT, Perplexity & Gemini cite your post directly.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleAutoFillSeoAeo}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#0f5960]/20 bg-[#f8fbfa] px-3 py-1.5 text-xs font-bold text-[#0f5960] transition hover:bg-[#dcebea]"
-              >
-                <Wand2 size={13} /> Auto-Fill from Content
-              </button>
-            </div>
-
-            <div className="space-y-6">
-              {/* Quick Answer (AEO) */}
-              <Field
-                label="Quick Answer (AEO — Direct Snippet)"
-                hint="Shown in the Direct Answer highlight box at the top of your post (40–60 words ideal)."
-                rightSlot={
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#fff1ec] px-2 py-0.5 text-[10px] font-bold text-[#d85e3d]">
-                    <Lightbulb size={10} /> Featured Snippet
-                  </span>
-                }
-              >
+            {/* 3. AEO & GEO Optimization */}
+            <Panel
+              title="AEO & GEO optimization"
+              description="Direct snippet answer, citable takeaways, and FAQPage structured data."
+              action={
+                <Button variant="secondary" size="sm" onClick={handleAutoFillSeoAeo}>
+                  <Wand2 size={13} />
+                  <span>Auto-fill from content</span>
+                </Button>
+              }
+              bodyClassName="space-y-5 p-4 sm:p-5"
+            >
+              <Field label="Quick answer (AEO)" hint="40–60 words ideal">
                 <Textarea
                   rows={2}
                   maxLength={600}
@@ -939,15 +818,11 @@ export default function CreatePost({ mode = "create", postId }) {
                 />
               </Field>
 
-              {/* Key Takeaways (GEO) */}
-              <Field
-                label="Key Takeaways (GEO — Citable Bullets)"
-                hint="Paste multiple lines at once into any box — they auto-split into separate bullets."
-              >
+              <Field label="Key takeaways (GEO)" hint="Paste multi-line bullets to auto-split">
                 <div className="space-y-2">
                   {data.keyTakeaways.map((item, i) => (
                     <div key={i} className="flex items-center gap-2">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#edf5f4] text-xs font-bold text-[#0f5960]">
+                      <span className="tabular-nums flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[#E4E7E5] bg-[#F7F8F7] text-[12px] font-medium text-[#5C6865]">
                         {i + 1}
                       </span>
                       <Input
@@ -979,45 +854,39 @@ export default function CreatePost({ mode = "create", postId }) {
                         onClick={() =>
                           set("keyTakeaways")(data.keyTakeaways.filter((_, idx) => idx !== i))
                         }
-                        className="rounded-lg p-1.5 text-[#8aa2a6] hover:bg-red-50 hover:text-red-600"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-[#5C6865] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
                         aria-label="Remove takeaway"
                       >
                         <X size={14} />
                       </button>
                     </div>
                   ))}
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() => set("keyTakeaways")([...data.keyTakeaways, ""])}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-[#0f5960]/30 px-3 py-1.5 text-xs font-semibold text-[#0f5960] transition hover:bg-[#edf5f4]"
                   >
-                    <Plus size={13} /> Add takeaway
-                  </button>
+                    <Plus size={13} />
+                    <span>Add takeaway</span>
+                  </Button>
                 </div>
               </Field>
 
-              {/* FAQs (AEO + FAQPage Schema) */}
-              <Field
-                label="FAQs (AEO + FAQPage JSON-LD Schema)"
-                hint="Automatically emits Google FAQPage structured data and interactive accordions."
-              >
+              <Field label="FAQs (FAQPage JSON-LD schema)" hint="Auto-emits FAQ schema on public page">
                 <div className="space-y-3">
                   {data.faqSchema.map((faq, i) => (
-                    <div
-                      key={i}
-                      className="relative rounded-xl border border-[#0f5960]/15 bg-[#f8fbfa] p-3.5"
-                    >
+                    <div key={i} className="relative rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] p-3">
                       <button
                         type="button"
                         onClick={() =>
                           set("faqSchema")(data.faqSchema.filter((_, idx) => idx !== i))
                         }
-                        className="absolute right-3 top-3 rounded-lg p-1 text-[#8aa2a6] hover:bg-red-50 hover:text-red-600"
+                        className="absolute right-2.5 top-2.5 rounded-[4px] p-1 text-[#5C6865] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
                         aria-label="Remove FAQ"
                       >
                         <Trash2 size={14} />
                       </button>
-                      <div className="space-y-2.5 pr-7">
+                      <div className="space-y-2 pr-8">
                         <Input
                           value={faq.question}
                           onChange={(e) =>
@@ -1027,7 +896,7 @@ export default function CreatePost({ mode = "create", postId }) {
                               ),
                             )
                           }
-                          placeholder={`Question ${i + 1} (e.g., How does Next.js SSR help SEO?)`}
+                          placeholder={`Question ${i + 1}`}
                         />
                         <Textarea
                           rows={2}
@@ -1044,462 +913,450 @@ export default function CreatePost({ mode = "create", postId }) {
                       </div>
                     </div>
                   ))}
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() =>
                       set("faqSchema")([...data.faqSchema, { question: "", answer: "" }])
                     }
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-[#0f5960]/30 px-3 py-1.5 text-xs font-semibold text-[#0f5960] transition hover:bg-[#edf5f4]"
                   >
-                    <HelpCircle size={13} /> Add FAQ item
-                  </button>
+                    <HelpCircle size={13} />
+                    <span>Add FAQ item</span>
+                  </Button>
                 </div>
               </Field>
-            </div>
-          </section>
-
-          {/* 4. Collapsible SEO, Social & Advanced Schema */}
-          <section className="overflow-hidden rounded-2xl border border-[#0f5960]/15 bg-white shadow-xs">
-            <button
-              type="button"
-              onClick={() => setSeoOpen((v) => !v)}
-              className="flex w-full items-center justify-between px-5 py-4 text-left transition hover:bg-[#f8fbfa] sm:px-6"
-            >
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#edf5f4] text-[#0f5960]">
-                  <Search size={16} />
-                </span>
-                <div>
-                  <h2 className="text-sm font-bold text-[#123f46]">
-                    SEO Meta, Keywords & Advanced Schema
-                  </h2>
-                  <p className="text-xs text-[#5d7679]">
-                    Optional overrides — Meta Title, Description, Canonical & Social cards auto-fill if left blank.
-                  </p>
+            </Panel>
+            {/* 4. Collapsible SEO Meta, Keywords & Advanced Schema */}
+            <section className="overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-white">
+              <button
+                type="button"
+                onClick={() => setSeoOpen((v) => !v)}
+                className="flex w-full items-center justify-between px-4 py-3 text-left transition-colors hover:bg-[#F7F8F7]"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Search size={15} className="text-[#0F5E63]" />
+                  <div>
+                    <h2 className="text-[14px] font-semibold text-[#17211F]">
+                      SEO meta, keywords &amp; schema
+                    </h2>
+                    <p className="text-[12px] text-[#5C6865]">
+                      Meta title, description, canonical, E-E-A-T citations, social cards, and indexing flags.
+                    </p>
+                  </div>
                 </div>
-              </div>
-              {seoOpen ? (
-                <ChevronUp size={18} className="text-[#5d7679]" />
-              ) : (
-                <ChevronDown size={18} className="text-[#5d7679]" />
-              )}
-            </button>
+                {seoOpen ? (
+                  <ChevronUp size={16} className="text-[#5C6865]" />
+                ) : (
+                  <ChevronDown size={16} className="text-[#5C6865]" />
+                )}
+              </button>
 
-            {seoOpen && (
-              <div className="space-y-5 border-t border-[#0f5960]/10 p-5 sm:p-6">
-                {/* SERP Preview */}
-                <div className="rounded-xl border border-[#0f5960]/15 bg-[#f8fbfa] p-4">
-                  <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#5d7679]">
-                    Google SERP Preview
-                  </p>
-                  <p className="truncate text-xs text-[#0f5960]">
-                    {data.canonicalUrl ||
-                      `https://www.kraviona.com/${categoryPrefix}/${data.slug || "your-post-slug"}`}
-                  </p>
-                  <p className="mt-0.5 truncate text-base font-semibold text-[#123f46]">
-                    {data.metaTitle || data.title || "Your SEO meta title appears here"}
-                  </p>
-                  <p className="mt-0.5 line-clamp-2 text-xs text-[#4f6b6f]">
-                    {data.metaDescription ||
-                      data.excerpt ||
-                      "Your meta description appears here (140–160 characters ideal)."}
-                  </p>
-                </div>
+              {seoOpen && (
+                <div className="space-y-4 border-t border-[#E4E7E5] p-4 sm:p-5">
+                  <div className="rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] p-3.5">
+                    <p className="mb-1 text-[11px] font-medium uppercase tracking-[0.06em] text-[#5C6865]">
+                      Google SERP preview
+                    </p>
+                    <p className="truncate font-mono text-[12px] text-[#0F5E63]">
+                      {data.canonicalUrl ||
+                        `https://www.kraviona.com/${categoryPrefix}/${data.slug || "your-post-slug"}`}
+                    </p>
+                    <p className="mt-0.5 truncate text-[15px] font-semibold text-[#17211F]">
+                      {data.metaTitle || data.title || "Your SEO meta title appears here"}
+                    </p>
+                    <p className="mt-0.5 line-clamp-2 text-[12px] text-[#5C6865]">
+                      {data.metaDescription ||
+                        data.excerpt ||
+                        "Your meta description appears here (140–160 characters ideal)."}
+                    </p>
+                  </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Meta Title (50–60 chars)">
-                    <Input
-                      value={data.metaTitle}
-                      onChange={(e) => set("metaTitle")(e.target.value)}
-                      placeholder={data.title || "Auto-uses Post Title"}
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label="Meta title (50–60 chars)">
+                      <Input
+                        value={data.metaTitle}
+                        onChange={(e) => set("metaTitle")(e.target.value)}
+                        placeholder={data.title || "Auto-uses Post Title"}
+                      />
+                      <CharBar value={data.metaTitle} min={30} ideal={60} max={100} />
+                    </Field>
+
+                    <Field label="Focus keywords" hint="Enter or comma-separated">
+                      <TagInput
+                        tags={data.focusKeywords}
+                        setTags={set("focusKeywords")}
+                        placeholder="nextjs seo, technical seo..."
+                      />
+                    </Field>
+                  </div>
+
+                  <Field label="Meta description (140–160 chars)">
+                    <Textarea
+                      rows={2}
+                      value={data.metaDescription}
+                      onChange={(e) => set("metaDescription")(e.target.value)}
+                      placeholder={data.excerpt || "Auto-uses Summary / Excerpt"}
                     />
-                    <CharBar value={data.metaTitle} min={30} ideal={60} max={100} />
+                    <CharBar value={data.metaDescription} min={100} ideal={160} max={200} />
                   </Field>
 
-                  <Field label="Focus Keywords" hint="Press Enter or paste comma-separated terms">
-                    <TagInput
-                      tags={data.focusKeywords}
-                      setTags={set("focusKeywords")}
-                      placeholder="nextjs seo, technical seo..."
-                    />
-                  </Field>
-                </div>
+                  <div className="rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7]">
+                    <button
+                      type="button"
+                      onClick={() => setAdvancedOpen((v) => !v)}
+                      className="flex w-full items-center justify-between px-3.5 py-2.5 text-[12px] font-medium text-[#0F5E63]"
+                    >
+                      <span>Advanced schema, E-E-A-T sources, social cards &amp; indexing</span>
+                      {advancedOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                    </button>
 
-                <Field label="Meta Description (140–160 chars)">
-                  <Textarea
-                    rows={2}
-                    value={data.metaDescription}
-                    onChange={(e) => set("metaDescription")(e.target.value)}
-                    placeholder={data.excerpt || "Auto-uses Summary / Excerpt"}
-                  />
-                  <CharBar value={data.metaDescription} min={100} ideal={160} max={200} />
-                </Field>
-
-                {/* Sub-accordion for rarely touched fields */}
-                <div className="rounded-xl border border-[#0f5960]/12 bg-[#f8fbfa]">
-                  <button
-                    type="button"
-                    onClick={() => setAdvancedOpen((v) => !v)}
-                    className="flex w-full items-center justify-between px-4 py-3 text-xs font-bold text-[#0f5960]"
-                  >
-                    <span>Advanced Schema, E-E-A-T Sources, Social Cards & Indexing</span>
-                    {advancedOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-                  </button>
-
-                  {advancedOpen && (
-                    <div className="space-y-5 border-t border-[#0f5960]/10 p-4">
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <Field label="Canonical URL" hint="Auto-generated if left blank">
-                          <Input
-                            type="url"
-                            value={data.canonicalUrl}
-                            onChange={(e) => set("canonicalUrl")(e.target.value)}
-                            placeholder={`https://www.kraviona.com/${categoryPrefix}/${data.slug || "slug"}`}
-                          />
-                        </Field>
-                        <Field label="Primary Topic Cluster" hint="Defaults to Category slug">
-                          <Input
-                            value={data.primaryTopicCluster}
-                            onChange={(e) => set("primaryTopicCluster")(e.target.value)}
-                            placeholder={categoryPrefix}
-                          />
-                        </Field>
-                        <Field label="Schema Type">
-                          <select
-                            value={data.schemaType}
-                            onChange={(e) => set("schemaType")(e.target.value)}
-                            className="h-10 w-full rounded-xl border border-[#0f5960]/20 bg-white px-3 text-sm text-[#123f46] outline-none focus:border-[#0f5960]"
-                          >
-                            <option value="BlogPosting">BlogPosting</option>
-                            <option value="Article">Article</option>
-                            <option value="NewsArticle">NewsArticle</option>
-                            <option value="HowTo">HowTo</option>
-                            <option value="FAQPage">FAQPage</option>
-                          </select>
-                        </Field>
-                        <Field label="Language">
-                          <select
-                            value={data.language}
-                            onChange={(e) => set("language")(e.target.value)}
-                            className="h-10 w-full rounded-xl border border-[#0f5960]/20 bg-white px-3 text-sm text-[#123f46] outline-none focus:border-[#0f5960]"
-                          >
-                            <option value="en">English (en)</option>
-                            <option value="hi">Hindi (hi)</option>
-                            <option value="es">Spanish (es)</option>
-                            <option value="fr">French (fr)</option>
-                            <option value="de">German (de)</option>
-                          </select>
-                        </Field>
-                      </div>
-
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <Field label="Semantic / LSI Keywords">
-                          <TagInput
-                            tags={data.semanticKeywords}
-                            setTags={set("semanticKeywords")}
-                            placeholder="Related entities..."
-                          />
-                        </Field>
-                        <Field label="Supporting Topic Clusters">
-                          <TagInput
-                            tags={data.supportingTopicClusters}
-                            setTags={set("supportingTopicClusters")}
-                            placeholder="Secondary clusters..."
-                          />
-                        </Field>
-                      </div>
-
-                      {/* E-E-A-T Sources */}
-                      <Field label="Sources & Citations (E-E-A-T)">
-                        <div className="space-y-2">
-                          {data.sources.map((src, i) => (
-                            <div key={i} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-                              <Input
-                                value={src.name || ""}
-                                onChange={(e) =>
-                                  set("sources")(
-                                    data.sources.map((s, idx) =>
-                                      idx === i ? { ...s, name: e.target.value } : s,
-                                    ),
-                                  )
-                                }
-                                placeholder="Source name (e.g., Google Search Central)"
-                              />
-                              <Input
-                                type="url"
-                                value={src.url || ""}
-                                onChange={(e) =>
-                                  set("sources")(
-                                    data.sources.map((s, idx) =>
-                                      idx === i ? { ...s, url: e.target.value } : s,
-                                    ),
-                                  )
-                                }
-                                placeholder="https://..."
-                              />
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  set("sources")(data.sources.filter((_, idx) => idx !== i))
-                                }
-                                className="rounded-lg px-2 text-[#8aa2a6] hover:text-red-600"
-                              >
-                                <X size={15} />
-                              </button>
-                            </div>
-                          ))}
-                          <button
-                            type="button"
-                            onClick={() =>
-                              set("sources")([...data.sources, { name: "", url: "", publishedDate: "" }])
-                            }
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f5960] hover:underline"
-                          >
-                            <Plus size={13} /> Add citation source
-                          </button>
+                    {advancedOpen && (
+                      <div className="space-y-4 border-t border-[#E4E7E5] bg-white p-4">
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <Field label="Canonical URL" hint="Auto-generated if blank">
+                            <Input
+                              type="url"
+                              value={data.canonicalUrl}
+                              onChange={(e) => set("canonicalUrl")(e.target.value)}
+                              placeholder={`https://www.kraviona.com/${categoryPrefix}/${data.slug || "slug"}`}
+                            />
+                          </Field>
+                          <Field label="Primary topic cluster" hint="Defaults to category slug">
+                            <Input
+                              value={data.primaryTopicCluster}
+                              onChange={(e) => set("primaryTopicCluster")(e.target.value)}
+                              placeholder={categoryPrefix}
+                            />
+                          </Field>
+                          <Field label="Schema type">
+                            <Select value={data.schemaType} onChange={(e) => set("schemaType")(e.target.value)}>
+                              <option value="BlogPosting">BlogPosting</option>
+                              <option value="Article">Article</option>
+                              <option value="NewsArticle">NewsArticle</option>
+                              <option value="HowTo">HowTo</option>
+                              <option value="FAQPage">FAQPage</option>
+                            </Select>
+                          </Field>
+                          <Field label="Language">
+                            <Select value={data.language} onChange={(e) => set("language")(e.target.value)}>
+                              <option value="en">English (en)</option>
+                              <option value="hi">Hindi (hi)</option>
+                              <option value="es">Spanish (es)</option>
+                              <option value="fr">French (fr)</option>
+                              <option value="de">German (de)</option>
+                            </Select>
+                          </Field>
                         </div>
-                      </Field>
 
-                      {/* Optional Hero Banner & Video */}
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <Field label="Custom Hero Banner (Optional)">
-                          <ImageUploader
-                            imageLabel="Banner image"
-                            value={data.bannerImage.url}
-                            onChange={setNested("bannerImage", "url")}
-                          />
-                        </Field>
-                        <Field label="Custom OG Title / Social Override">
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <Field label="Semantic / LSI keywords">
+                            <TagInput
+                              tags={data.semanticKeywords}
+                              setTags={set("semanticKeywords")}
+                              placeholder="Related entities..."
+                            />
+                          </Field>
+                          <Field label="Supporting topic clusters">
+                            <TagInput
+                              tags={data.supportingTopicClusters}
+                              setTags={set("supportingTopicClusters")}
+                              placeholder="Secondary clusters..."
+                            />
+                          </Field>
+                        </div>
+
+                        <Field label="Sources & citations (E-E-A-T)">
                           <div className="space-y-2">
-                            <Input
-                              value={data.ogTitle}
-                              onChange={(e) => set("ogTitle")(e.target.value)}
-                              placeholder="OG Title (auto-falls back to Meta Title)"
-                            />
-                            <Input
-                              value={data.ogDescription}
-                              onChange={(e) => set("ogDescription")(e.target.value)}
-                              placeholder="OG Description (auto-falls back)"
-                            />
-                            <Input
-                              value={data.videoEmbedded.videoUrl}
-                              onChange={(e) =>
-                                setData((p) => ({
-                                  ...p,
-                                  videoEmbedded: {
-                                    ...p.videoEmbedded,
-                                    hasVideo: Boolean(e.target.value.trim()),
-                                    videoUrl: e.target.value,
-                                  },
-                                }))
+                            {data.sources.map((src, i) => (
+                              <div key={i} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+                                <Input
+                                  value={src.name || ""}
+                                  onChange={(e) =>
+                                    set("sources")(
+                                      data.sources.map((s, idx) =>
+                                        idx === i ? { ...s, name: e.target.value } : s,
+                                      ),
+                                    )
+                                  }
+                                  placeholder="Source name (e.g., Google Search Central)"
+                                />
+                                <Input
+                                  type="url"
+                                  value={src.url || ""}
+                                  onChange={(e) =>
+                                    set("sources")(
+                                      data.sources.map((s, idx) =>
+                                        idx === i ? { ...s, url: e.target.value } : s,
+                                      ),
+                                    )
+                                  }
+                                  placeholder="https://..."
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    set("sources")(data.sources.filter((_, idx) => idx !== i))
+                                  }
+                                  className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] text-[#5C6865] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+                                >
+                                  <X size={14} />
+                                </button>
+                              </div>
+                            ))}
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              onClick={() =>
+                                set("sources")([...data.sources, { name: "", url: "", publishedDate: "" }])
                               }
-                              placeholder="Optional YouTube Embed URL"
-                            />
+                            >
+                              <Plus size={13} />
+                              <span>Add citation source</span>
+                            </Button>
                           </div>
                         </Field>
-                      </div>
 
-                      <div className="grid gap-4 pt-2 sm:grid-cols-2">
-                        <Toggle
-                          checked={data.isCommentEnabled}
-                          onChange={set("isCommentEnabled")}
-                          label="Enable comments"
-                        />
-                        <Toggle
-                          checked={data.isAccessibleForFree}
-                          onChange={set("isAccessibleForFree")}
-                          label="Accessible for free (Schema)"
-                        />
-                        <Toggle
-                          checked={data.isNoIndex}
-                          onChange={set("isNoIndex")}
-                          label="noindex (hide from Google)"
-                        />
-                        <Toggle
-                          checked={data.isNoFollow}
-                          onChange={set("isNoFollow")}
-                          label="nofollow outbound links"
-                        />
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <Field label="Custom hero banner (optional)">
+                            <ImageUploader
+                              imageLabel="Banner image"
+                              value={data.bannerImage.url}
+                              onChange={setNested("bannerImage", "url")}
+                            />
+                          </Field>
+                          <div className="space-y-2.5">
+                            <Field label="OG title override">
+                              <Input
+                                value={data.ogTitle}
+                                onChange={(e) => set("ogTitle")(e.target.value)}
+                                placeholder="Auto-falls back to Meta Title"
+                              />
+                            </Field>
+                            <Field label="OG description override">
+                              <Input
+                                value={data.ogDescription}
+                                onChange={(e) => set("ogDescription")(e.target.value)}
+                                placeholder="Auto-falls back to Meta Description"
+                              />
+                            </Field>
+                            <Field label="YouTube embed URL (optional)">
+                              <Input
+                                value={data.videoEmbedded.videoUrl}
+                                onChange={(e) =>
+                                  setData((p) => ({
+                                    ...p,
+                                    videoEmbedded: {
+                                      ...p.videoEmbedded,
+                                      hasVideo: Boolean(e.target.value.trim()),
+                                      videoUrl: e.target.value,
+                                    },
+                                  }))
+                                }
+                                placeholder="https://youtube.com/..."
+                              />
+                            </Field>
+                          </div>
+                        </div>
+
+                        <div className="grid gap-3 border-t border-[#E4E7E5] pt-3 sm:grid-cols-2">
+                          <Toggle
+                            checked={data.isCommentEnabled}
+                            onChange={set("isCommentEnabled")}
+                            label="Enable comments"
+                          />
+                          <Toggle
+                            checked={data.isAccessibleForFree}
+                            onChange={set("isAccessibleForFree")}
+                            label="Accessible for free (Schema)"
+                          />
+                          <Toggle
+                            checked={data.isNoIndex}
+                            onChange={set("isNoIndex")}
+                            label="noindex (hide from Google)"
+                          />
+                          <Toggle
+                            checked={data.isNoFollow}
+                            onChange={set("isNoFollow")}
+                            label="nofollow outbound links"
+                          />
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
-          </section>
-        </div>
+              )}
+            </section>
+          </div>
 
-        {/* RIGHT SIDEBAR */}
-        <aside className="space-y-5 lg:sticky lg:top-20 lg:h-fit">
-          {/* 1. Publish Card */}
-          <section className="rounded-2xl border border-[#0f5960]/15 bg-white p-5 shadow-xs">
-            <h2 className="text-sm font-bold text-[#123f46]">Publish</h2>
-            <div className="mt-3 space-y-3">
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-[#5d7679]">Status</label>
-                <select
-                  value={data.status}
-                  onChange={(e) => set("status")(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-[#0f5960]/20 bg-white px-3 text-sm font-semibold text-[#123f46] outline-none focus:border-[#0f5960]"
-                >
+          {/* STICKY RIGHT PANEL: Publish, Category, Image, SEO, Tags */}
+          <aside className="space-y-4 lg:sticky lg:top-[132px] lg:self-start lg:max-h-[calc(100dvh-204px)] lg:overflow-y-auto kraviona-sidebar-scroll">
+            <Panel title="Publish" bodyClassName="space-y-3 p-4">
+              <Field label="Status">
+                <Select value={data.status} onChange={(e) => set("status")(e.target.value)}>
                   <option value="draft">Draft</option>
                   <option value="published">Published</option>
                   <option value="scheduled">Scheduled</option>
-                </select>
-              </div>
+                </Select>
+              </Field>
 
               {data.status === "scheduled" && (
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#5d7679]">
-                    Schedule Date & Time
-                  </label>
-                  <input
+                <Field label="Schedule date & time" error={errors.scheduledAt}>
+                  <Input
                     type="datetime-local"
                     value={data.scheduledAt}
                     onChange={(e) => set("scheduledAt")(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-[#0f5960]/20 bg-white px-3 text-sm text-[#123f46] outline-none focus:border-[#0f5960]"
+                    error={Boolean(errors.scheduledAt)}
                   />
-                  {errors.scheduledAt && (
-                    <p className="mt-1 text-xs font-medium text-red-600">{errors.scheduledAt}</p>
-                  )}
-                </div>
+                </Field>
               )}
 
               <div className="grid grid-cols-2 gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => handleSubmit("draft")}
+                <Button variant="secondary" onClick={() => handleSubmit("draft")} disabled={loading}>
+                  Save draft
+                </Button>
+                <Button
+                  variant="primary"
+                  onClick={() => handleSubmit(data.status === "scheduled" ? "scheduled" : "published")}
                   disabled={loading}
-                  className="h-10 rounded-xl border border-[#0f5960]/20 bg-white text-xs font-bold text-[#123f46] transition hover:bg-[#f8fbfa] disabled:opacity-50"
                 >
-                  Save Draft
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleSubmit(data.status === "scheduled" ? "scheduled" : "published")
-                  }
-                  disabled={loading}
-                  className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#d85e3d] text-xs font-bold text-white shadow-xs transition hover:bg-[#b94b31] disabled:opacity-50"
-                >
-                  {loading && <Loader2 size={14} className="animate-spin" />}
-                  {data.status === "scheduled" ? "Schedule" : isEdit ? "Update" : "Publish"}
-                </button>
+                  {loading && <Loader2 size={13} className="animate-spin" />}
+                  <span>
+                    {data.status === "scheduled" ? "Schedule" : isEdit ? "Update" : "Publish"}
+                  </span>
+                </Button>
               </div>
-            </div>
-          </section>
+            </Panel>
 
-          {/* 2. Live SEO · GEO · AEO Score Card */}
-          <section className="rounded-2xl border border-[#0f5960]/15 bg-white p-5 shadow-xs">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-[#123f46]">SEO · GEO · AEO Score</h2>
-              <span className={cx("rounded-full px-2.5 py-0.5 text-xs font-black", scoreTone)}>
-                {seoReport.score}/100
-              </span>
-            </div>
+            <Panel title="Category" bodyClassName="p-4">
+              <Field required error={errors.category}>
+                <Select
+                  aria-label="Category"
+                  value={data.category}
+                  onChange={(e) => set("category")(e.target.value)}
+                  error={Boolean(errors.category)}
+                >
+                  <option value="">Select category…</option>
+                  {categories.map((c) => (
+                    <option key={c._id || c.slug || c.name} value={c.name}>
+                      {c.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </Panel>
 
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#edf5f4]">
-              <div
-                className="h-full rounded-full bg-[#0f5960] transition-all duration-300"
-                style={{ width: `${seoReport.score}%` }}
-              />
-            </div>
-
-            <ul className="mt-3.5 space-y-2">
-              {seoReport.checks.map((item) => (
-                <li key={item.id} className="flex items-center justify-between gap-2 text-xs">
-                  <span className="flex items-center gap-2 text-[#36575b]">
-                    <span
-                      className={cx(
-                        "h-2 w-2 shrink-0 rounded-full",
-                        item.ok ? "bg-[#0f5960]" : "bg-[#dce6e5]",
-                      )}
-                    />
-                    <span className={item.ok ? "font-medium text-[#123f46]" : "text-[#5d7679]"}>
-                      {item.label}
-                    </span>
-                  </span>
-                  <span className="rounded bg-[#f8fbfa] px-1.5 py-0.5 text-[10px] font-bold text-[#5d7679]">
-                    {item.pillar}
-                  </span>
-                </li>
-              ))}
-            </ul>
-
-            <button
-              type="button"
-              onClick={handleAutoFillSeoAeo}
-              className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#0f5960]/25 bg-[#edf5f4] py-2 text-xs font-bold text-[#0f5960] transition hover:bg-[#dcebea]"
+            <Panel
+              title="Featured image"
+              action={<span className="text-[11px] font-medium text-[#B91C1C]">Required</span>}
+              bodyClassName="space-y-3 p-4"
             >
-              <Wand2 size={13} /> Auto-Fill Missing SEO/AEO
-            </button>
-          </section>
-
-          {/* 3. Featured Image Card */}
-          <section className="rounded-2xl border border-[#0f5960]/15 bg-white p-5 shadow-xs">
-            <h2 className="mb-3 text-sm font-bold text-[#123f46]">
-              Featured Image <span className="text-[#d85e3d]">*</span>
-            </h2>
-            <ImageUploader
-              value={data.featuredImage.url}
-              onChange={setNested("featuredImage", "url")}
-            />
-            {errors.featuredImageUrl && (
-              <p className="mt-2 flex items-center gap-1 text-xs font-medium text-red-600">
-                <AlertCircle size={12} /> {errors.featuredImageUrl}
-              </p>
-            )}
-            <div className="mt-3">
-              <label className="mb-1 block text-xs font-semibold text-[#5d7679]">
-                Alt Text (SEO & Accessibility)
-              </label>
-              <Input
-                value={data.featuredImage.altText}
-                onChange={(e) => setNested("featuredImage", "altText")(e.target.value)}
-                placeholder="Defaults to focus keyword or title"
+              <ImageUploader
+                value={data.featuredImage.url}
+                onChange={setNested("featuredImage", "url")}
               />
-            </div>
-          </section>
+              {errors.featuredImageUrl && (
+                <p className="flex items-center gap-1 text-[12px] text-[#B91C1C]">
+                  <AlertCircle size={12} /> {errors.featuredImageUrl}
+                </p>
+              )}
+              <Field label="Alt text">
+                <Input
+                  value={data.featuredImage.altText}
+                  onChange={(e) => setNested("featuredImage", "altText")(e.target.value)}
+                  placeholder="Defaults to keyword or title"
+                />
+              </Field>
+            </Panel>
 
-          {/* 4. Tags Card */}
-          <section className="rounded-2xl border border-[#0f5960]/15 bg-white p-5 shadow-xs">
-            <h2 className="mb-2 text-sm font-bold text-[#123f46]">Tags</h2>
-            <TagInput
-              tags={data.tags}
-              setTags={set("tags")}
-              placeholder="seo, nextjs, ai-agents"
-            />
-          </section>
-        </aside>
+            <Panel
+              title="SEO · GEO · AEO"
+              action={
+                <StatusBadge
+                  variant={scoreVariant}
+                  label={`${seoReport.score}/100`}
+                  className="tabular-nums"
+                />
+              }
+              bodyClassName="space-y-3 p-4"
+            >
+              <div className="h-1.5 overflow-hidden rounded-full bg-[#F2F4F3]">
+                <div
+                  className="h-full rounded-full bg-[#0F5E63] transition-all duration-300"
+                  style={{ width: `${seoReport.score}%` }}
+                />
+              </div>
+
+              <ul className="space-y-1.5">
+                {seoReport.checks.map((item) => (
+                  <li key={item.id} className="flex items-center justify-between gap-2 text-[12px]">
+                    <span className="flex items-center gap-2">
+                      <span
+                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                          item.ok ? "bg-[#16A34A]" : "bg-[#CFD5D2]"
+                        }`}
+                      />
+                      <span className={item.ok ? "text-[#17211F]" : "text-[#5C6865]"}>
+                        {item.label}
+                      </span>
+                    </span>
+                    <span className="text-[11px] font-medium text-[#76827F]">
+                      {item.pillar}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleAutoFillSeoAeo}
+                className="w-full"
+              >
+                <Sparkles size={13} />
+                <span>Auto-fill SEO/AEO</span>
+              </Button>
+            </Panel>
+
+            <Panel title="Tags" bodyClassName="p-4">
+              <TagInput
+                tags={data.tags}
+                setTags={set("tags")}
+                placeholder="seo, nextjs, ai-agents"
+              />
+            </Panel>
+          </aside>
+        </div>
       </div>
 
-      {/* ── Quick Paste Full Draft Modal ── */}
+      <StickySaveBar
+        dirty={isDirty}
+        saving={loading}
+        onCancel={handleDiscard}
+        onSave={() => handleSubmit(data.status || "draft")}
+        saveLabel={isEdit ? "Save changes" : "Save draft"}
+      />
+
       {smartPasteOpen && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211F]/40 p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Quick Paste Draft"
         >
-          <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[#0f5960]/20 bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#0f5960]/12 bg-[#f8fbfa] px-5 py-4">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#dcebea] text-[#0f5960]">
-                  <ClipboardPaste size={16} />
-                </span>
-                <div>
-                  <h3 className="text-sm font-bold text-[#123f46]">
-                    Quick Paste & Auto-Fill Entire Post
-                  </h3>
-                  <p className="text-xs text-[#5d7679]">
-                    Paste from ChatGPT, Claude, Gemini, Google Docs, or Markdown — auto-extracts Title, Summary, Body, Takeaways & FAQs.
-                  </p>
-                </div>
+          <div className="w-full max-w-2xl overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-white shadow-lg">
+            <div className="flex items-center justify-between border-b border-[#E4E7E5] bg-[#F7F8F7] px-5 py-3.5">
+              <div>
+                <h3 className="text-[14px] font-semibold text-[#17211F]">
+                  Quick paste &amp; auto-fill post
+                </h3>
+                <p className="text-[12px] text-[#5C6865]">
+                  Paste Markdown or structured draft to extract title, summary, body, takeaways, and FAQs.
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSmartPasteOpen(false)}
-                className="rounded-lg p-1.5 text-[#5d7679] hover:bg-[#dcebea]"
+                className="rounded-[6px] p-1 text-[#5C6865] hover:bg-[#E4E7E5]/60 hover:text-[#17211F]"
               >
                 <X size={16} />
               </button>
@@ -1509,30 +1366,27 @@ export default function CreatePost({ mode = "create", postId }) {
                 rows={12}
                 value={smartPasteText}
                 onChange={(e) => setSmartPasteText(e.target.value)}
-                placeholder={`Paste your full blog draft here...\n\nSupports:\n• # Title or Title: ...\n• Quick Answer: ...\n• Key Takeaways:\n  - Point 1\n  - Point 2\n• ## Headings, **bold**, lists, code, tables\n• FAQ:\n  Q: Question?\n  A: Answer...`}
-                className="w-full rounded-xl border border-[#0f5960]/20 bg-white p-3.5 text-sm leading-relaxed text-[#123f46] outline-none focus:border-[#0f5960]"
+                placeholder={`Paste your full blog draft here...\n\nSupports:\n• # Title or Title: ...\n• Quick Answer: ...\n• Key Takeaways:\n  - Point 1\n• ## Headings, **bold**, lists, code, tables\n• FAQ:\n  Q: Question?\n  A: Answer...`}
+                className="w-full rounded-[6px] border border-[#E4E7E5] bg-white p-3 text-[13px] leading-relaxed text-[#17211F] outline-none focus:border-[#0F5E63]"
                 autoFocus
               />
-              <div className="mt-4 flex items-center justify-between gap-3">
-                <span className="text-xs text-[#5d7679]">
-                  Existing filled fields won&apos;t be overwritten (except article body).
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-[12px] text-[#5C6865]">
+                  Existing filled fields are preserved (except article body).
                 </span>
                 <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setSmartPasteOpen(false)}
-                    className="rounded-xl border border-[#0f5960]/20 px-4 py-2 text-xs font-semibold text-[#36575b] hover:bg-[#edf5f4]"
-                  >
+                  <Button variant="secondary" size="sm" onClick={() => setSmartPasteOpen(false)}>
                     Cancel
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
                     onClick={handleApplySmartPaste}
                     disabled={!smartPasteText.trim()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#d85e3d] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#b94b31] disabled:opacity-50"
                   >
-                    <Wand2 size={13} /> Apply to Post
-                  </button>
+                    <Wand2 size={13} />
+                    <span>Apply to post</span>
+                  </Button>
                 </div>
               </div>
             </div>

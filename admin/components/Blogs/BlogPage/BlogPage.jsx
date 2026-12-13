@@ -1,62 +1,46 @@
 "use client";
 
-import Pagination from "@/components/Pagination";
-import { apiRequest } from "@/components/api";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { toast } from "react-toastify";
 import {
   Edit,
   Eye,
-  Plus,
-  Trash,
-  Loader2,
-  Search,
-  FileText,
-  TrendingUp,
-  CalendarClock,
-  AlertCircle,
   EyeOff,
+  FileText,
+  Plus,
   RefreshCw,
+  Search,
+  Trash2,
 } from "lucide-react";
-import Link from "next/link";
-import React, { useCallback, useEffect, useState } from "react";
-import Swal from "sweetalert2";
-
-const StatusBadge = ({ status }) => {
-  const styles = {
-    published: "bg-emerald-50 text-emerald-700 border border-emerald-200",
-    draft: "bg-amber-50 text-amber-700 border border-amber-200",
-    scheduled: "bg-blue-50 text-blue-700 border border-blue-200",
-    archived: "bg-gray-100 text-gray-500 border border-gray-200",
-  };
-  const key = (status || "draft").toLowerCase();
-  return (
-    <span
-      className={`px-2.5 py-1 rounded-md text-xs font-semibold tracking-wide ${styles[key] || styles.draft}`}
-    >
-      {status || "Draft"}
-    </span>
-  );
-};
+import { apiRequest } from "@/components/api";
+import {
+  Button,
+  ConfirmDialog,
+  DataTable,
+  Input,
+  PageHeader,
+  Select,
+  StatusBadge,
+} from "@/components/ui";
 
 const formatPostDate = (post) => {
   const value =
     (post.status || "").toLowerCase() === "scheduled"
       ? post.scheduledAt
       : post.publishedAt || post.createdAt;
-
   if (!value) return "—";
-
-  return new Date(value).toLocaleDateString("en-US", {
+  return new Date(value).toLocaleDateString("en-IN", {
+    day: "2-digit",
     month: "short",
-    day: "numeric",
     year: "numeric",
   });
 };
 
-const BlogPage = () => {
+export default function BlogPage() {
   const [posts, setPosts] = useState([]);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [deletingId, setDeletingId] = useState(null);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
@@ -65,520 +49,538 @@ const BlogPage = () => {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [contentTypeFilter, setContentTypeFilter] = useState("all");
   const [page, setPage] = useState(1);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [bulkConfirm, setBulkConfirm] = useState(null);
+  const [busyAction, setBusyAction] = useState(false);
+
   const [pagination, setPagination] = useState({
     totalPosts: 0,
     currentPage: 1,
     totalPages: 0,
     limit: 20,
-    statusCounts: {
-      published: 0,
-      draft: 0,
-      scheduled: 0,
-      archived: 0,
-    },
+    statusCounts: { published: 0, draft: 0, scheduled: 0, archived: 0 },
+    indexabilityCounts: { noIndex: 0 },
   });
 
   useEffect(() => {
-    let isMounted = true;
-    const loadCategories = async () => {
-      try {
-        const res = await apiRequest("/categories");
-        if (isMounted && Array.isArray(res?.data)) {
-          setCategories(res.data);
-        }
-      } catch (err) {
-        console.error("Failed to load categories:", err);
-      }
-    };
-    loadCategories();
+    let active = true;
+    apiRequest("/categories")
+      .then((res) => {
+        if (active && Array.isArray(res?.data)) setCategories(res.data);
+      })
+      .catch(() => {});
     return () => {
-      isMounted = false;
+      active = false;
     };
   }, []);
 
-  const fetchPosts = useCallback(async (signal) => {
-    const timeoutController = new AbortController();
-    const timeout = setTimeout(() => timeoutController.abort(), 12000);
-    const requestSignal =
-      signal && typeof AbortSignal.any === "function"
-        ? AbortSignal.any([signal, timeoutController.signal])
-        : timeoutController.signal;
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      setPage(1);
+      setSearch(searchInput.trim());
+    }, 300);
+    return () => window.clearTimeout(timeout);
+  }, [searchInput]);
 
-    try {
-      setLoading(true);
-      setError(null);
-      const params = new URLSearchParams({
-        page: String(page),
-        limit: "20",
-      });
-      if (search.trim()) params.set("search", search.trim());
-      if (status !== "all") params.set("status", status);
-      if (indexability !== "all") params.set("indexability", indexability);
-      if (categoryFilter !== "all") params.set("category", categoryFilter);
-      if (contentTypeFilter !== "all") params.set("contentType", contentTypeFilter);
+  const fetchPosts = useCallback(
+    async (signal) => {
+      const timeoutController = new AbortController();
+      const timeout = window.setTimeout(() => timeoutController.abort(), 12000);
+      const requestSignal =
+        signal && typeof AbortSignal.any === "function"
+          ? AbortSignal.any([signal, timeoutController.signal])
+          : timeoutController.signal;
 
-      const data = await apiRequest(
-        `/private/posts?${params.toString()}`,
-        { signal: requestSignal },
-      );
-      const nextPagination = data.pagination || {
-        totalPosts: 0,
-        currentPage: page,
-        totalPages: 0,
-        limit: 20,
-        statusCounts: {},
-      };
+      try {
+        setLoading(true);
+        setError("");
+        const params = new URLSearchParams({
+          page: String(page),
+          limit: "20",
+        });
+        if (search.trim()) params.set("search", search.trim());
+        if (status !== "all") params.set("status", status);
+        if (indexability !== "all") params.set("indexability", indexability);
+        if (categoryFilter !== "all") params.set("category", categoryFilter);
+        if (contentTypeFilter !== "all") params.set("contentType", contentTypeFilter);
 
-      if (nextPagination.totalPages > 0 && page > nextPagination.totalPages) {
-        setPage(nextPagination.totalPages);
-        return;
+        const data = await apiRequest(`/private/posts?${params.toString()}`, {
+          signal: requestSignal,
+        });
+        const nextPagination = data.pagination || {
+          totalPosts: 0,
+          currentPage: page,
+          totalPages: 0,
+          limit: 20,
+          statusCounts: {},
+          indexabilityCounts: {},
+        };
+
+        if (nextPagination.totalPages > 0 && page > nextPagination.totalPages) {
+          setPage(nextPagination.totalPages);
+          return;
+        }
+
+        setPosts(Array.isArray(data.data) ? data.data : []);
+        setPagination(nextPagination);
+        setSelectedIds([]);
+      } catch (err) {
+        if (err.name === "AbortError" && signal?.aborted) return;
+        setError(
+          timeoutController.signal.aborted
+            ? "Posts request timed out. Check the API connection and retry."
+            : err.message || "Unable to load blog posts.",
+        );
+      } finally {
+        window.clearTimeout(timeout);
+        if (!signal?.aborted) setLoading(false);
       }
+    },
+    [categoryFilter, contentTypeFilter, indexability, page, search, status],
+  );
 
-      setPosts(Array.isArray(data.data) ? data.data : []);
-      setPagination(nextPagination);
-    } catch (error) {
-      if (error.name === "AbortError" && signal?.aborted) return;
-      setError(
-        timeoutController.signal.aborted
-          ? "Posts request timed out. Check the API connection and retry."
-          : error.message,
-      );
-    } finally {
-      clearTimeout(timeout);
-      if (!signal?.aborted) setLoading(false);
-    }
-  }, [categoryFilter, contentTypeFilter, indexability, page, search, status]);
+  useEffect(() => {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => fetchPosts(controller.signal), 0);
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [fetchPosts]);
 
-  const handleDeletePost = async (id, postTitle = "this post") => {
-    const confirmation = await Swal.fire({
-      title: "Delete Post?",
-      text: `Are you sure you want to permanently delete "${postTitle}"? This action cannot be undone.`,
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#dc2626",
-      cancelButtonColor: "#64748b",
-      confirmButtonText: "Yes, Delete It",
-      cancelButtonText: "Cancel",
-    });
-
-    if (!confirmation.isConfirmed) return;
-
+  const confirmSingleDelete = async () => {
+    if (!deleteTarget) return;
+    setBusyAction(true);
     try {
-      setDeletingId(id);
-      await apiRequest(`/post/${id}`, {
-        method: "DELETE",
-      });
-
-      await Swal.fire({
-        icon: "success",
-        title: "Post Deleted",
-        text: "The post was successfully removed.",
-        timer: 1500,
-        showConfirmButton: false,
-      });
-
+      await apiRequest(`/post/${deleteTarget._id}`, { method: "DELETE" });
+      toast.success("Post deleted.");
+      setDeleteTarget(null);
       if (posts.length === 1 && page > 1) {
         setPage((current) => current - 1);
       } else {
         await fetchPosts();
       }
-    } catch (error) {
-      setError(error.message);
-      Swal.fire({
-        icon: "error",
-        title: "Delete Failed",
-        text: error.message || "Failed to delete post from the server.",
-      });
+    } catch (err) {
+      toast.error(err.message || "Failed to delete post.");
     } finally {
-      setDeletingId(null);
+      setBusyAction(false);
     }
   };
 
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      setPage(1);
-      setSearch(searchInput.trim());
-    }, 350);
-    return () => clearTimeout(timeout);
-  }, [searchInput]);
+  const executeBulkAction = async () => {
+    if (!bulkConfirm || selectedIds.length === 0) return;
+    setBusyAction(true);
+    try {
+      if (bulkConfirm.type === "delete") {
+        await Promise.all(
+          selectedIds.map((id) => apiRequest(`/post/${id}`, { method: "DELETE" })),
+        );
+        toast.success(`Deleted ${selectedIds.length} post(s).`);
+      } else if (bulkConfirm.type === "status") {
+        await Promise.all(
+          selectedIds.map((id) =>
+            apiRequest(`/post/${id}`, {
+              method: "PATCH",
+              body: JSON.stringify({ status: bulkConfirm.value }),
+            }),
+          ),
+        );
+        toast.success(
+          `Updated ${selectedIds.length} post(s) to ${bulkConfirm.value}.`,
+        );
+      }
+      setBulkConfirm(null);
+      setSelectedIds([]);
+      await fetchPosts();
+    } catch (err) {
+      toast.error(err.message || "Bulk operation failed.");
+    } finally {
+      setBusyAction(false);
+    }
+  };
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => fetchPosts(controller.signal), 0);
-    return () => {
-      clearTimeout(timeout);
-      controller.abort();
-    };
-  }, [fetchPosts]);
+  const statusTabs = useMemo(
+    () => [
+      { value: "all", label: "All", count: pagination.totalPosts || 0 },
+      { value: "published", label: "Published", count: pagination.statusCounts?.published || 0 },
+      { value: "draft", label: "Drafts", count: pagination.statusCounts?.draft || 0 },
+      { value: "scheduled", label: "Scheduled", count: pagination.statusCounts?.scheduled || 0 },
+      { value: "archived", label: "Archived", count: pagination.statusCounts?.archived || 0 },
+    ],
+    [pagination],
+  );
 
-  const filtered = posts;
-
-  const publishedCount = pagination.statusCounts?.published || 0;
-  const draftCount = pagination.statusCounts?.draft || 0;
-  const scheduledCount = pagination.statusCounts?.scheduled || 0;
-  const noIndexCount = pagination.indexabilityCounts?.noIndex || 0;
-
-  if (loading) {
-    return (
-      <div className="min-h-full w-full bg-[#F8F9FB] p-8" aria-live="polite">
-        <div className="mb-8 flex items-center justify-between">
-          <div className="space-y-3">
-            <div className="h-3 w-32 animate-pulse rounded bg-orange-100" />
-            <div className="h-8 w-48 animate-pulse rounded-lg bg-slate-200" />
-          </div>
-          <div className="h-11 w-32 animate-pulse rounded-lg bg-orange-100" />
-        </div>
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-100 p-5">
-            <div className="h-10 max-w-sm animate-pulse rounded-lg bg-slate-100" />
-          </div>
-          <div className="space-y-px bg-slate-100">
-            {[0, 1, 2, 3, 4, 5].map((row) => (
-              <div
-                key={row}
-                className="grid grid-cols-[50px_2fr_1fr_1fr_100px_120px] gap-5 bg-white px-6 py-5"
+  const columns = useMemo(
+    () => [
+      {
+        key: "title",
+        label: "Post",
+        width: "300px",
+        render: (post) => (
+          <div className="flex min-w-0 items-center gap-3">
+            {post.featuredImage?.url ? (
+              <img
+                src={post.featuredImage.url}
+                alt=""
+                className="h-9 w-14 shrink-0 rounded-[4px] border border-[#E4E7E5] object-cover"
+              />
+            ) : (
+              <span className="flex h-9 w-14 shrink-0 items-center justify-center rounded-[4px] border border-[#E4E7E5] bg-[#F7F8F7] text-[11px] text-[#76827F]">
+                No img
+              </span>
+            )}
+            <div className="min-w-0 max-w-[260px]">
+              <Link
+                href={`/blog/edit/${post._id}`}
+                className="block truncate font-medium text-[#17211F] hover:text-[#0F5E63]"
               >
-                {[0, 1, 2, 3, 4, 5].map((cell) => (
-                  <div
-                    key={cell}
-                    className="h-4 animate-pulse rounded bg-slate-100"
-                  />
-                ))}
-              </div>
-            ))}
+                {post.title || "Untitled"}
+              </Link>
+              <span className="block truncate font-mono text-[11px] text-[#5C6865]">
+                /{post.category?.slug ? `${post.category.slug}/` : ""}
+                {post.slug || ""}
+              </span>
+            </div>
           </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="flex min-h-full w-full items-center justify-center bg-[#F8F9FB] p-8">
-        <div className="w-full max-w-md rounded-2xl border border-red-100 bg-white p-8 text-center shadow-sm">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-500">
-            <AlertCircle size={24} />
+        ),
+      },
+      {
+        key: "category",
+        label: "Category",
+        render: (post) =>
+          post.category?.name ? (
+            <span className="text-[13px] text-[#17211F]">{post.category.name}</span>
+          ) : (
+            <span className="text-[12px] text-[#76827F]">Uncategorized</span>
+          ),
+      },
+      {
+        key: "contentType",
+        label: "Type",
+        render: (post) => (
+          <span className="text-[12px] capitalize text-[#5C6865]">
+            {post.contentType || "blog"}
           </span>
-          <h2 className="mt-4 text-xl font-bold text-slate-900">
-            Unable to load blog posts
-          </h2>
-          <p className="mt-2 text-sm leading-6 text-slate-500">{error}</p>
-          <button
-            type="button"
-            onClick={() => fetchPosts()}
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#235056] px-5 py-2.5 text-sm font-semibold text-white"
-          >
-            <RefreshCw size={16} />
-            Retry
-          </button>
-        </div>
-      </div>
-    );
-  }
+        ),
+      },
+      {
+        key: "seo",
+        label: "Indexing",
+        render: (post) =>
+          post.isNoIndex ? (
+            <StatusBadge variant="danger" label="Noindex" />
+          ) : (
+            <StatusBadge variant="success" label="Indexed" />
+          ),
+      },
+      {
+        key: "author",
+        label: "Author",
+        render: (post) => (
+          <span className="text-[13px] text-[#5C6865]">
+            {post.author?.name || "Unknown"}
+          </span>
+        ),
+      },
+      {
+        key: "status",
+        label: "Status",
+        render: (post) => <StatusBadge status={post.status} dot />,
+      },
+      {
+        key: "date",
+        label: "Date",
+        align: "right",
+        render: (post) => (
+          <span className="tabular-nums whitespace-nowrap text-[12px] text-[#5C6865]">
+            {formatPostDate(post)}
+          </span>
+        ),
+      },
+      {
+        key: "actions",
+        label: "Actions",
+        align: "right",
+        render: (post) => (
+          <div className="inline-flex items-center justify-end gap-1">
+            <Link
+              href={`/blog/view/${post._id}`}
+              title="Preview post"
+              aria-label={`Preview ${post.title || "post"}`}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-[#5C6865] transition-colors hover:bg-[#F2F4F3] hover:text-[#17211F]"
+            >
+              <Eye size={14} />
+            </Link>
+            <Link
+              href={`/blog/edit/${post._id}`}
+              title="Edit post"
+              aria-label={`Edit ${post.title || "post"}`}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-[#5C6865] transition-colors hover:bg-[#EBF4F4] hover:text-[#0F5E63]"
+            >
+              <Edit size={14} />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setDeleteTarget(post)}
+              title="Delete post"
+              aria-label={`Delete ${post.title || "post"}`}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-[#5C6865] transition-colors hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+            >
+              <Trash2 size={14} />
+            </button>
+          </div>
+        ),
+      },
+    ],
+    [],
+  );
+
+  const hasActiveFilters =
+    search !== "" ||
+    status !== "all" ||
+    indexability !== "all" ||
+    categoryFilter !== "all" ||
+    contentTypeFilter !== "all";
+
+  const clearFilters = () => {
+    setSearchInput("");
+    setSearch("");
+    setStatus("all");
+    setIndexability("all");
+    setCategoryFilter("all");
+    setContentTypeFilter("all");
+    setPage(1);
+  };
 
   return (
-    <div className="min-h-full w-full bg-[#F8F9FB] p-4 sm:p-6 lg:p-8">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold text-orange-500 uppercase tracking-widest mb-1">
-              Content Management
-            </p>
-            <h1 className="text-2xl font-bold text-gray-900">Blog Posts</h1>
-          </div>
-          <Link
-            href="/blog/new"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-orange-200 transition-colors hover:bg-orange-600 active:bg-orange-700 sm:w-auto"
-          >
-            <Plus size={16} strokeWidth={2.5} />
-            New Post
-          </Link>
-        </div>
-
-        {/* Stats row */}
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-4 py-2.5 shadow-sm">
-            <FileText size={15} className="text-gray-400" />
-            <span className="text-sm font-semibold text-gray-800">
-              {pagination.totalPosts || 0}
-            </span>
-            <span className="text-xs text-gray-400">total</span>
-          </div>
-          <div className="flex items-center gap-2 bg-white border border-emerald-200 rounded-lg px-4 py-2.5 shadow-sm">
-            <TrendingUp size={15} className="text-emerald-500" />
-            <span className="text-sm font-semibold text-emerald-700">
-              {publishedCount}
-            </span>
-            <span className="text-xs text-gray-400">published</span>
-          </div>
-          <div className="flex items-center gap-2 bg-white border border-amber-200 rounded-lg px-4 py-2.5 shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-amber-400 inline-block" />
-            <span className="text-sm font-semibold text-amber-700">
-              {draftCount}
-            </span>
-            <span className="text-xs text-gray-400">drafts</span>
-          </div>
-          <div className="flex items-center gap-2 bg-white border border-blue-200 rounded-lg px-4 py-2.5 shadow-sm">
-            <CalendarClock size={15} className="text-blue-500" />
-            <span className="text-sm font-semibold text-blue-700">
-              {scheduledCount}
-            </span>
-            <span className="text-xs text-gray-400">scheduled</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Table card */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-        {/* Toolbar */}
-        <div className="flex flex-col gap-3 border-b border-gray-100 px-4 py-4 sm:px-6 md:flex-row md:items-center">
-          <div className="relative w-full md:max-w-sm md:flex-1">
-            <Search
-              size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
-            />
-            <input
-              type="text"
-              value={searchInput}
-              onChange={(e) => {
-                setSearchInput(e.target.value);
-              }}
-              placeholder="Search by title or author..."
-              className="w-full pl-9 pr-4 py-2 text-sm bg-gray-50 border border-gray-200 rounded-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition"
-            />
-          </div>
-          <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-4 py-2.5 shadow-sm">
-            <EyeOff size={15} className="text-rose-500" />
-            <span className="text-sm font-semibold text-rose-700">{noIndexCount}</span>
-            <span className="text-xs text-gray-400">no index</span>
-          </div>
-          <div className="grid w-full grid-cols-3 gap-1 rounded-lg bg-gray-100 p-1 md:flex md:w-auto">
-            {["all", "published", "draft"].map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => { setPage(1); setStatus(item); }}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium capitalize transition ${
-                  status === item ? "bg-blue-600 text-white shadow-sm" : "text-gray-600 hover:bg-white"
-                }`}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-          <select
-            aria-label="Filter posts by category"
-            value={categoryFilter}
-            onChange={(event) => { setPage(1); setCategoryFilter(event.target.value); }}
-            className="h-9 w-full rounded-lg border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 outline-none focus:border-orange-400 md:w-auto"
-          >
-            <option value="all">All Categories</option>
-            {categories.map((cat) => (
-              <option key={cat._id || cat.slug} value={cat.slug || cat.name}>
-                {cat.name}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Filter posts by content type"
-            value={contentTypeFilter}
-            onChange={(event) => { setPage(1); setContentTypeFilter(event.target.value); }}
-            className="h-9 w-full rounded-lg border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 outline-none focus:border-orange-400 md:w-auto"
-          >
-            <option value="all">All Types (Blog & News)</option>
-            <option value="blog">Blog Posts</option>
-            <option value="news">News Articles</option>
-          </select>
-          <select
-            aria-label="Filter posts by search index status"
-            value={indexability}
-            onChange={(event) => { setPage(1); setIndexability(event.target.value); }}
-            className="h-9 w-full rounded-lg border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 outline-none focus:border-orange-400 md:w-auto"
-          >
-            <option value="all">All index statuses</option>
-            <option value="noindex">No index only</option>
-            <option value="indexed">Indexed only</option>
-          </select>
-          {search && (
-            <span className="text-xs text-gray-400">
-              {pagination.totalPosts} result
-              {pagination.totalPosts !== 1 ? "s" : ""}
-            </span>
-          )}
-        </div>
-
-        {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left whitespace-nowrap">
-            <thead>
-              <tr className="bg-[#1A2B3C] text-white text-xs font-semibold uppercase tracking-wider">
-                <th className="px-6 py-4">Thumbnail</th>
-                <th className="px-6 py-4">Title</th>
-                <th className="px-6 py-4">Category</th>
-                <th className="px-6 py-4">Author</th>
-                <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4">Date</th>
-                <th className="px-6 py-4 text-center">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {filtered.length > 0 ? (
-                filtered.map((post) => (
-                  <tr
-                    key={post._id}
-                    className="group hover:bg-orange-50/40 transition-colors duration-150 relative"
+    <>
+      <PageHeader
+        title="All Posts"
+        description="Manage published articles, drafts, scheduled posts, and indexing status."
+        meta={
+          <span className="tabular-nums rounded-[6px] border border-[#E4E7E5] bg-white px-2 py-0.5 text-[12px] font-medium text-[#5C6865]">
+            {pagination.totalPosts || 0} total
+          </span>
+        }
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => fetchPosts()}
+              disabled={loading}
+            >
+              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+              <span>Refresh</span>
+            </Button>
+            <Link
+              href="/blog/new"
+              className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-[#C9502F] px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-[#AF4224]"
+            >
+              <Plus size={15} />
+              <span>New post</span>
+            </Link>
+          </>
+        }
+        toolbar={
+          <div className="flex w-full flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-wrap items-center gap-1 rounded-[6px] border border-[#E4E7E5] bg-white p-0.5">
+              {statusTabs.map((tab) => {
+                const active = status === tab.value;
+                return (
+                  <button
+                    key={tab.value}
+                    type="button"
+                    onClick={() => {
+                      setPage(1);
+                      setStatus(tab.value);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-[12px] font-medium transition-colors ${
+                      active
+                        ? "bg-[#EBF4F4] text-[#0F5E63]"
+                        : "text-[#5C6865] hover:bg-[#F7F8F7] hover:text-[#17211F]"
+                    }`}
                   >
-                    <td className="px-6 py-4">
-                      {post.featuredImage?.url ? (
-                        <img src={post.featuredImage.url} alt="" className="h-10 w-[60px] rounded object-cover" />
-                      ) : (
-                        <span className="flex h-10 w-[60px] items-center justify-center rounded bg-gray-100 text-xs text-gray-400">No image</span>
-                      )}
-                    </td>
-
-                    <td className="px-6 py-4">
-                      <span className="font-semibold text-gray-900 text-sm truncate block max-w-xs">
-                        {post.title || "Untitled"}
+                    <span>{tab.label}</span>
+                    {tab.value === "all" || active ? (
+                      <span className="tabular-nums text-[11px] opacity-75">
+                        {tab.count}
                       </span>
-                      {post.slug && (
-                        <span className="text-xs text-gray-400 font-mono block truncate max-w-xs">
-                          /{post.category?.slug ? `${post.category.slug}/` : ""}{post.slug}
-                        </span>
-                      )}
-                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${post.isNoIndex ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"}`}>
-                          {post.isNoIndex && <EyeOff size={11} />}
-                          {post.isNoIndex ? "No index" : "Indexed"}
-                        </span>
-                        {post.contentType && (
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${
-                            post.contentType === "news"
-                              ? "bg-purple-50 text-purple-700 border border-purple-200"
-                              : "bg-blue-50 text-blue-700 border border-blue-200"
-                          }`}>
-                            {post.contentType}
-                          </span>
-                        )}
-                        {post.category?.name && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-700">
-                            {post.category.name}
-                          </span>
-                        )}
-                      </div>
-                      {post.excerpt && (
-                        <span className="mt-1 block max-w-xs truncate text-xs text-gray-500">{post.excerpt}</span>
-                      )}
-                    </td>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
 
-                    <td className="px-6 py-4">
-                      {post.category?.name ? (
-                        <div className="flex flex-col gap-1 items-start">
-                          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-50 text-[#E8622A] border border-orange-200/70">
-                            {post.category.name}
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="text-xs text-gray-400 italic">Uncategorized</span>
-                      )}
-                    </td>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative min-w-[210px] flex-1 sm:flex-initial">
+                <Search
+                  size={14}
+                  className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#76827F]"
+                />
+                <Input
+                  value={searchInput}
+                  onChange={(event) => setSearchInput(event.target.value)}
+                  placeholder="Search title or author..."
+                  className="h-8 pl-8 text-[13px]"
+                />
+              </div>
 
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                          {(post.author?.name || "?")[0].toUpperCase()}
-                        </div>
-                        <span className="text-sm text-gray-700">
-                          {post.author?.name || "Unknown"}
-                        </span>
-                      </div>
-                    </td>
+              <Select
+                aria-label="Filter posts by category"
+                value={categoryFilter}
+                onChange={(event) => {
+                  setPage(1);
+                  setCategoryFilter(event.target.value);
+                }}
+                className="h-8 w-auto text-[13px]"
+              >
+                <option value="all">All categories</option>
+                {categories.map((cat) => (
+                  <option key={cat._id || cat.slug} value={cat.slug || cat.name}>
+                    {cat.name}
+                  </option>
+                ))}
+              </Select>
 
-                    <td className="px-6 py-4">
-                      <StatusBadge status={post.status} />
-                    </td>
+              <Select
+                aria-label="Filter posts by content type"
+                value={contentTypeFilter}
+                onChange={(event) => {
+                  setPage(1);
+                  setContentTypeFilter(event.target.value);
+                }}
+                className="h-8 w-auto text-[13px]"
+              >
+                <option value="all">All types</option>
+                <option value="blog">Blog posts</option>
+                <option value="news">News articles</option>
+              </Select>
 
-                    <td className="px-6 py-4 text-sm text-gray-500">
-                      {formatPostDate(post)}
-                    </td>
+              <Select
+                aria-label="Filter posts by search index status"
+                value={indexability}
+                onChange={(event) => {
+                  setPage(1);
+                  setIndexability(event.target.value);
+                }}
+                className="h-8 w-auto text-[13px]"
+              >
+                <option value="all">
+                  All indexing ({pagination.indexabilityCounts?.noIndex || 0} noindex)
+                </option>
+                <option value="indexed">Indexed only</option>
+                <option value="noindex">Noindex only</option>
+              </Select>
 
-                    <td className="px-6 py-4">
-                      <div className="flex justify-center items-center gap-1">
-                        {/* View */}
-                        <Link
-                          href={`/blog/view/${post._id}`}
-                          title="View post"
-                          className="p-2 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-all duration-150"
-                        >
-                          <Eye size={16} />
-                        </Link>
-
-                        {/* Edit */}
-                        <Link
-                          href={`/blog/edit/${post._id}`}
-                          title="Edit post"
-                          className="p-2 rounded-lg text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 transition-all duration-150"
-                        >
-                          <Edit size={16} />
-                        </Link>
-
-                        {/* Delete */}
-                        <button
-                          type="button"
-                          onClick={() => handleDeletePost(post._id, post.title || "this post")}
-                          disabled={deletingId === post._id}
-                          title="Delete post"
-                          className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all duration-150 disabled:opacity-40 disabled:cursor-not-allowed"
-                        >
-                          {deletingId === post._id ? (
-                            <Loader2 className="animate-spin" size={16} />
-                          ) : (
-                            <Trash size={16} />
-                          )}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan="6" className="px-6 py-16 text-center">
-                    <div className="flex flex-col items-center gap-3">
-                      <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
-                        <FileText size={22} className="text-gray-300" />
-                      </div>
-                      <p className="text-gray-500 text-sm font-medium">
-                        {search
-                          ? `No posts matching "${search}"`
-                          : "No posts yet"}
-                      </p>
-                      {!search && (
-                        <Link
-                          href="/blog/new"
-                          className="text-orange-500 hover:text-orange-600 text-sm font-semibold underline underline-offset-2"
-                        >
-                          Create your first post →
-                        </Link>
-                      )}
-                    </div>
-                  </td>
-                </tr>
+              {hasActiveFilters && (
+                <Button variant="ghost" size="sm" onClick={clearFilters}>
+                  Reset
+                </Button>
               )}
-            </tbody>
-          </table>
-        </div>
+            </div>
+          </div>
+        }
+      />
 
-        <Pagination
-          page={pagination.currentPage || page}
-          totalPages={pagination.totalPages || 0}
-          total={pagination.totalPosts || 0}
-          limit={pagination.limit || 20}
-          itemLabel="posts"
-          onPageChange={setPage}
+      <div className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6">
+        <DataTable
+          columns={columns}
+          rows={posts}
+          loading={loading}
+          error={error}
+          onRetry={() => fetchPosts()}
+          selectable
+          selectedIds={selectedIds}
+          onSelectionChange={setSelectedIds}
+          bulkActions={
+            <>
+              <button
+                type="button"
+                onClick={() =>
+                  setBulkConfirm({ type: "status", value: "published" })
+                }
+                className="inline-flex h-7 items-center rounded-[6px] bg-white/15 px-2.5 text-[12px] font-medium text-white transition-colors hover:bg-white/25"
+              >
+                Publish
+              </button>
+              <button
+                type="button"
+                onClick={() => setBulkConfirm({ type: "status", value: "draft" })}
+                className="inline-flex h-7 items-center rounded-[6px] bg-white/15 px-2.5 text-[12px] font-medium text-white transition-colors hover:bg-white/25"
+              >
+                Move to draft
+              </button>
+              <button
+                type="button"
+                onClick={() => setBulkConfirm({ type: "delete" })}
+                className="inline-flex h-7 items-center gap-1 rounded-[6px] bg-[#B91C1C] px-2.5 text-[12px] font-medium text-white transition-colors hover:bg-[#991B1B]"
+              >
+                <Trash2 size={12} />
+                Delete
+              </button>
+            </>
+          }
+          pagination={{
+            page: pagination.currentPage || page,
+            totalPages: pagination.totalPages || 0,
+            total: pagination.totalPosts || 0,
+            limit: pagination.limit || 20,
+            itemLabel: "posts",
+            onPageChange: setPage,
+          }}
+          emptyProps={{
+            icon: FileText,
+            title: hasActiveFilters ? "No matching posts" : "No posts yet",
+            description: hasActiveFilters
+              ? "Try clearing or adjusting your active search and filters."
+              : "Create your first article or tech news post to start publishing.",
+            action: hasActiveFilters ? (
+              <Button variant="secondary" onClick={clearFilters}>
+                Clear filters
+              </Button>
+            ) : (
+              <Link
+                href="/blog/new"
+                className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-[#C9502F] px-3.5 text-[13px] font-medium text-white hover:bg-[#AF4224]"
+              >
+                <Plus size={15} />
+                New post
+              </Link>
+            ),
+          }}
         />
       </div>
-    </div>
-  );
-};
 
-export default BlogPage;
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete post?"
+        description={`"${deleteTarget?.title || "This post"}" will be permanently removed. This action cannot be undone.`}
+        confirmLabel="Delete post"
+        variant="danger"
+        loading={busyAction}
+        onConfirm={confirmSingleDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(bulkConfirm)}
+        title={
+          bulkConfirm?.type === "delete"
+            ? `Delete ${selectedIds.length} selected post(s)?`
+            : `Update ${selectedIds.length} selected post(s)?`
+        }
+        description={
+          bulkConfirm?.type === "delete"
+            ? "Selected posts will be permanently removed. This action cannot be undone."
+            : `All selected posts will be updated to status "${bulkConfirm?.value}".`
+        }
+        confirmLabel={bulkConfirm?.type === "delete" ? "Delete selected" : "Confirm update"}
+        variant={bulkConfirm?.type === "delete" ? "danger" : "primary"}
+        loading={busyAction}
+        onConfirm={executeBulkAction}
+        onCancel={() => setBulkConfirm(null)}
+      />
+    </>
+  );
+}

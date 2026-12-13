@@ -1,21 +1,18 @@
 "use client";
 
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Edit3, Eye, RefreshCw, Search, TrendingDown } from "lucide-react";
 import Frame from "@/components/Frame/Frame";
 import { apiRequest, formatDate } from "@/components/api";
 import {
-  AlertTriangle,
-  BarChart3,
-  Edit3,
-  Eye,
-  EyeOff,
-  Loader2,
-  RefreshCw,
-  Search,
-  TrendingDown,
-} from "lucide-react";
-import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import Pagination from "@/components/Pagination";
+  Button,
+  DataTable,
+  Input,
+  PageHeader,
+  Select,
+  StatusBadge,
+} from "@/components/ui";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -108,27 +105,12 @@ function analyzePost(post) {
   };
 }
 
-const LEVEL_STYLES = {
-  critical: "border-rose-200 bg-rose-50 text-rose-700",
-  warning: "border-amber-200 bg-amber-50 text-amber-700",
-  watch: "border-blue-200 bg-blue-50 text-blue-700",
-  healthy: "border-emerald-200 bg-emerald-50 text-emerald-700",
+const LEVEL_VARIANT = {
+  critical: "danger",
+  warning: "warning",
+  watch: "info",
+  healthy: "success",
 };
-
-function StatCard({ label, value, caption, icon: Icon, tone = "text-slate-700" }) {
-  return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="mb-4 flex items-center justify-between">
-        <Icon className={tone} size={19} />
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-          {label}
-        </span>
-      </div>
-      <p className="text-2xl font-bold text-slate-950">{value}</p>
-      <p className="mt-1 text-xs text-slate-500">{caption}</p>
-    </div>
-  );
-}
 
 export default function ContentDecayPage() {
   const [posts, setPosts] = useState([]);
@@ -144,7 +126,6 @@ export default function ContentDecayPage() {
     try {
       setLoading(true);
       setError("");
-
       const params = new URLSearchParams({ page: String(page), limit: "20" });
       if (search.trim()) params.set("search", search.trim());
       if (indexability !== "all") params.set("indexability", indexability);
@@ -161,8 +142,8 @@ export default function ContentDecayPage() {
   }, [indexability, page, search]);
 
   useEffect(() => {
-    const timeout = setTimeout(fetchPosts, 0);
-    return () => clearTimeout(timeout);
+    const timeout = window.setTimeout(fetchPosts, 0);
+    return () => window.clearTimeout(timeout);
   }, [fetchPosts]);
 
   const filteredPosts = useMemo(() => {
@@ -174,7 +155,6 @@ export default function ContentDecayPage() {
         (post.title || "").toLowerCase().includes(needle) ||
         (post.slug || "").toLowerCase().includes(needle) ||
         getCategoryLabel(post.category).toLowerCase().includes(needle);
-
       return matchesFilter && matchesSearch;
     });
   }, [filter, posts, search]);
@@ -186,79 +166,130 @@ export default function ContentDecayPage() {
     const avgScore = posts.length
       ? Math.round(posts.reduce((sum, post) => sum + post.decayScore, 0) / posts.length)
       : 0;
-
     return { critical, warning, watch, avgScore };
   }, [posts]);
 
-  return (
-    <Frame>
-      <div className="min-h-full bg-[#f4f6f8] p-6 lg:p-8">
-        <div className="mb-6 flex flex-col gap-4 rounded-lg border border-slate-200 bg-white p-5 shadow-sm lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <p className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-[#d26c51]">
-              SEO Operations
-            </p>
-            <h1 className="text-2xl font-bold text-slate-950">
-              Content Decay
-            </h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Find stale posts that need refresh, internal links, or promotion.
+  const columns = useMemo(
+    () => [
+      {
+        key: "post",
+        label: "Post",
+        width: "280px",
+        render: (post) => (
+          <div className="min-w-0 max-w-[260px]">
+            <Link
+              href={`/blog/edit/${post._id}`}
+              className="block truncate font-medium text-[#17211F] hover:text-[#0F5E63]"
+            >
+              {post.title}
+            </Link>
+            <p className="truncate font-mono text-[11px] text-[#5C6865]">/{post.slug}</p>
+            <p className="mt-0.5 text-[11px] capitalize text-[#5C6865]">
+              {post.status || "draft"} · {getCategoryLabel(post.category)}
             </p>
           </div>
+        ),
+      },
+      {
+        key: "risk",
+        label: "Decay score",
+        render: (post) => (
+          <div className="flex items-center gap-2.5">
+            <StatusBadge
+              variant={LEVEL_VARIANT[post.decayLevel]}
+              label={post.decayLevel}
+              dot
+            />
+            <span className="tabular-nums text-[12px] font-medium text-[#17211F]">
+              {post.decayScore}/100
+            </span>
+          </div>
+        ),
+      },
+      {
+        key: "signals",
+        label: "Signals",
+        render: (post) => (
+          <div className="space-y-1">
+            <p className="tabular-nums text-[12px] text-[#17211F]">
+              {post.views} views · {post.engagement} engagements · {post.ageDays}d old
+            </p>
+            <p className="text-[11px] text-[#5C6865]">
+              {post.decayReasons.join(" · ")}
+            </p>
+          </div>
+        ),
+      },
+      {
+        key: "indexing",
+        label: "Indexing",
+        render: (post) => (
+          <StatusBadge
+            variant={post.isNoIndex ? "danger" : "success"}
+            label={post.isNoIndex ? "Noindex" : "Indexed"}
+          />
+        ),
+      },
+      {
+        key: "updated",
+        label: "Last updated",
+        align: "right",
+        render: (post) => (
+          <span className="tabular-nums whitespace-nowrap text-[12px] text-[#5C6865]">
+            {formatDate(post.updatedAt || post.createdAt)}
+          </span>
+        ),
+      },
+      {
+        key: "actions",
+        label: "Actions",
+        align: "right",
+        render: (post) => (
+          <div className="inline-flex items-center justify-end gap-1">
+            <Link
+              href={`/blog/view/${post.slug}`}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-[#5C6865] hover:bg-[#F2F4F3] hover:text-[#17211F]"
+              aria-label="Preview post"
+            >
+              <Eye size={14} />
+            </Link>
+            <Link
+              href={`/blog/edit/${post._id}`}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-[#5C6865] hover:bg-[#EBF4F4] hover:text-[#0F5E63]"
+              aria-label="Edit post"
+            >
+              <Edit3 size={14} />
+            </Link>
+          </div>
+        ),
+      },
+    ],
+    [],
+  );
 
-          <button
-            type="button"
-            onClick={fetchPosts}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
-          >
-            <RefreshCw size={16} />
-            Recalculate
-          </button>
-        </div>
-
-        <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-4">
-          <StatCard
-            label="Critical"
-            value={stats.critical}
-            caption="Highest refresh priority"
-            icon={AlertTriangle}
-            tone="text-rose-600"
-          />
-          <StatCard
-            label="Warning"
-            value={stats.warning}
-            caption="Should be reviewed soon"
-            icon={TrendingDown}
-            tone="text-amber-600"
-          />
-          <StatCard
-            label="Watch"
-            value={stats.watch}
-            caption="Monitor performance"
-            icon={Eye}
-            tone="text-blue-600"
-          />
-          <StatCard
-            label="Avg Score"
-            value={stats.avgScore}
-            caption="Decay risk across posts"
-            icon={BarChart3}
-            tone="text-[#235056]"
-          />
-        </div>
-
-        <div className="mb-5 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-wrap gap-2">
+  return (
+    <Frame>
+      <PageHeader
+        title="Content Decay"
+        description="Identify stale or underperforming posts that need an update or internal links."
+        actions={
+          <Button variant="secondary" onClick={fetchPosts} disabled={loading}>
+            <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+            <span>Recalculate</span>
+          </Button>
+        }
+        toolbar={
+          <div className="flex w-full flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="inline-flex flex-wrap rounded-[6px] border border-[#E4E7E5] bg-white p-0.5">
               {["all", "critical", "warning", "watch", "healthy"].map((level) => (
                 <button
                   key={level}
                   type="button"
                   onClick={() => setFilter(level)}
-                  className={`rounded-lg border px-3 py-2 text-sm font-semibold capitalize transition ${
+                  className={`rounded-[4px] px-2.5 py-1 text-[12px] font-medium capitalize transition-colors ${
                     filter === level
-                      ? "border-[#d26c51] bg-[#d26c51] text-white"
-                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                      ? "bg-[#EBF4F4] text-[#0F5E63]"
+                      : "text-[#5C6865] hover:bg-[#F7F8F7] hover:text-[#17211F]"
                   }`}
                 >
                   {level}
@@ -266,167 +297,93 @@ export default function ContentDecayPage() {
               ))}
             </div>
 
-            <select
-              aria-label="Filter decay content by search index status"
-              value={indexability}
-              onChange={(event) => {
-                setIndexability(event.target.value);
-                setPage(1);
-              }}
-              className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 outline-none focus:border-[#d26c51]"
-            >
-              <option value="all">All index statuses</option>
-              <option value="noindex">No index only</option>
-              <option value="indexed">Indexed only</option>
-            </select>
-
-            <label className="relative block w-full lg:w-80">
-              <Search
-                size={16}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-              />
-              <input
-                value={search}
+            <div className="flex flex-wrap items-center gap-2">
+              <Select
+                aria-label="Filter decay content by search index status"
+                value={indexability}
                 onChange={(event) => {
-                  setSearch(event.target.value);
+                  setIndexability(event.target.value);
                   setPage(1);
                 }}
-                placeholder="Search title, slug, category..."
-                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm outline-none transition focus:border-[#d26c51] focus:bg-white"
-              />
-            </label>
+                className="h-8 w-auto text-[13px]"
+              >
+                <option value="all">All index statuses</option>
+                <option value="noindex">Noindex only</option>
+                <option value="indexed">Indexed only</option>
+              </Select>
+
+              <div className="relative min-w-[210px] flex-1 sm:flex-initial">
+                <Search
+                  size={14}
+                  className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#76827F]"
+                />
+                <Input
+                  value={search}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Search title, slug, category..."
+                  className="h-8 pl-8 text-[13px]"
+                />
+              </div>
+            </div>
+          </div>
+        }
+      />
+
+      <div className="mx-auto max-w-[1440px] space-y-5 px-4 py-5 sm:px-6">
+        <div className="grid grid-cols-2 divide-y divide-[#E4E7E5] rounded-[8px] border border-[#E4E7E5] bg-white sm:grid-cols-4 sm:divide-y-0 sm:divide-x">
+          <div className="p-4">
+            <p className="text-[12px] font-medium text-[#5C6865]">Critical</p>
+            <p className="tabular-nums mt-1 text-[20px] font-semibold text-[#B91C1C]">
+              {stats.critical}
+            </p>
+            <p className="text-[12px] text-[#5C6865]">Highest refresh priority</p>
+          </div>
+          <div className="p-4">
+            <p className="text-[12px] font-medium text-[#5C6865]">Warning</p>
+            <p className="tabular-nums mt-1 text-[20px] font-semibold text-[#9A5209]">
+              {stats.warning}
+            </p>
+            <p className="text-[12px] text-[#5C6865]">Review soon</p>
+          </div>
+          <div className="p-4">
+            <p className="text-[12px] font-medium text-[#5C6865]">Watch</p>
+            <p className="tabular-nums mt-1 text-[20px] font-semibold text-[#0F5E63]">
+              {stats.watch}
+            </p>
+            <p className="text-[12px] text-[#5C6865]">Monitor performance</p>
+          </div>
+          <div className="p-4">
+            <p className="text-[12px] font-medium text-[#5C6865]">Average score</p>
+            <p className="tabular-nums mt-1 text-[20px] font-semibold text-[#17211F]">
+              {stats.avgScore}/100
+            </p>
+            <p className="text-[12px] text-[#5C6865]">Current page sample</p>
           </div>
         </div>
 
-        {error ? (
-          <div className="mb-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
-            {error}
-          </div>
-        ) : null}
-
-        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-          {loading ? (
-            <div className="flex min-h-[320px] items-center justify-center gap-3 text-sm font-semibold text-slate-500">
-              <Loader2 className="animate-spin" size={18} />
-              Calculating decay scores...
-            </div>
-          ) : filteredPosts.length ? (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200">
-                <thead className="bg-slate-50">
-                  <tr>
-                    <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Post
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Risk
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Signals
-                    </th>
-                    <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Last Update
-                    </th>
-                    <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredPosts.map((post) => (
-                    <tr key={post._id} className="align-top">
-                      <td className="max-w-md px-4 py-4">
-                        <p className="font-semibold text-slate-950">
-                          {post.title}
-                        </p>
-                        <p className="mt-1 text-xs text-slate-400">
-                          /{post.slug}
-                        </p>
-                        <p className="mt-2 text-xs font-medium capitalize text-slate-500">
-                          {post.status || "draft"} | {getCategoryLabel(post.category)}
-                        </p>
-                        <span className={`mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${post.isNoIndex ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"}`}>
-                          {post.isNoIndex && <EyeOff size={11} />}
-                          {post.isNoIndex ? "No index" : "Indexed"}
-                        </span>
-                      </td>
-                      <td className="px-4 py-4">
-                        <div className="flex flex-col gap-2">
-                          <span
-                            className={`inline-flex w-fit rounded-full border px-2.5 py-1 text-xs font-semibold capitalize ${
-                              LEVEL_STYLES[post.decayLevel]
-                            }`}
-                          >
-                            {post.decayLevel}
-                          </span>
-                          <div className="h-2 w-32 overflow-hidden rounded-full bg-slate-100">
-                            <span
-                              className="block h-full rounded-full bg-[#d26c51]"
-                              style={{ width: `${post.decayScore}%` }}
-                            />
-                          </div>
-                          <p className="text-xs font-semibold text-slate-500">
-                            Score {post.decayScore}/100
-                          </p>
-                        </div>
-                      </td>
-                      <td className="px-4 py-4">
-                        <div className="grid gap-1 text-sm text-slate-600">
-                          <span>{post.views} views</span>
-                          <span>{post.engagement} engagements</span>
-                          <span>{post.ageDays} days old</span>
-                        </div>
-                        <div className="mt-2 flex max-w-xs flex-wrap gap-1.5">
-                          {post.decayReasons.map((reason) => (
-                            <span
-                              key={reason}
-                              className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600"
-                            >
-                              {reason}
-                            </span>
-                          ))}
-                        </div>
-                      </td>
-                      <td className="px-4 py-4 text-sm text-slate-500">
-                        {formatDate(post.updatedAt || post.createdAt)}
-                      </td>
-                      <td className="px-4 py-4 text-right">
-                        <div className="flex justify-end gap-2">
-                          <Link
-                            href={`/blog/view/${post.slug}`}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50"
-                            aria-label="View post"
-                          >
-                            <Eye size={15} />
-                          </Link>
-                          <Link
-                            href={`/blog/edit/${post._id}`}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#d26c51]/20 bg-[#d26c51]/10 text-[#d26c51] transition hover:bg-[#d26c51]/15"
-                            aria-label="Edit post"
-                          >
-                            <Edit3 size={15} />
-                          </Link>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="flex min-h-[300px] items-center justify-center text-sm font-medium text-slate-500">
-              No posts matched this content decay filter.
-            </div>
-          )}
-          <Pagination
-            page={pagination.currentPage || page}
-            totalPages={pagination.totalPages || 1}
-            total={pagination.totalPosts || 0}
-            limit={pagination.limit || 20}
-            itemLabel="posts"
-            onPageChange={setPage}
-          />
-        </div>
+        <DataTable
+          columns={columns}
+          rows={filteredPosts}
+          loading={loading}
+          error={error}
+          onRetry={fetchPosts}
+          pagination={{
+            page: pagination.currentPage || page,
+            totalPages: pagination.totalPages || 1,
+            total: pagination.totalPosts || 0,
+            limit: pagination.limit || 20,
+            itemLabel: "posts",
+            onPageChange: setPage,
+          }}
+          emptyProps={{
+            icon: TrendingDown,
+            title: "No posts matched this filter",
+            description: "Try selecting another risk level or clearing your search.",
+          }}
+        />
       </div>
     </Frame>
   );

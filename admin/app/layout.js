@@ -1,7 +1,15 @@
+import { IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import ToastProvider from "./ToastProvider";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+
+const ibmPlexSans = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-ibm-plex-sans",
+  display: "swap",
+});
 
 export const metadata = {
   title: "Kraviona Admin",
@@ -13,11 +21,11 @@ export default function RootLayout({ children }) {
     <html
       lang="en"
       suppressHydrationWarning
-      className="h-full antialiased"
+      className={`${ibmPlexSans.variable} h-full antialiased`}
     >
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col bg-[#1a2e33]"
+        className="min-h-full flex flex-col bg-[#F7F8F7] font-sans text-[14px] leading-5 text-[#17211F]"
       >
         {children}
         <ToastProvider />

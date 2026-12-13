@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
-import { RotateCw, ShieldCheck, AlertCircle } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { AlertCircle, RotateCw, ShieldCheck } from "lucide-react";
 import { apiUrl } from "./api";
 
 export default function CaptchaBox({
@@ -40,7 +40,8 @@ export default function CaptchaBox({
   }, [onCaptchaChange]);
 
   useEffect(() => {
-    fetchCaptcha();
+    const timer = window.setTimeout(fetchCaptcha, 0);
+    return () => window.clearTimeout(timer);
   }, [fetchCaptcha, refreshTrigger]);
 
   const handleInputChange = (e) => {
@@ -56,73 +57,62 @@ export default function CaptchaBox({
 
   return (
     <div className={`space-y-2 select-none ${className}`}>
-      <div className="flex items-center justify-between text-xs font-semibold text-slate-300 tracking-wide uppercase">
-        <span className="flex items-center gap-1.5 text-slate-200">
-          <ShieldCheck className="w-4 h-4 text-[#e8622a]" />
-          Security Verification (Anti-Bot)
+      <div className="flex items-center justify-between text-[12px] font-medium text-[#17211F]">
+        <span className="flex items-center gap-1.5">
+          <ShieldCheck className="h-3.5 w-3.5 text-[#0F5E63]" />
+          Security verification
         </span>
         <button
           type="button"
           onClick={fetchCaptcha}
           disabled={loading}
-          className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center gap-1 text-[12px] text-[#5C6865] transition-colors hover:text-[#17211F] disabled:opacity-50"
           title="Get a new security challenge"
         >
-          <RotateCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+          <RotateCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
           Refresh
         </button>
       </div>
 
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-        {/* Captcha Image / SVG Display */}
-        <div className="relative flex items-center justify-center min-w-[196px] h-[52px] rounded-xl bg-slate-50 border border-slate-300 overflow-hidden shadow-inner">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="relative flex h-10 w-full min-w-0 items-center justify-center overflow-hidden rounded-[6px] border border-[#E4E7E5] bg-white">
           {loading ? (
-            <div className="flex items-center gap-2 text-xs text-slate-400">
-              <RotateCw className="w-4 h-4 animate-spin text-[#0f5960]" />
-              <span>Generating...</span>
+            <div className="flex items-center gap-1.5 text-[12px] text-[#5C6865]">
+              <RotateCw className="h-3.5 w-3.5 animate-spin text-[#0F5E63]" />
+              <span>Loading…</span>
             </div>
           ) : fetchError ? (
             <button
               type="button"
               onClick={fetchCaptcha}
-              className="flex items-center gap-1.5 text-xs text-rose-500 font-medium hover:underline p-1"
+              className="flex items-center gap-1.5 p-1 text-[12px] font-medium text-[#B91C1C] hover:underline"
             >
-              <AlertCircle className="w-4 h-4" />
-              Retry Challenge
+              <AlertCircle className="h-3.5 w-3.5" />
+              Retry challenge
             </button>
           ) : captchaData?.svg ? (
             <div
-              className="w-full h-full flex items-center justify-center pointer-events-none"
+              className="pointer-events-none flex h-full w-full items-center justify-center"
               dangerouslySetInnerHTML={{ __html: captchaData.svg }}
             />
           ) : (
-            <span className="text-xs font-mono font-bold text-slate-800">
+            <span className="font-mono text-[12px] font-semibold text-[#17211F]">
               {captchaData?.question || "Security Challenge"}
             </span>
           )}
         </div>
 
-        {/* Captcha Input */}
-        <div className="flex-1">
-          <input
-            type="text"
-            inputMode="text"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck="false"
-            autoComplete="off"
-            value={userAnswer}
-            onChange={handleInputChange}
-            placeholder="Enter 6-character code"
-            required
-            maxLength={10}
-            className={`w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-mono font-bold tracking-widest text-slate-800 outline-none transition-all placeholder:text-slate-400 placeholder:font-sans placeholder:tracking-normal placeholder:font-normal focus:border-[#0f5960] focus:ring-2 focus:ring-[#0f5960]/20 ${inputClassName}`}
-          />
-        </div>
+        <input
+          type="text"
+          value={userAnswer}
+          onChange={handleInputChange}
+          placeholder="Enter code"
+          maxLength={10}
+          autoComplete="off"
+          spellCheck={false}
+          className={`h-10 w-full min-w-0 rounded-[6px] border border-[#E4E7E5] bg-white px-3 font-mono text-[13px] font-medium tracking-wider text-[#17211F] placeholder:font-sans placeholder:tracking-normal placeholder:text-[#76827F] focus:border-[#0F5E63] focus:outline-none ${inputClassName}`}
+        />
       </div>
-      <p className="text-[11px] text-slate-400">
-        Type the 6 distorted anti-bot characters shown above (case-insensitive).
-      </p>
     </div>
   );
 }
