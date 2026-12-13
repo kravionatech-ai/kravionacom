@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
+  ArrowRight,
   ArrowUpRight,
+  ChevronRight,
   Code2,
   Github,
   Globe,
@@ -29,7 +31,7 @@ const fallbackMembers = [
     slug: "amar-kumar",
     designation: "Founder & Lead Engineer",
     department: "Engineering",
-    bio: "Amar leads Kraviona's engineering direction across AI-first systems, autonomous agents, modern software architectures, Next.js platforms, and Generative Engine Optimization (GEO).",
+    bio: "Amar leads Kraviona's technical architecture across AI workflow automation, custom MERN stack applications, high-speed Next.js platforms, and Generative Engine Optimization (GEO).",
     avatar: "/amar.jpeg",
     skills: ["AI Systems Architecture", "Next.js & React", "Node.js & Python", "AEO & Technical SEO"],
     socialLinks: [
@@ -44,21 +46,21 @@ const fallbackMembers = [
 
 const pillars = [
   {
-    title: "AI & Systems Engineering",
+    title: "Full-Stack & AI Systems",
     description:
-      "We architect and ship AI-powered software, autonomous agent workflows, and clean modular codebases.",
+      "We design and ship production MERN platforms, Next.js web apps, custom APIs, and practical AI workflow automations.",
     icon: Code2,
   },
   {
-    title: "AEO, GEO & Technical SEO",
+    title: "Technical SEO & Performance",
     description:
-      "Every build is shaped for AI answer engine citations, Core Web Vitals, structured schema, and sustainable compound growth.",
+      "Every build prioritizes clean schema markup, sub-second Core Web Vitals, crawl efficiency, and AI search visibility.",
     icon: Search,
   },
   {
-    title: "Founder-Led Delivery",
+    title: "Founder-Led Accountability",
     description:
-      "Direct technical discovery, transparent communication, practical milestones, and reliable post-launch engineering.",
+      "Work directly with the engineers building your product—transparent roadmaps, weekly demos, and dependable launch support.",
     icon: ShieldCheck,
   },
 ];
@@ -83,9 +85,9 @@ export const metadata = buildMetadata({
   keywords: [
     "Kraviona team",
     "Kraviona Tech Solutions team",
+    "MERN stack and technical SEO experts",
     "AI software engineering India",
     "Next.js development team",
-    "technical SEO & GEO experts",
   ],
 });
 
@@ -162,7 +164,7 @@ const TeamPage = async () => {
   ];
 
   return (
-    <div className="min-h-screen bg-white text-[#1A2E33]">
+    <div className="min-h-screen bg-white text-dark font-sans">
       <JsonLd
         data={[
           teamSchema(members),
@@ -173,88 +175,102 @@ const TeamPage = async () => {
         ]}
       />
 
-      <section className="border-b border-[#1A2E33]/10 bg-[#F5F7F8]">
-        <div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 md:grid-cols-[1fr_420px] md:items-center lg:px-8 lg:py-20">
+      <section className="border-b border-primary/10 bg-hero-gradient">
+        <div className="mx-auto grid max-w-7xl gap-12 px-6 py-16 md:grid-cols-[1fr_380px] md:items-center lg:px-8 lg:py-20">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.28em] text-[#E8622A]">
-              Kraviona Team
-            </p>
-            <h1 className="mt-5 max-w-4xl text-4xl font-black leading-tight tracking-tight text-[#1A2E33] sm:text-5xl lg:text-6xl">
+            <nav
+              aria-label="Breadcrumb"
+              className="mb-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand-muted"
+            >
+              <Link href="/" className="hover:text-primary transition-colors">
+                Home
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5 text-accent-dark" aria-hidden="true" />
+              <span className="text-primary" aria-current="page">
+                Team
+              </span>
+            </nav>
+
+            <span className="block w-fit rounded-full border border-accent-dark/20 bg-accent-tint px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-accent-dark">
+              Our Engineering Team
+            </span>
+
+            <h1 className="mt-5 max-w-3xl text-4xl font-black leading-[1.1] tracking-tight text-dark sm:text-5xl lg:text-6xl">
               Meet the Kraviona Team
             </h1>
-            <p className="mt-6 max-w-2xl text-base leading-8 text-[#5C7A82]">
-              Kraviona is a founder-led technology team focused on MERN stack
-              development, Next.js websites, backend APIs, automation, and
-              technical SEO for businesses that need dependable execution.
+
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-brand-muted sm:text-lg">
+              Kraviona is a founder-led technology studio in Delhi NCR specializing in MERN stack engineering, Next.js platforms, backend APIs, workflow automation, and technical SEO for teams that value reliable delivery.
             </p>
 
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap gap-3.5">
               <Link
                 href="/contact"
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#E8622A] px-5 text-sm font-bold text-white transition-all hover:bg-[#B84A1A] shadow-brand-sm"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent-dark px-6 py-3 text-sm font-bold text-white shadow-brand-sm transition hover:brightness-95"
               >
                 Work with the team
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/services"
-                className="inline-flex h-11 items-center gap-2 rounded-xl border border-primary/25 bg-white px-5 text-sm font-bold text-primary transition-all hover:border-primary hover:bg-primary-tint"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-primary/20 bg-white px-5 py-3 text-sm font-bold text-primary transition hover:border-primary hover:bg-primary-tint"
               >
-                Explore services
+                Explore Services
               </Link>
             </div>
 
-            <dl className="mt-10 grid max-w-xl grid-cols-3 gap-4">
+            <dl className="mt-10 grid max-w-xl grid-cols-3 gap-4 border-t border-primary/10 pt-6">
               <div>
-                <dt className="text-3xl font-black text-[#E8622A]">
-                  {members.length}+
+                <dt className="text-xl font-black text-accent-dark sm:text-2xl">
+                  Founder-Led
                 </dt>
-                <dd className="mt-1 text-xs font-semibold uppercase tracking-wider text-[#5C7A82]">
-                  Team members
+                <dd className="mt-1 text-xs font-semibold text-brand-muted">
+                  Direct senior access
                 </dd>
               </div>
               <div>
-                <dt className="text-3xl font-black text-[#E8622A]">
-                  {departments.length || 1}
+                <dt className="text-xl font-black text-primary sm:text-2xl">
+                  MERN + AI
                 </dt>
-                <dd className="mt-1 text-xs font-semibold uppercase tracking-wider text-[#5C7A82]">
-                  Disciplines
+                <dd className="mt-1 text-xs font-semibold text-brand-muted">
+                  Full-stack delivery
                 </dd>
               </div>
               <div>
-                <dt className="text-3xl font-black text-[#E8622A]">MERN</dt>
-                <dd className="mt-1 text-xs font-semibold uppercase tracking-wider text-[#5C7A82]">
-                  Core stack
+                <dt className="text-xl font-black text-primary sm:text-2xl">
+                  Delhi NCR
+                </dt>
+                <dd className="mt-1 text-xs font-semibold text-brand-muted">
+                  Serving global clients
                 </dd>
               </div>
             </dl>
           </div>
 
           <div className="relative">
-            <div className="absolute -left-4 top-8 hidden h-40 w-2 bg-[#E8622A] md:block" />
-            <div className="overflow-hidden rounded-lg border border-[#1A2E33]/10 bg-white shadow-xl shadow-[#1A2E33]/10">
-              <div className="relative aspect-[4/5]">
+            <div className="overflow-hidden rounded-3xl border border-primary/15 bg-white shadow-card">
+              <div className="relative aspect-[4/4.2] bg-primary-tint">
                 <Image
                   src={getImageSrc(featured)}
                   alt={`Portrait of ${featured.name}, ${featured.designation} at Kraviona Tech Solutions`}
                   fill
-                  sizes="(min-width: 768px) 420px, 100vw"
+                  sizes="(min-width: 768px) 380px, 100vw"
                   priority
                   className="object-cover"
                 />
               </div>
               <div className="p-6">
-                <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#E8622A]">
-                  Featured
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent-dark">
+                  Leadership Spotlight
                 </p>
-                <h2 className="mt-2 text-2xl font-black text-[#1A2E33]">
+                <h2 className="mt-1.5 text-2xl font-black text-dark">
                   {featured.name}
                 </h2>
-                <p className="mt-1 text-sm font-semibold text-[#5C7A82]">
+                <p className="mt-0.5 text-sm font-semibold text-primary">
                   {featured.designation}
                 </p>
                 {featured.bio && (
-                  <p className="mt-4 text-sm leading-7 text-[#5C7A82]">
+                  <p className="mt-3 text-sm leading-relaxed text-brand-muted">
                     {featured.bio}
                   </p>
                 )}
@@ -264,15 +280,20 @@ const TeamPage = async () => {
         </div>
       </section>
 
-      <section className="border-b border-[#D6E0E2] bg-white">
-        <div className="mx-auto grid max-w-7xl gap-5 px-6 py-12 md:grid-cols-3 lg:px-8">
+      <section className="border-b border-primary/10 bg-white">
+        <div className="mx-auto grid max-w-7xl gap-6 px-6 py-14 md:grid-cols-3 lg:px-8">
           {pillars.map(({ title, description, icon: Icon }) => (
-            <div key={title} className="rounded-lg border border-[#D6E0E2] p-6">
-              <Icon className="h-6 w-6 text-[#E8622A]" />
-              <h2 className="mt-5 text-lg font-black text-[#1A2E33]">
+            <div
+              key={title}
+              className="rounded-3xl border border-primary/15 bg-surface p-7 transition-all hover:border-primary/35 hover:bg-white hover:shadow-card"
+            >
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-tint text-accent-dark">
+                <Icon className="h-5 w-5" />
+              </div>
+              <h2 className="mt-5 text-lg font-extrabold text-dark">
                 {title}
               </h2>
-              <p className="mt-3 text-sm leading-7 text-[#5C7A82]">
+              <p className="mt-2.5 text-sm leading-relaxed text-brand-muted">
                 {description}
               </p>
             </div>
@@ -280,20 +301,20 @@ const TeamPage = async () => {
         </div>
       </section>
 
-      <section className="bg-[#F5F7F8]">
+      <section className="bg-surface">
         <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.28em] text-[#E8622A]">
-                Meet The Team
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-accent-dark">
+                Team Directory
               </p>
-              <h2 className="mt-3 text-3xl font-black tracking-tight text-[#1A2E33] sm:text-4xl">
-                Builders, strategists, and technical problem solvers.
+              <h2 className="mt-2 text-3xl font-black tracking-tight text-dark sm:text-4xl">
+                Engineers, architects &amp; technical SEO specialists.
               </h2>
             </div>
-            <div className="inline-flex w-fit items-center gap-2 rounded-lg border border-[#1A2E33]/10 bg-white px-4 py-2 text-sm font-semibold text-[#5C7A82]">
-              <Users className="h-4 w-4 text-[#E8622A]" />
-              {departments.join(" / ") || "Engineering"}
+            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/15 bg-white px-4 py-2 text-xs font-bold text-primary shadow-xs">
+              <Users className="h-4 w-4 text-accent-dark" />
+              {departments.join(" · ") || "Engineering"}
             </div>
           </div>
 
@@ -301,55 +322,57 @@ const TeamPage = async () => {
             {members.map((member) => (
               <article
                 key={member._id || member.slug || member.name}
-                className="rounded-lg border border-[#D6E0E2] bg-white p-5 shadow-sm transition-transform duration-200 hover:-translate-y-1"
+                className="flex flex-col justify-between rounded-3xl border border-primary/15 bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-primary/35 hover:shadow-card"
               >
-                <div className="flex items-start gap-4">
-                  <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-[#E8F2F4]">
-                    <Image
-                      src={getImageSrc(member)}
-                      alt={`Portrait of ${member.name}, ${member.designation} at Kraviona Tech Solutions`}
-                      fill
-                      sizes="80px"
-                      className="object-cover"
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="truncate text-lg font-black text-[#1A2E33]">
-                      {member.name}
-                    </h3>
-                    <p className="mt-1 text-sm font-semibold text-[#E8622A]">
-                      {member.designation}
-                    </p>
-                    {member.department && (
-                      <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-[#6B8E96]">
-                        {member.department}
+                <div>
+                  <div className="flex items-start gap-4">
+                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-primary-tint">
+                      <Image
+                        src={getImageSrc(member)}
+                        alt={`Portrait of ${member.name}, ${member.designation} at Kraviona Tech Solutions`}
+                        fill
+                        sizes="80px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="truncate text-lg font-black text-dark">
+                        {member.name}
+                      </h3>
+                      <p className="mt-0.5 text-sm font-semibold text-accent-dark">
+                        {member.designation}
                       </p>
-                    )}
+                      {member.department && (
+                        <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-brand-muted">
+                          {member.department}
+                        </p>
+                      )}
+                    </div>
                   </div>
+
+                  {member.bio && (
+                    <p className="mt-5 line-clamp-4 text-sm leading-relaxed text-brand-muted">
+                      {member.bio}
+                    </p>
+                  )}
+
+                  {Array.isArray(member.skills) && member.skills.length > 0 && (
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {member.skills.slice(0, 5).map((skill) => (
+                        <span
+                          key={skill}
+                          className="rounded-lg bg-surface px-2.5 py-1 text-xs font-semibold text-primary border border-primary/10"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
-
-                {member.bio && (
-                  <p className="mt-5 line-clamp-4 text-sm leading-7 text-[#5C7A82]">
-                    {member.bio}
-                  </p>
-                )}
-
-                {Array.isArray(member.skills) && member.skills.length > 0 && (
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {member.skills.slice(0, 5).map((skill) => (
-                      <span
-                        key={skill}
-                        className="rounded-md bg-[#F5F7F8] px-2.5 py-1 text-xs font-bold text-[#1A2E33]"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                )}
 
                 {Array.isArray(member.socialLinks) &&
                   member.socialLinks.length > 0 && (
-                    <div className="mt-6 flex items-center gap-2 border-t border-[#E8F2F4] pt-4">
+                    <div className="mt-6 flex items-center gap-2 border-t border-primary/10 pt-4">
                       {member.socialLinks
                         .filter((link) => link.url)
                         .slice(0, 4)
@@ -362,7 +385,7 @@ const TeamPage = async () => {
                               aria-label={`${member.name} on ${link.name || "social"}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#D6E0E2] text-[#5C7A82] transition-colors hover:border-[#E8622A] hover:text-[#E8622A]"
+                              className="flex h-9 w-9 items-center justify-center rounded-xl border border-primary/15 text-primary transition-colors hover:border-accent-dark hover:bg-accent-tint hover:text-accent-dark"
                             >
                               <Icon className="h-4 w-4" />
                             </a>
@@ -376,23 +399,34 @@ const TeamPage = async () => {
         </div>
       </section>
 
-      <section className="bg-surface-teal border-t border-gray-200/80">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-14 md:flex-row md:items-center md:justify-between lg:px-8">
+      <section className="border-t border-primary/10 bg-primary-tint">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-16 md:flex-row md:items-center md:justify-between lg:px-8">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.28em] text-[#E8622A]">
-              Start A Project
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-accent-dark">
+              Start Collaborating
             </p>
-            <h2 className="mt-3 max-w-2xl text-3xl font-black tracking-tight text-dark">
-              Bring Kraviona into your next website, app, or SEO rebuild.
+            <h2 className="mt-2 max-w-2xl text-3xl font-black tracking-tight text-dark sm:text-4xl">
+              Need an experienced engineering team for your next launch?
             </h2>
+            <p className="mt-2 text-sm text-brand-muted sm:text-base">
+              Talk with us about custom software, AI workflow automation, or technical SEO.
+            </p>
           </div>
-          <Link
-            href="/contact"
-            className="inline-flex h-12 w-fit items-center gap-2 rounded-xl bg-[#E8622A] px-6 text-sm font-black text-white transition-all hover:bg-[#B84A1A] shadow-brand-sm"
-          >
-            Contact Kraviona
-            <ArrowUpRight className="h-4 w-4" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/contact"
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-accent-dark px-6 py-3 text-sm font-bold text-white shadow-brand-sm transition hover:brightness-95"
+            >
+              Contact Kraviona
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/careers"
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-primary/20 bg-white px-5 py-3 text-sm font-bold text-primary transition hover:border-primary"
+            >
+              View Open Roles
+            </Link>
+          </div>
         </div>
       </section>
     </div>

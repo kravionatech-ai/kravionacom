@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { API_URL } from "@/utils/api";
 import { getFallbackChatResponse } from "./fallbackKnowledge";
-import { HumanAdvisorAvatar } from "@/components/Common/HumanAdvisorIcon";
+import { KravionaRobotIcon } from "@/components/Common/KravionaRobotIcon";
 
 const INITIAL_MESSAGE = {
   id: "welcome-msg",
@@ -263,7 +263,7 @@ export default function Chatbot() {
             style={{ animationDuration: "3s" }}
           >
             <UserCheck className="w-3 h-3 text-[#d85e3d]" />
-            <span>Ask Kraviona Advisor</span>
+            <span>Ask Kraviona AI</span>
           </div>
         )}
 
@@ -280,7 +280,7 @@ export default function Chatbot() {
             <X className="w-4 h-4 transition-transform" />
           ) : (
             <div className="relative flex items-center justify-center">
-              <HumanAdvisorAvatar className="w-8 h-8" />
+              <KravionaRobotIcon className="w-8 h-8" />
               <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#d85e3d] opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#d85e3d]"></span>
@@ -306,12 +306,12 @@ export default function Chatbot() {
           <div className="flex items-center justify-between px-3.5 py-2.5 bg-gradient-to-r from-[#0f5960] via-[#0d4248] to-[#0a454b] text-white select-none">
             <div className="flex items-center gap-2">
               <div className="relative flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 border border-white/20 text-white shadow-inner">
-                <HumanAdvisorAvatar className="w-6 h-6" />
+                <KravionaRobotIcon className="w-6 h-6" />
                 <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-400 ring-1.5 ring-[#0f5960]"></span>
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-xs font-semibold tracking-tight text-white">Kraviona Tech Advisor</h3>
+                  <h3 className="text-xs font-semibold tracking-tight text-white">Kraviona AI</h3>
                   <span className="text-[8.5px] font-medium uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-1 py-0.2 rounded-full">
                     Online
                   </span>
@@ -357,7 +357,7 @@ export default function Chatbot() {
               >
                 {msg.sender === "bot" && (
                   <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white border border-slate-200 text-[#0f5960] shadow-2xs">
-                    <HumanAdvisorAvatar className="w-6 h-6" />
+                    <KravionaRobotIcon className="w-6 h-6" />
                   </div>
                 )}
 
@@ -414,7 +414,7 @@ export default function Chatbot() {
             {isLoading && (
               <div className="flex gap-2 justify-start items-center">
                 <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white border border-slate-200 text-[#0f5960] shadow-2xs">
-                  <HumanAdvisorAvatar className="w-6 h-6" />
+                  <KravionaRobotIcon className="w-6 h-6" />
                 </div>
                 <div className="bg-white border border-slate-200/90 rounded-xl rounded-bl-none px-3 py-2 shadow-xs flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#0f5960] animate-bounce"></span>
@@ -438,7 +438,7 @@ export default function Chatbot() {
 
           {/* Quick Suggestions Pills */}
           {messages.length <= 2 && (
-            <div className="px-3 py-1.5 bg-white border-t border-slate-100 overflow-x-auto no-scrollbar flex gap-1.5">
+            <div className="px-3 py-1.5 bg-white border-t border-slate-100 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden flex gap-1.5">
               {suggestions.slice(0, 4).map((sug, idx) => (
                 <button
                   key={idx}

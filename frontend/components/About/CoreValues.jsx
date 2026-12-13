@@ -2,67 +2,75 @@
 
 import React from "react";
 import { motion } from "framer-motion";
+import { Layers, Users, TrendingUp } from "lucide-react";
 
 const values = [
   {
-    title: "AI-First & Resilient Quality",
-    desc: "We engineer systems with clean structure, maintainable code, robust AI integrations, and strict data privacy that hold up over years of scale.",
+    num: "01",
+    title: "Built to Hold Up Under Scale",
+    desc: "We write modular, readable code with clear API contracts, strict access controls, and strong Core Web Vitals—avoiding shortcuts that create expensive rewrites six months later.",
+    icon: Layers,
   },
   {
-    title: "Transparent & Direct Delivery",
-    desc: "You collaborate directly with senior engineers. Clear milestones, weekly demos, no telephone games, and no unexpected scope creeps.",
+    num: "02",
+    title: "Direct Collaboration, No Layers",
+    desc: "You work directly with the engineers writing and architecting your system. Expect clear sprint demos, written trade-offs, and honest timelines instead of middleman delays.",
+    icon: Users,
   },
   {
-    title: "Intelligent Business Impact",
-    desc: "We don't build tech for tech's sake. Every AI agent, software platform, or search strategy is tied directly to efficiency and measurable revenue.",
+    num: "03",
+    title: "Technology Tied to Real ROI",
+    desc: "Every AI workflow, custom dashboard, or technical SEO fix must save real hours, improve conversion speed, or grow qualified organic traffic—not sit unused on a staging link.",
+    icon: TrendingUp,
   },
 ];
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.2 } },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-};
-
 const CoreValues = () => {
   return (
-    <section className="py-24 bg-surface font-sans relative border-t border-gray-200/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-black text-dark tracking-tight">
-            Our Core <span className="text-[#E8622A]">Values</span>
+    <section className="border-b border-primary/10 bg-surface py-20 md:py-24 font-sans">
+      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <div className="mx-auto mb-14 max-w-2xl text-center">
+          <span className="text-xs font-bold uppercase tracking-[0.22em] text-accent-dark">
+            How We Work
+          </span>
+          <h2 className="mt-2 text-3xl font-black tracking-tight text-dark sm:text-4xl">
+            Our Core <span className="text-accent-dark">Principles</span>
           </h2>
+          <p className="mt-3 text-sm text-brand-muted sm:text-base">
+            Three operating commitments that guide every architecture decision and client milestone at Kraviona.
+          </p>
         </div>
 
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-8"
-        >
-          {values.map((value, idx) => (
-            <motion.div
-              key={idx}
-              variants={itemVariants}
-              className="bg-white border border-gray-200 p-10 rounded-[32px] shadow-sm hover:border-primary/40 hover:shadow-brand-md transition-all duration-300"
-            >
-              <div className="w-12 h-12 rounded-full bg-accent-tint flex items-center justify-center mb-6">
-                <div className="w-4 h-4 rounded-full bg-[#E8622A]"></div>
-              </div>
-              <h3 className="text-xl font-bold text-dark mb-4">
-                {value.title}
-              </h3>
-              <p className="text-brand-muted text-sm leading-relaxed">
-                {value.desc}
-              </p>
-            </motion.div>
-          ))}
-        </motion.div>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {values.map((value, idx) => {
+            const Icon = value.icon;
+            return (
+              <motion.div
+                key={value.num}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.45, delay: idx * 0.08 }}
+                className="flex flex-col rounded-3xl border border-primary/15 bg-white p-8 shadow-xs transition-all duration-300 hover:border-primary/40 hover:shadow-card"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-tint text-accent-dark">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <span className="text-xs font-black tracking-widest text-primary/40">
+                    {value.num}
+                  </span>
+                </div>
+                <h3 className="mt-6 text-xl font-extrabold text-dark">
+                  {value.title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-brand-muted">
+                  {value.desc}
+                </p>
+              </motion.div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

@@ -22,7 +22,7 @@ export const CONTACT_FAQS = [
   {
     question: "Can I book a free consultation?",
     answer:
-      "Yes. We offer a free 30-minute discovery call where we understand your requirements and suggest the best approach. You can call us, message us on WhatsApp, or fill the contact form and we will schedule a call.",
+      "Yes. We offer a free 30-minute discovery call where we understand your requirements and suggest the best approach. You can call us, message us on WhatsApp, or fill out the contact form, and we will schedule a call at a convenient time.",
   },
   {
     question: "Do you work with international clients?",

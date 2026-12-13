@@ -1,7 +1,6 @@
 import ContactBanner from "@/components/Contact/ContactBanner";
 import ContactFormDetails from "@/components/Contact/ContactFormDetails";
 import ContactMap from "@/components/Contact/ContactMap";
-import BlogCTA from "@/components/Blog/BlogCTA";
 import ContactFAQ from "@/components/Contact/ContactFAQ";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, contactFaqSchema } from "@/lib/schema";
@@ -102,7 +101,6 @@ export default async function ContactPage() {
       <ContactBanner dynamicHero={dynamicPage?.hero} />
       <ContactFormDetails />
       <ContactMap />
-      <BlogCTA />
       <ContactFAQ />
     </div>
   );

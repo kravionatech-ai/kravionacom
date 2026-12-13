@@ -1,4 +1,13 @@
 import Link from "next/link";
+import {
+  ArrowRight,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  Code2,
+  FileCheck2,
+  ShieldCheck,
+} from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema } from "@/lib/schema";
 import { defaultRobots } from "@/app/seoConfig.js";
@@ -55,97 +64,129 @@ export const metadata = {
 
 const pricingTiers = [
   {
+    slug: "starter",
     name: "Starter",
-    tagline: "For startups & AI-ready MVPs",
+    tagline: "For early-stage startups & focused business launches",
     priceFrom: "₹25,000",
     priceSuffix: "onwards",
-    timeline: "2-3 weeks",
+    timeline: "2–3 weeks",
     features: [
-      "AI-ready web application or MVP",
-      "Next.js / React modern frontend",
-      "Node.js API & database setup",
-      "Clean modular architecture",
-      "Mobile-responsive design",
-      "Technical SEO & schema foundation",
-      "Core Web Vitals optimization",
-      "14 days post-launch support",
+      "Conversion-focused web app or SaaS MVP",
+      "Fast Next.js / React responsive frontend",
+      "Node.js API routes & structured database setup",
+      "Clean, documented modular repository",
+      "Mobile-first UI/UX polish",
+      "Technical SEO & schema.org foundation",
+      "Core Web Vitals performance tuning",
+      "14 days post-launch warranty & support",
     ],
-    cta: "Get a Quote",
-    ctaLink: "/contact",
+    cta: "Choose Starter",
+    ctaLink: "/contact?plan=starter",
     highlight: false,
   },
   {
+    slug: "growth",
     name: "Growth",
-    tagline: "For scaling businesses & AI systems",
+    tagline: "For scaling businesses, MERN platforms & AI integration",
     priceFrom: "₹75,000",
     priceSuffix: "onwards",
-    timeline: "4-8 weeks",
+    timeline: "4–8 weeks",
     features: [
-      "Full MERN / Next.js software platform",
-      "Custom admin dashboard & telemetry",
-      "RESTful / GraphQL APIs + authentication",
-      "AI agent / LLM integration ready",
-      "Redis caching & database indexing",
-      "Technical SEO & GEO setup",
-      "Core Web Vitals sub-second tuning",
-      "30 days post-launch support",
+      "Full MERN or Next.js + Node.js web platform",
+      "Custom admin dashboard & operational analytics",
+      "REST / GraphQL APIs with role-based auth",
+      "Practical AI workflow or LLM assistant integration",
+      "Redis caching & optimized database indexing",
+      "Technical SEO, AEO & GEO implementation",
+      "Sub-second LCP & Core Web Vitals optimization",
+      "30 days priority post-launch engineering support",
     ],
-    cta: "Start a Project",
-    ctaLink: "/contact",
+    cta: "Start Growth Project",
+    ctaLink: "/contact?plan=growth",
     highlight: true,
   },
   {
+    slug: "enterprise",
     name: "Enterprise",
-    tagline: "For complex platforms & AI SaaS",
+    tagline: "For multi-tenant SaaS products & custom AI systems",
     priceFrom: "Custom",
-    priceSuffix: "pricing",
-    timeline: "8-16 weeks",
+    priceSuffix: "milestone scope",
+    timeline: "8–16 weeks",
     features: [
-      "Multi-tenant SaaS & enterprise architecture",
-      "Autonomous AI workflows & RAG assistants",
-      "Cloud microservices & rate-limited gateways",
-      "Deep database partitioning & vector search",
-      "Comprehensive security & penetration audit",
-      "Full Technical SEO & Generative Engine Strategy",
-      "Dedicated technical architect & weekly demos",
-      "60 days post-launch support & SLA",
+      "Multi-tenant SaaS & distributed cloud architecture",
+      "Custom AI agents, RAG pipelines & n8n workflows",
+      "Scalable API gateways, queues & rate limiting",
+      "PostgreSQL / MongoDB partitioning & vector search",
+      "Security hardening & access-control review",
+      "End-to-end Technical SEO & search migration plan",
+      "Dedicated lead engineer & weekly sprint demos",
+      "60 days post-launch SLA & monitoring support",
     ],
-    cta: "Talk to Founder",
-    ctaLink: "/contact",
+    cta: "Talk to Lead Engineer",
+    ctaLink: "/contact?plan=enterprise",
     highlight: false,
+  },
+];
+
+const includedAlways = [
+  {
+    icon: Code2,
+    title: "100% Code Ownership",
+    text: "Full Git repository and IP transfer from day one.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "NDA & Data Security",
+    text: "Confidentiality guaranteed before discovery.",
+  },
+  {
+    icon: Clock,
+    title: "Weekly Sprint Demos",
+    text: "Track working milestones every Friday.",
+  },
+  {
+    icon: FileCheck2,
+    title: "Written Fixed Quotes",
+    text: "No surprise add-ons or hidden fees.",
   },
 ];
 
 const seoPricing = [
   {
     service: "Technical SEO & AEO Audit",
-    price: "₹8,000 - ₹15,000",
-    delivery: "5-7 days",
+    scope: "Crawl budget, canonicals, indexing, schema & Core Web Vitals action plan",
+    price: "₹8,000 – ₹15,000",
+    delivery: "5–7 days",
   },
   {
     service: "Monthly SEO & GEO Retainer",
-    price: "₹15,000 - ₹35,000 / month",
+    scope: "Ongoing technical fixes, content architecture, internal linking & reporting",
+    price: "₹15,000 – ₹35,000 / mo",
     delivery: "Ongoing",
   },
   {
-    service: "Core Web Vitals & Latency Fix",
-    price: "₹10,000 - ₹20,000",
-    delivery: "1-2 weeks",
+    service: "Core Web Vitals & Speed Remediation",
+    scope: "Bundle trimming, SSR/ISR caching, LCP, INP & CLS engineering fixes",
+    price: "₹10,000 – ₹20,000",
+    delivery: "1–2 weeks",
   },
   {
     service: "Schema.org Knowledge Graph Setup",
-    price: "₹6,000 - ₹10,000",
-    delivery: "2-3 days",
+    scope: "JSON-LD structured data for Organization, Services, Articles & FAQs",
+    price: "₹6,000 – ₹10,000",
+    delivery: "2–3 days",
   },
   {
     service: "Generative Engine Optimization (GEO)",
-    price: "₹12,000 - ₹25,000",
-    delivery: "1-2 weeks",
+    scope: "Entity clarity, answer-engine formatting & citation readiness",
+    price: "₹12,000 – ₹25,000",
+    delivery: "1–2 weeks",
   },
   {
-    service: "AI Chatbot & RAG Assistant Setup",
-    price: "₹20,000 - ₹45,000",
-    delivery: "1-3 weeks",
+    service: "Custom AI Chatbot & RAG Setup",
+    scope: "Trained on your docs & services with web/WhatsApp integration",
+    price: "₹20,000 – ₹45,000",
+    delivery: "1–3 weeks",
   },
 ];
 
@@ -232,7 +273,7 @@ const pricingOfferSchema = {
 
 const Pricing = () => {
   return (
-    <div className="min-h-screen bg-surface px-4 py-28 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-surface font-sans">
       <JsonLd
         data={[
           pricingOfferSchema,
@@ -244,138 +285,210 @@ const Pricing = () => {
         ]}
       />
 
-      <section className="mx-auto max-w-7xl">
-        <div className="mx-auto mb-14 max-w-3xl text-center">
-          <span className="text-accent-dark font-bold tracking-[0.3em] text-[10px] uppercase">
-            Transparent Pricing
+      <section className="border-b border-primary/10 bg-hero-gradient px-6 py-16 md:py-20 lg:px-8">
+        <div className="mx-auto max-w-4xl text-center">
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand-muted"
+          >
+            <Link href="/" className="hover:text-primary transition-colors">
+              Home
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5 text-accent-dark" aria-hidden="true" />
+            <span className="text-primary" aria-current="page">
+              Pricing
+            </span>
+          </nav>
+
+          <span className="mx-auto block w-fit rounded-full border border-accent-dark/20 bg-accent-tint px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-accent-dark">
+            Transparent Project Pricing
           </span>
-          <h1 className="mt-3 text-4xl md:text-6xl font-extrabold text-primary tracking-tight leading-tight">
+
+          <h1 className="mt-5 text-4xl font-black tracking-tight text-dark sm:text-5xl lg:text-6xl leading-[1.1]">
             Web Development and SEO Pricing
           </h1>
-          <p className="mt-5 text-gray-500 text-lg leading-relaxed">
-            Choose a starting package for AI-ready software, custom platforms,
-            intelligent automation, and technical SEO / GEO. Final scope is confirmed after discovery.
+
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-brand-muted sm:text-lg">
+            Clear starting investment tiers for custom web platforms, MERN apps, AI workflow automation, and technical SEO. Exact scope and fixed milestones are finalized on our discovery call.
           </p>
         </div>
+      </section>
 
+      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {pricingTiers.map((tier) => (
             <article
               key={tier.name}
-              className={`relative flex h-full flex-col rounded-2xl border p-7 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-brand-md ${
+              className={`relative flex h-full flex-col rounded-3xl border p-8 shadow-card transition-all duration-300 hover:-translate-y-1 ${
                 tier.highlight
-                  ? "border-primary bg-primary text-white ring-2 ring-accent/20"
+                  ? "border-primary bg-primary text-white ring-4 ring-primary/10 shadow-brand-md"
                   : "border-primary/15 bg-white"
               }`}
             >
               {tier.highlight && (
-                <span className="absolute right-5 top-5 rounded-full bg-white/15 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-white">
-                  Popular
+                <span className="absolute right-6 top-6 rounded-full bg-accent-dark px-3.5 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-white">
+                  Most Popular
                 </span>
               )}
+
               <div>
                 <h2
-                  className={`text-2xl font-black ${tier.highlight ? "text-white" : "text-primary"}`}
+                  className={`text-2xl font-black ${
+                    tier.highlight ? "text-white" : "text-primary"
+                  }`}
                 >
                   {tier.name}
                 </h2>
                 <p
-                  className={`mt-2 text-sm font-semibold ${tier.highlight ? "text-white/75" : "text-brand-muted"}`}
+                  className={`mt-2 min-h-[2.75rem] text-sm leading-relaxed ${
+                    tier.highlight ? "text-white/80" : "text-brand-muted"
+                  }`}
                 >
                   {tier.tagline}
                 </p>
-                <div className="mt-6">
+
+                <div className="mt-6 flex items-baseline gap-2">
                   <span
-                    className={`text-4xl font-black ${tier.highlight ? "text-white" : "text-accent-dark"}`}
+                    className={`text-4xl font-black tracking-tight ${
+                      tier.highlight ? "text-white" : "text-accent-dark"
+                    }`}
                   >
                     {tier.priceFrom}
                   </span>
                   <span
-                    className={`ml-2 text-sm font-bold ${tier.highlight ? "text-white/75" : "text-brand-muted"}`}
+                    className={`text-sm font-semibold ${
+                      tier.highlight ? "text-white/75" : "text-brand-muted"
+                    }`}
                   >
                     {tier.priceSuffix}
                   </span>
                 </div>
+
                 <p
-                  className={`mt-3 text-sm font-bold ${tier.highlight ? "text-accent-hover" : "text-accent-dark"}`}
+                  className={`mt-2.5 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold ${
+                    tier.highlight
+                      ? "bg-white/10 text-white"
+                      : "bg-primary-tint text-primary"
+                  }`}
                 >
-                  Timeline: {tier.timeline}
+                  <Clock className="h-3.5 w-3.5" />
+                  Typical delivery: {tier.timeline}
                 </p>
               </div>
 
-              <ul className="mt-7 flex-1 space-y-3">
+              <ul className="mt-8 flex-1 space-y-3.5 border-t border-current/10 pt-6">
                 {tier.features.map((feature) => (
                   <li
                     key={feature}
-                    className={`flex gap-3 text-sm leading-relaxed ${tier.highlight ? "text-white/85" : "text-brand-muted"}`}
+                    className={`flex items-start gap-3 text-sm leading-relaxed ${
+                      tier.highlight ? "text-white/90" : "text-brand-muted"
+                    }`}
                   >
-                    <span
-                      className={`mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-xs font-black ${tier.highlight ? "bg-white/15 text-accent-hover" : "bg-primary-tint text-primary"}`}
-                    >
-                      ✓
-                    </span>
-                    {feature}
+                    <CheckCircle2
+                      className={`mt-0.5 h-4 w-4 shrink-0 ${
+                        tier.highlight ? "text-[#F28C5E]" : "text-accent-dark"
+                      }`}
+                    />
+                    <span>{feature}</span>
                   </li>
                 ))}
               </ul>
 
               <Link
                 href={tier.ctaLink}
-                className={`mt-8 inline-flex min-h-11 items-center justify-center rounded-xl px-6 py-3.5 text-sm font-black transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-hover ${
+                className={`mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 ${
                   tier.highlight
-                    ? "bg-accent-dark text-white hover:brightness-90"
-                    : "border-2 border-accent-dark text-accent-dark hover:bg-primary hover:text-white"
+                    ? "bg-accent-dark text-white hover:brightness-95 focus-visible:ring-white"
+                    : "border border-primary/25 bg-surface text-primary hover:bg-primary hover:text-white focus-visible:ring-primary"
                 }`}
               >
                 {tier.cta}
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </article>
           ))}
         </div>
 
-        <section className="mt-16 rounded-2xl border border-primary/15 bg-white p-6 shadow-card md:p-8">
-          <div className="mb-6 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+        <section className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {includedAlways.map(({ icon: Icon, title, text }) => (
+            <div
+              key={title}
+              className="flex items-start gap-3.5 rounded-2xl border border-primary/15 bg-white p-5 shadow-xs"
+            >
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-tint text-primary">
+                <Icon className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-extrabold text-primary">{title}</h3>
+                <p className="mt-0.5 text-xs leading-relaxed text-brand-muted">
+                  {text}
+                </p>
+              </div>
+            </div>
+          ))}
+        </section>
+
+        <section className="mt-14 rounded-3xl border border-primary/15 bg-white p-6 shadow-card sm:p-8 lg:p-10">
+          <div className="mb-8 flex flex-col justify-between gap-4 border-b border-primary/10 pb-6 md:flex-row md:items-end">
             <div>
-              <span className="text-accent-dark font-bold tracking-[0.24em] text-[10px] uppercase">
-                AI & Optimization Add-ons
+              <span className="text-xs font-bold uppercase tracking-[0.22em] text-accent-dark">
+                Standalone Sprints &amp; Retainers
               </span>
-              <h2 className="mt-2 text-2xl font-black text-primary">
-                Specialized AI, SEO & optimization packages
+              <h2 className="mt-2 text-2xl font-black text-primary sm:text-3xl">
+                Specialized AI, Technical SEO &amp; Speed Packages
               </h2>
+              <p className="mt-1.5 text-sm text-brand-muted">
+                Book an isolated audit, speed optimization sprint, or AI chatbot setup without committing to a full rebuild.
+              </p>
             </div>
             <Link
-              href="/contact"
-              className="text-sm font-black text-primary hover:text-accent-dark"
+              href="/contact?topic=Custom+Add-On+Quote"
+              className="inline-flex w-fit items-center gap-2 rounded-xl bg-primary-tint px-4 py-2.5 text-xs font-bold text-primary transition hover:bg-primary hover:text-white"
             >
-              Request custom quote →
+              Request Custom Quote
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-primary/15">
-            <div className="grid grid-cols-3 bg-primary-tint px-4 py-3 text-xs font-black uppercase tracking-[0.16em] text-primary">
-              <span>Service</span>
-              <span>Price</span>
-              <span>Delivery</span>
-            </div>
+          <div className="divide-y divide-primary/10">
             {seoPricing.map((item) => (
               <div
                 key={item.service}
-                className="grid grid-cols-1 gap-1 border-t border-primary/15 px-4 py-4 text-sm md:grid-cols-3 md:gap-0"
+                className="grid grid-cols-1 gap-2 py-4 sm:grid-cols-12 sm:items-center sm:gap-4"
               >
-                <span className="font-bold text-primary">{item.service}</span>
-                <span className="text-brand-muted">{item.price}</span>
-                <span className="text-brand-muted">{item.delivery}</span>
+                <div className="sm:col-span-6">
+                  <h3 className="text-base font-bold text-primary">
+                    {item.service}
+                  </h3>
+                  <p className="mt-0.5 text-xs leading-relaxed text-brand-muted">
+                    {item.scope}
+                  </p>
+                </div>
+                <div className="sm:col-span-3">
+                  <span className="text-sm font-extrabold text-accent-dark">
+                    {item.price}
+                  </span>
+                </div>
+                <div className="sm:col-span-3 sm:text-right">
+                  <span className="inline-flex items-center rounded-full bg-surface px-3 py-1 text-xs font-semibold text-primary">
+                    {item.delivery}
+                  </span>
+                </div>
               </div>
             ))}
           </div>
         </section>
 
-        <p className="mx-auto mt-8 max-w-4xl text-center text-sm leading-relaxed text-gray-500">
-          All prices are exclusive of GST. Final pricing depends on exact
-          requirements discussed in discovery call. Book a free 30-min
-          consultation to get an accurate quote.
-        </p>
-      </section>
+        <div className="mx-auto mt-10 max-w-3xl text-center">
+          <p className="text-xs leading-relaxed text-brand-muted sm:text-sm">
+            All listed prices are exclusive of applicable GST. Fixed-scope builds typically follow a 50% kickoff / 50% delivery schedule (or milestone-based tranches for Enterprise projects).{" "}
+            <Link href="/contact" className="font-bold text-primary underline hover:text-accent-dark">
+              Book a free 30-minute discovery call
+            </Link>{" "}
+            for an itemized proposal.
+          </p>
+        </div>
+      </div>
     </div>
   );
 };

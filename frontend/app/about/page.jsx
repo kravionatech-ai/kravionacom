@@ -102,7 +102,7 @@ export default async function AboutPage() {
       <OurStory dynamicSections={dynamicPage?.sections} />
       <CoreValues />
       <TeamSection />
-      <BlogCTA />
+      <BlogCTA variant="about" />
     </div>
   );
 }

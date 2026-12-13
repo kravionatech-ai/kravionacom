@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { MessageCircle, UserCheck, X } from "lucide-react";
+import { MessageCircle, Bot, X } from "lucide-react";
 
 /**
  * Technical and Service Knowledge Dictionary
@@ -599,7 +599,7 @@ export default function AssistantTextExplainer({
         if (!rect || (rect.width === 0 && rect.height === 0)) return;
 
         // Get verified explanation for selected content
-        const match = getExplanationForText(selected, false) || { title: selected.slice(0, 60), explanation: `Click "Ask Advisor" below to get a tailored explanation of "${selected.slice(0, 80)}" on this page.` };
+        const match = getExplanationForText(selected, false) || { title: selected.slice(0, 60), explanation: `Click "Ask AI" below to get a tailored explanation of "${selected.slice(0, 80)}" on this page.` };
 
         startTyping(
           match.explanation,
@@ -834,10 +834,10 @@ export default function AssistantTextExplainer({
         {/* Footer Meta Row */}
         <div className="px-4 py-2 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/40 dark:bg-slate-900/30 flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium">
           <div className="flex items-center gap-1.5 text-teal-800 dark:text-teal-400 font-semibold">
-            <UserCheck className="w-3 h-3 text-[#0f5960]" />
-            <span>Kraviona Tech Advisor</span>
+            <Bot className="w-3.5 h-3.5 text-[#0f5960]" />
+            <span>Kraviona AI</span>
           </div>
-          {explanationData.isSelection && onAskAdvisor ? (<button type="button" onClick={() => { const q = explanationData.selectedQuery; dismiss(); onAskAdvisor(q); }} className="inline-flex items-center gap-1 rounded-full bg-[#0f5960] px-2.5 py-1 text-[10px] font-semibold text-white hover:bg-[#0a454b] transition-colors"><MessageCircle className="w-3 h-3" /> Ask Advisor</button>) : (<span className="text-slate-400 text-[9px]">Press Esc to dismiss</span>)}
+          {explanationData.isSelection && onAskAdvisor ? (<button type="button" onClick={() => { const q = explanationData.selectedQuery; dismiss(); onAskAdvisor(q); }} className="inline-flex items-center gap-1 rounded-full bg-[#0f5960] px-2.5 py-1 text-[10px] font-semibold text-white hover:bg-[#0a454b] transition-colors"><MessageCircle className="w-3 h-3" /> Ask AI</button>) : (<span className="text-slate-400 text-[9px]">Press Esc to dismiss</span>)}
         </div>
       </div>
     </div>

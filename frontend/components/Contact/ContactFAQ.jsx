@@ -1,37 +1,43 @@
 "use client";
 
 import React, { useState } from "react";
+import { Plus, Minus } from "lucide-react";
 import { CONTACT_FAQS } from "@/lib/contactFaqs";
 
 const ContactFAQ = () => {
-  const [activeIndex, setActiveIndex] = useState(null);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const toggleFAQ = (index) => {
     setActiveIndex(activeIndex === index ? null : index);
   };
 
   return (
-    <section className="border-t border-primary/10 bg-surface py-24 font-sans">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <span className="text-accent-dark font-bold tracking-[0.3em] text-[10px] uppercase">
-            Clear Your Doubts
+    <section className="border-t border-primary/10 bg-white py-20 font-sans">
+      <div className="mx-auto max-w-4xl px-6 lg:px-8">
+        <div className="mb-12 text-center">
+          <span className="text-xs font-bold uppercase tracking-[0.22em] text-accent-dark">
+            Common Questions
           </span>
-          <h2 className="mt-2 text-4xl font-black tracking-tight text-primary md:text-5xl">
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-primary sm:text-4xl">
             Frequently Asked{" "}
-            <span className="bg-gradient-to-r from-primary to-accent-dark bg-clip-text text-transparent">
-              Questions
-            </span>
+            <span className="text-accent-dark">Questions</span>
           </h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm text-brand-muted sm:text-base">
+            Straightforward answers on delivery timelines, confidentiality, payments, and post-launch support.
+          </p>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           {CONTACT_FAQS.map((faq, index) => {
             const isOpen = activeIndex === index;
             return (
               <div
-                key={index}
-                className="overflow-hidden rounded-2xl border border-primary/15 bg-white transition-colors duration-300 hover:border-primary"
+                key={faq.question}
+                className={`overflow-hidden rounded-2xl border transition-colors duration-200 ${
+                  isOpen
+                    ? "border-primary/40 bg-surface"
+                    : "border-primary/15 bg-white hover:border-primary/30"
+                }`}
               >
                 <h3>
                   <button
@@ -39,10 +45,10 @@ const ContactFAQ = () => {
                     onClick={() => toggleFAQ(index)}
                     aria-expanded={isOpen}
                     aria-controls={`contact-faq-answer-${index}`}
-                    className="group flex w-full items-center justify-between p-6 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                    className="group flex w-full items-center justify-between gap-4 p-5 sm:p-6 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                   >
                     <span
-                      className={`text-lg font-bold transition-colors duration-300 ${
+                      className={`text-base sm:text-lg font-bold transition-colors ${
                         isOpen
                           ? "text-accent-dark"
                           : "text-primary group-hover:text-primary-hover"
@@ -51,42 +57,19 @@ const ContactFAQ = () => {
                       {faq.question}
                     </span>
 
-                    {/* Plus/Minus Icon */}
                     <span
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-transform duration-300 ${
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
                         isOpen
-                          ? "rotate-180 bg-accent-dark text-white"
-                          : "bg-surface-2 text-primary group-hover:bg-primary group-hover:text-white"
+                          ? "bg-accent-dark text-white"
+                          : "bg-primary-tint text-primary group-hover:bg-primary group-hover:text-white"
                       }`}
                       aria-hidden="true"
                     >
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        {isOpen ? (
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2.5}
-                            d="M20 12H4"
-                          />
-                        ) : (
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2.5}
-                            d="M12 4v16m8-8H4"
-                          />
-                        )}
-                      </svg>
+                      {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                     </span>
                   </button>
                 </h3>
 
-                {/* Server-rendered HTML answer container: guarantees presence in SSR DOM for search engines and AEO while animating smoothly on client */}
                 <div
                   id={`contact-faq-answer-${index}`}
                   className={`grid transition-[grid-template-rows] duration-300 ease-out ${
@@ -94,7 +77,7 @@ const ContactFAQ = () => {
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <div className="px-6 pb-6 text-gray-500 leading-relaxed text-sm">
+                    <div className="px-5 pb-5 sm:px-6 sm:pb-6 text-sm leading-relaxed text-brand-muted">
                       {faq.answer}
                     </div>
                   </div>

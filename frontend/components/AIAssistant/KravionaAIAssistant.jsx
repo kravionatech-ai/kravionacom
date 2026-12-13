@@ -13,7 +13,7 @@ import { getFallbackChatResponse } from "@/components/Chatbot/fallbackKnowledge"
 const INITIAL_WELCOME = {
   id: "welcome-msg",
   sender: "bot",
-  text: `Hi! 👋 I'm Kraviona's Tech Advisor.
+  text: `Hi! I'm **Kraviona AI** — your interactive assistant.
 
 Ask me about **Web & App Development**, **AI Automation**, **Technical SEO**, **Pricing**, or ask me to **summarize this page**. How can I help today?`,
   sources: [],

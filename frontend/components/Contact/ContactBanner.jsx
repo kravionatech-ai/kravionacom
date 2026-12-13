@@ -1,79 +1,133 @@
 "use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 import { motion } from "framer-motion";
-import { Mail, PhoneCall, ChevronRight } from "lucide-react";
+import { Mail, PhoneCall, MessageCircle, ChevronRight, ShieldCheck, Clock } from "lucide-react";
 
-const ContactBanner = () => {
+
+function renderHighlightedTitle(title, highlight) {
+  if (!highlight) return title;
+  const idx = title.toLowerCase().lastIndexOf(highlight.toLowerCase());
+  if (idx !== -1) {
+    const before = title.slice(0, idx);
+    const matched = title.slice(idx, idx + highlight.length);
+    const after = title.slice(idx + highlight.length);
+    return (
+      <>
+        {before}
+        <span className="bg-gradient-to-r from-[#E8622A] to-[#C85A3C] bg-clip-text text-transparent">
+          {matched}
+        </span>
+        {after}
+      </>
+    );
+  }
   return (
-    <section className="relative w-full min-h-[36vh] md:min-h-[48vh] flex flex-col justify-center bg-hero-gradient overflow-hidden font-sans py-16 md:py-0 border-b border-gray-200/80">
-      {/* --- Background Image & Light Brand Overlay --- */}
-      <div className="absolute inset-0 w-full h-full z-0">
+    <>
+      {title}{" "}
+      <span className="bg-gradient-to-r from-[#E8622A] to-[#C85A3C] bg-clip-text text-transparent">
+        {highlight}
+      </span>
+    </>
+  );
+}
+
+const ContactBanner = ({ dynamicHero }) => {
+  const badge = dynamicHero?.badge || "Start a Conversation";
+  const title = dynamicHero?.title || "Contact Kraviona";
+  const highlight = dynamicHero?.highlight || "Start Your Next Build";
+  const subtitle =
+    dynamicHero?.subtitle ||
+    "Tell us what you want to build, automate, or optimize. You speak directly with senior engineers—no sales layers, no vague estimates.";
+
+  return (
+    <section className="relative w-full overflow-hidden border-b border-primary/10 bg-hero-gradient py-16 md:py-24 font-sans">
+      <div className="absolute inset-0 z-0">
         <Image
           src="/images/office/contact-consultation.webp"
-          alt="Kraviona consultant speaking with clients in a professional office"
+          alt="Kraviona engineering team consultation"
           fill
           className="object-cover opacity-10"
           priority
           fetchPriority="high"
           sizes="100vw"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/90 to-primary-tint/60"></div>
+        <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/95 to-primary-tint/70" />
       </div>
 
-      {/* --- Abstract Curved Lines (Right Side Decorative) --- */}
-      <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1/2 h-full overflow-hidden pointer-events-none z-0">
-        <div className="absolute -right-[20%] top-1/2 -translate-y-1/2 w-[60vh] h-[60vh] rounded-full border-[1px] border-primary/5"></div>
-        <div className="absolute -right-[10%] top-1/2 -translate-y-1/2 w-[50vh] h-[50vh] rounded-full border-[1px] border-primary/10"></div>
-        <div className="absolute right-[0%] top-1/2 -translate-y-1/2 w-[40vh] h-[40vh] rounded-full border-[1px] border-primary/5"></div>
-      </div>
-
-      {/* --- Banner Content --- */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12">
+      <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
         <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          className="max-w-3xl"
         >
-          <h1 className="text-5xl md:text-6xl font-extrabold text-dark mb-4 tracking-tight">
-            Start Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E8622A] to-[#F28C5E]">AI &amp; Tech Project</span>
-          </h1>
-
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm md:text-base font-medium text-brand-muted mb-8">
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-6 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand-muted"
+          >
             <Link
               href="/"
-              className="hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded transition-colors duration-300"
+              className="hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
             >
               Home
             </Link>
-            <ChevronRight className="w-4 h-4 text-[#E8622A]" aria-hidden="true" />
-            <span className="text-dark font-semibold" aria-current="page">Start a Project</span>
+            <ChevronRight className="h-3.5 w-3.5 text-accent-dark" aria-hidden="true" />
+            <span className="text-primary" aria-current="page">
+              Contact
+            </span>
           </nav>
 
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <span className="inline-flex items-center gap-2 rounded-full border border-accent-dark/20 bg-accent-tint px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-accent-dark">
+            {badge}
+          </span>
+
+          <h1 className="mt-5 text-4xl font-black tracking-tight text-dark sm:text-5xl lg:text-6xl leading-[1.1]">
+            {renderHighlightedTitle(title, highlight)}
+          </h1>
+
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-brand-muted sm:text-lg">
+            {subtitle}
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-4 text-xs font-semibold text-primary">
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/85 px-3 py-1.5 border border-primary/10 shadow-xs">
+              <Clock className="h-3.5 w-3.5 text-accent-dark" />
+              Reply within 1 business day
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/85 px-3 py-1.5 border border-primary/10 shadow-xs">
+              <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+              NDA available before discovery
+            </span>
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
               href="mailto:contact@kraviona.com"
-              className="group flex items-center gap-3 px-5 py-2.5 bg-white/90 hover:bg-white border border-gray-200 hover:border-primary/40 rounded-full transition-all duration-300 shadow-brand-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex items-center gap-2.5 rounded-full border border-primary/15 bg-white px-4 py-2.5 text-sm font-semibold text-dark shadow-brand-sm transition hover:border-primary/40 hover:text-primary"
             >
-              <div className="bg-[#F28C5E]/15 p-1.5 rounded-full group-hover:bg-[#F28C5E]/25 transition-colors">
-                <Mail className="w-4 h-4 text-[#E8622A]" />
-              </div>
-              <span className="text-sm font-semibold text-dark tracking-wide">
-                contact@kraviona.com
-              </span>
+              <Mail className="h-4 w-4 text-accent-dark" />
+              contact@kraviona.com
             </a>
 
             <a
               href="tel:+919608553167"
-              className="group flex items-center gap-3 px-5 py-2.5 bg-white/90 hover:bg-white border border-gray-200 hover:border-[#E8622A]/40 rounded-full transition-all duration-300 shadow-brand-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8622A]"
+              className="inline-flex items-center gap-2.5 rounded-full border border-primary/15 bg-white px-4 py-2.5 text-sm font-semibold text-dark shadow-brand-sm transition hover:border-accent-dark/40 hover:text-accent-dark"
             >
-              <div className="bg-[#E8622A]/15 p-1.5 rounded-full group-hover:bg-[#E8622A]/25 transition-colors">
-                <PhoneCall className="w-4 h-4 text-[#E8622A]" />
-              </div>
-              <span className="text-sm font-semibold text-dark tracking-wide">
-                +91 96085 53167
-              </span>
+              <PhoneCall className="h-4 w-4 text-accent-dark" />
+              +91 96085 53167
+            </a>
+
+            <a
+              href="https://wa.me/919608553167"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2.5 rounded-full border border-emerald-600/20 bg-emerald-50/90 px-4 py-2.5 text-sm font-semibold text-emerald-800 shadow-brand-sm transition hover:bg-emerald-100"
+            >
+              <MessageCircle className="h-4 w-4 text-emerald-700" />
+              WhatsApp Chat
             </a>
           </div>
         </motion.div>

@@ -4,10 +4,10 @@ import React, { useEffect, useState, useRef } from "react";
 
 /**
  * RobotHead3D.jsx
- * Expressive, warm human-like 3D advisor companion (zero external image files).
+ * Expressive 3D Kraviona Robot companion (zero external image assets).
  * - Smooth 60/120fps DOM-ref transforms (zero React setState inside RAF)
- * - Natural eyelid blinking, cursor-tracking eye gaze, and expressive eyebrows
- * - Idle floating bob, gentle 3D tilt, and warm Kraviona brand styling
+ * - Natural eyelid blinking, pointer-tracking glowing visor eyes, dynamic mouth & antenna pulse
+ * - Sleek slate-teal & platinum Kraviona branding with warm coral accents
  */
 export default function RobotHead3D({
   expression = "idle",
@@ -38,7 +38,6 @@ export default function RobotHead3D({
     overrideGazeRef.current = overrideGaze;
   }, [overrideGaze]);
 
-  // Natural eyelid blinking loop with occasional quick double-blink
   useEffect(() => {
     let mounted = true;
     const triggerBlink = (canDouble = true) => {
@@ -48,22 +47,21 @@ export default function RobotHead3D({
         if (!mounted) return;
         setIsBlinking(false);
         if (canDouble && Math.random() < 0.25) {
-          blinkTimerRef.current = setTimeout(() => triggerBlink(false), 180);
+          blinkTimerRef.current = setTimeout(() => triggerBlink(false), 170);
         } else {
-          const nextInterval = 2800 + Math.random() * 2800;
+          const nextInterval = 2600 + Math.random() * 2800;
           blinkTimerRef.current = setTimeout(() => triggerBlink(true), nextInterval);
         }
-      }, 130);
+      }, 125);
     };
 
-    blinkTimerRef.current = setTimeout(() => triggerBlink(true), 2400);
+    blinkTimerRef.current = setTimeout(() => triggerBlink(true), 2200);
     return () => {
       mounted = false;
       if (blinkTimerRef.current) clearTimeout(blinkTimerRef.current);
     };
   }, []);
 
-  // Frame-rate-independent DOM-ref animation loop (zero React re-renders per frame)
   useEffect(() => {
     if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
@@ -77,21 +75,21 @@ export default function RobotHead3D({
 
       const target = overrideGazeRef.current || targetGazeRef.current;
       const cur = currentGazeRef.current;
-      const smooth = 1 - Math.exp(-8.5 * dt);
+      const smooth = 1 - Math.exp(-9 * dt);
 
       cur.x += (target.x - cur.x) * smooth;
       cur.y += (target.y - cur.y) * smooth;
 
-      const t = now * 0.0022;
-      const idleBobY = Math.sin(t) * 3.4;
-      const idleBobTilt = Math.sin(t * 0.85) * 1.6;
-      const breatheScale = 1 + Math.sin(t * 1.1) * 0.015;
+      const t = now * 0.0024;
+      const idleBobY = Math.sin(t) * 3.6;
+      const idleBobTilt = Math.sin(t * 0.85) * 1.8;
+      const breatheScale = 1 + Math.sin(t * 1.1) * 0.016;
 
-      const offsetX = cur.x * 8;
+      const offsetX = cur.x * 8.5;
       const offsetY = cur.y * 7 + idleBobY;
-      const rotateY = cur.x * 16;
-      const rotateX = -cur.y * 13;
-      const rotateZ = cur.x * 3.2 + idleBobTilt;
+      const rotateY = cur.x * 18;
+      const rotateX = -cur.y * 14;
+      const rotateZ = cur.x * 3.6 + idleBobTilt;
 
       if (headAssemblyRef.current) {
         headAssemblyRef.current.style.transform =
@@ -101,13 +99,13 @@ export default function RobotHead3D({
       }
 
       if (gazeGroupRef.current) {
-        const pupilX = (cur.x * 3.8).toFixed(2);
-        const pupilY = (cur.y * 2.6).toFixed(2);
+        const pupilX = (cur.x * 4.2).toFixed(2);
+        const pupilY = (cur.y * 2.8).toFixed(2);
         gazeGroupRef.current.setAttribute("transform", `translate(${pupilX}, ${pupilY})`);
       }
 
       if (glareRef.current) {
-        glareRef.current.style.transform = `translate3d(${(-offsetX * 0.3).toFixed(2)}px, ${(-offsetY * 0.2).toFixed(2)}px, 0px)`;
+        glareRef.current.style.transform = `translate3d(${(-offsetX * 0.35).toFixed(2)}px, ${(-offsetY * 0.25).toFixed(2)}px, 0px)`;
       }
 
       animFrameRef.current = requestAnimationFrame(animate);
@@ -119,7 +117,6 @@ export default function RobotHead3D({
     };
   }, []);
 
-  // Global pointer & interactive element hover tracking
   useEffect(() => {
     const resetToNeutral = () => {
       targetGazeRef.current = { x: 0, y: 0 };
@@ -138,7 +135,7 @@ export default function RobotHead3D({
       const deltaX = clientX - centerX;
       const deltaY = clientY - centerY;
       const distance = Math.hypot(deltaX, deltaY) || 1;
-      const maxDistance = Math.max(window.innerWidth, window.innerHeight) * 0.75;
+      const maxDistance = Math.max(window.innerWidth, window.innerHeight) * 0.72;
       const intensity = Math.min(1, Math.max(0.15, distance / maxDistance));
 
       targetGazeRef.current = {
@@ -153,8 +150,7 @@ export default function RobotHead3D({
     const handleMouseOver = (e) => {
       const target = e.target;
       if (!target || !(target instanceof HTMLElement)) return;
-      const interactive = target.closest("a, button, input, textarea, select, [role='button'], .card");
-      if (interactive) {
+      if (target.closest("a, button, input, textarea, select, [role='button'], .card")) {
         setIsHoveredInteractive(true);
       }
     };
@@ -179,63 +175,63 @@ export default function RobotHead3D({
   }, []);
 
   const sizeClasses = {
-    sm: "w-[54px] h-[54px] sm:w-[60px] sm:h-[60px]",
-    md: "w-[62px] h-[62px] sm:w-[70px] sm:h-[70px]",
-    lg: "w-[74px] h-[74px] sm:w-[84px] sm:h-[84px]",
-  }[size] || "w-[62px] h-[62px] sm:w-[70px] sm:h-[70px]";
+    sm: "w-[56px] h-[56px] sm:w-[62px] sm:h-[62px]",
+    md: "w-[64px] h-[64px] sm:w-[72px] sm:h-[72px]",
+    lg: "w-[76px] h-[76px] sm:w-[86px] sm:h-[86px]",
+  }[size] || "w-[64px] h-[64px] sm:w-[72px] sm:h-[72px]";
 
   const activeExpression = isHoveredInteractive && expression === "idle" ? "curious" : expression;
   const eyeScaleY = isBlinking ? 0.08 : 1;
 
-  const renderMouth = () => {
+  const renderVisorMouth = () => {
     if (isSpeaking) {
-      const openAmount = 66 + (viseme || 0.45) * 6;
+      const amp = 4 + (viseme || 0.5) * 5;
       return (
-        <path
-          d={`M 43 65 Q 50 ${openAmount} 57 65 Q 50 63 43 65 Z`}
-          fill="#B54629"
-        />
+        <g>
+          <rect x="39" y={62 - amp / 2} width="3" height={amp} rx="1.5" fill="#5EEAD4" />
+          <rect x="44.5" y={62 - amp * 0.7} width="3" height={amp * 1.4} rx="1.5" fill="#38BDF8" />
+          <rect x="50" y={62 - amp / 2} width="3" height={amp} rx="1.5" fill="#5EEAD4" />
+          <rect x="55.5" y={62 - amp * 0.6} width="3" height={amp * 1.2} rx="1.5" fill="#E8622A" />
+        </g>
       );
     }
     if (activeExpression === "happy") {
       return (
         <path
-          d="M 41 64 Q 50 73 59 64"
+          d="M 41 61 Q 50 68 59 61"
           fill="none"
-          stroke="#B54629"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-      );
-    }
-    if (activeExpression === "curious") {
-      return (
-        <path
-          d="M 44 65 Q 51 69 57 64"
-          fill="none"
-          stroke="#B54629"
-          strokeWidth="2.6"
+          stroke="#5EEAD4"
+          strokeWidth="2.8"
           strokeLinecap="round"
         />
       );
     }
     if (activeExpression === "thinking") {
       return (
+        <g>
+          <circle cx="43" cy="62" r="1.8" fill="#5EEAD4" />
+          <circle cx="50" cy="62" r="1.8" fill="#38BDF8" />
+          <circle cx="57" cy="62" r="1.8" fill="#E8622A" />
+        </g>
+      );
+    }
+    if (activeExpression === "curious") {
+      return (
         <path
-          d="M 45 66 Q 50 64 55 66"
+          d="M 43 62 Q 51 64.5 57 60.5"
           fill="none"
-          stroke="#B54629"
-          strokeWidth="2.4"
+          stroke="#5EEAD4"
+          strokeWidth="2.5"
           strokeLinecap="round"
         />
       );
     }
     return (
       <path
-        d="M 43 64.5 Q 50 70 57 64.5"
+        d="M 42.5 61.5 Q 50 66 57.5 61.5"
         fill="none"
-        stroke="#B54629"
-        strokeWidth="2.7"
+        stroke="#5EEAD4"
+        strokeWidth="2.5"
         strokeLinecap="round"
       />
     );
@@ -249,125 +245,113 @@ export default function RobotHead3D({
       style={{ perspective: "600px" }}
       role="button"
       tabIndex={0}
-      aria-label="Kraviona Human Tech Advisor"
+      aria-label="Kraviona AI Robot Companion"
     >
-      {/* Contextual Speech Bubble */}
       {speechBubble && (
-        <div className="pointer-events-none absolute bottom-full right-0 mb-2.5 w-52 rounded-xl border border-[#2D6E7A]/25 bg-white/95 px-3 py-2 text-[11px] font-medium leading-snug text-[#1A3840] shadow-lg backdrop-blur-md">
+        <div className="pointer-events-none absolute bottom-full right-0 mb-2.5 w-52 rounded-2xl border border-[#0F5960]/20 bg-white/95 px-3 py-2 text-[11px] font-medium leading-snug text-[#1A3840] shadow-xl backdrop-blur-md">
           {speechBubble}
         </div>
       )}
 
-      {/* Online Status Beacon */}
-      <span className="absolute -top-0.5 -right-0.5 z-20 pointer-events-none flex h-3 w-3">
+      {/* Subtle Online Status Dot */}
+      <span className="absolute top-2 right-1 z-20 pointer-events-none flex h-2.5 w-2.5">
         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" />
-        <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-white shadow-xs" />
+        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 border border-white shadow-xs" />
       </span>
 
-      {/* 3D Floating Human Advisor Assembly */}
       <div
         ref={headAssemblyRef}
         className="relative w-full h-full will-change-transform bg-transparent"
         style={{ transformStyle: "preserve-3d" }}
       >
-        <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_10px_18px_rgba(26,56,64,0.22)]" aria-hidden="true">
+        <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_12px_20px_rgba(26,56,64,0.28)]" aria-hidden="true">
           <defs>
-            <linearGradient id="advisorSkin" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#FBE0C6" />
-              <stop offset="100%" stopColor="#F0BC91" />
+            <linearGradient id="botHelmet3d" x1="20%" y1="10%" x2="80%" y2="90%">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="55%" stopColor="#EBF3F5" />
+              <stop offset="100%" stopColor="#C8DDE2" />
             </linearGradient>
-            <linearGradient id="advisorHair" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#1E3F48" />
-              <stop offset="100%" stopColor="#12272D" />
+            <linearGradient id="botVisor3d" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#1B3E47" />
+              <stop offset="60%" stopColor="#0D252C" />
+              <stop offset="100%" stopColor="#07171C" />
             </linearGradient>
-            <linearGradient id="advisorSuit" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#146770" />
-              <stop offset="100%" stopColor="#0C454B" />
-            </linearGradient>
+            <radialGradient id="eyeGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#7DD3FC" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="#38BDF8" stopOpacity="0" />
+            </radialGradient>
           </defs>
 
-          {/* Subtle Halo Ring */}
-          <circle cx="50" cy="50" r="46" fill="#FEFCF9" stroke="#D5E5E8" strokeWidth="2.5" />
+          {/* Antenna Stem + Glowing Coral Beacon */}
+          <path d="M 50 13 L 50 23" stroke="#0F5960" strokeWidth="3.8" strokeLinecap="round" />
+          <circle cx="50" cy="11" r="6" fill="#E8622A" />
+          <circle cx="48.2" cy="9.2" r="2" fill="#FFE0D2" />
 
-          {/* Shoulders / Collar */}
-          <path d="M 22 89 C 27 76, 37 71, 50 71 C 63 71, 73 76, 78 89" fill="url(#advisorSuit)" />
-          <path d="M 41 71.5 L 50 82 L 59 71.5" fill="#FEFCF9" />
+          {/* Ear Hubs */}
+          <rect x="12" y="42" width="8.5" height="22" rx="4.25" fill="#0F5960" />
+          <rect x="13.5" y="46" width="4" height="14" rx="2" fill="#E8622A" />
+          <rect x="79.5" y="42" width="8.5" height="22" rx="4.25" fill="#0F5960" />
+          <rect x="82.5" y="46" width="4" height="14" rx="2" fill="#E8622A" />
 
-          {/* Neck */}
-          <rect x="43" y="62" width="14" height="12" rx="6" fill="#EEB98D" />
-
-          {/* Ears */}
-          <circle cx="26.5" cy="50" r="5.5" fill="#EEB98D" />
-          <circle cx="73.5" cy="50" r="5.5" fill="#EEB98D" />
-
-          {/* Hair Crown */}
-          <path d="M 24 46 C 24 25, 36 16, 50 16 C 64 16, 76 25, 76 46 L 76 50 L 24 50 Z" fill="url(#advisorHair)" />
-
-          {/* Face */}
-          <rect x="27" y="25" width="46" height="45" rx="22" fill="url(#advisorSkin)" />
-
-          {/* Hair Fringe */}
-          <path d="M 26.5 41 C 28 28, 37 22, 51 22 C 63 22, 71.5 27.5, 73.5 38 C 67 32.5, 58 31.5, 49 32.5 C 40 33.5, 32 36.5, 26.5 41 Z" fill="url(#advisorHair)" />
-
-          {/* Expressive Eyebrows */}
-          <path
-            d={activeExpression === "curious" ? "M 34 40 Q 39 36.5 44 39.5" : "M 34 41 Q 39 38.5 44 41"}
-            fill="none"
-            stroke="#1A3840"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-          <path
-            d={activeExpression === "curious" ? "M 56 39.5 Q 61 36.5 66 40" : "M 56 41 Q 61 38.5 66 41"}
-            fill="none"
-            stroke="#1A3840"
-            strokeWidth="2.4"
-            strokeLinecap="round"
+          {/* Robot Head Chassis */}
+          <rect
+            x="18"
+            y="23"
+            width="64"
+            height="54"
+            rx="22"
+            fill="url(#botHelmet3d)"
+            stroke="#0F5960"
+            strokeWidth="2.6"
           />
 
-          {/* Eyes (Natural sclera + tracking iris/pupil + blink) */}
-          <g style={{ transform: `scaleY(${eyeScaleY})`, transformOrigin: "50px 49px", transition: "transform 90ms ease-out" }}>
-            {activeExpression === "happy" ? (
-              <>
-                <path d="M 34 50 Q 39 44 44 50" fill="none" stroke="#1A3840" strokeWidth="3" strokeLinecap="round" />
-                <path d="M 56 50 Q 61 44 66 50" fill="none" stroke="#1A3840" strokeWidth="3" strokeLinecap="round" />
-              </>
-            ) : (
-              <>
-                <ellipse cx="39" cy="49" rx="5.2" ry="5.6" fill="#FFFFFF" />
-                <ellipse cx="61" cy="49" rx="5.2" ry="5.6" fill="#FFFFFF" />
-                <g ref={gazeGroupRef}>
-                  <circle cx="39" cy="49" r="3.1" fill="#1A3840" />
-                  <circle cx="61" cy="49" r="3.1" fill="#1A3840" />
-                  <circle cx="40.1" cy="47.8" r="1.1" fill="#FFFFFF" />
-                  <circle cx="62.1" cy="47.8" r="1.1" fill="#FFFFFF" />
-                </g>
-              </>
-            )}
+          {/* Top Crown Accent */}
+          <path d="M 38 26.5 H 62" stroke="#D5E7EB" strokeWidth="2.5" strokeLinecap="round" />
+
+          {/* Dark Glossy Visor */}
+          <rect
+            x="24.5"
+            y="32"
+            width="51"
+            height="36"
+            rx="14"
+            fill="url(#botVisor3d)"
+            stroke="#2D6E7A"
+            strokeWidth="1.5"
+          />
+
+          {/* Pointer-Tracking Glowing Eyes */}
+          <g style={{ transform: `scaleY(${eyeScaleY})`, transformOrigin: "50px 47px", transition: "transform 85ms ease-out" }}>
+            <g ref={gazeGroupRef}>
+              {activeExpression === "happy" ? (
+                <>
+                  <path d="M 33 48 Q 38 41 43 48" fill="none" stroke="#38BDF8" strokeWidth="3.4" strokeLinecap="round" />
+                  <path d="M 57 48 Q 62 41 67 48" fill="none" stroke="#38BDF8" strokeWidth="3.4" strokeLinecap="round" />
+                </>
+              ) : (
+                <>
+                  <circle cx="38" cy="46.5" r="8.5" fill="url(#eyeGlow)" />
+                  <circle cx="62" cy="46.5" r="8.5" fill="url(#eyeGlow)" />
+                  <ellipse cx="38" cy="46.5" rx="4.8" ry="5.6" fill="#38BDF8" />
+                  <ellipse cx="62" cy="46.5" rx="4.8" ry="5.6" fill="#38BDF8" />
+                  <circle cx="39.5" cy="44.3" r="1.7" fill="#FFFFFF" />
+                  <circle cx="63.5" cy="44.3" r="1.7" fill="#FFFFFF" />
+                </>
+              )}
+            </g>
           </g>
 
-          {/* Warm Cheeks */}
-          <ellipse cx="33" cy="57" rx="4" ry="2.3" fill="#E88A6E" opacity="0.35" />
-          <ellipse cx="67" cy="57" rx="4" ry="2.3" fill="#E88A6E" opacity="0.35" />
+          {/* Animated LED Mouth */}
+          {renderVisorMouth()}
 
-          {/* Nose */}
-          <path d="M 49.5 52 Q 51.5 56 49 57.5" fill="none" stroke="#D99B6C" strokeWidth="1.8" strokeLinecap="round" />
-
-          {/* Mouth */}
-          {renderMouth()}
-
-          {/* Sleek Support Headset */}
-          <path d="M 24.5 48 C 24.5 27, 36 18, 50 18 C 64 18, 75.5 27, 75.5 48" fill="none" stroke="#2D6E7A" strokeWidth="2.8" strokeLinecap="round" />
-          <rect x="20.5" y="43.5" width="5.5" height="12" rx="2.75" fill="#C85A3C" />
-          <rect x="74" y="43.5" width="5.5" height="12" rx="2.75" fill="#2D6E7A" />
-          <path d="M 23.5 54.5 C 25.5 62, 32 65.5, 40 65.5" fill="none" stroke="#2D6E7A" strokeWidth="2.2" strokeLinecap="round" />
-          <circle cx="40.5" cy="65.5" r="2.2" fill="#C85A3C" />
+          {/* Neck / Collar Base */}
+          <rect x="37" y="77" width="26" height="8" rx="4" fill="#1A3840" />
+          <rect x="44" y="79.5" width="12" height="3" rx="1.5" fill="#E8622A" />
         </svg>
 
-        {/* Subtle glare layer */}
         <div
           ref={glareRef}
-          className="pointer-events-none absolute inset-1 rounded-full bg-gradient-to-tr from-transparent via-white/15 to-transparent"
+          className="pointer-events-none absolute inset-2 rounded-2xl bg-gradient-to-tr from-transparent via-white/15 to-transparent"
         />
       </div>
     </div>

@@ -4,64 +4,88 @@ import React from "react";
 import { motion } from "framer-motion";
 
 const stats = [
-  { value: "50+", label: "Projects Delivered" },
-  { value: "30d", label: "Launch Support" },
-  { value: "05+", label: "Years of Experience" },
-  { value: "SEO", label: "Built Into Delivery" },
+  {
+    value: "50+",
+    label: "Projects Shipped",
+    detail: "Web platforms, SaaS MVPs & automations",
+  },
+  {
+    value: "5+ Yrs",
+    label: "Engineering Practice",
+    detail: "Production MERN, Next.js & cloud systems",
+  },
+  {
+    value: "< 1s",
+    label: "Speed Standard",
+    detail: "Core Web Vitals & SSR built in from day one",
+  },
+  {
+    value: "30 Days",
+    label: "Launch Support",
+    detail: "Post-release fixes & monitoring included",
+  },
 ];
 
 const OurStory = () => {
   return (
-    <section className="py-24 bg-white font-sans border-t border-gray-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+    <section className="border-b border-primary/10 bg-white py-20 md:py-24 font-sans">
+      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-16">
           {/* Left: The Story */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-6"
           >
-            <h2 className="text-4xl md:text-5xl font-black text-[#1A2E33] tracking-tight mb-8">
-              The thinking behind <br />
-              <span className="text-[#E8622A] italic font-serif font-medium">
-                the build.
+            <span className="text-xs font-bold uppercase tracking-[0.22em] text-accent-dark">
+              Our Approach
+            </span>
+            <h2 className="mt-3 text-3xl font-black tracking-tight text-primary sm:text-4xl lg:text-5xl leading-tight">
+              The engineering thinking behind{" "}
+              <span className="font-serif italic font-medium text-accent-dark">
+                what we ship.
               </span>
             </h2>
 
-            <div className="space-y-6 text-gray-500 leading-relaxed text-lg">
+            <div className="mt-6 space-y-5 text-base leading-relaxed text-brand-muted sm:text-lg">
               <p>
-                Kraviona was founded to bridge the gap between emerging artificial intelligence and practical enterprise execution. Too many businesses either view AI as an abstract buzzword or struggle to implement it within their existing software infrastructure.
+                Kraviona was started with a straightforward goal: turn modern software and AI into dependable business tools rather than fragile demos. Many companies are pitched heavy hype, yet still struggle with slow websites, disconnected workflows, and messy codebases.
               </p>
               <p>
-                Our engineering team bridges that gap. We build custom cognitive AI agents, intelligent workflow automations, AI-ready web platforms, and Generative Engine Optimization strategies that create measurable productivity gains, reduce operational costs, and accelerate business growth.
+                We focus on clean fundamentals—fast Next.js and MERN architectures, practical LLM and workflow automations, clear API design, and built-in technical SEO—so every system stays easy to maintain and ready to grow.
               </p>
-              <div className="border-l-4 border-[#E8622A] pl-6 py-2 mt-8">
-                <p className="text-[#1A2E33] font-bold text-xl">
-                  &ldquo;Building Intelligent Businesses Through AI, Technology &amp; Automation.&rdquo;
+
+              <blockquote className="mt-8 rounded-2xl border-l-4 border-accent-dark bg-surface p-5">
+                <p className="text-base font-bold text-primary sm:text-lg">
+                  &ldquo;Clean architecture, measurable outcomes, and zero black-box engineering.&rdquo;
                 </p>
-              </div>
+              </blockquote>
             </div>
           </motion.div>
 
-          {/* Right: The Stats Grid */}
+          {/* Right: Structured Metrics Grid */}
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="grid grid-cols-2 gap-6"
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6"
           >
-            {stats.map((stat, idx) => (
+            {stats.map((stat) => (
               <div
-                key={idx}
-                className="bg-[#F5F7F8] p-8 rounded-3xl border border-gray-100 flex flex-col items-center justify-center text-center hover:border-[#E8622A]/30 hover:shadow-lg transition-all duration-300 group"
+                key={stat.label}
+                className="group rounded-3xl border border-primary/15 bg-surface p-7 transition-all duration-300 hover:border-accent-dark/40 hover:bg-white hover:shadow-card"
               >
-                <span className="text-4xl md:text-5xl font-black text-[#1A2E33] group-hover:text-[#E8622A] transition-colors duration-300 mb-2">
+                <span className="block text-3xl font-black text-primary transition-colors group-hover:text-accent-dark sm:text-4xl">
                   {stat.value}
                 </span>
-                <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                <span className="mt-2 block text-sm font-bold text-dark">
                   {stat.label}
+                </span>
+                <span className="mt-1 block text-xs leading-relaxed text-brand-muted">
+                  {stat.detail}
                 </span>
               </div>
             ))}

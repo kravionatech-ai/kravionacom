@@ -13,13 +13,13 @@ import {
   BookOpen,
   Briefcase,
   RotateCcw,
-  PlusCircle,
+  Plus,
   Compass,
   CreditCard,
   Edit3,
   FileText,
 } from "lucide-react";
-import { HumanAdvisorAvatar } from "@/components/Common/HumanAdvisorIcon";
+import { KravionaRobotIcon } from "@/components/Common/KravionaRobotIcon";
 
 const QUICK_PROMPTS = [
   "What services do you offer?",
@@ -63,6 +63,7 @@ function TypewriterMessage({ text, animate = false, renderFormattedText }) {
     </>
   );
 }
+
 export default function AssistantChatPanel({
   isOpen = false,
   onClose = () => {},
@@ -87,6 +88,12 @@ export default function AssistantChatPanel({
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, []);
+
+  const syncTextareaHeight = useCallback((el) => {
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 92)}px`;
   }, []);
 
   const startWelcomeTyping = useCallback(() => {
@@ -151,7 +158,12 @@ export default function AssistantChatPanel({
       setIsTypingWelcome(false);
     }
     onSendMessage(text);
-    if (overrideText === undefined) setInputValue("");
+    if (overrideText === undefined) {
+      setInputValue("");
+      if (textareaRef.current) {
+        textareaRef.current.style.height = "auto";
+      }
+    }
   };
 
   const handleKeyDown = (e) => {
@@ -213,98 +225,143 @@ export default function AssistantChatPanel({
       if (!line.trim()) return <div key={`empty-${lineIdx}`} className="h-1.5" />;
 
       return (
-        <div key={`line-${lineIdx}`} className={`flex items-start gap-1.5 ${lineIdx > 0 ? "mt-1" : ""} ${isHeader ? "font-semibold text-slate-900 text-xs mt-2" : ""}`}>
-          {isBullet && <span className="inline-block mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#C85A3C]" />}
+        <div key={`line-${lineIdx}`} className={`flex items-start gap-2 ${lineIdx > 0 ? "mt-1" : ""} ${isHeader ? "font-semibold text-slate-900 text-xs mt-2" : ""}`}>
+          {isBullet && <span className="inline-block mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C85A3C]" />}
           <div className="flex-1 leading-relaxed">{formattedParts}</div>
         </div>
       );
     });
   }, []);
+
   if (!isOpen) return null;
 
   return (
     <div
-      className={`fixed z-[70] flex flex-col bg-white shadow-2xl border border-teal-900/15 overflow-hidden transition-all duration-300 animate-in fade-in slide-in-from-bottom-5 ${
+      className={`fixed z-[70] flex flex-col bg-white shadow-[0_24px_60px_rgba(15,45,52,0.28)] border border-[#0F5960]/15 overflow-hidden transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 ${
         isExpanded
-          ? "inset-3 sm:inset-auto sm:bottom-20 sm:right-6 sm:w-[540px] sm:max-w-[calc(100vw-2.5rem)] sm:h-[660px] sm:max-h-[calc(100vh-6.5rem)] rounded-2xl"
-          : "inset-x-3 bottom-20 top-16 sm:top-auto sm:bottom-20 sm:right-6 sm:inset-x-auto sm:w-[390px] sm:max-w-[calc(100vw-2.5rem)] sm:h-[540px] sm:max-h-[calc(100vh-6.5rem)] rounded-2xl"
+          ? "inset-3 sm:inset-auto sm:bottom-22 sm:right-6 sm:w-[540px] sm:max-w-[calc(100vw-2.5rem)] sm:h-[660px] sm:max-h-[calc(100vh-6.5rem)] rounded-3xl"
+          : "inset-x-3 bottom-20 top-16 sm:top-auto sm:bottom-22 sm:right-6 sm:inset-x-auto sm:w-[400px] sm:max-w-[calc(100vw-2.5rem)] sm:h-[560px] sm:max-h-[calc(100vh-6.5rem)] rounded-3xl"
       }`}
       role="dialog"
       aria-modal="true"
-      aria-label="Kraviona Tech Advisor"
+      aria-label="Kraviona AI Assistant"
     >
-      {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-[#1A3840] via-[#16434d] to-[#0f5960] text-white select-none border-b border-white/10">
-        <div className="flex items-center gap-2.5">
-          <div className="relative flex h-8 w-8 items-center justify-center rounded-full bg-[#EAF3F5] border border-white/30 shadow-inner">
-            <HumanAdvisorAvatar className="w-8 h-8" />
-            <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 ring-1.5 ring-[#1A3840]" />
-            </span>
+      {/* Clean Single-Row Header */}
+      <div className="flex items-center justify-between gap-2 px-4 py-3 bg-gradient-to-r from-[#132B31] via-[#1A3840] to-[#0F5960] text-white select-none border-b border-white/10">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAF3F5] border border-white/25 shadow-sm">
+            <KravionaRobotIcon className="w-7 h-7" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h3 className="text-xs font-bold tracking-tight text-white">Kraviona Tech Advisor</h3>
-              <span className="text-[9px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-1.5 py-0.5 rounded-full">
-                Online
+              <h3 className="truncate text-[13.5px] font-bold tracking-tight text-white">
+                Kraviona AI
+              </h3>
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-300 border border-emerald-400/25 shrink-0">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Live
               </span>
             </div>
-            <p className="text-[10px] text-teal-100/80 leading-tight mt-0.5">Engineering, AI &amp; SEO Specialist</p>
+            <p className="truncate text-[10.5px] text-teal-100/80 leading-tight mt-0.5">
+              Robot Engineering &amp; SEO Guide
+            </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
-          <button onClick={startWelcomeTyping} title="Replay welcome message" className="p-1.5 rounded-lg text-teal-100 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-1 text-[10px] font-medium" aria-label="Replay welcome message">
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={startWelcomeTyping}
+            title="Replay greeting"
+            className="flex h-8 w-8 items-center justify-center rounded-xl text-teal-100 hover:text-white hover:bg-white/10 transition-colors"
+            aria-label="Replay greeting"
+          >
             <RotateCcw className="w-3.5 h-3.5 text-[#F28C5E]" />
-            <span className="hidden md:inline text-[9.5px]">Replay</span>
           </button>
-          <button onClick={() => { onNewChat(); startWelcomeTyping(); }} title="Start a new chat conversation" className="p-1.5 rounded-lg text-teal-100 hover:text-white hover:bg-white/10 transition-colors flex items-center gap-1 text-[10px] font-medium" aria-label="New chat">
-            <PlusCircle className="w-3.5 h-3.5 text-[#F28C5E]" />
-            <span className="hidden sm:inline text-[9.5px]">New Chat</span>
+          <button
+            type="button"
+            onClick={() => { onNewChat(); startWelcomeTyping(); }}
+            title="New chat"
+            className="inline-flex h-8 items-center gap-1 rounded-xl bg-white/10 px-2.5 text-[11px] font-semibold text-white hover:bg-white/20 transition-colors whitespace-nowrap"
+            aria-label="New chat"
+          >
+            <Plus className="w-3.5 h-3.5 text-[#F28C5E]" />
+            <span>New</span>
           </button>
-          <button onClick={() => setIsExpanded(!isExpanded)} title={isExpanded ? "Collapse view" : "Expand view"} className="hidden sm:inline-flex p-1.5 rounded-lg text-teal-100 hover:text-white hover:bg-white/10 transition-colors" aria-label="Toggle window size">
+          <button
+            type="button"
+            onClick={() => setIsExpanded(!isExpanded)}
+            title={isExpanded ? "Collapse" : "Expand"}
+            className="hidden sm:flex h-8 w-8 items-center justify-center rounded-xl text-teal-100 hover:text-white hover:bg-white/10 transition-colors"
+            aria-label="Toggle window size"
+          >
             {isExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
-          <button onClick={onClose} title="Close advisor" className="p-1.5 rounded-lg text-teal-100 hover:text-white hover:bg-white/10 transition-colors" aria-label="Close advisor">
+          <button
+            type="button"
+            onClick={onClose}
+            title="Close"
+            className="flex h-8 w-8 items-center justify-center rounded-xl text-teal-100 hover:text-white hover:bg-white/10 transition-colors"
+            aria-label="Close AI assistant"
+          >
             <X className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Quick Action Toolbar */}
-      <div className="px-3 py-2 bg-[#f4f7f8] border-b border-teal-900/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px] font-medium text-slate-700">
-        <button onClick={onReadPage} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-teal-200/90 hover:bg-[#0f5960]/10 hover:text-[#0f5960] transition-all shadow-2xs whitespace-nowrap">
-          <BookOpen className="w-3 h-3 text-[#0f5960]" />
+      {/* Scrollbar-free Wrapping Quick Action Pills */}
+      <div className="px-3.5 py-2.5 bg-[#F4F8F9] border-b border-[#0F5960]/10 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#1A3840]">
+        <button
+          type="button"
+          onClick={onReadPage}
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#0F5960]/15 hover:border-[#0F5960]/40 hover:bg-[#EAF3F5] hover:text-[#0F5960] transition-colors shadow-2xs"
+        >
+          <BookOpen className="w-3 h-3 text-[#0F5960]" />
           <span>Explain Page</span>
         </button>
-        <button onClick={onSummarizePage} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-teal-200/90 hover:bg-[#0f5960]/10 hover:text-[#0f5960] transition-all shadow-2xs whitespace-nowrap">
+        <button
+          type="button"
+          onClick={onSummarizePage}
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#0F5960]/15 hover:border-[#C85A3C]/40 hover:bg-[#FFF2ED] hover:text-[#C85A3C] transition-colors shadow-2xs"
+        >
           <FileText className="w-3 h-3 text-[#C85A3C]" />
-          <span>Summarize Page</span>
+          <span>Summarize</span>
         </button>
-        <button onClick={() => handleSend("What services do you offer?")} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-teal-200/90 hover:bg-[#0f5960]/10 hover:text-[#0f5960] transition-all shadow-2xs whitespace-nowrap">
-          <Briefcase className="w-3 h-3 text-teal-700" />
+        <button
+          type="button"
+          onClick={() => handleSend("What services do you offer?")}
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#0F5960]/15 hover:border-[#0F5960]/40 hover:bg-[#EAF3F5] hover:text-[#0F5960] transition-colors shadow-2xs"
+        >
+          <Briefcase className="w-3 h-3 text-[#0F5960]" />
           <span>Services</span>
         </button>
-        <button onClick={() => handleSend("Tell me about your AI workflow automation and chatbot solutions.")} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-teal-200/90 hover:bg-[#0f5960]/10 hover:text-[#0f5960] transition-all shadow-2xs whitespace-nowrap">
-          <Compass className="w-3 h-3 text-[#0f5960]" />
-          <span>AI &amp; Automation</span>
+        <button
+          type="button"
+          onClick={() => handleSend("Tell me about your AI workflow automation and chatbot solutions.")}
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#0F5960]/15 hover:border-[#0F5960]/40 hover:bg-[#EAF3F5] hover:text-[#0F5960] transition-colors shadow-2xs"
+        >
+          <Compass className="w-3 h-3 text-[#0F5960]" />
+          <span>AI Automation</span>
         </button>
-        <button onClick={() => handleSend("What are your pricing plans?")} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-teal-200/90 hover:bg-[#0f5960]/10 hover:text-[#0f5960] transition-all shadow-2xs whitespace-nowrap">
-          <CreditCard className="w-3 h-3 text-amber-600" />
+        <button
+          type="button"
+          onClick={() => handleSend("What are your pricing plans?")}
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#0F5960]/15 hover:border-[#C85A3C]/40 hover:bg-[#FFF2ED] hover:text-[#C85A3C] transition-colors shadow-2xs"
+        >
+          <CreditCard className="w-3 h-3 text-[#C85A3C]" />
           <span>Pricing</span>
         </button>
 
         {activeFormField && (
-          <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] whitespace-nowrap animate-pulse">
+          <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px]">
             <Edit3 className="w-3 h-3 text-amber-600" />
             <span>Guiding: {activeFormField.labelText}</span>
           </div>
         )}
       </div>
 
-      {/* Messages Feed */}
-      <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3 bg-[#f8fafb]">
+      {/* Messages Feed with Clean Subtle Scrollbar */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-[#F8FAFB] [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300/80">
         {messages.map((msg) => {
           const isWelcome = msg.id === "welcome-msg";
           const welcomeText = isWelcome && isTypingWelcome ? msg.text.slice(0, welcomeCharCount) : msg.text;
@@ -312,17 +369,17 @@ export default function AssistantChatPanel({
           return (
             <div key={msg.id} className={`flex gap-2.5 ${msg.sender === "user" ? "justify-end" : "justify-start"}`}>
               {msg.sender === "bot" && (
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EAF3F5] border border-[#2D6E7A]/30 shadow-xs">
-                  <HumanAdvisorAvatar className="w-7 h-7" />
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#EAF3F5] border border-[#0F5960]/20 shadow-xs mt-0.5">
+                  <KravionaRobotIcon className="w-5 h-5" />
                 </div>
               )}
 
-              <div className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[12px] sm:text-[12.5px] leading-relaxed ${
+              <div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[12.5px] leading-relaxed ${
                 msg.sender === "user"
-                  ? "bg-[#1A3840] text-white rounded-br-xs shadow-sm"
+                  ? "bg-[#1A3840] text-white rounded-br-sm shadow-sm"
                   : msg.isError
-                  ? "bg-red-50 text-red-700 border border-red-200 rounded-bl-xs shadow-xs"
-                  : "bg-white text-slate-800 border border-slate-200/90 rounded-bl-xs shadow-xs"
+                  ? "bg-red-50 text-red-700 border border-red-200 rounded-bl-sm shadow-xs"
+                  : "bg-white text-slate-800 border border-slate-200/90 rounded-bl-sm shadow-xs"
               }`}>
                 <div className="break-words space-y-1">
                   {msg.sender === "user" ? (
@@ -339,25 +396,30 @@ export default function AssistantChatPanel({
 
                 {msg.sources && msg.sources.length > 0 && (
                   <div className="mt-2.5 pt-2 border-t border-slate-100 flex flex-wrap gap-1.5">
-                    <span className="text-[9px] text-slate-400 w-full font-semibold uppercase tracking-wider flex items-center gap-1">
+                    <span className="text-[9.5px] text-slate-400 w-full font-bold uppercase tracking-wider flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3 text-emerald-500" /> Helpful Links
                     </span>
                     {msg.sources.map((src, idx) => (
-                      <Link key={`src-${idx}`} href={src.url} onClick={onClose} className="inline-flex items-center gap-1 text-[10px] font-medium bg-slate-50 hover:bg-[#0f5960]/10 text-[#0f5960] border border-slate-200 hover:border-teal-300 px-2 py-0.5 rounded-md transition-all">
+                      <Link
+                        key={`src-${idx}`}
+                        href={src.url}
+                        onClick={onClose}
+                        className="inline-flex items-center gap-1 text-[10.5px] font-semibold bg-[#F4F8F9] hover:bg-[#EAF3F5] text-[#0F5960] border border-[#0F5960]/15 hover:border-[#0F5960]/35 px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap"
+                      >
                         <span>{src.title}</span>
-                        <ExternalLink className="w-2 h-2 text-slate-400" />
+                        <ExternalLink className="w-2.5 h-2.5 opacity-70" />
                       </Link>
                     ))}
                   </div>
                 )}
 
-                <div className="mt-1 flex items-center justify-end text-[9px] text-slate-400 font-medium">
+                <div className={`mt-1.5 flex items-center justify-end text-[9.5px] font-medium ${msg.sender === "user" ? "text-teal-100/70" : "text-slate-400"}`}>
                   <span>{msg.timestamp}</span>
                 </div>
               </div>
 
               {msg.sender === "user" && (
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1A3840] text-white shadow-xs">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#1A3840] text-white shadow-xs mt-0.5">
                   <User className="w-3.5 h-3.5" />
                 </div>
               )}
@@ -372,7 +434,7 @@ export default function AssistantChatPanel({
                 key={q}
                 type="button"
                 onClick={() => handleSend(q)}
-                className="text-left text-[11px] font-medium text-[#0f5960] bg-[#EAF3F5]/75 hover:bg-[#EAF3F5] border border-[#2D6E7A]/20 rounded-xl px-2.5 py-1.5 transition-colors"
+                className="text-left text-[11px] font-medium text-[#0f5960] bg-[#EAF3F5] hover:bg-[#dcecef] border border-[#0F5960]/15 rounded-xl px-3 py-1.5 transition-colors"
               >
                 {q}
               </button>
@@ -382,14 +444,14 @@ export default function AssistantChatPanel({
 
         {isLoading && (
           <div className="flex gap-2.5 justify-start items-center">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EAF3F5] border border-[#2D6E7A]/30 shadow-xs">
-              <HumanAdvisorAvatar className="w-7 h-7" />
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#EAF3F5] border border-[#0F5960]/20 shadow-xs">
+              <KravionaRobotIcon className="w-5 h-5" />
             </div>
-            <div className="bg-white border border-slate-200/90 rounded-2xl rounded-bl-xs px-3.5 py-2.5 shadow-xs flex items-center gap-1.5">
+            <div className="bg-white border border-slate-200/90 rounded-2xl rounded-bl-sm px-3.5 py-2.5 shadow-xs flex items-center gap-1.5">
               <span className="h-1.5 w-1.5 rounded-full bg-[#0f5960] animate-bounce" />
               <span className="h-1.5 w-1.5 rounded-full bg-[#C85A3C] animate-bounce" style={{ animationDelay: "150ms" }} />
               <span className="h-1.5 w-1.5 rounded-full bg-[#0f5960] animate-bounce" style={{ animationDelay: "300ms" }} />
-              <span className="text-[11px] text-slate-500 font-medium ml-1.5">Preparing response...</span>
+              <span className="text-[11px] text-slate-500 font-medium ml-1.5">Thinking...</span>
             </div>
           </div>
         )}
@@ -397,27 +459,36 @@ export default function AssistantChatPanel({
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input Bar */}
+      {/* Separated Pill Composer — zero overlapping scrollbar */}
       <div className="p-3 bg-white border-t border-slate-200/90">
-        <div className="relative flex items-center">
+        <div className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 focus-within:border-[#0F5960] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#0F5960]/15 transition-all">
           <textarea
             ref={textareaRef}
             rows={1}
             value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
+            onChange={(e) => {
+              setInputValue(e.target.value);
+              syncTextareaHeight(e.target);
+            }}
             onKeyDown={handleKeyDown}
-            placeholder="Ask in English or Hinglish about services, SEO, or pricing..."
+            placeholder="Ask about services, SEO, or pricing..."
             maxLength={600}
             disabled={isLoading}
-            className="w-full pl-3.5 pr-11 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 bg-slate-50/80 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f5960]/30 focus:border-[#0f5960] transition-all disabled:opacity-60 resize-none max-h-24 overflow-y-auto leading-relaxed"
+            className="flex-1 min-w-0 bg-transparent py-1 text-[12.5px] leading-5 text-slate-900 placeholder:text-slate-400 outline-none resize-none max-h-[92px] overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden disabled:opacity-60"
           />
-          <button onClick={() => handleSend()} disabled={!inputValue.trim() || isLoading} aria-label="Send query" className="absolute right-2 p-1.5 rounded-lg bg-[#C85A3C] hover:bg-[#B04D31] text-white disabled:opacity-30 disabled:hover:bg-[#C85A3C] transition-all shadow-xs">
+          <button
+            type="button"
+            onClick={() => handleSend()}
+            disabled={!inputValue.trim() || isLoading}
+            aria-label="Send message"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#C85A3C] hover:bg-[#B04D31] text-white disabled:opacity-35 disabled:hover:bg-[#C85A3C] transition-all shadow-xs"
+          >
             <Send className="w-3.5 h-3.5" />
           </button>
         </div>
-        <div className="mt-1 flex items-center justify-between px-1 text-[9px] text-slate-400">
-          <span>Kraviona Tech Advisor • Enter to send</span>
-          <span>Shift + Enter for new line</span>
+        <div className="mt-1.5 flex items-center justify-between px-1 text-[9.5px] text-slate-400">
+          <span>Kraviona AI • English / Hinglish</span>
+          <span>Enter to send</span>
         </div>
       </div>
     </div>

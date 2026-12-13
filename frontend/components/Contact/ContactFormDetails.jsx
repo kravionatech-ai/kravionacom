@@ -1,11 +1,51 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Swal from "sweetalert2";
+import {
+  ArrowRight,
+  Calendar,
+  Mail,
+  MapPin,
+  MessageCircle,
+  PhoneCall,
+} from "lucide-react";
 import { API_URL } from "@/utils/api";
 import { trackGenerateLead } from "@/lib/analytics";
 import CaptchaBox from "@/components/Common/CaptchaBox";
+
+const QUICK_TOPICS = [
+  "AI Agents & Automation",
+  "Custom Web / SaaS App",
+  "MERN Stack Development",
+  "Technical SEO & Speed Audit",
+  "AI Chatbot Setup",
+];
+
+const PLAN_SUBJECTS = {
+  starter: "Starter Plan Inquiry (₹25,000+)",
+  growth: "Growth Plan Inquiry (₹75,000+)",
+  enterprise: "Enterprise Custom Architecture Inquiry",
+};
+
+const NEXT_STEPS = [
+  {
+    step: "01",
+    title: "Technical Review",
+    text: "Our lead engineer reviews your goals and current stack within 24 hours.",
+  },
+  {
+    step: "02",
+    title: "30-Min Discovery Call",
+    text: "We align on architecture, milestones, and trade-offs with zero sales fluff.",
+  },
+  {
+    step: "03",
+    title: "Clear Scope & Quote",
+    text: "You receive a written timeline, milestone breakdown, and fixed estimate.",
+  },
+];
 
 const ContactFormDetails = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -20,8 +60,26 @@ const ContactFormDetails = () => {
     phone: "",
   });
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const plan = (params.get("plan") || "").toLowerCase();
+    const topic = params.get("topic") || "";
+    const prefill = PLAN_SUBJECTS[plan] || topic;
+    if (prefill) {
+      const timer = setTimeout(() => {
+        setFormData((prev) => (prev.subject ? prev : { ...prev, subject: prefill }));
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, []);
+
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleTopicPick = (topic) => {
+    setFormData((prev) => ({ ...prev, subject: topic }));
   };
 
   const handleSubmit = async (e) => {
@@ -30,9 +88,9 @@ const ContactFormDetails = () => {
     if (!captchaState.token || !captchaState.answer) {
       Swal.fire({
         icon: "warning",
-        title: "Security Verification Required",
-        text: "Please enter the 6-character anti-bot security code (CAPTCHA) before submitting.",
-        confirmButtonColor: "#B84A1A",
+        title: "Security Check Required",
+        text: "Please enter the 6-character security code shown below before submitting.",
+        confirmButtonColor: "#C85A3C",
       });
       return;
     }
@@ -67,11 +125,11 @@ const ContactFormDetails = () => {
         });
         Swal.fire({
           icon: "success",
-          title: "Message sent",
+          title: "Inquiry Received",
           text:
             responseData.message ||
-            "Message sent successfully! We'll contact you soon.",
-          confirmButtonColor: "#B84A1A",
+            "Thanks for reaching out. Our engineering team will reply within 1 business day.",
+          confirmButtonColor: "#C85A3C",
         });
         setFormData({
           firstName: "",
@@ -87,7 +145,7 @@ const ContactFormDetails = () => {
         throw new Error(
           responseData.error ||
             responseData.message ||
-            "Failed to send message.",
+            "Unable to send message right now.",
         );
       }
     } catch (error) {
@@ -97,11 +155,11 @@ const ContactFormDetails = () => {
       setCaptchaRefreshTrigger((prev) => prev + 1);
       Swal.fire({
         icon: "error",
-        title: "Message not sent",
+        title: "Submission Failed",
         text:
           error.message ||
-          "Something went wrong. Please check your connection.",
-        confirmButtonColor: "#B84A1A",
+          "Something went wrong. Please email contact@kraviona.com directly.",
+        confirmButtonColor: "#C85A3C",
       });
     } finally {
       setIsSubmitting(false);
@@ -109,94 +167,150 @@ const ContactFormDetails = () => {
   };
 
   return (
-    // Applied Poppins font globally to this section via inline style for guaranteed rendering
-    // You can also add font-poppins to your tailwind.config.js
-    <section
-      className="relative bg-primary-tint py-20 text-primary md:py-28"
-      style={{ fontFamily: "'Poppins', sans-serif" }}
-    >
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
-          {/* Left Side: Contact Details */}
+    <section className="relative bg-primary-tint py-16 text-primary md:py-24 font-sans">
+      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16 items-start">
+          {/* Left Side: Direct Channels & Process */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="flex flex-col justify-center"
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="lg:col-span-5 flex flex-col"
           >
-            <div className="inline-block mb-4">
-              <span className="rounded-full bg-accent-tint px-4 py-2 text-sm font-semibold uppercase tracking-wider text-accent-dark">
-                Tell Us What You Need
-              </span>
-            </div>
-            <h2 className="mb-8 text-4xl font-bold leading-[1.15] text-primary md:text-5xl">
-              Let&apos;s build your intelligent <br />
-              software &amp; AI systems.
+            <span className="inline-block w-fit rounded-full bg-accent-tint px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-accent-dark">
+              Direct Engineering Access
+            </span>
+
+            <h2 className="mt-4 text-3xl font-extrabold leading-[1.15] text-primary sm:text-4xl">
+              Tell us what you&apos;re building or improving.
             </h2>
-            <p className="text-gray-500 mb-12 text-lg max-w-md leading-relaxed">
-              Share your AI project, custom software, workflow automation, or technical growth requirements. Our engineering team will review the details and propose the most practical architecture.
+
+            <p className="mt-4 text-base leading-relaxed text-brand-muted">
+              Whether you are launching an AI product, migrating to Next.js, fixing Core Web Vitals, or automating internal workflows, share your goals and we&apos;ll map out the cleanest technical path.
             </p>
 
-            <div className="space-y-8">
-              <ContactInfoItem
-                title="Email Us"
-                link="mailto:contact@kraviona.com"
+            <div className="mt-8 space-y-4">
+              <ContactChannelCard
+                icon={Mail}
+                label="Email"
                 value="contact@kraviona.com"
-                iconPath="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                href="mailto:contact@kraviona.com"
+                hint="Best for project briefs, RFPs & NDAs"
               />
-              <ContactInfoItem
-                title="Call Us"
-                link="tel:+919608553167"
+              <ContactChannelCard
+                icon={PhoneCall}
+                label="Phone"
                 value="+91 96085 53167"
-                iconPath="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                href="tel:+919608553167"
+                hint="Mon–Sat, 10:00 AM – 7:00 PM IST"
               />
-              <ContactInfoItem
-                title="Visit Us"
-                link="https://maps.google.com/?q=East+Delhi+110092"
+              <ContactChannelCard
+                icon={MessageCircle}
+                label="WhatsApp"
+                value="Chat on WhatsApp"
+                href="https://wa.me/919608553167"
+                external
+                hint="Fastest for quick scope & timeline checks"
+              />
+              <ContactChannelCard
+                icon={MapPin}
+                label="Studio"
                 value="East Delhi, Delhi 110092, India"
-                iconPath="M12 21s7-5.373 7-12A7 7 0 105 9c0 6.627 7 12 7 12zM12 11.5A2.5 2.5 0 1112 6a2.5 2.5 0 010 5.5z"
+                href="https://maps.google.com/?q=East+Delhi+110092"
+                external
+                hint="Working with teams across India & globally"
               />
+            </div>
+
+            <div className="mt-8 rounded-2xl border border-primary/15 bg-white/80 p-6 shadow-xs">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-dark">
+                What Happens Next
+              </p>
+              <div className="mt-4 space-y-4">
+                {NEXT_STEPS.map((item) => (
+                  <div key={item.step} className="flex items-start gap-3.5">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary-tint text-xs font-black text-primary">
+                      {item.step}
+                    </span>
+                    <div>
+                      <p className="text-sm font-bold text-primary">{item.title}</p>
+                      <p className="text-xs leading-relaxed text-brand-muted">{item.text}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </motion.div>
 
-          {/* Right Side: Contact Form */}
+          {/* Right Side: Structured Inquiry Form */}
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
-            className="rounded-[2rem] border border-primary/15 bg-white p-8 shadow-card sm:p-10 md:p-12"
+            transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
+            className="lg:col-span-7 rounded-3xl border border-primary/15 bg-white p-6 shadow-card sm:p-10"
           >
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="mb-6">
+              <h3 className="text-2xl font-extrabold text-primary">
+                Request a Technical Consultation
+              </h3>
+              <p className="mt-1.5 text-sm text-brand-muted">
+                Pick a topic below or describe your project requirements in detail.
+              </p>
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                {QUICK_TOPICS.map((topic) => {
+                  const active = formData.subject === topic;
+                  return (
+                    <button
+                      key={topic}
+                      type="button"
+                      onClick={() => handleTopicPick(topic)}
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                        active
+                          ? "bg-primary text-white shadow-xs"
+                          : "border border-primary/15 bg-surface text-primary hover:border-primary/40 hover:bg-primary-tint"
+                      }`}
+                    >
+                      {topic}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <FormInput
-                  label="First Name"
+                  label="First Name *"
                   name="firstName"
                   value={formData.firstName}
                   onChange={handleChange}
-                  placeholder="Amar"
+                  placeholder="Rohan"
+                  required
                 />
                 <FormInput
-                  label="Last Name"
+                  label="Last Name (Optional)"
                   name="lastName"
                   value={formData.lastName}
                   onChange={handleChange}
-                  placeholder="Kumar"
+                  placeholder="Sharma"
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <FormInput
-                  label="Email Address"
+                  label="Work Email *"
                   type="email"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  placeholder="john@example.com"
+                  placeholder="rohan@company.com"
+                  required
                 />
                 <FormInput
-                  label="Phone Number"
+                  label="Phone / WhatsApp (Optional)"
                   type="tel"
                   name="phone"
                   value={formData.phone}
@@ -206,87 +320,65 @@ const ContactFormDetails = () => {
               </div>
 
               <FormInput
-                label="Subject"
+                label="Project Topic *"
                 name="subject"
                 value={formData.subject}
                 onChange={handleChange}
-                placeholder="e.g. AI Agent, Custom Software, or Workflow Automation"
+                placeholder="e.g. Custom SaaS MVP, n8n Automation, or Technical SEO Audit"
+                required
               />
 
               <div>
                 <label
                   htmlFor="message"
-                  className="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-2"
+                  className="mb-2 block text-xs font-bold uppercase tracking-wide text-primary/80"
                 >
-                  Message
+                  Project Details *
                 </label>
                 <textarea
                   id="message"
                   name="message"
                   value={formData.message}
                   onChange={handleChange}
-                  placeholder="Tell us what you want to build, improve, or fix."
+                  placeholder="Share your goals, current website URL (if any), and target launch timeline."
                   rows={4}
-                  className="w-full resize-none rounded-xl border border-primary/15 bg-surface px-5 py-4 font-medium text-primary outline-none transition-all placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/30"
+                  minLength={5}
+                  className="w-full resize-none rounded-xl border border-primary/15 bg-surface px-4 py-3.5 text-sm font-medium text-primary outline-none transition-all placeholder-gray-400 focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
                   required
-                ></textarea>
+                />
               </div>
 
               <CaptchaBox
                 onCaptchaChange={setCaptchaState}
                 refreshTrigger={captchaRefreshTrigger}
-                className="mt-4"
+                className="pt-1"
               />
 
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className={`w-full px-8 py-4.5 text-white rounded-xl font-semibold text-sm tracking-wide transition-all duration-300 shadow-md flex items-center justify-center gap-3 mt-4 ${
-                  isSubmitting
-                    ? "bg-gray-400 cursor-not-allowed shadow-none"
-                    : "bg-accent-dark hover:brightness-90 hover:shadow-lg hover:-translate-y-0.5"
-                }`}
-              >
-                {isSubmitting ? "Sending..." : "Send Project Details"}
-                {!isSubmitting && (
-                  <svg
-                    className="w-5 h-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M14 5l7 7m0 0l-7 7m7-7H3"
-                    />
-                  </svg>
-                )}
-              </button>
+              <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-white shadow-brand-sm transition-all ${
+                    isSubmitting
+                      ? "cursor-not-allowed bg-gray-400 shadow-none"
+                      : "bg-accent-dark hover:brightness-95 hover:shadow-md"
+                  }`}
+                >
+                  {isSubmitting ? "Sending..." : "Send Project Inquiry"}
+                  {!isSubmitting && <ArrowRight className="h-4 w-4" />}
+                </button>
+
+                <a
+                  href="https://calendly.com/kravionatech"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-primary/20 bg-primary-tint px-5 py-3.5 text-sm font-bold text-primary transition-colors hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <Calendar className="h-4 w-4" />
+                  Book 30-Min Call
+                </a>
+              </div>
             </form>
-            <a
-              href="https://calendly.com/kravionatech"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-white transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                />
-              </svg>
-              Book a Free 30-Min Strategy Call
-            </a>
           </motion.div>
         </div>
       </div>
@@ -294,55 +386,44 @@ const ContactFormDetails = () => {
   );
 };
 
-// --- Helper Sub-components ---
-
-const FormInput = ({ label, name, ...props }) => (
+const FormInput = ({ label, name, required = false, ...props }) => (
   <div>
     <label
       htmlFor={name}
-      className="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-2"
+      className="mb-2 block text-xs font-bold uppercase tracking-wide text-primary/80"
     >
       {label}
     </label>
     <input
       id={name}
       name={name}
+      required={required}
       {...props}
-      className="w-full rounded-xl border border-primary/15 bg-surface px-5 py-4 font-medium text-primary outline-none transition-all placeholder-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/30"
-      required
+      className="w-full rounded-xl border border-primary/15 bg-surface px-4 py-3.5 text-sm font-medium text-primary outline-none transition-all placeholder-gray-400 focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
     />
   </div>
 );
 
-const ContactInfoItem = ({ title, link, value, iconPath }) => (
-  <div className="flex items-start gap-5 group">
-    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-primary/15 bg-white shadow-sm transition-all duration-300 group-hover:bg-primary group-hover:shadow-md">
-      <svg
-        className="h-6 w-6 text-primary group-hover:text-white transition-colors duration-300"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={1.5}
-          d={iconPath}
-        />
-      </svg>
+const ContactChannelCard = ({ icon: Icon, label, value, href, hint, external }) => (
+  <a
+    href={href}
+    target={external ? "_blank" : undefined}
+    rel={external ? "noopener noreferrer" : undefined}
+    className="group flex items-start gap-4 rounded-2xl border border-primary/15 bg-white p-4 shadow-xs transition-all hover:border-primary/40 hover:shadow-brand-sm"
+  >
+    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-tint text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+      <Icon className="h-5 w-5" />
     </div>
-    <div className="pt-1">
-      <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
-        {title}
-      </h4>
-      <a
-        href={link}
-        className="text-lg font-semibold text-primary transition-colors hover:text-accent-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-      >
+    <div className="min-w-0">
+      <p className="text-[11px] font-bold uppercase tracking-wider text-brand-muted">
+        {label}
+      </p>
+      <p className="truncate text-base font-bold text-primary group-hover:text-accent-dark transition-colors">
         {value}
-      </a>
+      </p>
+      {hint && <p className="mt-0.5 text-xs text-brand-muted">{hint}</p>}
     </div>
-  </div>
+  </a>
 );
 
 export default ContactFormDetails;
