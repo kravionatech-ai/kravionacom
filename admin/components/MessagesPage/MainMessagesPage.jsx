@@ -36,7 +36,6 @@ import {
 } from "lucide-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
-import Swal from "sweetalert2";
 import {
   Button,
   ConfirmDialog,
@@ -261,7 +260,7 @@ function EmailDetailModal({
       setViewMode(hasHtml ? "html" : "text");
     } catch (err) {
       if (err?.status !== 401) {
-        Swal.fire({ icon: "error", title: "Could not load email", text: err.message });
+        toast.error(err.message || "Could not load email");
       }
       onCloseRef.current?.();
     } finally {
@@ -284,11 +283,7 @@ function EmailDetailModal({
         window.open(res.data.downloadUrl, "_blank", "noopener,noreferrer");
       }
     } catch (err) {
-      Swal.fire({
-        icon: "error",
-        title: "Attachment unavailable",
-        text: err.message || "Could not retrieve attachment link.",
-      });
+      toast.error(err.message || "Could not retrieve attachment link.");
     }
   };
 
@@ -606,6 +601,9 @@ function ResendDiagnosticsModal({ onClose, onSync }) {
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [registering, setRegistering] = useState(false);
+  const [webhookFormOpen, setWebhookFormOpen] = useState(false);
+  const [webhookUrl, setWebhookUrl] = useState("");
+  const [signingSecret, setSigningSecret] = useState("");
   const onCloseRef = useRef(onClose);
 
   useEffect(() => {
@@ -619,7 +617,7 @@ function ResendDiagnosticsModal({ onClose, onSync }) {
       setConfigData(res.data);
     } catch (err) {
       if (err?.status !== 401) {
-        Swal.fire({ icon: "error", title: "Could not load Resend config", text: err.message });
+        toast.error(err.message || "Could not load Resend config");
       }
       onCloseRef.current?.();
     } finally {
@@ -634,18 +632,18 @@ function ResendDiagnosticsModal({ onClose, onSync }) {
 
   const webhookEndpoint = `${API_BASE_URL}/emails/webhook`;
 
-  const handleRegisterWebhook = async () => {
-    const { value: endpoint } = await Swal.fire({
-      title: "Register Resend Webhook",
-      text: "Enter your public HTTPS webhook URL:",
-      input: "url",
-      inputValue: webhookEndpoint.startsWith("https://")
+  const openWebhookForm = () => {
+    setWebhookUrl(
+      webhookEndpoint.startsWith("https://")
         ? webhookEndpoint
-        : "https://api.kraviona.com/api/v1/emails/webhook",
-      showCancelButton: true,
-      confirmButtonText: "Register",
-      confirmButtonColor: "#0F5E63",
-    });
+        : "https://api.kraviona.com/api/v1/emails/webhook"
+    );
+    setWebhookFormOpen(true);
+  };
+
+  const handleRegisterWebhook = async (e) => {
+    e.preventDefault();
+    const endpoint = webhookUrl.trim();
     if (!endpoint) return;
 
     setRegistering(true);
@@ -654,16 +652,14 @@ function ResendDiagnosticsModal({ onClose, onSync }) {
         method: "POST",
         body: JSON.stringify({ endpoint }),
       });
-      await Swal.fire({
-        icon: "success",
-        title: "Webhook Registered",
-        html: res.data?.signing_secret
-          ? `<p class="text-xs">Copy this signing secret to your backend <code>RESEND_WEBHOOK_SECRET</code> env variable (shown once):</p><pre class="mt-2 rounded bg-slate-100 p-2 text-xs select-all">${res.data.signing_secret}</pre>`
-          : res.message,
-      });
+      if (res.data?.signing_secret) {
+        setSigningSecret(res.data.signing_secret);
+      }
+      toast.success(res.message || "Webhook registered");
+      setWebhookFormOpen(false);
       await loadConfig();
     } catch (err) {
-      Swal.fire({ icon: "error", title: "Registration Failed", text: err.message });
+      toast.error(err.message || "Registration failed");
     } finally {
       setRegistering(false);
     }
@@ -829,6 +825,52 @@ function ResendDiagnosticsModal({ onClose, onSync }) {
                   </ul>
                 </div>
               )}
+
+              {signingSecret ? (
+                <div className="rounded-[6px] border border-[#BBF7D0] bg-[#ECFDF3] p-3 text-[12px] text-[#156E3F]">
+                  <p className="font-semibold">
+                    Copy this signing secret to backend RESEND_WEBHOOK_SECRET (shown once):
+                  </p>
+                  <pre className="mt-1.5 overflow-x-auto rounded-[4px] border border-[#BBF7D0] bg-[#FFFFFF] px-2.5 py-1.5 font-mono text-[11px] text-[#17211F] select-all">
+                    {signingSecret}
+                  </pre>
+                </div>
+              ) : null}
+
+              {webhookFormOpen ? (
+                <form
+                  onSubmit={handleRegisterWebhook}
+                  className="space-y-2.5 rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] p-3"
+                >
+                  <Field label="Public HTTPS webhook URL" required>
+                    <Input
+                      type="url"
+                      required
+                      value={webhookUrl}
+                      onChange={(e) => setWebhookUrl(e.target.value)}
+                      placeholder="https://api.kraviona.com/api/v1/emails/webhook"
+                    />
+                  </Field>
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setWebhookFormOpen(false)}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      size="sm"
+                      disabled={registering}
+                    >
+                      {registering ? "Registering..." : "Confirm registration"}
+                    </Button>
+                  </div>
+                </form>
+              ) : null}
             </>
           )}
         </div>
@@ -855,7 +897,7 @@ function ResendDiagnosticsModal({ onClose, onSync }) {
             <button
               type="button"
               disabled={registering || loading}
-              onClick={handleRegisterWebhook}
+              onClick={openWebhookForm}
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
             >
               {registering ? <Loader2 size={14} className="animate-spin" /> : <ShieldCheck size={14} />}
@@ -915,11 +957,7 @@ function ConversationDetailModal({
       }
     } catch (err) {
       if (err?.status !== 401) {
-        Swal.fire({
-          icon: "error",
-          title: "Could not load conversation",
-          text: err.message,
-        });
+        toast.error(err.message || "Could not load conversation");
       }
       onCloseRef.current?.();
     } finally {
@@ -947,13 +985,7 @@ function ConversationDetailModal({
         }),
       });
 
-      Swal.fire({
-        icon: "success",
-        title: "Reply sent successfully",
-        text: "The customer has been notified via Resend.",
-        timer: 1800,
-        showConfirmButton: false,
-      });
+      toast.success("Reply sent via Resend");
 
       setReplyText("");
       setReplyCc("");
@@ -961,11 +993,7 @@ function ConversationDetailModal({
       setPreviewMode(false);
       await loadThread({ notifyParent: true });
     } catch (err) {
-      Swal.fire({
-        icon: "error",
-        title: "Failed to send reply",
-        text: err.message || "Please check your Resend configuration.",
-      });
+      toast.error(err.message || "Failed to send reply");
       await loadThread({ notifyParent: false });
     } finally {
       setSendingReply(false);
@@ -983,7 +1011,7 @@ function ConversationDetailModal({
       });
       await loadThread({ notifyParent: true });
     } catch (err) {
-      Swal.fire({ icon: "error", title: "Archive update failed", text: err.message });
+      toast.error(err.message || "Archive update failed");
     }
   };
 
@@ -998,7 +1026,7 @@ function ConversationDetailModal({
       });
       await loadThread({ notifyParent: true });
     } catch (err) {
-      Swal.fire({ icon: "error", title: "Status update failed", text: err.message });
+      toast.error(err.message || "Status update failed");
     }
   };
 
@@ -1065,7 +1093,7 @@ function ConversationDetailModal({
         </div>
 
         {/* Customer Information Bar */}
-        <div className="grid grid-cols-1 border-b border-slate-100 bg-[#123f46]/[0.03] px-6 py-3 text-xs sm:grid-cols-4 sm:gap-4">
+        <div className="grid grid-cols-1 border-b border-slate-100 bg-[#0F5E63]/[0.03] px-6 py-3 text-xs sm:grid-cols-4 sm:gap-4">
           <div className="flex items-center gap-2 py-1">
             <User size={14} className="text-[#0F5E63]" />
             <span className="font-semibold text-slate-800">{customer.name || "-"}</span>
@@ -1117,7 +1145,7 @@ function ConversationDetailModal({
                       className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${
                         isInbound
                           ? "bg-teal-600 text-white"
-                          : "bg-[#123f46] text-white"
+                          : "bg-[#0F5E63] text-white"
                       }`}
                     >
                       {isInbound ? "IN" : "OUT"}
@@ -1335,17 +1363,12 @@ function ComposeEmailModal({ initialDraft = null, senderIdentity, onClose, onEma
         }),
       });
 
-      Swal.fire({
-        icon: "success",
-        title: "Draft saved",
-        timer: 1400,
-        showConfirmButton: false,
-      });
+      toast.success("Draft saved");
 
       if (onEmailSent) onEmailSent();
       onClose();
     } catch (err) {
-      Swal.fire({ icon: "error", title: "Could not save draft", text: err.message });
+      toast.error(err.message || "Could not save draft");
     } finally {
       setSavingDraft(false);
     }
@@ -1370,22 +1393,12 @@ function ComposeEmailModal({ initialDraft = null, senderIdentity, onClose, onEma
         }),
       });
 
-      Swal.fire({
-        icon: "success",
-        title: "Email dispatched",
-        text: `Email submitted to ${to.trim()} via Resend.`,
-        timer: 1800,
-        showConfirmButton: false,
-      });
+      toast.success(`Email submitted to ${to.trim()}`);
 
       if (onEmailSent) onEmailSent();
       onClose();
     } catch (err) {
-      Swal.fire({
-        icon: "error",
-        title: "Failed to send email",
-        text: err.message || "Recorded in Failed Emails for retry.",
-      });
+      toast.error(err.message || "Recorded in Failed Emails for retry");
       if (onEmailSent) onEmailSent();
     } finally {
       setSending(false);
