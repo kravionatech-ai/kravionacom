@@ -1,27 +1,35 @@
 "use client";
 
-import { apiRequest, formatCurrency, formatDate } from "@/components/api";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Briefcase,
-  CalendarDays,
   Download,
   Edit3,
   Eye,
-  Loader2,
   Mail,
   Phone,
   Plus,
   RefreshCw,
-  Save,
   Search,
   Trash2,
-  TrendingUp,
   Users,
   X,
 } from "lucide-react";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import Swal from "sweetalert2";
-import Pagination from "@/components/Pagination";
+import { toast } from "react-toastify";
+import { apiRequest, formatCurrency, formatDate } from "@/components/api";
+import {
+  Button,
+  ConfirmDialog,
+  DataTable,
+  Field,
+  Input,
+  PageHeader,
+  Panel,
+  Select,
+  StatusBadge,
+  StickySaveBar,
+  Textarea,
+} from "@/components/ui";
 
 const STATUSES = ["New", "Contacted", "Qualified", "Proposal", "Won", "Lost"];
 const SOURCES = [
@@ -35,13 +43,13 @@ const SOURCES = [
 ];
 const LEAD_TYPES = ["service-popup", "contact-form", "other"];
 
-const STATUS_STYLES = {
-  New: "border-blue-200 bg-blue-50 text-blue-700",
-  Contacted: "border-amber-200 bg-amber-50 text-amber-700",
-  Qualified: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  Proposal: "border-violet-200 bg-violet-50 text-violet-700",
-  Won: "border-teal-200 bg-teal-50 text-teal-700",
-  Lost: "border-red-200 bg-red-50 text-red-600",
+const STATUS_VARIANT = {
+  New: "info",
+  Contacted: "warning",
+  Qualified: "success",
+  Proposal: "info",
+  Won: "success",
+  Lost: "danger",
 };
 
 const EMPTY_FORM = {
@@ -79,9 +87,7 @@ function getInitials(name = "") {
 function toDateInput(value) {
   if (!value) return "";
   const date = new Date(value);
-
   if (Number.isNaN(date.getTime())) return "";
-
   return date.toISOString().slice(0, 10);
 }
 
@@ -89,7 +95,8 @@ function fieldValue(value, fallback = "") {
   return value === undefined || value === null ? fallback : value;
 }
 
-function buildLeadForm(lead = {}) {
+function buildLeadForm(lead = null) {
+  if (!lead || !lead._id) return { ...EMPTY_FORM };
   return {
     name: fieldValue(lead.name),
     email: fieldValue(lead.email),
@@ -114,111 +121,72 @@ function buildLeadForm(lead = {}) {
 
 function scoreTone(score) {
   const value = Number(score || 0);
-  if (value >= 75) return "bg-emerald-500";
-  if (value >= 45) return "bg-amber-400";
-  return "bg-red-400";
+  if (value >= 75) return "bg-[#156E3F]";
+  if (value >= 45) return "bg-[#9A5209]";
+  return "bg-[#B91C1C]";
 }
 
-function StatusPill({ status }) {
+function LeadFormModal({ editingLead, onClose, onSubmit, saving }) {
+  const initialSnapshot = useMemo(
+    () => buildLeadForm(editingLead),
+    [editingLead]
+  );
+  const [form, setForm] = useState(initialSnapshot);
+
+  const dirty = useMemo(
+    () => JSON.stringify(form) !== JSON.stringify(initialSnapshot),
+    [form, initialSnapshot]
+  );
+
+  const onChange = (field, value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleSave = (event) => {
+    if (event) event.preventDefault();
+    onSubmit(form);
+  };
+
+  const isEditing = Boolean(editingLead?._id);
+
   return (
-    <span
-      className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${
-        STATUS_STYLES[status] || STATUS_STYLES.New
-      }`}
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211F]/40 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lead-form-title"
     >
-      {status || "New"}
-    </span>
-  );
-}
-
-function StatCard({ icon: Icon, label, value, hint }) {
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium text-slate-400">{label}</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900">{value}</p>
-          {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
-        </div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#235056]/10 text-[#235056]">
-          <Icon size={18} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Field({ label, children }) {
-  return (
-    <label className="block">
-      <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-        {label}
-      </span>
-      {children}
-    </label>
-  );
-}
-
-function Input(props) {
-  return (
-    <input
-      {...props}
-      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-[#235056] focus:ring-2 focus:ring-[#235056]/10"
-    />
-  );
-}
-
-function Select(props) {
-  return (
-    <select
-      {...props}
-      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-[#235056] focus:ring-2 focus:ring-[#235056]/10"
-    />
-  );
-}
-
-function Textarea(props) {
-  return (
-    <textarea
-      {...props}
-      className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-[#235056] focus:ring-2 focus:ring-[#235056]/10"
-    />
-  );
-}
-
-function LeadFormModal({
-  form,
-  isEditing,
-  onChange,
-  onClose,
-  onSubmit,
-  saving,
-}) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4">
-      <div className="flex max-h-[88vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+      <div className="flex max-h-[88vh] w-full max-w-5xl flex-col overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF]">
+        <div className="flex items-center justify-between border-b border-[#E4E7E5] px-5 py-3.5 sm:px-6">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[#d26c51]">
-              CRM
+            <p className="text-[11px] font-medium uppercase tracking-wider text-[#5C6865]">
+              CRM Pipeline
             </p>
-            <h2 className="text-lg font-bold text-slate-900">
+            <h2
+              id="lead-form-title"
+              className="mt-0.5 text-[16px] font-semibold text-[#17211F]"
+            >
               {isEditing ? "Edit lead" : "Add lead"}
             </h2>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={onClose}
-            className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
             aria-label="Close"
+            className="h-8 w-8 p-0"
           >
-            <X size={18} />
-          </button>
+            <X className="h-4 w-4" />
+          </Button>
         </div>
 
-        <form onSubmit={onSubmit} className="flex-1 overflow-y-auto px-6 py-5">
+        <form
+          onSubmit={handleSave}
+          className="flex-1 overflow-y-auto px-5 py-4 sm:px-6"
+        >
           <div className="grid gap-4 md:grid-cols-2">
-            <Field label="Name">
+            <Field label="Name" required>
               <Input
                 required
                 value={form.name}
@@ -226,7 +194,7 @@ function LeadFormModal({
                 placeholder="Client name"
               />
             </Field>
-            <Field label="Email">
+            <Field label="Email" required>
               <Input
                 required
                 type="email"
@@ -235,7 +203,7 @@ function LeadFormModal({
                 placeholder="name@company.com"
               />
             </Field>
-            <Field label="Phone">
+            <Field label="Phone" required>
               <Input
                 required
                 value={form.phone}
@@ -250,7 +218,7 @@ function LeadFormModal({
                 placeholder="Company name"
               />
             </Field>
-            <Field label="Subject">
+            <Field label="Subject" required>
               <Input
                 required
                 value={form.subject}
@@ -305,10 +273,10 @@ function LeadFormModal({
               <Input
                 value={form.budget}
                 onChange={(event) => onChange("budget", event.target.value)}
-                placeholder="₹50k - ₹1L"
+                placeholder="50k - 1L"
               />
             </Field>
-            <Field label="Score">
+            <Field label="Score (0-100)">
               <Input
                 min="0"
                 max="100"
@@ -325,7 +293,7 @@ function LeadFormModal({
                 onChange={(event) => onChange("dealValue", event.target.value)}
               />
             </Field>
-            <Field label="Expected close">
+            <Field label="Expected close date">
               <Input
                 type="date"
                 value={form.expectedCloseDate}
@@ -334,7 +302,7 @@ function LeadFormModal({
                 }
               />
             </Field>
-            <Field label="Page">
+            <Field label="Landing page">
               <Input
                 value={form.page}
                 onChange={(event) => onChange("page", event.target.value)}
@@ -342,10 +310,10 @@ function LeadFormModal({
               />
             </Field>
             <div className="md:col-span-2">
-              <Field label="Message">
+              <Field label="Message" required>
                 <Textarea
                   required
-                  rows={4}
+                  rows={3}
                   value={form.message}
                   onChange={(event) => onChange("message", event.target.value)}
                   placeholder="Client message"
@@ -362,7 +330,7 @@ function LeadFormModal({
                 />
               </Field>
             </div>
-            {form.status === "Lost" && (
+            {form.status === "Lost" ? (
               <div className="md:col-span-2">
                 <Field label="Lost reason">
                   <Input
@@ -374,28 +342,21 @@ function LeadFormModal({
                   />
                 </Field>
               </div>
-            )}
+            ) : null}
           </div>
         </form>
 
-        <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50 px-6 py-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            disabled={saving}
-            onClick={onSubmit}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#235056] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1a3d42] disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            {saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
-            {saving ? "Saving..." : "Save lead"}
-          </button>
-        </div>
+        <StickySaveBar
+          dirty={dirty || !isEditing}
+          saving={saving}
+          onSave={handleSave}
+          onCancel={onClose}
+          saveLabel="Save lead"
+          cancelLabel="Cancel"
+          dirtyLabel={isEditing ? "Unsaved changes" : "New CRM lead"}
+          cleanLabel="No changes"
+          className="border-t border-[#E4E7E5] rounded-none"
+        />
       </div>
     </div>
   );
@@ -403,111 +364,118 @@ function LeadFormModal({
 
 function LeadDetailModal({ lead, onClose, onEdit }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4">
-      <div className="max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-start justify-between border-b border-slate-100 px-6 py-4">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211F]/40 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lead-detail-title"
+    >
+      <div className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF]">
+        <div className="flex items-start justify-between border-b border-[#E4E7E5] px-5 py-4 sm:px-6">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[#d26c51]">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-[#5C6865]">
               Lead details
             </p>
-            <h2 className="mt-1 text-xl font-bold text-slate-900">
+            <h2
+              id="lead-detail-title"
+              className="mt-0.5 text-[18px] font-semibold text-[#17211F]"
+            >
               {lead.name}
             </h2>
             <div className="mt-2 flex flex-wrap gap-2">
-              <StatusPill status={lead.status} />
-              {lead.service && (
-                <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600">
-                  {lead.service}
-                </span>
-              )}
+              <StatusBadge
+                variant={STATUS_VARIANT[lead.status] || "info"}
+                label={lead.status || "New"}
+                dot
+              />
+              {lead.service ? (
+                <StatusBadge variant="neutral" label={lead.service} />
+              ) : null}
             </div>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={onClose}
-            className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
             aria-label="Close"
+            className="h-8 w-8 p-0"
           >
-            <X size={18} />
-          </button>
+            <X className="h-4 w-4" />
+          </Button>
         </div>
 
-        <div className="grid gap-4 px-6 py-5 md:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+        <div className="grid flex-1 gap-4 overflow-y-auto px-5 py-4 sm:px-6 md:grid-cols-2">
+          <div className="rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5C6865]">
               Contact
             </p>
-            <div className="mt-3 space-y-2 text-sm text-slate-700">
+            <div className="mt-2.5 space-y-2 text-[13px] text-[#17211F]">
               <p className="flex items-center gap-2">
-                <Mail size={15} className="text-slate-400" />
-                {lead.email || "-"}
+                <Mail className="h-3.5 w-3.5 text-[#5C6865]" />
+                {lead.email || "—"}
               </p>
               <p className="flex items-center gap-2">
-                <Phone size={15} className="text-slate-400" />
-                {lead.phone || "-"}
+                <Phone className="h-3.5 w-3.5 text-[#5C6865]" />
+                {lead.phone || "—"}
               </p>
               <p className="flex items-center gap-2">
-                <Briefcase size={15} className="text-slate-400" />
-                {lead.company || "-"}
+                <Briefcase className="h-3.5 w-3.5 text-[#5C6865]" />
+                {lead.company || "—"}
               </p>
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+          <div className="rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5C6865]">
               Pipeline
             </p>
-            <div className="mt-3 space-y-2 text-sm text-slate-700">
-              <p>Source: {lead.source || "-"}</p>
-              <p>Budget: {lead.budget || "-"}</p>
+            <div className="mt-2.5 space-y-2 text-[13px] text-[#17211F] tabular-nums">
+              <p>Source: {lead.source || "—"}</p>
+              <p>Budget: {lead.budget || "—"}</p>
               <p>Deal: {formatCurrency(lead.dealValue, lead.currency)}</p>
               <p>Close date: {formatDate(lead.expectedCloseDate)}</p>
             </div>
           </div>
 
           <div className="md:col-span-2">
-            <p className="text-sm font-semibold text-slate-900">
+            <p className="text-[13px] font-semibold text-[#17211F]">
               {lead.subject || "Inquiry"}
             </p>
-            <p className="mt-2 rounded-xl border border-slate-200 bg-white p-4 text-sm leading-6 text-slate-600">
-              {lead.message || "-"}
+            <p className="mt-2 rounded-[6px] border border-[#E4E7E5] bg-[#FFFFFF] p-3.5 text-[13px] leading-6 text-[#5C6865]">
+              {lead.message || "—"}
             </p>
           </div>
 
-          {lead.notes && (
+          {lead.notes ? (
             <div className="md:col-span-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                Notes
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5C6865]">
+                Internal notes
               </p>
-              <p className="mt-2 rounded-xl border border-amber-100 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
+              <p className="mt-2 rounded-[6px] border border-[#FDE68A] bg-[#FFFBEB] p-3.5 text-[13px] leading-6 text-[#9A5209]">
                 {lead.notes}
               </p>
             </div>
-          )}
+          ) : null}
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50 px-6 py-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
-          >
+        <div className="flex justify-end gap-2 border-t border-[#E4E7E5] bg-[#F7F8F7] px-5 py-3.5 sm:px-6">
+          <Button type="button" variant="secondary" onClick={onClose}>
             Close
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="primary"
             onClick={() => onEdit(lead)}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#235056] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1a3d42]"
           >
-            <Edit3 size={15} />
+            <Edit3 className="h-3.5 w-3.5" />
             Edit
-          </button>
+          </Button>
         </div>
       </div>
     </div>
   );
 }
-
 export default function MainLeadsPage() {
   const [leads, setLeads] = useState([]);
   const [pagination, setPagination] = useState(null);
@@ -518,15 +486,14 @@ export default function MainLeadsPage() {
   const [selectedLead, setSelectedLead] = useState(null);
   const [editingLead, setEditingLead] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
-  const [deletingId, setDeletingId] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [page, setPage] = useState(1);
 
   const fetchLeads = useCallback(async () => {
     setLoading(true);
     setError("");
-
     try {
       const params = new URLSearchParams({ page: String(page), limit: "20" });
       if (search.trim()) params.set("search", search.trim());
@@ -545,54 +512,45 @@ export default function MainLeadsPage() {
   }, [page, search, statusFilter]);
 
   useEffect(() => {
-    const timeout = setTimeout(fetchLeads, search.trim() ? 300 : 0);
-    return () => clearTimeout(timeout);
+    const timeout = window.setTimeout(fetchLeads, search.trim() ? 300 : 0);
+    return () => window.clearTimeout(timeout);
   }, [fetchLeads, search]);
 
   const stats = useMemo(() => {
     const total = pagination?.total ?? leads.length;
     const qualified = leads.filter((lead) =>
-      ["Qualified", "Proposal", "Won"].includes(lead.status),
+      ["Qualified", "Proposal", "Won"].includes(lead.status)
     ).length;
     const openValue = leads.reduce(
       (sum, lead) =>
         ["New", "Contacted", "Qualified", "Proposal"].includes(lead.status)
           ? sum + Number(lead.dealValue || 0)
           : sum,
-      0,
+      0
     );
     const won = leads.filter((lead) => lead.status === "Won").length;
 
     return { total, qualified, openValue, won };
   }, [leads, pagination]);
 
-  const handleFormChange = (field, value) => {
-    setForm((prev) => ({ ...prev, [field]: value }));
-  };
-
   const openCreate = () => {
     setEditingLead(null);
-    setForm(EMPTY_FORM);
     setFormOpen(true);
   };
 
   const openEdit = (lead) => {
     setSelectedLead(null);
     setEditingLead(lead);
-    setForm(buildLeadForm(lead));
     setFormOpen(true);
   };
 
   const closeForm = () => {
     setFormOpen(false);
     setEditingLead(null);
-    setForm(EMPTY_FORM);
   };
 
-  const handleSubmit = async (event) => {
-    event?.preventDefault?.();
+  const handleSubmit = async (form) => {
     setSaving(true);
-
     try {
       const payload = {
         ...form,
@@ -613,61 +571,33 @@ export default function MainLeadsPage() {
 
       if (editingLead && result.data) {
         setLeads((prev) =>
-          prev.map((lead) => (lead._id === result.data._id ? result.data : lead)),
+          prev.map((lead) => (lead._id === result.data._id ? result.data : lead))
         );
       } else {
         await fetchLeads();
       }
 
       closeForm();
-      Swal.fire({
-        icon: "success",
-        title: editingLead ? "Lead updated" : "Lead created",
-        timer: 1400,
-        showConfirmButton: false,
-      });
+      toast.success(editingLead ? "Lead updated" : "Lead created");
     } catch (err) {
-      Swal.fire({
-        icon: "error",
-        title: "Unable to save lead",
-        text: err.message || "Please try again.",
-        confirmButtonColor: "#235056",
-      });
+      toast.error(err.message || "Unable to save lead.");
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (lead) => {
-    const confirm = await Swal.fire({
-      icon: "warning",
-      title: "Delete this lead?",
-      text: `${lead.name || "This lead"} will be removed from the CRM.`,
-      showCancelButton: true,
-      confirmButtonText: "Delete",
-      confirmButtonColor: "#ef4444",
-    });
-
-    if (!confirm.isConfirmed) return;
-
-    setDeletingId(lead._id);
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      await apiRequest(`/leads/${lead._id}`, { method: "DELETE" });
-      setLeads((prev) => prev.filter((item) => item._id !== lead._id));
-      Swal.fire({
-        icon: "success",
-        title: "Lead deleted",
-        timer: 1200,
-        showConfirmButton: false,
-      });
+      await apiRequest(`/leads/${deleteTarget._id}`, { method: "DELETE" });
+      setLeads((prev) => prev.filter((item) => item._id !== deleteTarget._id));
+      toast.success("Lead deleted");
+      setDeleteTarget(null);
     } catch (err) {
-      Swal.fire({
-        icon: "error",
-        title: "Delete failed",
-        text: err.message || "Please try again.",
-      });
+      toast.error(err.message || "Delete failed.");
     } finally {
-      setDeletingId("");
+      setDeleting(false);
     }
   };
 
@@ -700,11 +630,11 @@ export default function MainLeadsPage() {
       .map((row) =>
         row
           .map((cell) => `"${String(cell || "").replaceAll('"', '""')}"`)
-          .join(","),
+          .join(",")
       )
       .join("\n");
     const url = URL.createObjectURL(
-      new Blob([csv], { type: "text/csv;charset=utf-8;" }),
+      new Blob([csv], { type: "text/csv;charset=utf-8;" })
     );
     const link = document.createElement("a");
     link.href = url;
@@ -713,285 +643,318 @@ export default function MainLeadsPage() {
     URL.revokeObjectURL(url);
   };
 
-  return (
-    <div className="min-h-full w-full bg-[#F8F9FB] p-4 sm:p-6 lg:p-8">
-      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <div className="mb-2 flex items-center gap-2">
-            <span className="h-0.5 w-5 rounded-full bg-[#d26c51]" />
-            <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
-              Sales & Audience
+  const columns = useMemo(
+    () => [
+      {
+        key: "lead",
+        header: "Lead",
+        cellClassName: "min-w-[240px]",
+        render: (lead) => (
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-[#E4E7E5] bg-[#EBF4F4] text-[12px] font-semibold text-[#0F5E63]">
+              {getInitials(lead.name)}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate font-semibold text-[#17211F]">
+                {lead.name || "Unnamed lead"}
+              </p>
+              <p className="truncate text-[12px] text-[#5C6865]">
+                {lead.email || lead.phone || "—"}
+              </p>
+            </div>
+          </div>
+        ),
+      },
+      {
+        key: "status",
+        header: "Status",
+        render: (lead) => (
+          <StatusBadge
+            variant={STATUS_VARIANT[lead.status] || "info"}
+            label={lead.status || "New"}
+            dot
+          />
+        ),
+      },
+      {
+        key: "source",
+        header: "Source",
+        cellClassName: "text-[13px] text-[#5C6865]",
+        render: (lead) => lead.source || "—",
+      },
+      {
+        key: "service",
+        header: "Service",
+        render: (lead) => (
+          <div className="max-w-[180px]">
+            <p className="truncate text-[13px] font-medium text-[#17211F]">
+              {lead.service || lead.subject || "—"}
             </p>
+            {lead.budget ? (
+              <p className="text-[11px] text-[#76827F]">{lead.budget}</p>
+            ) : null}
           </div>
-          <h1 className="text-2xl font-bold text-slate-950">Contact Leads</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Review inquiries, update pipeline status, and track deal value.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={fetchLeads}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
-          >
-            <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
-            Refresh
-          </button>
-          <button
-            type="button"
-            onClick={exportCsv}
-            disabled={!leads.length}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Download size={15} />
-            Export
-          </button>
-          <button
-            type="button"
-            onClick={openCreate}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#235056] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1a3d42]"
-          >
-            <Plus size={16} />
-            Add lead
-          </button>
-        </div>
-      </div>
-
-      <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          icon={Users}
-          label="Total leads"
-          value={loading ? "-" : stats.total}
-          hint="From current API filter"
-        />
-        <StatCard
-          icon={TrendingUp}
-          label="Qualified pipeline"
-          value={loading ? "-" : stats.qualified}
-          hint="Qualified, proposal, won"
-        />
-        <StatCard
-          icon={Briefcase}
-          label="Open deal value"
-          value={loading ? "-" : formatCurrency(stats.openValue)}
-          hint="Active opportunities"
-        />
-        <StatCard
-          icon={CalendarDays}
-          label="Won"
-          value={loading ? "-" : stats.won}
-          hint="Closed successfully"
-        />
-      </div>
-
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 xl:flex-row xl:items-center xl:justify-between">
-          <div className="relative w-full xl:max-w-sm">
-            <Search
-              size={15}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-            />
-            <input
-              type="text"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-              placeholder="Search name, email, phone, service..."
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm outline-none transition focus:border-[#235056] focus:bg-white focus:ring-2 focus:ring-[#235056]/10"
-            />
+        ),
+      },
+      {
+        key: "score",
+        header: "Score",
+        render: (lead) => (
+          <div className="flex items-center gap-2">
+            <div className="h-1.5 w-14 overflow-hidden rounded-[4px] bg-[#E4E7E5]">
+              <div
+                className={`h-full rounded-[4px] ${scoreTone(lead.score)}`}
+                style={{ width: `${Number(lead.score || 0)}%` }}
+              />
+            </div>
+            <span className="text-[12px] font-medium text-[#5C6865] tabular-nums">
+              {Number(lead.score || 0)}
+            </span>
           </div>
+        ),
+      },
+      {
+        key: "dealValue",
+        header: "Deal",
+        headerClassName: "text-right",
+        cellClassName:
+          "text-right font-semibold text-[#17211F] whitespace-nowrap tabular-nums",
+        render: (lead) => formatCurrency(lead.dealValue, lead.currency),
+      },
+      {
+        key: "createdAt",
+        header: "Date",
+        cellClassName: "whitespace-nowrap text-[12px] text-[#5C6865] tabular-nums",
+        render: (lead) => formatDate(lead.createdAt),
+      },
+      {
+        key: "actions",
+        header: "Actions",
+        headerClassName: "text-right",
+        cellClassName: "text-right whitespace-nowrap",
+        render: (lead) => (
+          <div className="inline-flex items-center gap-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setSelectedLead(lead)}
+              title="View lead"
+              aria-label={`View ${lead.name || "lead"}`}
+              className="h-8 w-8 p-0"
+            >
+              <Eye className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => openEdit(lead)}
+              title="Edit lead"
+              aria-label={`Edit ${lead.name || "lead"}`}
+              className="h-8 w-8 p-0"
+            >
+              <Edit3 className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setDeleteTarget(lead)}
+              title="Delete lead"
+              aria-label={`Delete ${lead.name || "lead"}`}
+              className="h-8 w-8 p-0 text-[#B91C1C] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        ),
+      },
+    ],
+    []
+  );
 
-          <div className="flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1">
-            {["All", ...STATUSES].map((status) => (
-              <button
-                type="button"
-                key={status}
-                onClick={() => {
-                  setStatusFilter(status);
-                  setPage(1);
-                }}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                  statusFilter === status
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-500 hover:text-slate-700"
-                }`}
-              >
-                {status}
-              </button>
+  return (
+    <>
+      <PageHeader
+        title="Contact Leads"
+        description="Review website inquiries, update pipeline status, and track deal value."
+        meta={`${stats.total} leads`}
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              onClick={fetchLeads}
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+              />
+              Refresh
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              onClick={exportCsv}
+              disabled={!leads.length}
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              onClick={openCreate}
+            >
+              <Plus className="h-4 w-4" />
+              Add lead
+            </Button>
+          </>
+        }
+      />
+
+      <div className="mx-auto max-w-[1440px] space-y-5 p-4 sm:p-6">
+        <div className="overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF]">
+          <div className="grid grid-cols-2 divide-y divide-[#E4E7E5] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+            {[
+              ["Total leads", loading ? "—" : stats.total, "From current filter"],
+              [
+                "Qualified pipeline",
+                loading ? "—" : stats.qualified,
+                "Qualified, proposal, won (page)",
+              ],
+              [
+                "Open deal value",
+                loading ? "—" : formatCurrency(stats.openValue),
+                "Active opportunities (page)",
+              ],
+              ["Won", loading ? "—" : stats.won, "Closed deals (page)"],
+            ].map(([label, value, sub]) => (
+              <div key={label} className="px-4 py-3.5">
+                <div className="text-[11px] font-medium text-[#5C6865]">
+                  {label}
+                </div>
+                <div className="mt-1 text-[22px] font-semibold text-[#17211F] tabular-nums">
+                  {value}
+                </div>
+                <div className="mt-0.5 text-[11px] text-[#76827F]">{sub}</div>
+              </div>
             ))}
           </div>
         </div>
 
-        {error && (
-          <div className="border-b border-red-100 bg-red-50 px-5 py-3 text-sm text-red-600">
-            {error}
-          </div>
-        )}
-
-        <div className="overflow-x-auto">
-          <table className="w-full whitespace-nowrap text-left">
-            <thead>
-              <tr className="border-b border-slate-100 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                <th className="px-5 py-3">Lead</th>
-                <th className="px-5 py-3">Status</th>
-                <th className="px-5 py-3">Source</th>
-                <th className="px-5 py-3">Service</th>
-                <th className="px-5 py-3">Score</th>
-                <th className="px-5 py-3">Deal</th>
-                <th className="px-5 py-3">Date</th>
-                <th className="px-5 py-3 text-center">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {loading ? (
-                <tr>
-                  <td colSpan={8} className="px-5 py-14 text-center">
-                    <div className="flex flex-col items-center gap-2 text-slate-400">
-                      <Loader2 size={24} className="animate-spin" />
-                      <span className="text-sm">Loading leads...</span>
-                    </div>
-                  </td>
-                </tr>
-              ) : leads.length ? (
-                leads.map((lead) => (
-                  <tr
-                    key={lead._id}
-                    className="group transition hover:bg-[#235056]/[0.03]"
+        <Panel
+          title="CRM pipeline"
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex flex-wrap rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] p-0.5">
+                {["All", ...STATUSES].map((status) => (
+                  <button
+                    type="button"
+                    key={status}
+                    onClick={() => {
+                      setStatusFilter(status);
+                      setPage(1);
+                    }}
+                    className={`rounded-[4px] px-2.5 py-1 text-[12px] font-medium transition-colors ${
+                      statusFilter === status
+                        ? "border border-[#E4E7E5] bg-[#FFFFFF] text-[#17211F]"
+                        : "border border-transparent text-[#5C6865] hover:text-[#17211F]"
+                    }`}
                   >
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#235056]/10 text-xs font-bold text-[#235056]">
-                          {getInitials(lead.name)}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-slate-900">
-                            {lead.name || "Unnamed lead"}
-                          </p>
-                          <p className="truncate text-xs text-slate-400">
-                            {lead.email || lead.phone || "-"}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-5 py-4">
-                      <StatusPill status={lead.status} />
-                    </td>
-                    <td className="px-5 py-4 text-sm text-slate-600">
-                      {lead.source || "-"}
-                    </td>
-                    <td className="px-5 py-4">
-                      <p className="max-w-[180px] truncate text-sm font-medium text-slate-700">
-                        {lead.service || lead.subject || "-"}
-                      </p>
-                      {lead.budget && (
-                        <p className="text-xs text-slate-400">{lead.budget}</p>
-                      )}
-                    </td>
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-2">
-                        <div className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-100">
-                          <div
-                            className={`h-full rounded-full ${scoreTone(lead.score)}`}
-                            style={{ width: `${Number(lead.score || 0)}%` }}
-                          />
-                        </div>
-                        <span className="text-xs font-medium text-slate-500">
-                          {Number(lead.score || 0)}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-5 py-4 text-sm font-semibold text-slate-800">
-                      {formatCurrency(lead.dealValue, lead.currency)}
-                    </td>
-                    <td className="px-5 py-4 text-xs text-slate-400">
-                      {formatDate(lead.createdAt)}
-                    </td>
-                    <td className="px-5 py-4">
-                      <div className="flex items-center justify-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedLead(lead)}
-                          className="rounded-lg p-2 text-slate-400 transition hover:bg-blue-50 hover:text-blue-600"
-                          title="View"
-                        >
-                          <Eye size={15} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => openEdit(lead)}
-                          className="rounded-lg p-2 text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-600"
-                          title="Edit"
-                        >
-                          <Edit3 size={15} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(lead)}
-                          disabled={deletingId === lead._id}
-                          className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
-                          title="Delete"
-                        >
-                          {deletingId === lead._id ? (
-                            <Loader2 size={15} className="animate-spin" />
-                          ) : (
-                            <Trash2 size={15} />
-                          )}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={8} className="px-5 py-16 text-center">
-                    <div className="mx-auto flex max-w-sm flex-col items-center gap-3">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-300">
-                        <Users size={22} />
-                      </div>
-                      <p className="text-sm font-medium text-slate-500">
-                        {search || statusFilter !== "All"
-                          ? "No leads match the current filters."
-                          : "No leads found yet."}
-                      </p>
-                    </div>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+                    {status}
+                  </button>
+                ))}
+              </div>
 
-        <Pagination
-          page={pagination?.page || page}
-          totalPages={pagination?.totalPages || 1}
-          total={pagination?.total || 0}
-          limit={pagination?.limit || 20}
-          itemLabel="leads"
-          onPageChange={setPage}
+              <div className="relative w-64">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#76827F]" />
+                <Input
+                  type="text"
+                  value={search}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Search name, email, service..."
+                  className="pl-9"
+                />
+              </div>
+            </div>
+          }
+          bodyClassName="p-0"
+        >
+          <DataTable
+            columns={columns}
+            rows={leads}
+            loading={loading}
+            error={error}
+            onRetry={fetchLeads}
+            stickyFirst
+            stickyLast
+            className="border-0 rounded-none"
+            pagination={{
+              page: pagination?.page || page,
+              totalPages: pagination?.totalPages || 1,
+              total: pagination?.total || 0,
+              limit: pagination?.limit || 20,
+              itemLabel: "leads",
+              onPageChange: setPage,
+            }}
+            emptyProps={{
+              icon: Users,
+              title: "No leads found",
+              description:
+                search || statusFilter !== "All"
+                  ? "No leads match the current filters."
+                  : "Add a lead or wait for website form inquiries.",
+              action: (
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  onClick={openCreate}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Add lead
+                </Button>
+              ),
+            }}
+          />
+        </Panel>
+
+        {selectedLead ? (
+          <LeadDetailModal
+            lead={selectedLead}
+            onClose={() => setSelectedLead(null)}
+            onEdit={openEdit}
+          />
+        ) : null}
+
+        {formOpen ? (
+          <LeadFormModal
+            key={editingLead?._id || "new-lead"}
+            editingLead={editingLead}
+            onClose={closeForm}
+            onSubmit={handleSubmit}
+            saving={saving}
+          />
+        ) : null}
+
+        <ConfirmDialog
+          open={Boolean(deleteTarget)}
+          title="Delete lead"
+          description={`${deleteTarget?.name || "This lead"} will be permanently removed from the CRM.`}
+          confirmLabel="Delete"
+          variant="danger"
+          loading={deleting}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setDeleteTarget(null)}
         />
       </div>
-
-      {selectedLead && (
-        <LeadDetailModal
-          lead={selectedLead}
-          onClose={() => setSelectedLead(null)}
-          onEdit={openEdit}
-        />
-      )}
-
-      {formOpen && (
-        <LeadFormModal
-          form={form}
-          isEditing={Boolean(editingLead)}
-          onChange={handleFormChange}
-          onClose={closeForm}
-          onSubmit={handleSubmit}
-          saving={saving}
-        />
-      )}
-    </div>
+    </>
   );
 }

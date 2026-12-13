@@ -1,23 +1,22 @@
 "use client";
 
-import { FolderOpen } from "lucide-react";
-import { Spinner } from "./Loadingspinner";
+import EmptyState from "./ui/EmptyState";
+import { SkeletonBlock } from "./ui/Skeleton";
 
 export function ContentLoader({ label = "Loading content…" }) {
   return (
-    <div className="flex min-h-[320px] flex-col items-center justify-center gap-4 p-8 text-center" aria-live="polite" aria-busy="true">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0f5960]/10 text-[#0f5960]"><Spinner size="lg" /></div>
-      <div><p className="font-semibold text-slate-800">{label}</p><p className="mt-1 text-sm text-slate-500">Please wait while we load the latest data.</p></div>
+    <div
+      className="flex min-h-[240px] flex-col items-center justify-center gap-3 p-8 text-center"
+      aria-live="polite"
+      aria-busy="true"
+    >
+      <div className="w-full max-w-sm space-y-2.5">
+        <SkeletonBlock className="mx-auto h-4 w-40" />
+        <SkeletonBlock className="mx-auto h-3 w-56" />
+      </div>
+      <p className="text-[13px] text-[#5C6865]">{label}</p>
     </div>
   );
 }
 
-export function EmptyState({ title = "No data found.", message = "Create your first item to get started." }) {
-  return (
-    <div className="flex min-h-[280px] flex-col items-center justify-center p-8 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0f5960]/10 text-[#0f5960]"><FolderOpen size={25} /></span>
-      <h2 className="mt-4 text-base font-bold text-slate-800">{title}</h2>
-      <p className="mt-1 max-w-sm text-sm text-slate-500">{message}</p>
-    </div>
-  );
-}
+export { EmptyState };

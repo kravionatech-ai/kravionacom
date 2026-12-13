@@ -1,18 +1,19 @@
-// NEW FILE - PLANNER FEATURE - DO NOT BREAK EXISTING CODE
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import { Plus } from "lucide-react";
+import { toast } from "react-toastify";
 import Frame from "@/components/Frame/Frame";
 import PlannerNav from "@/components/planner/PlannerNav";
 import TrackerTable from "@/components/planner/TrackerTable";
 import ContentPlanForm from "@/components/planner/ContentPlanForm";
 import { apiRequest } from "@/components/api";
-import { Plus } from "lucide-react";
-import Swal from "sweetalert2";
+import { Button, ConfirmDialog, PageHeader } from "@/components/ui";
 
 export default function ContentTrackerPage() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [teamUsers, setTeamUsers] = useState([]);
   const [currentUser, setCurrentUser] = useState(null);
 
@@ -24,9 +25,11 @@ export default function ContentTrackerPage() {
     isOutdated: "",
   });
 
-  // Modal form states
   const [formOpen, setFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
+
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const fetchUsers = useCallback(async () => {
     try {
@@ -34,8 +37,8 @@ export default function ContentTrackerPage() {
       if (res?.data || res?.users) {
         setTeamUsers(res.data || res.users || []);
       }
-    } catch (e) {
-      // Fallback
+    } catch {
+      // Optional user list fallback
     }
   }, []);
 
@@ -45,14 +48,15 @@ export default function ContentTrackerPage() {
       if (res?.user || res?.data) {
         setCurrentUser(res.user || res.data);
       }
-    } catch (e) {
-      // Fallback
+    } catch {
+      // Optional session fallback
     }
   }, []);
 
   const fetchItems = useCallback(async () => {
     try {
       setLoading(true);
+      setError("");
       const params = new URLSearchParams();
       if (filters.search) params.set("search", filters.search);
       if (filters.status) params.set("status", filters.status);
@@ -66,19 +70,25 @@ export default function ContentTrackerPage() {
         setItems(res.items);
       }
     } catch (err) {
-      console.error("Failed to fetch tracker items:", err);
+      setError(err.message || "Failed to fetch tracker items.");
     } finally {
       setLoading(false);
     }
   }, [filters]);
 
   useEffect(() => {
-    fetchUsers();
-    fetchMe();
+    const id = window.setTimeout(() => {
+      fetchUsers();
+      fetchMe();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [fetchUsers, fetchMe]);
 
   useEffect(() => {
-    fetchItems();
+    const id = window.setTimeout(() => {
+      fetchItems();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [fetchItems]);
 
   const handleEditClick = (item) => {
@@ -86,36 +96,24 @@ export default function ContentTrackerPage() {
     setFormOpen(true);
   };
 
-  const handleDeleteClick = async (itemId) => {
-    const confirmation = await Swal.fire({
-      title: "Delete Planned Task?",
-      text: "Are you sure you want to delete this planned task? This action cannot be undone.",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#dc2626",
-      cancelButtonColor: "#64748b",
-      confirmButtonText: "Yes, Delete",
-      cancelButtonText: "Cancel",
-    });
+  const handleDeleteClick = (itemId, title = "this planned task") => {
+    setDeleteTarget({ id: itemId, title });
+  };
 
-    if (!confirmation.isConfirmed) return;
-
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      await apiRequest(`/planner/items/${itemId}`, { method: "DELETE" });
-      await Swal.fire({
-        icon: "success",
-        title: "Deleted",
-        text: "The planned task has been deleted.",
-        timer: 1500,
-        showConfirmButton: false,
+      setDeleting(true);
+      await apiRequest(`/planner/items/${deleteTarget.id}`, {
+        method: "DELETE",
       });
+      toast.success("Planned task deleted");
+      setDeleteTarget(null);
       fetchItems();
     } catch (err) {
-      Swal.fire({
-        icon: "error",
-        title: "Delete Failed",
-        text: err.message || "Failed to delete task.",
-      });
+      toast.error(err.message || "Failed to delete task");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -126,35 +124,25 @@ export default function ContentTrackerPage() {
 
   return (
     <Frame>
-      <div className="space-y-6 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-        {/* Header & Tabs */}
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                Content Status Tracker
-              </h1>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Full lifecycle audit: monitor indexing status, active drafts, and 90-day content decay.
-              </p>
-            </div>
+      <PageHeader
+        title="Content Status Tracker"
+        description="Monitor indexing status, active drafts, and 90-day content decay."
+        meta={`${items.length} items`}
+        actions={
+          <Button type="button" variant="primary" size="md" onClick={handleOpenAdd}>
+            <Plus className="h-4 w-4" />
+            Add content item
+          </Button>
+        }
+        toolbar={<PlannerNav />}
+      />
 
-            <button
-              type="button"
-              onClick={handleOpenAdd}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#123f46] hover:bg-[#155761] px-4 py-2 text-xs font-semibold text-white shadow-md transition self-start sm:self-auto"
-            >
-              <Plus size={16} /> Add Content Item
-            </button>
-          </div>
-
-          <PlannerNav />
-        </div>
-
-        {/* Tracker Table Component */}
+      <div className="mx-auto max-w-[1440px] space-y-5 p-4 sm:p-6">
         <TrackerTable
           items={items}
           loading={loading}
+          error={error}
+          onRetry={fetchItems}
           teamUsers={teamUsers}
           filters={filters}
           onFilterChange={setFilters}
@@ -164,13 +152,23 @@ export default function ContentTrackerPage() {
           currentUserRole={currentUser?.role}
         />
 
-        {/* Modal Form */}
         <ContentPlanForm
           isOpen={formOpen}
           onClose={() => setFormOpen(false)}
           initialData={editingItem}
           onSaved={fetchItems}
           teamUsers={teamUsers}
+        />
+
+        <ConfirmDialog
+          open={Boolean(deleteTarget)}
+          title="Delete planned task"
+          description={`Are you sure you want to delete "${deleteTarget?.title}"? This action cannot be undone.`}
+          confirmLabel="Delete"
+          variant="danger"
+          loading={deleting}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setDeleteTarget(null)}
         />
       </div>
     </Frame>

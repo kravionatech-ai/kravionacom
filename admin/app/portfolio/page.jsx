@@ -1,7 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import Swal from "sweetalert2";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Edit3,
   ExternalLink,
@@ -11,17 +10,27 @@ import {
   FileText,
   Layers,
   Settings,
-  Sparkles,
   Eye,
-  Globe,
-  CheckCircle2,
   Code,
   Image as ImageIcon,
+  FolderKanban,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import Frame from "@/components/Frame/Frame";
 import { apiRequest } from "@/components/api";
-import { ContentLoader, EmptyState } from "@/components/AsyncState";
 import TiptapEditor from "@/components/Blogs/AddBlog/TiptapEditor";
+import {
+  Button,
+  ConfirmDialog,
+  DataTable,
+  Field,
+  Input,
+  PageHeader,
+  Panel,
+  StatusBadge,
+  StickySaveBar,
+  Textarea,
+} from "@/components/ui";
 
 const EMPTY = {
   title: "",
@@ -45,25 +54,30 @@ const EMPTY = {
   isFeatured: true,
 };
 
-const inputClass =
-  "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-normal text-slate-800 outline-none transition focus:border-[#0f5960] focus:ring-4 focus:ring-[#0f5960]/10 placeholder:text-slate-400";
+function prepareProject(project) {
+  if (!project) return EMPTY;
+  return {
+    ...EMPTY,
+    ...project,
+    results: Array.isArray(project.results)
+      ? project.results.join("\n")
+      : project.results || "",
+    techStack: Array.isArray(project.techStack)
+      ? project.techStack.join(", ")
+      : project.techStack || "",
+    content: project.content || "",
+  };
+}
 
 function ProjectForm({ project, saving, onClose, onSave }) {
-  const [form, setForm] = useState(() => {
-    if (!project) return EMPTY;
-    return {
-      ...project,
-      results: Array.isArray(project.results)
-        ? project.results.join("\n")
-        : project.results || "",
-      techStack: Array.isArray(project.techStack)
-        ? project.techStack.join(", ")
-        : project.techStack || "",
-      content: project.content || "",
-    };
-  });
+  const initialSnapshot = useMemo(() => prepareProject(project), [project]);
+  const [form, setForm] = useState(initialSnapshot);
+  const [activeTab, setActiveTab] = useState("story");
 
-  const [activeTab, setActiveTab] = useState("story"); // 'story' | 'general' | 'highlights' | 'publish'
+  const dirty = useMemo(
+    () => JSON.stringify(form) !== JSON.stringify(initialSnapshot),
+    [form, initialSnapshot]
+  );
 
   const set = (key, value) =>
     setForm((current) => ({ ...current, [key]: value }));
@@ -71,7 +85,6 @@ function ProjectForm({ project, saving, onClose, onSave }) {
   const handleTitleChange = (e) => {
     const val = e.target.value;
     set("title", val);
-    // Auto-generate slug if it's a new project and slug is empty or matches previous title slug
     if (!project?._id && (!form.slug || form.slug === "")) {
       const generated = val
         .toLowerCase()
@@ -82,23 +95,15 @@ function ProjectForm({ project, saving, onClose, onSave }) {
   };
 
   const submit = (event) => {
-    event.preventDefault();
+    if (event) event.preventDefault();
 
     if (!form.title.trim()) {
-      Swal.fire({
-        icon: "warning",
-        title: "Missing title",
-        text: "Please provide a project title.",
-      });
+      toast.error("Please provide a project title.");
       return;
     }
 
     if (!form.description.trim()) {
-      Swal.fire({
-        icon: "warning",
-        title: "Missing short description",
-        text: "Please provide a brief executive summary for cards and SEO.",
-      });
+      toast.error("Please provide a brief executive summary in Tech & Outcomes.");
       return;
     }
 
@@ -134,520 +139,355 @@ function ProjectForm({ project, saving, onClose, onSave }) {
     onSave(payload);
   };
 
+  const tabs = [
+    ["story", FileText, "Rich Case Study Story"],
+    ["general", Layers, "Details & Links"],
+    ["highlights", Code, "Tech & Outcomes"],
+    ["publish", Settings, "Publishing"],
+  ];
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 sm:p-5 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative my-4 flex h-[92vh] w-full max-w-5xl flex-col rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden">
-        {/* Modal Header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-slate-100 bg-[#f7faf9] px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0f5960]/10 text-[#0f5960]">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#d85e3d]">
-                  Case Study Studio
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211F]/40 p-2 sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="portfolio-modal-title"
+    >
+      <div className="flex h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF]">
+        <header className="flex shrink-0 items-center justify-between gap-4 border-b border-[#E4E7E5] px-5 py-3.5 sm:px-6">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-[#5C6865]">
+                Case Study Studio
+              </span>
+              {form.slug ? (
+                <span className="rounded-[4px] border border-[#E4E7E5] bg-[#F2F4F3] px-2 py-0.5 font-mono text-[11px] text-[#5C6865]">
+                  /case-studies/{form.slug}
                 </span>
-                {form.slug && (
-                  <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-mono text-slate-600">
-                    /case-studies/{form.slug}
-                  </span>
-                )}
-              </div>
-              <h2 className="text-lg font-bold text-slate-900 leading-tight">
-                {project?._id ? `Edit: ${form.title || "Project"}` : "Create New Case Study"}
-              </h2>
+              ) : null}
             </div>
+            <h2
+              id="portfolio-modal-title"
+              className="mt-0.5 truncate text-[16px] font-semibold text-[#17211F]"
+            >
+              {project?._id ? `Edit: ${form.title || "Project"}` : "Create case study"}
+            </h2>
           </div>
 
-          <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onClose}
+            aria-label="Close dialog"
+            className="h-8 w-8 p-0"
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        </header>
+
+        <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-[#E4E7E5] bg-[#F7F8F7] px-4 py-2 sm:px-6">
+          {tabs.map(([id, Icon, label]) => (
             <button
+              key={id}
               type="button"
-              onClick={submit}
-              disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0f5960] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-[#0a454b] disabled:opacity-60 transition"
+              onClick={() => setActiveTab(id)}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border px-3 py-1.5 text-[13px] font-medium transition-colors ${
+                activeTab === id
+                  ? "border-[#0F5E63]/20 bg-[#EBF4F4] text-[#0F5E63]"
+                  : "border-transparent text-[#5C6865] hover:bg-[#FFFFFF] hover:text-[#17211F]"
+              }`}
             >
-              {saving ? "Saving…" : "Save Case Study"}
+              <Icon className="h-3.5 w-3.5" />
+              {label}
             </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl p-2 text-slate-400 hover:bg-slate-200/60 hover:text-slate-700 transition"
-              aria-label="Close dialog"
-            >
-              <X size={20} />
-            </button>
-          </div>
+          ))}
         </div>
 
-        {/* Tab Navigation */}
-        <div className="flex shrink-0 border-b border-slate-200 bg-white px-6">
-          <button
-            type="button"
-            onClick={() => setActiveTab("story")}
-            className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition ${
-              activeTab === "story"
-                ? "border-[#0f5960] text-[#0f5960]"
-                : "border-transparent text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            <FileText size={16} /> Rich Case Study Story
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("general")}
-            className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition ${
-              activeTab === "general"
-                ? "border-[#0f5960] text-[#0f5960]"
-                : "border-transparent text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            <Layers size={16} /> Details &amp; Links
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("highlights")}
-            className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition ${
-              activeTab === "highlights"
-                ? "border-[#0f5960] text-[#0f5960]"
-                : "border-transparent text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            <Code size={16} /> Tech &amp; Outcomes
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("publish")}
-            className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition ${
-              activeTab === "publish"
-                ? "border-[#0f5960] text-[#0f5960]"
-                : "border-transparent text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            <Settings size={16} /> Publishing
-          </button>
-        </div>
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6">
+          <form onSubmit={submit} className="space-y-5">
+            {activeTab === "story" ? (
+              <div className="space-y-5">
+                <Panel
+                  title="Full case study content (rich text)"
+                  meta="Supports headings, lists, images, quotes, and links"
+                >
+                  <TiptapEditor
+                    value={form.content}
+                    onChange={(html) => set("content", html)}
+                  />
+                </Panel>
 
-        {/* Modal Body / Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-6 bg-slate-50/50">
-          <form onSubmit={submit}>
-            {/* TAB 1: RICH TEXT CASE STUDY STORY */}
-            {activeTab === "story" && (
-              <div className="space-y-6">
-                <div className="rounded-xl border border-teal-100 bg-teal-50/60 p-4">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#0f5960] flex items-center gap-1.5">
-                    <Sparkles className="h-4 w-4" /> Explain Your Portfolio Project Thoroughly
-                  </h4>
-                  <p className="mt-1 text-xs text-slate-600 leading-relaxed">
-                    Use this rich text editor to write the full case study. You can include formatted headings, structured paragraphs, bullet points, client quotes, screenshots, and code snippets. This content will be beautifully rendered on the public website.
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <div className="mb-3 flex items-center justify-between">
-                    <label className="text-sm font-bold text-slate-800">
-                      Full Case Study Content (Rich Text)
-                    </label>
-                    <span className="text-xs text-slate-400">
-                      Supports headings, bold/italic, lists, images, quotes &amp; links
-                    </span>
-                  </div>
-
-                  <div className="min-h-[440px] rounded-xl border border-slate-200 bg-white p-2 focus-within:border-[#0f5960] focus-within:ring-4 focus-within:ring-[#0f5960]/10">
-                    <TiptapEditor
-                      value={form.content}
-                      onChange={(html) => set("content", html)}
-                    />
-                  </div>
-                </div>
-
-                {/* Optional Classic Fallback Fields */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Structured Fallback Sections (Optional)
-                  </h4>
-                  <p className="text-xs text-slate-500">
-                    If left empty, the rich text story above will be used as the primary case study layout.
-                  </p>
-
+                <Panel
+                  title="Structured fallback sections (optional)"
+                  meta="Used if full rich story is empty"
+                >
                   <div className="grid gap-4 md:grid-cols-3">
-                    <div>
-                      <label className="text-xs font-semibold text-slate-700">
-                        Overview Summary
-                      </label>
-                      <textarea
-                        className={`${inputClass} min-h-24 text-xs`}
+                    <Field label="Overview summary">
+                      <Textarea
+                        rows={4}
                         value={form.overview}
                         onChange={(e) => set("overview", e.target.value)}
                         placeholder="Brief overview of what was built..."
                       />
-                    </div>
-                    <div>
-                      <label className="text-xs font-semibold text-slate-700">
-                        The Challenge
-                      </label>
-                      <textarea
-                        className={`${inputClass} min-h-24 text-xs`}
+                    </Field>
+                    <Field label="The challenge">
+                      <Textarea
+                        rows={4}
                         value={form.challenge}
                         onChange={(e) => set("challenge", e.target.value)}
                         placeholder="Key client obstacles and requirements..."
                       />
-                    </div>
-                    <div>
-                      <label className="text-xs font-semibold text-slate-700">
-                        The Solution
-                      </label>
-                      <textarea
-                        className={`${inputClass} min-h-24 text-xs`}
+                    </Field>
+                    <Field label="The solution">
+                      <Textarea
+                        rows={4}
                         value={form.solution}
                         onChange={(e) => set("solution", e.target.value)}
                         placeholder="Engineering approach and delivery..."
                       />
-                    </div>
+                    </Field>
                   </div>
-                </div>
+                </Panel>
               </div>
-            )}
-
-            {/* TAB 2: GENERAL DETAILS & LINKS */}
-            {activeTab === "general" && (
-              <div className="space-y-6">
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <h3 className="text-sm font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                    <Layers size={16} className="text-[#0f5960]" /> Basic Information
-                  </h3>
-
+            ) : null}
+            {activeTab === "general" ? (
+              <div className="space-y-5">
+                <Panel title="Basic information">
                   <div className="grid gap-4 md:grid-cols-2">
-                    <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                        Project Title <span className="text-rose-500">*</span>
-                      </label>
-                      <input
-                        className={inputClass}
+                    <Field label="Project title" required>
+                      <Input
                         type="text"
                         value={form.title}
                         onChange={handleTitleChange}
-                        placeholder="e.g. Alokworld.in – Community Directory Platform"
+                        placeholder="e.g. Alokworld.in - Community Directory Platform"
                         required
                       />
-                    </div>
-
-                    <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                        URL Slug <span className="text-rose-500">*</span>
-                      </label>
-                      <input
-                        className={inputClass}
+                    </Field>
+                    <Field label="URL slug" required hint={`https://www.kraviona.com/case-studies/${form.slug || "slug"}`}>
+                      <Input
                         type="text"
                         value={form.slug}
                         onChange={(e) => set("slug", e.target.value)}
                         placeholder="e.g. alokworld-community-directory"
                         required
                       />
-                      <span className="mt-1 block text-[11px] text-slate-400">
-                        Appears at: https://www.kraviona.com/case-studies/<b>{form.slug || "your-slug"}</b>
-                      </span>
-                    </div>
-
-                    <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                        Category / Industry
-                      </label>
-                      <input
-                        className={inputClass}
+                    </Field>
+                    <Field label="Category / industry">
+                      <Input
                         type="text"
                         value={form.category}
                         onChange={(e) => set("category", e.target.value)}
-                        placeholder="e.g. Community Directory, Web Application, E-Commerce"
+                        placeholder="e.g. Community Directory, Web Application"
                       />
-                    </div>
-
-                    <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                        Client Name / Organization
-                      </label>
-                      <input
-                        className={inputClass}
+                    </Field>
+                    <Field label="Client name / organization">
+                      <Input
                         type="text"
                         value={form.client}
                         onChange={(e) => set("client", e.target.value)}
                         placeholder="e.g. Akhil Bharatiya Alok Samiti"
                       />
-                    </div>
-
-                    <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                        Project Timeline / Duration
-                      </label>
-                      <input
-                        className={inputClass}
+                    </Field>
+                    <Field label="Timeline / duration">
+                      <Input
                         type="text"
                         value={form.duration}
                         onChange={(e) => set("duration", e.target.value)}
-                        placeholder="e.g. 6 Weeks, 2026, Q1 2026"
+                        placeholder="e.g. 6 Weeks, Q1 2026"
                       />
-                    </div>
-
-                    <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                        Display Order
-                      </label>
-                      <input
-                        className={inputClass}
+                    </Field>
+                    <Field label="Display order">
+                      <Input
                         type="number"
                         value={form.order}
                         onChange={(e) => set("order", e.target.value)}
-                        placeholder="0 (lower numbers appear first)"
+                        placeholder="0"
                       />
-                    </div>
+                    </Field>
                   </div>
-                </div>
+                </Panel>
 
-                {/* External Links */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <h3 className="text-sm font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                    <Globe size={16} className="text-[#0f5960]" /> Public Links
-                  </h3>
-
+                <Panel title="Public links">
                   <div className="grid gap-4 md:grid-cols-2">
-                    <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                        Live Project URL
-                      </label>
-                      <input
-                        className={inputClass}
+                    <Field label="Live project URL" hint="Adds a Visit Live Website link on card and detail page">
+                      <Input
                         type="url"
                         value={form.projectUrl}
                         onChange={(e) => set("projectUrl", e.target.value)}
                         placeholder="https://www.alokworld.in"
                       />
-                      <span className="mt-1 block text-[11px] text-slate-400">
-                        Adds a direct &quot;Visit Live Website ↗&quot; button on the card and detail page.
-                      </span>
-                    </div>
-
-                    <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                        GitHub / Source Repository URL (Optional)
-                      </label>
-                      <input
-                        className={inputClass}
+                    </Field>
+                    <Field label="GitHub / source repository URL">
+                      <Input
                         type="url"
                         value={form.githubUrl}
                         onChange={(e) => set("githubUrl", e.target.value)}
                         placeholder="https://github.com/..."
                       />
-                    </div>
+                    </Field>
                   </div>
-                </div>
+                </Panel>
 
-                {/* Cover Image & Media */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <h3 className="text-sm font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                    <ImageIcon size={16} className="text-[#0f5960]" /> Featured Cover Image
-                  </h3>
-
+                <Panel title="Featured cover image">
                   <div className="grid gap-4 md:grid-cols-2">
-                    <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                        Image URL / Cloudinary Path
-                      </label>
-                      <input
-                        className={inputClass}
-                        type="text"
-                        value={form.image}
-                        onChange={(e) => set("image", e.target.value)}
-                        placeholder="https://res.cloudinary.com/... or /images/..."
-                      />
-
-                      <label className="mt-3 block text-xs font-bold uppercase tracking-wider text-slate-600">
-                        Image Alt Text (SEO)
-                      </label>
-                      <input
-                        className={inputClass}
-                        type="text"
-                        value={form.imageAlt}
-                        onChange={(e) => set("imageAlt", e.target.value)}
-                        placeholder="e.g. Alokworld.in website homepage showcase"
-                      />
+                    <div className="space-y-3">
+                      <Field label="Image URL / path">
+                        <Input
+                          type="text"
+                          value={form.image}
+                          onChange={(e) => set("image", e.target.value)}
+                          placeholder="https://res.cloudinary.com/... or /images/..."
+                        />
+                      </Field>
+                      <Field label="Image alt text (SEO)">
+                        <Input
+                          type="text"
+                          value={form.imageAlt}
+                          onChange={(e) => set("imageAlt", e.target.value)}
+                          placeholder="e.g. Alokworld.in website homepage showcase"
+                        />
+                      </Field>
                     </div>
 
-                    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4">
+                    <div className="flex flex-col items-center justify-center rounded-[6px] border border-dashed border-[#CFD5D2] bg-[#F7F8F7] p-4">
                       {form.image ? (
-                        <div className="relative w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs">
+                        <div className="relative w-full overflow-hidden rounded-[6px] border border-[#E4E7E5] bg-[#FFFFFF]">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={form.image}
-                            alt="Cover Preview"
+                            alt="Cover preview"
                             className="aspect-video w-full object-cover"
                             onError={(e) => {
                               e.currentTarget.src = "/images/office/case-study-product.webp";
                             }}
                           />
-                          <span className="absolute bottom-2 right-2 rounded bg-slate-900/80 px-2 py-0.5 text-[10px] font-bold text-white">
-                            Cover Preview
-                          </span>
                         </div>
                       ) : (
-                        <div className="text-center text-slate-400">
-                          <ImageIcon className="mx-auto h-8 w-8 mb-2 opacity-50" />
-                          <span className="text-xs font-medium">Enter an image URL to see live preview</span>
+                        <div className="text-center text-[#76827F]">
+                          <ImageIcon className="mx-auto mb-2 h-7 w-7 opacity-60" />
+                          <span className="text-[12px]">
+                            Enter an image URL to see live preview
+                          </span>
                         </div>
                       )}
                     </div>
                   </div>
-                </div>
+                </Panel>
               </div>
-            )}
+            ) : null}
 
-            {/* TAB 3: HIGHLIGHTS, TECH & SPECS */}
-            {activeTab === "highlights" && (
-              <div className="space-y-6">
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <h3 className="text-sm font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                    <FileText size={16} className="text-[#0f5960]" /> Executive Summary
-                  </h3>
-
-                  <div>
-                    <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                      Short Description (Card Excerpt &amp; Search Engine Meta) <span className="text-rose-500">*</span>
-                    </label>
-                    <textarea
-                      className={`${inputClass} min-h-24`}
+            {activeTab === "highlights" ? (
+              <div className="space-y-5">
+                <Panel title="Executive summary">
+                  <Field
+                    label="Short description"
+                    hint="Displayed on portfolio cards and Google search previews"
+                    required
+                  >
+                    <Textarea
+                      rows={3}
                       value={form.description}
                       onChange={(e) => set("description", e.target.value)}
-                      placeholder="A crisp 2-3 sentence summary of the project, problem solved, and value delivered..."
+                      placeholder="Crisp 2-3 sentence summary of the project, problem solved, and value delivered..."
                       required
                     />
-                    <span className="mt-1 block text-[11px] text-slate-400">
-                      This is displayed in portfolio card grids, Google search previews, and the top hero of the case study.
-                    </span>
-                  </div>
-                </div>
+                  </Field>
+                </Panel>
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <h3 className="text-sm font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                    <Code size={16} className="text-[#0f5960]" /> Technologies Used
-                  </h3>
-
-                  <div>
-                    <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                      Tech Stack <span className="font-normal text-slate-400">(Comma Separated)</span>
-                    </label>
-                    <input
-                      className={inputClass}
+                <Panel title="Technologies used">
+                  <Field label="Tech stack" hint="Comma separated">
+                    <Input
                       type="text"
                       value={form.techStack}
                       onChange={(e) => set("techStack", e.target.value)}
-                      placeholder="e.g. Next.js, React.js, Node.js, Express, MongoDB, Tailwind CSS"
+                      placeholder="Next.js, React.js, Node.js, Express, MongoDB"
                     />
+                  </Field>
+                  {form.techStack ? (
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {form.techStack
+                        .split(",")
+                        .map((t) => t.trim())
+                        .filter(Boolean)
+                        .map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-[6px] border border-[#0F5E63]/20 bg-[#EBF4F4] px-2 py-0.5 text-[11px] font-medium text-[#0F5E63]"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                    </div>
+                  ) : null}
+                </Panel>
 
-                    {form.techStack && (
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {form.techStack
-                          .split(",")
-                          .map((t) => t.trim())
-                          .filter(Boolean)
-                          .map((tag) => (
-                            <span
-                              key={tag}
-                              className="rounded-lg bg-teal-50 px-2.5 py-1 text-xs font-semibold text-[#0f5960] border border-teal-200/60"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <h3 className="text-sm font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                    <CheckCircle2 size={16} className="text-[#0f5960]" /> Key Results &amp; Measurable Deliverables
-                  </h3>
-
-                  <div>
-                    <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                      Key Outcomes <span className="font-normal text-slate-400">(One per line)</span>
-                    </label>
-                    <textarea
-                      className={`${inputClass} min-h-32`}
+                <Panel title="Key results & deliverables">
+                  <Field label="Key outcomes" hint="One per line">
+                    <Textarea
+                      rows={5}
                       value={form.results}
                       onChange={(e) => set("results", e.target.value)}
-                      placeholder="Community information organized in one platform&#10;Hindi-language website experience&#10;Sub-second page response times with server-side rendering&#10;Dedicated directories and matrimonial services"
+                      placeholder={"Community information organized in one platform\nSub-second response times"}
                     />
-                    <span className="mt-1 block text-[11px] text-slate-400">
-                      Displayed as verified checkmark highlight items on the case study page.
-                    </span>
-                  </div>
-                </div>
+                  </Field>
+                </Panel>
               </div>
-            )}
+            ) : null}
 
-            {/* TAB 4: PUBLISH SETTINGS */}
-            {activeTab === "publish" && (
-              <div className="space-y-6">
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <h3 className="text-sm font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                    <Settings size={16} className="text-[#0f5960]" /> Visibility &amp; Placement
-                  </h3>
-
-                  <div className="space-y-4">
-                    <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4 cursor-pointer hover:bg-slate-50 transition">
-                      <input
-                        type="checkbox"
-                        checked={form.isActive}
-                        onChange={(e) => set("isActive", e.target.checked)}
-                        className="mt-1 h-4 w-4 rounded border-slate-300 text-[#0f5960] focus:ring-[#0f5960]"
-                      />
-                      <div>
-                        <b className="text-sm font-bold text-slate-900">Show on Public Website (Active)</b>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          When checked, this case study appears on `/case-studies`, `/gallery`, and is accessible to search engines.
-                        </p>
+            {activeTab === "publish" ? (
+              <Panel title="Visibility & placement">
+                <div className="space-y-3">
+                  <label className="flex items-start gap-3 rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] p-3.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.isActive}
+                      onChange={(e) => set("isActive", e.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-[#CFD5D2] accent-[#0F5E63]"
+                    />
+                    <div>
+                      <div className="text-[13px] font-semibold text-[#17211F]">
+                        Show on public website (active)
                       </div>
-                    </label>
+                      <p className="mt-0.5 text-[12px] text-[#5C6865]">
+                        Makes this case study visible on /case-studies, /gallery, and search engines.
+                      </p>
+                    </div>
+                  </label>
 
-                    <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4 cursor-pointer hover:bg-slate-50 transition">
-                      <input
-                        type="checkbox"
-                        checked={form.isFeatured}
-                        onChange={(e) => set("isFeatured", e.target.checked)}
-                        className="mt-1 h-4 w-4 rounded border-slate-300 text-[#0f5960] focus:ring-[#0f5960]"
-                      />
-                      <div>
-                        <b className="text-sm font-bold text-slate-900">Feature on Homepage / Top of Portfolio</b>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          Prioritizes this project in featured sections, showcases, and client consultation pitches.
-                        </p>
+                  <label className="flex items-start gap-3 rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] p-3.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.isFeatured}
+                      onChange={(e) => set("isFeatured", e.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-[#CFD5D2] accent-[#0F5E63]"
+                    />
+                    <div>
+                      <div className="text-[13px] font-semibold text-[#17211F]">
+                        Feature on homepage &amp; portfolio highlights
                       </div>
-                    </label>
-                  </div>
+                      <p className="mt-0.5 text-[12px] text-[#5C6865]">
+                        Prioritizes this case study in featured showcases.
+                      </p>
+                    </div>
+                  </label>
                 </div>
-              </div>
-            )}
+              </Panel>
+            ) : null}
           </form>
         </div>
 
-        {/* Modal Footer */}
-        <div className="flex shrink-0 items-center justify-between border-t border-slate-200 bg-white px-6 py-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-slate-200 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-slate-700 hover:bg-slate-50 transition"
-          >
-            Cancel
-          </button>
-
-          <button
-            type="button"
-            onClick={submit}
-            disabled={saving}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0f5960] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#0a454b] disabled:opacity-60 transition"
-          >
-            {saving ? "Saving Changes…" : "Save Case Study"}
-          </button>
-        </div>
+        <StickySaveBar
+          dirty={dirty || !project?._id}
+          saving={saving}
+          onSave={submit}
+          onCancel={onClose}
+          saveLabel="Save case study"
+          cancelLabel="Cancel"
+          dirtyLabel={project?._id ? "Unsaved changes" : "New case study"}
+          cleanLabel="No changes"
+          className="border-t border-[#E4E7E5] rounded-none"
+        />
       </div>
     </div>
   );
@@ -656,6 +496,8 @@ function ProjectForm({ project, saving, onClose, onSave }) {
 export default function PortfolioPage() {
   const [projects, setProjects] = useState([]);
   const [editing, setEditing] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -674,238 +516,252 @@ export default function PortfolioPage() {
   }, []);
 
   useEffect(() => {
-    load();
+    const id = window.setTimeout(load, 0);
+    return () => window.clearTimeout(id);
   }, [load]);
 
   const save = async (data) => {
     try {
       setSaving(true);
       const isUpdate = Boolean(editing?._id);
-      await apiRequest(isUpdate ? `/admin/projects/${editing._id}` : "/admin/projects", {
-        method: isUpdate ? "PATCH" : "POST",
-        body: JSON.stringify(data),
-      });
+      await apiRequest(
+        isUpdate ? `/admin/projects/${editing._id}` : "/admin/projects",
+        {
+          method: isUpdate ? "PATCH" : "POST",
+          body: JSON.stringify(data),
+        }
+      );
+      toast.success(isUpdate ? "Case study updated" : "Case study created");
       setEditing(null);
       await load();
-      await Swal.fire({
-        icon: "success",
-        title: "Case Study Saved",
-        text: `The project was ${isUpdate ? "updated" : "added"} successfully.`,
-        timer: 1800,
-        showConfirmButton: false,
-      });
     } catch (err) {
-      await Swal.fire({
-        icon: "error",
-        title: "Save Failed",
-        text: err.message || "Unable to save project",
-      });
+      toast.error(err.message || "Unable to save project");
     } finally {
       setSaving(false);
     }
   };
 
-  const remove = async (project) => {
-    const confirmed = await Swal.fire({
-      icon: "warning",
-      title: "Delete Case Study?",
-      text: `"${project.title}" will be permanently removed from the website.`,
-      showCancelButton: true,
-      confirmButtonText: "Delete",
-      confirmButtonColor: "#dc2626",
-    });
-    if (!confirmed.isConfirmed) return;
-
+  const confirmRemove = async () => {
+    if (!deleteTarget) return;
     try {
-      await apiRequest(`/admin/projects/${project._id}`, { method: "DELETE" });
+      setDeleting(true);
+      await apiRequest(`/admin/projects/${deleteTarget._id}`, {
+        method: "DELETE",
+      });
+      toast.success("Case study deleted");
+      setDeleteTarget(null);
       await load();
-      await Swal.fire({
-        icon: "success",
-        title: "Project Deleted",
-        timer: 1600,
-        showConfirmButton: false,
-      });
     } catch (err) {
-      await Swal.fire({
-        icon: "error",
-        title: "Delete Failed",
-        text: err.message || "Unable to delete project",
-      });
+      toast.error(err.message || "Unable to delete project");
+    } finally {
+      setDeleting(false);
     }
   };
 
+  const columns = useMemo(
+    () => [
+      {
+        key: "project",
+        header: "Project",
+        cellClassName: "min-w-[280px]",
+        render: (project) => (
+          <div className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={project.image || "/images/office/case-study-product.webp"}
+              alt=""
+              className="h-11 w-16 shrink-0 rounded-[6px] border border-[#E4E7E5] object-cover"
+              onError={(e) => {
+                e.currentTarget.src = "/images/office/case-study-product.webp";
+              }}
+            />
+            <div className="min-w-0">
+              <p className="truncate font-semibold text-[#17211F]">
+                {project.title}
+              </p>
+              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[#5C6865]">
+                <span className="font-mono text-[#76827F]">
+                  /case-studies/{project.slug}
+                </span>
+                {project.content ? (
+                  <StatusBadge variant="info" label="Rich story" />
+                ) : null}
+              </div>
+            </div>
+          </div>
+        ),
+      },
+      {
+        key: "category",
+        header: "Category",
+        render: (project) => (
+          <span className="inline-flex rounded-[6px] border border-[#E4E7E5] bg-[#F2F4F3] px-2 py-0.5 text-[12px] font-medium text-[#17211F]">
+            {project.category || "General"}
+          </span>
+        ),
+      },
+      {
+        key: "techStack",
+        header: "Tech stack",
+        render: (project) => (
+          <div className="flex max-w-[220px] flex-wrap gap-1">
+            {(project.techStack || []).slice(0, 3).map((t) => (
+              <span
+                key={t}
+                className="rounded-[4px] border border-[#E4E7E5] bg-[#F7F8F7] px-1.5 py-0.5 text-[11px] font-medium text-[#5C6865]"
+              >
+                {t}
+              </span>
+            ))}
+            {(project.techStack || []).length > 3 ? (
+              <span className="self-center text-[11px] font-medium text-[#76827F] tabular-nums">
+                +{project.techStack.length - 3}
+              </span>
+            ) : null}
+          </div>
+        ),
+      },
+      {
+        key: "visibility",
+        header: "Visibility",
+        render: (project) => (
+          <div className="flex items-center gap-1.5">
+            <StatusBadge
+              variant={project.isActive ? "success" : "neutral"}
+              label={project.isActive ? "Live" : "Draft"}
+              dot
+            />
+            {project.isFeatured ? (
+              <StatusBadge variant="info" label="Featured" />
+            ) : null}
+          </div>
+        ),
+      },
+      {
+        key: "actions",
+        header: "Actions",
+        headerClassName: "text-right",
+        cellClassName: "text-right whitespace-nowrap",
+        render: (project) => (
+          <div className="inline-flex items-center gap-1">
+            <a
+              href={`https://www.kraviona.com/case-studies/${project.slug}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-[#E4E7E5] text-[#5C6865] transition-colors hover:bg-[#F7F8F7] hover:text-[#17211F]"
+              title="Preview on live site"
+              aria-label={`Preview ${project.title}`}
+            >
+              <Eye className="h-3.5 w-3.5" />
+            </a>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setEditing(project)}
+              title="Edit case study"
+              aria-label={`Edit ${project.title}`}
+              className="h-8 w-8 p-0"
+            >
+              <Edit3 className="h-3.5 w-3.5" />
+            </Button>
+            {project.projectUrl ? (
+              <a
+                href={project.projectUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-[#E4E7E5] text-[#5C6865] transition-colors hover:bg-[#F7F8F7] hover:text-[#17211F]"
+                title="Visit live site"
+                aria-label={`Visit live URL for ${project.title}`}
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            ) : null}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setDeleteTarget(project)}
+              title="Delete case study"
+              aria-label={`Delete ${project.title}`}
+              className="h-8 w-8 p-0 text-[#B91C1C] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        ),
+      },
+    ],
+    []
+  );
+
   return (
     <Frame>
-      <div className="min-h-full bg-[#edf5f4] p-5 sm:p-6 lg:p-8">
-        {/* Banner */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#0f5960]/20 bg-white p-6 shadow-sm">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#d85e3d]">
-              Portfolio Studio &amp; Case Studies
-            </p>
-            <h1 className="mt-1 text-2xl font-black text-slate-900 tracking-tight">
-              Portfolio &amp; Client Case Studies
-            </h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Showcase your engineered products with rich text storytelling, tech stacks, live links, and measurable outcomes.
-            </p>
-          </div>
-          <button
+      <PageHeader
+        title="Portfolio & Case Studies"
+        description="Publish engineered case studies with rich storytelling, tech stacks, live links, and measurable outcomes."
+        meta={`${projects.length} projects`}
+        actions={
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
             onClick={() => setEditing(EMPTY)}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0f5960] px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#0a454b] transition"
           >
-            <Plus size={18} /> Add New Case Study
-          </button>
-        </div>
+            <Plus className="h-4 w-4" />
+            Add case study
+          </Button>
+        }
+      />
 
-        {error ? (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
-            {error}
-          </div>
-        ) : (
-          <div className="overflow-hidden rounded-2xl border border-[#0f5960]/20 bg-white shadow-sm">
-            {loading ? (
-              <ContentLoader label="Loading portfolio projects…" />
-            ) : projects.length ? (
-              <div className="overflow-x-auto">
-                <table className="min-w-full">
-                  <thead className="bg-[#e7f1f0] text-left text-xs font-bold uppercase tracking-wide text-[#0a454b]">
-                    <tr>
-                      <th className="p-4">Project</th>
-                      <th className="p-4">Category</th>
-                      <th className="p-4">Tech Stack</th>
-                      <th className="p-4">Visibility</th>
-                      <th className="p-4 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {projects.map((project) => (
-                      <tr key={project._id} className="hover:bg-[#f8fbfa] transition">
-                        <td className="p-4">
-                          <div className="flex items-center gap-3.5">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={project.image || "/images/office/case-study-product.webp"}
-                              alt=""
-                              className="h-12 w-16 rounded-lg object-cover border border-slate-200 shadow-2xs"
-                              onError={(e) => {
-                                e.currentTarget.src = "/images/office/case-study-product.webp";
-                              }}
-                            />
-                            <div>
-                              <b className="block text-sm font-bold text-slate-900">
-                                {project.title}
-                              </b>
-                              <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
-                                <span className="font-mono text-slate-400">
-                                  /case-studies/{project.slug}
-                                </span>
-                                {project.content && (
-                                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded">
-                                    <FileText size={10} /> Rich Story
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="p-4">
-                          <span className="rounded-full bg-[#e7f1f0] px-3 py-1 text-xs font-semibold text-[#0a454b]">
-                            {project.category || "General"}
-                          </span>
-                        </td>
-                        <td className="p-4">
-                          <div className="flex flex-wrap gap-1 max-w-xs">
-                            {(project.techStack || []).slice(0, 3).map((t) => (
-                              <span
-                                key={t}
-                                className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600"
-                              >
-                                {t}
-                              </span>
-                            ))}
-                            {(project.techStack || []).length > 3 && (
-                              <span className="text-[10px] text-slate-400 font-bold self-center">
-                                +{project.techStack.length - 3}
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="p-4">
-                          <span
-                            className={`inline-flex items-center gap-1 text-xs font-semibold ${
-                              project.isActive ? "text-emerald-700" : "text-slate-400"
-                            }`}
-                          >
-                            <span
-                              className={`h-2 w-2 rounded-full ${
-                                project.isActive ? "bg-emerald-500" : "bg-slate-300"
-                              }`}
-                            />
-                            {project.isActive ? "Live" : "Draft"}
-                            {project.isFeatured && " · Featured"}
-                          </span>
-                        </td>
-                        <td className="p-4">
-                          <div className="flex justify-end gap-1.5">
-                            <a
-                              href={`https://www.kraviona.com/case-studies/${project.slug}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition"
-                              title="Preview on live site"
-                            >
-                              <Eye size={16} />
-                            </a>
-                            <button
-                              onClick={() => setEditing(project)}
-                              className="rounded-lg border border-slate-200 p-2 text-[#0f5960] hover:bg-[#e7f1f0] transition"
-                              title="Edit case study"
-                            >
-                              <Edit3 size={16} />
-                            </button>
-                            {project.projectUrl && (
-                              <a
-                                href={project.projectUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 transition"
-                                title="Visit external live site"
-                              >
-                                <ExternalLink size={16} />
-                              </a>
-                            )}
-                            <button
-                              onClick={() => remove(project)}
-                              className="rounded-lg border border-rose-100 bg-rose-50 p-2 text-rose-600 hover:bg-rose-100 transition"
-                              title="Delete case study"
-                            >
-                              <Trash2 size={16} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <EmptyState
-                title="No portfolio projects yet"
-                message="Add your first case study to showcase your engineering excellence on the website."
-              />
-            )}
-          </div>
-        )}
+      <div className="mx-auto max-w-[1440px] space-y-5 p-4 sm:p-6">
+        <DataTable
+          columns={columns}
+          rows={projects}
+          loading={loading}
+          error={error}
+          onRetry={load}
+          stickyFirst
+          stickyLast
+          emptyProps={{
+            icon: FolderKanban,
+            title: "No portfolio projects yet",
+            description:
+              "Add your first case study to showcase engineered products on the website.",
+            action: (
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                onClick={() => setEditing(EMPTY)}
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add case study
+              </Button>
+            ),
+          }}
+        />
 
-        {editing && (
+        {editing ? (
           <ProjectForm
+            key={editing._id || "new"}
             project={editing}
             saving={saving}
             onClose={() => setEditing(null)}
             onSave={save}
           />
-        )}
+        ) : null}
+
+        <ConfirmDialog
+          open={Boolean(deleteTarget)}
+          title="Delete case study"
+          description={`"${deleteTarget?.title}" will be permanently removed from the website.`}
+          confirmLabel="Delete"
+          variant="danger"
+          loading={deleting}
+          onConfirm={confirmRemove}
+          onCancel={() => setDeleteTarget(null)}
+        />
       </div>
     </Frame>
   );

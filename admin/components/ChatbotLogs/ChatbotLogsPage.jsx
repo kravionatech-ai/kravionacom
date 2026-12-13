@@ -8,323 +8,392 @@ import {
   RefreshCw,
   Trash2,
   ExternalLink,
-  ShieldAlert,
-  MessageSquare,
   Globe,
   Clock,
-  Sparkles,
   ChevronLeft,
   ChevronRight,
-  Filter,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import { apiRequest } from "@/components/api";
-import Swal from "sweetalert2";
+import {
+  Button,
+  ConfirmDialog,
+  EmptyState,
+  ErrorState,
+  Input,
+  MetricStripSkeleton,
+  PageHeader,
+  Panel,
+  Select,
+  SkeletonBlock,
+  StatusBadge,
+} from "@/components/ui";
+
+const TYPE_VARIANT = {
+  greeting: "success",
+  restricted: "danger",
+  unmatched: "warning",
+  "local-rag": "info",
+};
+
+const TYPE_LABEL = {
+  greeting: "Greeting",
+  restricted: "Restricted",
+  unmatched: "Unmatched",
+  "local-rag": "Factual RAG",
+};
 
 export default function ChatbotLogsPage() {
   const [logs, setLogs] = useState([]);
-  const [stats, setStats] = useState({ totalQueries: 0, todayQueries: 0, uniqueIps: 0 });
-  const [pagination, setPagination] = useState({ page: 1, limit: 15, total: 0, totalPages: 1 });
+  const [stats, setStats] = useState({
+    totalQueries: 0,
+    todayQueries: 0,
+    uniqueIps: 0,
+  });
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 15,
+    total: 0,
+    totalPages: 1,
+  });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [selectedType, setSelectedType] = useState("all");
   const [expandedLogId, setExpandedLogId] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
-  const fetchLogs = useCallback(async (pageToLoad = 1) => {
-    setLoading(true);
-    try {
-      const queryParams = new URLSearchParams({
-        page: pageToLoad,
-        limit: 15,
-        search: search.trim(),
-        responseType: selectedType,
-      });
+  const fetchLogs = useCallback(
+    async (pageToLoad = 1) => {
+      setLoading(true);
+      setError("");
+      try {
+        const queryParams = new URLSearchParams({
+          page: pageToLoad,
+          limit: 15,
+          search: search.trim(),
+          responseType: selectedType,
+        });
 
-      const res = await apiRequest(`admin/chatbot/logs?${queryParams.toString()}`);
-      if (res.success) {
-        setLogs(res.data || []);
-        setPagination(res.pagination || { page: 1, limit: 15, total: 0, totalPages: 1 });
-        if (res.stats) setStats(res.stats);
+        const res = await apiRequest(
+          `admin/chatbot/logs?${queryParams.toString()}`
+        );
+        if (res.success) {
+          setLogs(res.data || []);
+          setPagination(
+            res.pagination || { page: 1, limit: 15, total: 0, totalPages: 1 }
+          );
+          if (res.stats) setStats(res.stats);
+        }
+      } catch (err) {
+        setError(err.message || "Failed to load chatbot logs.");
+      } finally {
+        setLoading(false);
       }
-    } catch (err) {
-      console.error("Failed to load chatbot logs:", err);
-    } finally {
-      setLoading(false);
-    }
-  }, [search, selectedType]);
+    },
+    [search, selectedType]
+  );
 
   useEffect(() => {
-    fetchLogs(1);
-  }, [fetchLogs]);
+    const id = window.setTimeout(() => fetchLogs(1), search ? 250 : 0);
+    return () => window.clearTimeout(id);
+  }, [fetchLogs, search]);
 
-  const handleDeleteLog = async (id) => {
-    const result = await Swal.fire({
-      title: "Delete this chat log?",
-      text: "This record will be permanently removed from database.",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#d85e3d",
-      cancelButtonColor: "#5c7a82",
-      confirmButtonText: "Yes, delete it",
-    });
-
-    if (result.isConfirmed) {
-      try {
-        await apiRequest(`admin/chatbot/logs/${id}`, { method: "DELETE" });
-        setLogs((prev) => prev.filter((item) => item._id !== id));
-        Swal.fire("Deleted!", "Log record removed.", "success");
-      } catch (err) {
-        Swal.fire("Error", err.message || "Failed to delete", "error");
-      }
-    }
-  };
-
-  const getTypeBadge = (type) => {
-    switch (type) {
-      case "greeting":
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
-            <Sparkles className="w-3 h-3" /> Greeting
-          </span>
-        );
-      case "restricted":
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700 border border-red-200">
-            <ShieldAlert className="w-3 h-3" /> Restricted
-          </span>
-        );
-      case "unmatched":
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 border border-amber-200">
-            Unmatched
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-[#0f5960] border border-teal-200">
-            <Bot className="w-3 h-3" /> Factual RAG
-          </span>
-        );
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      setDeleting(true);
+      await apiRequest(`admin/chatbot/logs/${deleteTarget._id}`, {
+        method: "DELETE",
+      });
+      setLogs((prev) => prev.filter((item) => item._id !== deleteTarget._id));
+      toast.success("Chat log removed");
+      setDeleteTarget(null);
+    } catch (err) {
+      toast.error(err.message || "Failed to delete log");
+    } finally {
+      setDeleting(false);
     }
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
-            <Bot className="w-7 h-7 text-[#0f5960]" />
-            AI Chatbot Query Logs
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Real-time records of visitor questions, client IP addresses, AI responses, and cited pages.
-          </p>
-        </div>
-
-        <button
-          onClick={() => fetchLogs(pagination.page)}
-          className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm border border-slate-200 hover:bg-slate-50 transition-colors"
-        >
-          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-          Refresh
-        </button>
-      </div>
-
-      {/* Metrics Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Queries</span>
-            <span className="rounded-lg bg-teal-50 p-2 text-[#0f5960]">
-              <MessageSquare className="w-5 h-5" />
-            </span>
-          </div>
-          <div className="mt-3 text-2xl font-bold text-slate-900">{stats.totalQueries}</div>
-          <p className="mt-1 text-xs text-slate-500">All queries recorded in database</p>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Queries Today</span>
-            <span className="rounded-lg bg-emerald-50 p-2 text-emerald-600">
-              <Clock className="w-5 h-5" />
-            </span>
-          </div>
-          <div className="mt-3 text-2xl font-bold text-slate-900">{stats.todayQueries}</div>
-          <p className="mt-1 text-xs text-slate-500">Visitor queries since midnight</p>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Unique IPs</span>
-            <span className="rounded-lg bg-blue-50 p-2 text-blue-600">
-              <Globe className="w-5 h-5" />
-            </span>
-          </div>
-          <div className="mt-3 text-2xl font-bold text-slate-900">{stats.uniqueIps}</div>
-          <p className="mt-1 text-xs text-slate-500">Distinct visitor client IP addresses</p>
-        </div>
-      </div>
-
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search by query, reply, or IP address..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0f5960]/30 focus:border-[#0f5960] transition-colors"
-          />
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-slate-400" />
-          <select
-            value={selectedType}
-            onChange={(e) => setSelectedType(e.target.value)}
-            className="text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0f5960]/30 focus:border-[#0f5960]"
+    <>
+      <PageHeader
+        title="AI Chatbot Logs"
+        description="Review visitor questions, client IP addresses, AI responses, and cited pages."
+        meta={`${stats.totalQueries} total queries`}
+        actions={
+          <Button
+            type="button"
+            variant="secondary"
+            size="md"
+            onClick={() => fetchLogs(pagination.page)}
           >
-            <option value="all">All Response Types</option>
-            <option value="local-rag">Factual RAG</option>
-            <option value="greeting">Greetings</option>
-            <option value="restricted">Restricted / Blocked</option>
-            <option value="unmatched">Unmatched</option>
-          </select>
-        </div>
-      </div>
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+            />
+            Refresh
+          </Button>
+        }
+      />
 
-      {/* Table & List */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="mx-auto max-w-[1440px] space-y-5 p-4 sm:p-6">
         {loading && logs.length === 0 ? (
-          <div className="p-12 text-center text-slate-500">
-            <RefreshCw className="mx-auto w-6 h-6 animate-spin text-[#0f5960]" />
-            <p className="mt-2 text-sm font-medium">Loading chatbot interaction logs...</p>
-          </div>
-        ) : logs.length === 0 ? (
-          <div className="p-12 text-center text-slate-500">
-            <Bot className="mx-auto w-10 h-10 text-slate-300" />
-            <p className="mt-2 text-base font-semibold text-slate-700">No Chatbot Logs Found</p>
-            <p className="text-sm text-slate-400">When visitors use the chatbot on your site, logs will appear here.</p>
-          </div>
+          <MetricStripSkeleton count={3} />
         ) : (
-          <div className="divide-y divide-slate-100">
-            {logs.map((log) => {
-              const isExpanded = expandedLogId === log._id;
-              const formattedTime = new Date(log.createdAt).toLocaleString("en-IN", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-                second: "2-digit",
-              });
-
-              return (
-                <div key={log._id} className="p-5 hover:bg-slate-50/70 transition-colors">
-                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className="font-mono text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md border border-slate-200 flex items-center gap-1.5">
-                        <Globe className="w-3.5 h-3.5 text-slate-500" />
-                        IP: {log.ip || "unknown"}
-                      </span>
-                      {getTypeBadge(log.responseType)}
-                      <span className="text-xs text-slate-400 flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        {formattedTime}
-                      </span>
-                    </div>
-
-                    <button
-                      onClick={() => handleDeleteLog(log._id)}
-                      title="Delete this record"
-                      className="self-end sm:self-start p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  {/* Query & Reply content */}
-                  <div className="mt-3.5 grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* User Query */}
-                    <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-200/80">
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
-                        <User className="w-3.5 h-3.5 text-[#0f5960]" />
-                        User Query
-                      </div>
-                      <p className="text-sm font-medium text-slate-900 break-words">{log.query}</p>
-                    </div>
-
-                    {/* AI Response */}
-                    <div className="rounded-xl bg-teal-50/40 p-3.5 border border-teal-900/10">
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0f5960] uppercase tracking-wider mb-1.5">
-                        <Bot className="w-3.5 h-3.5 text-[#0f5960]" />
-                        AI Response
-                      </div>
-                      <p className={`text-sm text-slate-800 break-words whitespace-pre-line ${!isExpanded && "line-clamp-3"}`}>
-                        {log.reply}
-                      </p>
-                      {log.reply && log.reply.length > 180 && (
-                        <button
-                          onClick={() => setExpandedLogId(isExpanded ? null : log._id)}
-                          className="mt-1.5 text-xs font-semibold text-[#0f5960] hover:text-[#0a454b] underline"
-                        >
-                          {isExpanded ? "Show Less" : "Show Full Response"}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Sources Cited */}
-                  {log.sources && log.sources.length > 0 && (
-                    <div className="mt-3 flex items-center gap-1.5 flex-wrap">
-                      <span className="text-xs text-slate-400 font-medium">Cited Pages:</span>
-                      {log.sources.map((src, i) => (
-                        <a
-                          key={i}
-                          href={`https://kraviona.com${src.url}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-xs font-medium text-[#0f5960] bg-white border border-teal-200 px-2 py-0.5 rounded hover:bg-teal-50 transition-colors"
-                        >
-                          <span>{src.title}</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      ))}
-                    </div>
-                  )}
+          <div className="overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF]">
+            <div className="grid grid-cols-1 divide-y divide-[#E4E7E5] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+              <div className="px-4 py-3.5">
+                <div className="text-[11px] font-medium text-[#5C6865]">
+                  Total queries
                 </div>
-              );
-            })}
-          </div>
-        )}
+                <div className="mt-1 text-[22px] font-semibold text-[#17211F] tabular-nums">
+                  {stats.totalQueries}
+                </div>
+                <div className="mt-0.5 text-[11px] text-[#76827F]">
+                  All queries recorded in database
+                </div>
+              </div>
 
-        {/* Pagination Controls */}
-        {pagination.totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-4 py-3 sm:px-6">
-            <span className="text-xs text-slate-500">
-              Page {pagination.page} of {pagination.totalPages} ({pagination.total} total logs)
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                disabled={pagination.page <= 1 || loading}
-                onClick={() => fetchLogs(pagination.page - 1)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" /> Previous
-              </button>
-              <button
-                disabled={pagination.page >= pagination.totalPages || loading}
-                onClick={() => fetchLogs(pagination.page + 1)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
-              >
-                Next <ChevronRight className="w-3.5 h-3.5" />
-              </button>
+              <div className="px-4 py-3.5">
+                <div className="text-[11px] font-medium text-[#5C6865]">
+                  Queries today
+                </div>
+                <div className="mt-1 text-[22px] font-semibold text-[#0F5E63] tabular-nums">
+                  {stats.todayQueries}
+                </div>
+                <div className="mt-0.5 text-[11px] text-[#76827F]">
+                  Visitor queries since midnight
+                </div>
+              </div>
+
+              <div className="px-4 py-3.5">
+                <div className="text-[11px] font-medium text-[#5C6865]">
+                  Unique IPs
+                </div>
+                <div className="mt-1 text-[22px] font-semibold text-[#17211F] tabular-nums">
+                  {stats.uniqueIps}
+                </div>
+                <div className="mt-0.5 text-[11px] text-[#76827F]">
+                  Distinct visitor IP addresses
+                </div>
+              </div>
             </div>
           </div>
         )}
+
+        <Panel
+          title="Interaction log"
+          meta={`${pagination.total} records`}
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative w-64">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#76827F]" />
+                <Input
+                  type="text"
+                  placeholder="Search query, reply, or IP..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="pl-9"
+                />
+              </div>
+
+              <Select
+                value={selectedType}
+                onChange={(e) => setSelectedType(e.target.value)}
+                aria-label="Filter response type"
+                className="w-auto min-w-[160px]"
+              >
+                <option value="all">All response types</option>
+                <option value="local-rag">Factual RAG</option>
+                <option value="greeting">Greetings</option>
+                <option value="restricted">Restricted / Blocked</option>
+                <option value="unmatched">Unmatched</option>
+              </Select>
+            </div>
+          }
+          bodyClassName="p-0"
+        >
+          {error && logs.length === 0 ? (
+            <div className="p-6">
+              <ErrorState
+                title="Could not load chatbot logs"
+                description={error}
+                onRetry={() => fetchLogs(pagination.page)}
+              />
+            </div>
+          ) : loading && logs.length === 0 ? (
+            <div className="space-y-3 p-5">
+              <SkeletonBlock className="h-24 w-full" />
+              <SkeletonBlock className="h-24 w-full" />
+              <SkeletonBlock className="h-24 w-full" />
+            </div>
+          ) : logs.length === 0 ? (
+            <div className="p-6">
+              <EmptyState
+                icon={Bot}
+                title="No chatbot logs found"
+                description="When visitors interact with the assistant, conversation logs appear here."
+              />
+            </div>
+          ) : (
+            <div className="divide-y divide-[#E4E7E5]">
+              {logs.map((log) => {
+                const isExpanded = expandedLogId === log._id;
+                const formattedTime = new Date(log.createdAt).toLocaleString(
+                  "en-IN",
+                  {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                  }
+                );
+
+                return (
+                  <div
+                    key={log._id}
+                    className="p-4 transition-colors hover:bg-[#F7F8F7]/60"
+                  >
+                    <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#E4E7E5] bg-[#F2F4F3] px-2 py-0.5 font-mono text-[11px] font-medium text-[#17211F]">
+                          <Globe className="h-3 w-3 text-[#5C6865]" />
+                          IP: {log.ip || "unknown"}
+                        </span>
+                        <StatusBadge
+                          variant={TYPE_VARIANT[log.responseType] || "info"}
+                          label={TYPE_LABEL[log.responseType] || "Factual RAG"}
+                        />
+                        <span className="inline-flex items-center gap-1 text-[11px] text-[#5C6865] tabular-nums">
+                          <Clock className="h-3 w-3" />
+                          {formattedTime}
+                        </span>
+                      </div>
+
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setDeleteTarget(log)}
+                        title="Delete log record"
+                        aria-label="Delete log record"
+                        className="h-8 w-8 self-end p-0 text-[#B91C1C] hover:bg-[#FEF2F2] hover:text-[#B91C1C] sm:self-auto"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+                      <div className="rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] p-3">
+                        <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#5C6865]">
+                          <User className="h-3.5 w-3.5 text-[#0F5E63]" />
+                          User query
+                        </div>
+                        <p className="break-words text-[13px] font-medium text-[#17211F]">
+                          {log.query}
+                        </p>
+                      </div>
+
+                      <div className="rounded-[6px] border border-[#0F5E63]/15 bg-[#EBF4F4]/50 p-3">
+                        <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#0F5E63]">
+                          <Bot className="h-3.5 w-3.5 text-[#0F5E63]" />
+                          AI response
+                        </div>
+                        <p
+                          className={`whitespace-pre-line break-words text-[13px] text-[#17211F] ${
+                            !isExpanded ? "line-clamp-3" : ""
+                          }`}
+                        >
+                          {log.reply}
+                        </p>
+                        {log.reply && log.reply.length > 180 ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedLogId(isExpanded ? null : log._id)
+                            }
+                            className="mt-1.5 text-[12px] font-medium text-[#0F5E63] hover:underline"
+                          >
+                            {isExpanded ? "Show less" : "Show full response"}
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    {log.sources && log.sources.length > 0 ? (
+                      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                        <span className="text-[11px] font-medium text-[#5C6865]">
+                          Cited pages:
+                        </span>
+                        {log.sources.map((src, i) => (
+                          <a
+                            key={i}
+                            href={`https://kraviona.com${src.url}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 rounded-[6px] border border-[#E4E7E5] bg-[#FFFFFF] px-2 py-0.5 text-[11px] font-medium text-[#0F5E63] transition-colors hover:border-[#0F5E63]"
+                          >
+                            <span>{src.title}</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {pagination.totalPages > 1 ? (
+            <div className="sticky bottom-0 z-10 flex items-center justify-between border-t border-[#E4E7E5] bg-[#FFFFFF] px-4 py-2.5">
+              <span className="text-[12px] text-[#5C6865] tabular-nums">
+                Page {pagination.page} of {pagination.totalPages} (
+                {pagination.total} logs)
+              </span>
+              <div className="flex items-center gap-1.5">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={pagination.page <= 1 || loading}
+                  onClick={() => fetchLogs(pagination.page - 1)}
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  Previous
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={
+                    pagination.page >= pagination.totalPages || loading
+                  }
+                  onClick={() => fetchLogs(pagination.page + 1)}
+                >
+                  Next
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </div>
+          ) : null}
+        </Panel>
+
+        <ConfirmDialog
+          open={Boolean(deleteTarget)}
+          title="Delete chat log"
+          description="This chatbot log record will be permanently removed from the database."
+          confirmLabel="Delete"
+          variant="danger"
+          loading={deleting}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setDeleteTarget(null)}
+        />
       </div>
-    </div>
+    </>
   );
 }

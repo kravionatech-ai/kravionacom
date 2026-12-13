@@ -1,22 +1,30 @@
-// NEW FILE - PLANNER FEATURE - DO NOT BREAK EXISTING CODE
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Plus,
   Search,
   CalendarPlus,
-  Layers,
   Edit2,
   Trash2,
   ExternalLink,
-  Tag,
-  TrendingUp,
-  FolderKanban,
+  KeyRound,
+  X,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import StatusBadge from "./StatusBadge";
 import { apiRequest } from "@/components/api";
-import Swal from "sweetalert2";
+import {
+  Button,
+  ConfirmDialog,
+  DataTable,
+  Field,
+  Input,
+  Panel,
+  Select,
+  StickySaveBar,
+  Textarea,
+} from "@/components/ui";
 
 const INTENTS = [
   "Informational",
@@ -33,10 +41,377 @@ const KEYWORD_STATUSES = [
   "Ranking",
 ];
 
+function KeywordModalForm({
+  editingKeyword,
+  onClose,
+  onSaved,
+}) {
+  const initialSnapshot = useMemo(
+    () =>
+      editingKeyword
+        ? {
+            keyword: editingKeyword.keyword || "",
+            intent: editingKeyword.intent || "Informational",
+            monthlyVolume: editingKeyword.monthlyVolume || 0,
+            difficulty: editingKeyword.difficulty || 0,
+            cluster: editingKeyword.cluster || "General",
+            targetUrl: editingKeyword.targetUrl || "",
+            status: editingKeyword.status || "Researched",
+            notes: editingKeyword.notes || "",
+          }
+        : {
+            keyword: "",
+            intent: "Informational",
+            monthlyVolume: 0,
+            difficulty: 0,
+            cluster: "General",
+            targetUrl: "",
+            status: "Researched",
+            notes: "",
+          },
+    [editingKeyword]
+  );
+
+  const [form, setForm] = useState(initialSnapshot);
+  const [saving, setSaving] = useState(false);
+
+  const dirty = useMemo(
+    () => JSON.stringify(form) !== JSON.stringify(initialSnapshot),
+    [form, initialSnapshot]
+  );
+
+  const handleSubmit = async (e) => {
+    if (e) e.preventDefault();
+    if (!form.keyword.trim()) {
+      toast.error("Keyword is required");
+      return;
+    }
+
+    try {
+      setSaving(true);
+      if (editingKeyword?._id) {
+        await apiRequest(`/planner/keywords/${editingKeyword._id}`, {
+          method: "PATCH",
+          body: JSON.stringify(form),
+        });
+        toast.success("Keyword updated");
+      } else {
+        await apiRequest("/planner/keywords", {
+          method: "POST",
+          body: JSON.stringify(form),
+        });
+        toast.success("Keyword added");
+      }
+      onClose();
+      if (onSaved) onSaved();
+    } catch (err) {
+      toast.error(err.message || "Failed to save keyword");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211F]/40 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="keyword-modal-title"
+    >
+      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF]">
+        <div className="flex items-center justify-between border-b border-[#E4E7E5] px-5 py-3.5">
+          <h3
+            id="keyword-modal-title"
+            className="text-[15px] font-semibold text-[#17211F]"
+          >
+            {editingKeyword ? "Edit keyword" : "Add target keyword"}
+          </h3>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onClose}
+            aria-label="Close keyword modal"
+            className="h-8 w-8 p-0"
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+
+        <form
+          onSubmit={handleSubmit}
+          className="flex-1 space-y-3.5 overflow-y-auto px-5 py-4"
+        >
+          <Field label="Keyword" required>
+            <Input
+              type="text"
+              required
+              value={form.keyword}
+              onChange={(e) => setForm({ ...form, keyword: e.target.value })}
+              placeholder="e.g., website development services"
+            />
+          </Field>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="Search Intent">
+              <Select
+                value={form.intent}
+                onChange={(e) => setForm({ ...form, intent: e.target.value })}
+              >
+                {INTENTS.map((i) => (
+                  <option key={i} value={i}>
+                    {i}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+
+            <Field label="Topic Cluster">
+              <Input
+                type="text"
+                value={form.cluster}
+                onChange={(e) => setForm({ ...form, cluster: e.target.value })}
+                placeholder="e.g., Web Design, SEO, AI"
+              />
+            </Field>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Field label="Monthly Volume">
+              <Input
+                type="number"
+                min="0"
+                value={form.monthlyVolume}
+                onChange={(e) =>
+                  setForm({ ...form, monthlyVolume: e.target.value })
+                }
+              />
+            </Field>
+
+            <Field label="Difficulty (0-100)">
+              <Input
+                type="number"
+                min="0"
+                max="100"
+                value={form.difficulty}
+                onChange={(e) =>
+                  setForm({ ...form, difficulty: e.target.value })
+                }
+              />
+            </Field>
+
+            <Field label="Status">
+              <Select
+                value={form.status}
+                onChange={(e) => setForm({ ...form, status: e.target.value })}
+              >
+                {KEYWORD_STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+
+          <Field label="Target Landing / Ranking URL">
+            <Input
+              type="text"
+              value={form.targetUrl}
+              onChange={(e) => setForm({ ...form, targetUrl: e.target.value })}
+              placeholder="https://kraviona.com/..."
+            />
+          </Field>
+
+          <Field label="Notes">
+            <Textarea
+              rows={2}
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+              placeholder="SERP competitors, secondary keywords..."
+            />
+          </Field>
+        </form>
+
+        <StickySaveBar
+          dirty={dirty || !editingKeyword}
+          saving={saving}
+          onSave={handleSubmit}
+          onCancel={onClose}
+          saveLabel="Save keyword"
+          cancelLabel="Cancel"
+          dirtyLabel={editingKeyword ? "Unsaved changes" : "New target keyword"}
+          cleanLabel="No changes"
+          className="border-t border-[#E4E7E5] rounded-none"
+        />
+      </div>
+    </div>
+  );
+}
+
+function PlanFromKeywordModal({
+  planningKeyword,
+  teamUsers,
+  onClose,
+  onScheduled,
+}) {
+  const [planForm, setPlanForm] = useState(() => ({
+    title: `Complete Guide to ${
+      planningKeyword.keyword.charAt(0).toUpperCase() +
+      planningKeyword.keyword.slice(1)
+    }`,
+    type: "Blog",
+    plannedDate: new Date().toISOString().split("T")[0],
+    assignedTo: "",
+    priority: "Medium",
+    notes: planningKeyword.notes || "",
+  }));
+  const [saving, setSaving] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!planForm.title.trim()) {
+      toast.error("Article / Task title is required");
+      return;
+    }
+
+    try {
+      setSaving(true);
+      await apiRequest(`/planner/keywords/${planningKeyword._id}/plan`, {
+        method: "POST",
+        body: JSON.stringify(planForm),
+      });
+      toast.success("Task scheduled to Content Calendar");
+      onClose();
+      if (onScheduled) onScheduled();
+    } catch (err) {
+      toast.error(err.message || "Failed to schedule plan from keyword");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211F]/40 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="plan-from-kw-title"
+    >
+      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF]">
+        <div className="flex items-start justify-between border-b border-[#E4E7E5] px-5 py-3.5">
+          <div>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0F5E63]">
+              Calendar Integration
+            </span>
+            <h3
+              id="plan-from-kw-title"
+              className="mt-0.5 text-[15px] font-semibold text-[#17211F]"
+            >
+              Create plan from &quot;{planningKeyword.keyword}&quot;
+            </h3>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onClose}
+            aria-label="Close modal"
+            className="h-8 w-8 p-0"
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-3.5 p-5">
+          <Field label="Article / Task Title" required>
+            <Input
+              type="text"
+              required
+              value={planForm.title}
+              onChange={(e) =>
+                setPlanForm({ ...planForm, title: e.target.value })
+              }
+            />
+          </Field>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="Planned Date" required>
+              <Input
+                type="date"
+                required
+                value={planForm.plannedDate}
+                onChange={(e) =>
+                  setPlanForm({ ...planForm, plannedDate: e.target.value })
+                }
+              />
+            </Field>
+
+            <Field label="Priority">
+              <Select
+                value={planForm.priority}
+                onChange={(e) =>
+                  setPlanForm({ ...planForm, priority: e.target.value })
+                }
+              >
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </Select>
+            </Field>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="Content Type">
+              <Select
+                value={planForm.type}
+                onChange={(e) =>
+                  setPlanForm({ ...planForm, type: e.target.value })
+                }
+              >
+                <option value="Blog">Blog</option>
+                <option value="News">News</option>
+                <option value="SEO Fix">SEO Fix</option>
+                <option value="Social">Social</option>
+              </Select>
+            </Field>
+
+            <Field label="Assignee">
+              <Select
+                value={planForm.assignedTo}
+                onChange={(e) =>
+                  setPlanForm({ ...planForm, assignedTo: e.target.value })
+                }
+              >
+                <option value="">Unassigned</option>
+                {teamUsers.map((u) => (
+                  <option key={u._id || u.id} value={u._id || u.id}>
+                    {u.name || u.username}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+
+          <div className="flex justify-end gap-2 border-t border-[#E4E7E5] pt-3">
+            <Button type="button" variant="secondary" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="primary" disabled={saving}>
+              {saving ? "Scheduling..." : "Save to calendar"}
+            </Button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 export default function KeywordTable({
   keywords = [],
   clusters = [],
   loading = false,
+  error = "",
   teamUsers = [],
   onRefresh,
   currentUserRole,
@@ -45,201 +420,202 @@ export default function KeywordTable({
   const [selectedCluster, setSelectedCluster] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("");
 
-  // Add/Edit Keyword Modal State
   const [keywordModalOpen, setKeywordModalOpen] = useState(false);
   const [editingKeyword, setEditingKeyword] = useState(null);
-  const [keywordForm, setKeywordForm] = useState({
-    keyword: "",
-    intent: "Informational",
-    monthlyVolume: 0,
-    difficulty: 0,
-    cluster: "General",
-    targetUrl: "",
-    status: "Researched",
-    notes: "",
-  });
 
-  // Create Plan from Keyword Modal State
-  const [planModalOpen, setPlanModalOpen] = useState(false);
   const [planningKeyword, setPlanningKeyword] = useState(null);
-  const [planForm, setPlanForm] = useState({
-    title: "",
-    type: "Blog",
-    plannedDate: new Date().toISOString().split("T")[0],
-    assignedTo: "",
-    priority: "Medium",
-    notes: "",
-  });
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
-  const [saving, setSaving] = useState(false);
+  const filteredKeywords = useMemo(
+    () =>
+      keywords.filter((k) => {
+        const matchSearch =
+          !search ||
+          k.keyword?.toLowerCase().includes(search.toLowerCase()) ||
+          k.cluster?.toLowerCase().includes(search.toLowerCase()) ||
+          k.notes?.toLowerCase().includes(search.toLowerCase());
+        const matchCluster = !selectedCluster || k.cluster === selectedCluster;
+        const matchStatus = !selectedStatus || k.status === selectedStatus;
+        return matchSearch && matchCluster && matchStatus;
+      }),
+    [keywords, search, selectedCluster, selectedStatus]
+  );
 
-  // Filter keywords
-  const filteredKeywords = keywords.filter((k) => {
-    const matchSearch =
-      !search ||
-      k.keyword?.toLowerCase().includes(search.toLowerCase()) ||
-      k.cluster?.toLowerCase().includes(search.toLowerCase()) ||
-      k.notes?.toLowerCase().includes(search.toLowerCase());
-    const matchCluster = !selectedCluster || k.cluster === selectedCluster;
-    const matchStatus = !selectedStatus || k.status === selectedStatus;
-    return matchSearch && matchCluster && matchStatus;
-  });
-
-  // Open add keyword modal
   const handleOpenAddKeyword = () => {
     setEditingKeyword(null);
-    setKeywordForm({
-      keyword: "",
-      intent: "Informational",
-      monthlyVolume: 0,
-      difficulty: 0,
-      cluster: "General",
-      targetUrl: "",
-      status: "Researched",
-      notes: "",
-    });
     setKeywordModalOpen(true);
   };
 
-  // Open edit keyword modal
   const handleOpenEditKeyword = (kw) => {
     setEditingKeyword(kw);
-    setKeywordForm({
-      keyword: kw.keyword || "",
-      intent: kw.intent || "Informational",
-      monthlyVolume: kw.monthlyVolume || 0,
-      difficulty: kw.difficulty || 0,
-      cluster: kw.cluster || "General",
-      targetUrl: kw.targetUrl || "",
-      status: kw.status || "Researched",
-      notes: kw.notes || "",
-    });
     setKeywordModalOpen(true);
   };
 
-  // Save keyword (create or edit)
-  const handleSaveKeyword = async (e) => {
-    e.preventDefault();
-    if (!keywordForm.keyword.trim()) return;
-
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      setSaving(true);
-      if (editingKeyword?._id) {
-        await apiRequest(`/planner/keywords/${editingKeyword._id}`, {
-          method: "PATCH",
-          body: JSON.stringify(keywordForm),
-        });
-      } else {
-        await apiRequest("/planner/keywords", {
-          method: "POST",
-          body: JSON.stringify(keywordForm),
-        });
-      }
-      setKeywordModalOpen(false);
+      setDeleting(true);
+      await apiRequest(`/planner/keywords/${deleteTarget._id}`, {
+        method: "DELETE",
+      });
+      toast.success("Keyword deleted");
+      setDeleteTarget(null);
       if (onRefresh) onRefresh();
     } catch (err) {
-      alert(err.message || "Failed to save keyword");
+      toast.error(err.message || "Failed to delete keyword");
     } finally {
-      setSaving(false);
-    }
-  };
-
-  // Delete keyword
-  const handleDeleteKeyword = async (id, keywordName = "this keyword") => {
-    const confirmation = await Swal.fire({
-      title: "Delete Keyword?",
-      text: `Are you sure you want to permanently delete "${keywordName}"? This action cannot be undone.`,
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#dc2626",
-      cancelButtonColor: "#64748b",
-      confirmButtonText: "Yes, Delete",
-      cancelButtonText: "Cancel",
-    });
-
-    if (!confirmation.isConfirmed) return;
-
-    try {
-      await apiRequest(`/planner/keywords/${id}`, { method: "DELETE" });
-      await Swal.fire({
-        icon: "success",
-        title: "Deleted",
-        text: "The keyword has been deleted.",
-        timer: 1500,
-        showConfirmButton: false,
-      });
-      if (onRefresh) onRefresh();
-    } catch (err) {
-      Swal.fire({
-        icon: "error",
-        title: "Delete Failed",
-        text: err.message || "Failed to delete keyword.",
-      });
-    }
-  };
-
-  // Open Create Plan modal from keyword
-  const handleOpenPlanModal = (kw) => {
-    setPlanningKeyword(kw);
-    setPlanForm({
-      title: `Complete Guide to ${kw.keyword.charAt(0).toUpperCase() + kw.keyword.slice(1)}`,
-      type: "Blog",
-      plannedDate: new Date().toISOString().split("T")[0],
-      assignedTo: "",
-      priority: "Medium",
-      notes: kw.notes || "",
-    });
-    setPlanModalOpen(true);
-  };
-
-  // Submit Plan from Keyword
-  const handleCreatePlanFromKeyword = async (e) => {
-    e.preventDefault();
-    if (!planningKeyword) return;
-
-    try {
-      setSaving(true);
-      await apiRequest(`/planner/keywords/${planningKeyword._id}/plan`, {
-        method: "POST",
-        body: JSON.stringify(planForm),
-      });
-      setPlanModalOpen(false);
-      alert("Task scheduled to Content Calendar successfully!");
-      if (onRefresh) onRefresh();
-    } catch (err) {
-      alert(err.message || "Failed to schedule plan from keyword");
-    } finally {
-      setSaving(false);
+      setDeleting(false);
     }
   };
 
   const isSuperAdmin = currentUserRole === "super_admin";
 
-  return (
-    <div className="space-y-6">
-      {/* Clusters Summary Cards */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2 text-slate-800 dark:text-white font-bold text-sm">
-            <FolderKanban size={18} className="text-[#155761] dark:text-[#f7c56d]" />
-            <span>Keyword Topic Clusters</span>
-          </div>
-          <span className="text-xs text-slate-500">
-            {clusters.length} active topic groups
+  const columns = useMemo(
+    () => [
+      {
+        key: "keyword",
+        header: "Keyword",
+        cellClassName:
+          "font-mono font-semibold text-[#17211F] min-w-[200px] max-w-[280px]",
+        render: (kw) => <span className="truncate block">{kw.keyword}</span>,
+      },
+      {
+        key: "intent",
+        header: "Intent",
+        render: (kw) => (
+          <span className="inline-flex items-center rounded-[6px] border border-[#E4E7E5] bg-[#F2F4F3] px-2 py-0.5 text-[11px] font-medium text-[#17211F]">
+            {kw.intent}
           </span>
-        </div>
+        ),
+      },
+      {
+        key: "monthlyVolume",
+        header: "Monthly vol",
+        headerClassName: "text-right",
+        cellClassName: "text-right font-mono text-[12px] text-[#17211F] tabular-nums",
+        render: (kw) =>
+          kw.monthlyVolume ? kw.monthlyVolume.toLocaleString() : "—",
+      },
+      {
+        key: "difficulty",
+        header: "Difficulty",
+        headerClassName: "text-right",
+        cellClassName: "text-right tabular-nums",
+        render: (kw) => {
+          const difficultyColor =
+            kw.difficulty > 70
+              ? "text-[#B91C1C]"
+              : kw.difficulty > 40
+              ? "text-[#9A5209]"
+              : "text-[#156E3F]";
+          return (
+            <span className={`text-[12px] font-semibold ${difficultyColor}`}>
+              {kw.difficulty}/100
+            </span>
+          );
+        },
+      },
+      {
+        key: "cluster",
+        header: "Topic cluster",
+        render: (kw) => (
+          <span className="inline-flex items-center rounded-[6px] border border-[#0F5E63]/20 bg-[#EBF4F4] px-2 py-0.5 text-[11px] font-medium text-[#0F5E63]">
+            {kw.cluster || "General"}
+          </span>
+        ),
+      },
+      {
+        key: "targetUrl",
+        header: "Target URL",
+        cellClassName: "max-w-[220px]",
+        render: (kw) =>
+          kw.targetUrl ? (
+            <a
+              href={kw.targetUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex max-w-full items-center gap-1 text-[12px] font-medium text-[#0F5E63] hover:underline"
+            >
+              <ExternalLink className="h-3 w-3 shrink-0" />
+              <span className="truncate">{kw.targetUrl}</span>
+            </a>
+          ) : (
+            <span className="text-[#76827F]">—</span>
+          ),
+      },
+      {
+        key: "status",
+        header: "Status",
+        render: (kw) => <StatusBadge status={kw.status} />,
+      },
+      {
+        key: "actions",
+        header: "Actions",
+        headerClassName: "text-right",
+        cellClassName: "text-right whitespace-nowrap",
+        render: (kw) => (
+          <div className="inline-flex items-center gap-1.5">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setPlanningKeyword(kw)}
+              title="Create Content Plan from Keyword"
+            >
+              <CalendarPlus className="h-3.5 w-3.5" />
+              Plan item
+            </Button>
 
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => handleOpenEditKeyword(kw)}
+              title="Edit keyword"
+              aria-label={`Edit ${kw.keyword}`}
+              className="h-7 w-7 p-0"
+            >
+              <Edit2 className="h-3.5 w-3.5" />
+            </Button>
+
+            {isSuperAdmin ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setDeleteTarget(kw)}
+                title="Delete keyword"
+                aria-label={`Delete ${kw.keyword}`}
+                className="h-7 w-7 p-0 text-[#B91C1C] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
+            ) : null}
+          </div>
+        ),
+      },
+    ],
+    [isSuperAdmin]
+  );
+
+  return (
+    <div className="space-y-4">
+      <Panel
+        title="Keyword topic clusters"
+        meta={`${clusters.length} topic groups`}
+      >
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setSelectedCluster("")}
-            className={`rounded-full px-3 py-1 text-xs font-semibold border transition ${
+            className={`rounded-[6px] border px-2.5 py-1 text-[12px] font-medium transition-colors tabular-nums ${
               !selectedCluster
-                ? "bg-[#123f46] text-[#f7c56d] border-[#123f46]"
-                : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 hover:bg-slate-100"
+                ? "border-[#0F5E63] bg-[#EBF4F4] text-[#0F5E63]"
+                : "border-[#E4E7E5] bg-[#FFFFFF] text-[#5C6865] hover:bg-[#F7F8F7] hover:text-[#17211F]"
             }`}
           >
-            All Clusters ({keywords.length})
+            All clusters ({keywords.length})
           </button>
           {clusters.map((c) => {
             const count = keywords.filter((k) => k.cluster === c).length;
@@ -249,480 +625,108 @@ export default function KeywordTable({
                 key={c}
                 type="button"
                 onClick={() => setSelectedCluster(isSelected ? "" : c)}
-                className={`rounded-full px-3 py-1 text-xs font-semibold border transition flex items-center gap-1.5 ${
+                className={`inline-flex items-center gap-1.5 rounded-[6px] border px-2.5 py-1 text-[12px] font-medium transition-colors tabular-nums ${
                   isSelected
-                    ? "bg-[#155761] text-white border-[#155761]"
-                    : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100"
+                    ? "border-[#0F5E63] bg-[#EBF4F4] text-[#0F5E63]"
+                    : "border-[#E4E7E5] bg-[#FFFFFF] text-[#5C6865] hover:bg-[#F7F8F7] hover:text-[#17211F]"
                 }`}
               >
                 <span>{c}</span>
-                <span className="rounded-full bg-slate-200 dark:bg-slate-700 px-1.5 py-0.2 text-[10px]">
-                  {count}
-                </span>
+                <span className="text-[11px] text-[#76827F]">({count})</span>
               </button>
             );
           })}
         </div>
-      </div>
+      </Panel>
 
-      {/* Filter and Add Keyword Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
-          {/* Search */}
-          <div className="relative flex-1 max-w-sm">
-            <Search
-              size={15}
-              className="absolute left-3.5 top-3 text-slate-400"
-            />
-            <input
+      <div className="flex flex-col justify-between gap-3 rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF] p-3 sm:flex-row sm:items-center">
+        <div className="flex flex-1 flex-wrap items-center gap-2">
+          <div className="relative flex-1 min-w-[220px] max-w-sm">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#76827F]" />
+            <Input
               type="text"
               placeholder="Search keyword or cluster..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-white focus:border-[#2d6b73] focus:outline-none"
+              className="pl-9"
             />
           </div>
 
-          {/* Status filter */}
-          <select
+          <Select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 focus:outline-none"
+            className="w-auto min-w-[140px]"
           >
-            <option value="">All Statuses</option>
+            <option value="">All statuses</option>
             {KEYWORD_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
-        <button
+        <Button
           type="button"
+          variant="primary"
+          size="md"
           onClick={handleOpenAddKeyword}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#123f46] hover:bg-[#155761] px-4 py-2 text-xs font-semibold text-white shadow-md transition"
         >
-          <Plus size={15} /> Add Keyword
-        </button>
+          <Plus className="h-4 w-4" />
+          Add keyword
+        </Button>
       </div>
 
-      {/* Keywords Table */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-semibold uppercase tracking-wider">
-              <tr>
-                <th className="px-4 py-3.5">Keyword</th>
-                <th className="px-4 py-3.5">Search Intent</th>
-                <th className="px-4 py-3.5 text-center">Monthly Vol</th>
-                <th className="px-4 py-3.5 text-center">Difficulty</th>
-                <th className="px-4 py-3.5">Topic Cluster</th>
-                <th className="px-4 py-3.5">Target URL</th>
-                <th className="px-4 py-3.5">Status</th>
-                <th className="px-4 py-3.5 text-right">Actions</th>
-              </tr>
-            </thead>
+      <DataTable
+        columns={columns}
+        rows={filteredKeywords}
+        loading={loading}
+        error={error}
+        onRetry={onRefresh}
+        stickyFirst
+        stickyLast
+        emptyProps={{
+          icon: KeyRound,
+          title: "No keywords found",
+          description: "Add target keywords to organize topical clusters and editorial plans.",
+          action: (
+            <Button type="button" variant="primary" size="sm" onClick={handleOpenAddKeyword}>
+              <Plus className="h-3.5 w-3.5" />
+              Add keyword
+            </Button>
+          ),
+        }}
+      />
 
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-              {loading ? (
-                <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400">
-                    Loading keywords...
-                  </td>
-                </tr>
-              ) : filteredKeywords.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400">
-                    No keywords found. Click &quot;Add Keyword&quot; to begin research.
-                  </td>
-                </tr>
-              ) : (
-                filteredKeywords.map((kw) => {
-                  const difficultyColor =
-                    kw.difficulty > 70
-                      ? "text-rose-600 font-bold"
-                      : kw.difficulty > 40
-                      ? "text-amber-600 font-semibold"
-                      : "text-emerald-600 font-semibold";
+      {keywordModalOpen ? (
+        <KeywordModalForm
+          key={editingKeyword?._id || "new-keyword"}
+          editingKeyword={editingKeyword}
+          onClose={() => setKeywordModalOpen(false)}
+          onSaved={onRefresh}
+        />
+      ) : null}
 
-                  return (
-                    <tr
-                      key={kw._id}
-                      className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition"
-                    >
-                      {/* Keyword */}
-                      <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white font-mono">
-                        {kw.keyword}
-                      </td>
+      {planningKeyword ? (
+        <PlanFromKeywordModal
+          key={planningKeyword._id}
+          planningKeyword={planningKeyword}
+          teamUsers={teamUsers}
+          onClose={() => setPlanningKeyword(null)}
+          onScheduled={onRefresh}
+        />
+      ) : null}
 
-                      {/* Intent */}
-                      <td className="px-4 py-3">
-                        <span className="rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:text-slate-300">
-                          {kw.intent}
-                        </span>
-                      </td>
-
-                      {/* Volume */}
-                      <td className="px-4 py-3 text-center font-mono text-slate-700 dark:text-slate-300">
-                        {kw.monthlyVolume ? kw.monthlyVolume.toLocaleString() : "—"}
-                      </td>
-
-                      {/* Difficulty */}
-                      <td className="px-4 py-3 text-center">
-                        <span className={`text-xs ${difficultyColor}`}>
-                          {kw.difficulty}/100
-                        </span>
-                      </td>
-
-                      {/* Cluster */}
-                      <td className="px-4 py-3">
-                        <span className="inline-flex items-center gap-1 rounded-md bg-[#155761]/10 px-2 py-0.5 text-[11px] font-medium text-[#155761] dark:text-[#f7c56d]">
-                          <Tag size={10} /> {kw.cluster || "General"}
-                        </span>
-                      </td>
-
-                      {/* Target URL */}
-                      <td className="px-4 py-3 max-w-xs truncate text-slate-500">
-                        {kw.targetUrl ? (
-                          <a
-                            href={kw.targetUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] text-[#155761] dark:text-[#f7c56d] hover:underline"
-                          >
-                            <ExternalLink size={10} /> {kw.targetUrl}
-                          </a>
-                        ) : (
-                          "—"
-                        )}
-                      </td>
-
-                      {/* Status */}
-                      <td className="px-4 py-3">
-                        <StatusBadge status={kw.status} size="sm" />
-                      </td>
-
-                      {/* Actions */}
-                      <td className="px-4 py-3 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-2">
-                          {/* Create Plan Button */}
-                          <button
-                            type="button"
-                            onClick={() => handleOpenPlanModal(kw)}
-                            title="Create Content Plan from Keyword"
-                            className="inline-flex items-center gap-1 rounded-lg bg-[#123f46]/10 hover:bg-[#123f46] text-[#123f46] hover:text-white dark:bg-[#f7c56d]/10 dark:hover:bg-[#f7c56d] dark:text-[#f7c56d] dark:hover:text-slate-900 px-2.5 py-1 text-[11px] font-semibold transition"
-                          >
-                            <CalendarPlus size={13} />
-                            <span>Plan Item</span>
-                          </button>
-
-                          {/* Edit */}
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEditKeyword(kw)}
-                            className="rounded p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white transition"
-                            title="Edit keyword"
-                          >
-                            <Edit2 size={13} />
-                          </button>
-
-                          {/* Delete */}
-                          {isSuperAdmin && (
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteKeyword(kw._id, kw.keyword || "this keyword")}
-                              className="rounded p-1 text-slate-400 hover:text-rose-600 transition"
-                              title="Delete keyword"
-                            >
-                              <Trash2 size={13} />
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Add / Edit Keyword Modal */}
-      {keywordModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl p-6 space-y-4">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              {editingKeyword ? "Edit Keyword" : "Add Target Keyword"}
-            </h3>
-
-            <form onSubmit={handleSaveKeyword} className="space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Keyword <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={keywordForm.keyword}
-                  onChange={(e) =>
-                    setKeywordForm({ ...keywordForm, keyword: e.target.value })
-                  }
-                  placeholder="e.g., website development services"
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Search Intent
-                  </label>
-                  <select
-                    value={keywordForm.intent}
-                    onChange={(e) =>
-                      setKeywordForm({ ...keywordForm, intent: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"
-                  >
-                    {INTENTS.map((i) => (
-                      <option key={i} value={i}>
-                        {i}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Topic Cluster
-                  </label>
-                  <input
-                    type="text"
-                    value={keywordForm.cluster}
-                    onChange={(e) =>
-                      setKeywordForm({ ...keywordForm, cluster: e.target.value })
-                    }
-                    placeholder="e.g., Web Design, SEO, AI"
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Monthly Volume (Est.)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={keywordForm.monthlyVolume}
-                    onChange={(e) =>
-                      setKeywordForm({
-                        ...keywordForm,
-                        monthlyVolume: e.target.value,
-                      })
-                    }
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Difficulty (0 - 100)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    value={keywordForm.difficulty}
-                    onChange={(e) =>
-                      setKeywordForm({
-                        ...keywordForm,
-                        difficulty: e.target.value,
-                      })
-                    }
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Target Landing / Ranking URL
-                </label>
-                <input
-                  type="text"
-                  value={keywordForm.targetUrl}
-                  onChange={(e) =>
-                    setKeywordForm({ ...keywordForm, targetUrl: e.target.value })
-                  }
-                  placeholder="https://kraviona.com/..."
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Notes
-                </label>
-                <textarea
-                  rows={2}
-                  value={keywordForm.notes}
-                  onChange={(e) =>
-                    setKeywordForm({ ...keywordForm, notes: e.target.value })
-                  }
-                  placeholder="SERP competitors, secondary keywords..."
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setKeywordModalOpen(false)}
-                  className="rounded-xl px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="rounded-xl bg-[#123f46] hover:bg-[#155761] text-white px-4 py-2 text-xs font-semibold transition disabled:opacity-50"
-                >
-                  {saving ? "Saving..." : "Save Keyword"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Create Content Plan from Keyword Modal */}
-      {planModalOpen && planningKeyword && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl p-6 space-y-4">
-            <div>
-              <span className="text-[11px] uppercase font-bold text-[#155761] dark:text-[#f7c56d]">
-                Calendar Integration
-              </span>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Create Plan from &quot;{planningKeyword.keyword}&quot;
-              </h3>
-            </div>
-
-            <form onSubmit={handleCreatePlanFromKeyword} className="space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Article / Task Title <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={planForm.title}
-                  onChange={(e) =>
-                    setPlanForm({ ...planForm, title: e.target.value })
-                  }
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Planned Date <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={planForm.plannedDate}
-                    onChange={(e) =>
-                      setPlanForm({ ...planForm, plannedDate: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Priority
-                  </label>
-                  <select
-                    value={planForm.priority}
-                    onChange={(e) =>
-                      setPlanForm({ ...planForm, priority: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"
-                  >
-                    <option value="High">High</option>
-                    <option value="Medium">Medium</option>
-                    <option value="Low">Low</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Content Type
-                  </label>
-                  <select
-                    value={planForm.type}
-                    onChange={(e) =>
-                      setPlanForm({ ...planForm, type: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"
-                  >
-                    <option value="Blog">Blog</option>
-                    <option value="News">News</option>
-                    <option value="SEO Fix">SEO Fix</option>
-                    <option value="Social">Social</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Assignee
-                  </label>
-                  <select
-                    value={planForm.assignedTo}
-                    onChange={(e) =>
-                      setPlanForm({ ...planForm, assignedTo: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none"
-                  >
-                    <option value="">Unassigned</option>
-                    {teamUsers.map((u) => (
-                      <option key={u._id || u.id} value={u._id || u.id}>
-                        {u.name || u.username}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setPlanModalOpen(false)}
-                  className="rounded-xl px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="rounded-xl bg-[#123f46] hover:bg-[#155761] text-white px-5 py-2 text-xs font-semibold shadow-md transition disabled:opacity-50"
-                >
-                  {saving ? "Scheduling..." : "Save to Calendar"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete keyword"
+        description={`Permanently delete "${deleteTarget?.keyword || "this keyword"}"? This action cannot be undone.`}
+        confirmLabel="Delete"
+        variant="danger"
+        loading={deleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

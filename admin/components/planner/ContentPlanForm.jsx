@@ -1,9 +1,17 @@
-// NEW FILE - PLANNER FEATURE - DO NOT BREAK EXISTING CODE
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { X, Calendar, User, Tag, AlertCircle, Link as LinkIcon, Flag } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { X, AlertCircle } from "lucide-react";
+import { toast } from "react-toastify";
 import { apiRequest } from "@/components/api";
+import {
+  Button,
+  Field,
+  Input,
+  Select,
+  StickySaveBar,
+  Textarea,
+} from "@/components/ui";
 
 const CONTENT_TYPES = [
   "Blog",
@@ -25,79 +33,69 @@ const STATUS_OPTIONS = [
 
 const PRIORITIES = ["High", "Medium", "Low"];
 
-export default function ContentPlanForm({
-  isOpen,
-  onClose,
-  initialData = null,
-  onSaved,
-  defaultDate = null,
-  teamUsers = [],
-}) {
-  const [formData, setFormData] = useState({
+function buildInitialForm(initialData, defaultDate) {
+  if (initialData) {
+    return {
+      title: initialData.title || "",
+      keyword: initialData.keyword || "",
+      type: initialData.type || "Blog",
+      status: initialData.status || "Planned",
+      priority: initialData.priority || "Medium",
+      plannedDate: initialData.plannedDate
+        ? new Date(initialData.plannedDate).toISOString().split("T")[0]
+        : "",
+      publishedDate: initialData.publishedDate
+        ? new Date(initialData.publishedDate).toISOString().split("T")[0]
+        : "",
+      assignedTo: initialData.assignedTo?._id || initialData.assignedTo || "",
+      targetUrl: initialData.targetUrl || "",
+      notes: initialData.notes || "",
+      linkedPostSlug: initialData.linkedPostSlug || "",
+    };
+  }
+  return {
     title: "",
     keyword: "",
     type: "Blog",
     status: "Planned",
     priority: "Medium",
-    plannedDate: "",
+    plannedDate: defaultDate || new Date().toISOString().split("T")[0],
     publishedDate: "",
     assignedTo: "",
     targetUrl: "",
     notes: "",
     linkedPostSlug: "",
-  });
+  };
+}
 
+function ContentPlanFormInner({
+  initialData,
+  defaultDate,
+  teamUsers,
+  onSaved,
+  onClose,
+}) {
+  const initialSnapshot = useMemo(
+    () => buildInitialForm(initialData, defaultDate),
+    [initialData, defaultDate]
+  );
+  const [formData, setFormData] = useState(initialSnapshot);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (initialData) {
-      setFormData({
-        title: initialData.title || "",
-        keyword: initialData.keyword || "",
-        type: initialData.type || "Blog",
-        status: initialData.status || "Planned",
-        priority: initialData.priority || "Medium",
-        plannedDate: initialData.plannedDate
-          ? new Date(initialData.plannedDate).toISOString().split("T")[0]
-          : "",
-        publishedDate: initialData.publishedDate
-          ? new Date(initialData.publishedDate).toISOString().split("T")[0]
-          : "",
-        assignedTo:
-          initialData.assignedTo?._id || initialData.assignedTo || "",
-        targetUrl: initialData.targetUrl || "",
-        notes: initialData.notes || "",
-        linkedPostSlug: initialData.linkedPostSlug || "",
-      });
-    } else {
-      setFormData({
-        title: "",
-        keyword: "",
-        type: "Blog",
-        status: "Planned",
-        priority: "Medium",
-        plannedDate: defaultDate || new Date().toISOString().split("T")[0],
-        publishedDate: "",
-        assignedTo: "",
-        targetUrl: "",
-        notes: "",
-        linkedPostSlug: "",
-      });
-    }
-    setError("");
-  }, [initialData, defaultDate, isOpen]);
-
-  if (!isOpen) return null;
+  const dirty = useMemo(
+    () => JSON.stringify(formData) !== JSON.stringify(initialSnapshot),
+    [formData, initialSnapshot]
+  );
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
     if (!formData.title.trim()) {
-      setError("Title is required");
+      setError("Title is required.");
       return;
     }
     if (!formData.plannedDate) {
-      setError("Planned date is required");
+      setError("Planned date is required.");
       return;
     }
 
@@ -117,173 +115,156 @@ export default function ContentPlanForm({
           method: "PATCH",
           body: JSON.stringify(payload),
         });
+        toast.success("Content plan updated");
       } else {
         result = await apiRequest("/planner/items", {
           method: "POST",
           body: JSON.stringify(payload),
         });
+        toast.success("Content plan item created");
       }
 
       if (onSaved) onSaved(result?.item || result);
       onClose();
     } catch (err) {
-      setError(err.message || "Failed to save content plan");
+      const msg = err.message || "Failed to save content plan";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-xs">
-      <div className="relative w-full max-w-xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 px-6 py-4">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#17211F]/40 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="content-plan-modal-title"
+    >
+      <div className="relative flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF]">
+        <div className="flex items-center justify-between border-b border-[#E4E7E5] bg-[#FFFFFF] px-5 py-3.5">
           <div>
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
-              {initialData ? "Edit Content Plan" : "Create Content Plan Item"}
+            <h3
+              id="content-plan-modal-title"
+              className="text-[15px] font-semibold text-[#17211F]"
+            >
+              {initialData?._id ? "Edit Content Plan" : "Create Content Plan Item"}
             </h3>
-            <p className="text-xs text-slate-500">
-              Schedule content or technical task on the editorial calendar.
+            <p className="mt-0.5 text-[12px] text-[#5C6865]">
+              Schedule content or technical SEO work on the editorial calendar.
             </p>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 hover:text-slate-600 transition"
+            aria-label="Close modal"
+            className="h-8 w-8 p-0"
           >
-            <X size={18} />
-          </button>
+            <X className="h-4 w-4" />
+          </Button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-          {error && (
-            <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs text-rose-700 dark:text-rose-300">
-              <AlertCircle size={16} className="shrink-0" />
+        <form
+          id="content-plan-form"
+          onSubmit={handleSubmit}
+          className="flex-1 space-y-4 overflow-y-auto px-5 py-4"
+        >
+          {error ? (
+            <div className="flex items-center gap-2 rounded-[6px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12px] text-[#B91C1C]">
+              <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
-          )}
+          ) : null}
 
-          {/* Title */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Title <span className="text-rose-500">*</span>
-            </label>
-            <input
+          <Field label="Title" required>
+            <Input
               type="text"
               required
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
               placeholder="e.g., Ultimate Guide to Headless Next.js CMS"
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-sm text-slate-900 dark:text-white focus:border-[#2d6b73] focus:outline-none focus:ring-2 focus:ring-[#2d6b73]/20"
             />
-          </div>
+          </Field>
 
-          {/* Keyword & Type Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Target Keyword
-              </label>
-              <input
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="Target Keyword">
+              <Input
                 type="text"
                 value={formData.keyword}
                 onChange={(e) =>
                   setFormData({ ...formData, keyword: e.target.value })
                 }
                 placeholder="e.g., nextjs headless cms"
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#2d6b73] focus:outline-none"
               />
-            </div>
+            </Field>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Content Type
-              </label>
-              <select
+            <Field label="Content Type">
+              <Select
                 value={formData.type}
-                onChange={(e) =>
-                  setFormData({ ...formData, type: e.target.value })
-                }
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#2d6b73] focus:outline-none"
+                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
               >
                 {CONTENT_TYPES.map((t) => (
                   <option key={t} value={t}>
                     {t}
                   </option>
                 ))}
-              </select>
-            </div>
+              </Select>
+            </Field>
           </div>
 
-          {/* Planned Date & Priority Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Planned Date <span className="text-rose-500">*</span>
-              </label>
-              <input
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="Planned Date" required>
+              <Input
                 type="date"
                 required
                 value={formData.plannedDate}
                 onChange={(e) =>
                   setFormData({ ...formData, plannedDate: e.target.value })
                 }
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#2d6b73] focus:outline-none"
               />
-            </div>
+            </Field>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Priority
-              </label>
-              <select
+            <Field label="Priority">
+              <Select
                 value={formData.priority}
                 onChange={(e) =>
                   setFormData({ ...formData, priority: e.target.value })
                 }
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#2d6b73] focus:outline-none"
               >
                 {PRIORITIES.map((p) => (
                   <option key={p} value={p}>
                     {p}
                   </option>
                 ))}
-              </select>
-            </div>
+              </Select>
+            </Field>
           </div>
 
-          {/* Status & Assigned To Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Status
-              </label>
-              <select
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="Status">
+              <Select
                 value={formData.status}
                 onChange={(e) =>
                   setFormData({ ...formData, status: e.target.value })
                 }
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#2d6b73] focus:outline-none"
               >
                 {STATUS_OPTIONS.map((s) => (
                   <option key={s} value={s}>
                     {s}
                   </option>
                 ))}
-              </select>
-            </div>
+              </Select>
+            </Field>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Assigned Team Member
-              </label>
-              <select
+            <Field label="Assigned Team Member">
+              <Select
                 value={formData.assignedTo}
                 onChange={(e) =>
                   setFormData({ ...formData, assignedTo: e.target.value })
                 }
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#2d6b73] focus:outline-none"
               >
                 <option value="">Unassigned</option>
                 {teamUsers.map((u) => (
@@ -291,78 +272,84 @@ export default function ContentPlanForm({
                     {u.name || u.username} ({u.role})
                   </option>
                 ))}
-              </select>
-            </div>
+              </Select>
+            </Field>
           </div>
 
-          {/* Target URL & Linked Post Slug */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Target URL
-              </label>
-              <input
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="Target URL">
+              <Input
                 type="text"
                 value={formData.targetUrl}
                 onChange={(e) =>
                   setFormData({ ...formData, targetUrl: e.target.value })
                 }
-                placeholder="e.g., https://kraviona.com/blog/..."
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#2d6b73] focus:outline-none"
+                placeholder="https://kraviona.com/blog/..."
               />
-            </div>
+            </Field>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                Linked Post Slug
-              </label>
-              <input
+            <Field label="Linked Post Slug">
+              <Input
                 type="text"
                 value={formData.linkedPostSlug}
                 onChange={(e) =>
                   setFormData({ ...formData, linkedPostSlug: e.target.value })
                 }
                 placeholder="e.g., nextjs-headless-cms"
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#2d6b73] focus:outline-none"
               />
-            </div>
+            </Field>
           </div>
 
-          {/* Notes */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Notes & Editorial Instructions
-            </label>
-            <textarea
+          <Field label="Notes & Editorial Instructions">
+            <Textarea
               rows={3}
               value={formData.notes}
-              onChange={(e) =>
-                setFormData({ ...formData, notes: e.target.value })
-              }
+              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
               placeholder="Outline, internal links, technical SEO focus points..."
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-white focus:border-[#2d6b73] focus:outline-none"
             />
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#123f46] hover:bg-[#155761] px-5 py-2 text-sm font-medium text-white shadow-md transition disabled:opacity-50"
-            >
-              {loading ? "Saving..." : initialData ? "Update Item" : "Create Plan Item"}
-            </button>
-          </div>
+          </Field>
         </form>
+
+        <StickySaveBar
+          dirty={dirty || !initialData?._id}
+          saving={loading}
+          onSave={handleSubmit}
+          onCancel={onClose}
+          saveLabel={initialData?._id ? "Update item" : "Create plan item"}
+          cancelLabel="Cancel"
+          dirtyLabel={
+            initialData?._id ? "Unsaved changes" : "New content plan item"
+          }
+          cleanLabel="No changes"
+          className="border-t border-[#E4E7E5] rounded-none"
+        />
       </div>
     </div>
+  );
+}
+
+export default function ContentPlanForm({
+  isOpen,
+  onClose,
+  initialData = null,
+  onSaved,
+  defaultDate = null,
+  teamUsers = [],
+}) {
+  if (!isOpen) return null;
+
+  const modalKey = `${initialData?._id || "new"}-${defaultDate || "today"}-${
+    initialData?.title || ""
+  }`;
+
+  return (
+    <ContentPlanFormInner
+      key={modalKey}
+      initialData={initialData}
+      defaultDate={defaultDate}
+      teamUsers={teamUsers}
+      onSaved={onSaved}
+      onClose={onClose}
+    />
   );
 }

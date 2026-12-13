@@ -1,7 +1,6 @@
 "use client";
 
 import { API_BASE_URL, apiRequest, formatDateTime } from "@/components/api";
-import Pagination from "@/components/Pagination";
 import {
   AlertCircle,
   ArrowDownLeft,
@@ -36,7 +35,19 @@ import {
   X,
 } from "lucide-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "react-toastify";
 import Swal from "sweetalert2";
+import {
+  Button,
+  ConfirmDialog,
+  DataTable,
+  Field,
+  Input,
+  PageHeader,
+  Panel,
+  Select,
+  StatusBadge,
+} from "@/components/ui";
 
 const TABS = [
   { id: "all_emails", label: "All Emails", icon: Mail },
@@ -209,7 +220,7 @@ function StatCard({ icon: Icon, label, value, highlight = false, alert = false }
               ? "bg-rose-100 text-rose-700"
               : highlight && Number(value) > 0
               ? "bg-orange-100 text-orange-700"
-              : "bg-[#235056]/10 text-[#235056]"
+              : "bg-[#0F5E63]/10 text-[#0F5E63]"
           }`}
         >
           <Icon size={20} />
@@ -293,9 +304,9 @@ function EmailDetailModal({
 
   if (loading) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211F]/40 p-4">
         <div className="flex flex-col items-center gap-3 rounded-2xl bg-white p-8 shadow-2xl">
-          <Loader2 size={32} className="animate-spin text-[#235056]" />
+          <Loader2 size={32} className="animate-spin text-[#0F5E63]" />
           <p className="text-sm font-semibold text-slate-700">Loading email details...</p>
         </div>
       </div>
@@ -309,13 +320,13 @@ function EmailDetailModal({
   const toList = email.to?.length ? email.to : email.recipient?.email ? [email.recipient.email] : [];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-3 sm:p-5">
-      <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211F]/40 p-3 sm:p-5">
+      <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF]">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 bg-slate-50/70 px-6 py-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs font-bold text-[#d26c51]">
+              <span className="font-mono text-xs font-bold text-[#0F5E63]">
                 {email.messageId}
               </span>
               <DirectionBadge direction={email.direction} />
@@ -413,9 +424,9 @@ function EmailDetailModal({
                     key={`${att.filename}-${idx}`}
                     type="button"
                     onClick={() => handleDownloadAttachment(att)}
-                    className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#235056]/40 hover:bg-[#235056]/5"
+                    className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#0F5E63]/40 hover:bg-[#0F5E63]/5"
                   >
-                    <Download size={13} className="text-[#235056]" />
+                    <Download size={13} className="text-[#0F5E63]" />
                     <span>{att.filename}</span>
                     <span className="text-[11px] text-slate-400">
                       ({formatBytes(att.size)})
@@ -439,7 +450,7 @@ function EmailDetailModal({
                     onClick={() => setViewMode("html")}
                     className={`rounded-md px-2.5 py-1 transition ${
                       viewMode === "html"
-                        ? "bg-white text-[#235056] shadow-sm"
+                        ? "bg-white text-[#0F5E63] shadow-sm"
                         : "text-slate-600"
                     }`}
                   >
@@ -451,7 +462,7 @@ function EmailDetailModal({
                   onClick={() => setViewMode("text")}
                   className={`rounded-md px-2.5 py-1 transition ${
                     viewMode === "text"
-                      ? "bg-white text-[#235056] shadow-sm"
+                      ? "bg-white text-[#0F5E63] shadow-sm"
                       : "text-slate-600"
                   }`}
                 >
@@ -550,7 +561,7 @@ function EmailDetailModal({
                   onClose();
                   onEditDraft(email);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#235056] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#183b40]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F5E63] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0B4A4E]"
               >
                 <FileEdit size={14} />
                 Edit / Send Draft
@@ -562,7 +573,7 @@ function EmailDetailModal({
                 type="button"
                 disabled={retrying}
                 onClick={handleLocalRetry}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#d26c51] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#b8583e] disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F5E63] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0B4A4E] disabled:opacity-60"
               >
                 {retrying ? (
                   <Loader2 size={14} className="animate-spin" />
@@ -633,7 +644,7 @@ function ResendDiagnosticsModal({ onClose, onSync }) {
         : "https://api.kraviona.com/api/v1/emails/webhook",
       showCancelButton: true,
       confirmButtonText: "Register",
-      confirmButtonColor: "#235056",
+      confirmButtonColor: "#0F5E63",
     });
     if (!endpoint) return;
 
@@ -659,11 +670,11 @@ function ResendDiagnosticsModal({ onClose, onSync }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-3 sm:p-5">
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211F]/40 p-3 sm:p-5">
+      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF]">
         <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#235056] text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0F5E63] text-white">
               <Settings2 size={16} />
             </span>
             <div>
@@ -835,7 +846,7 @@ function ResendDiagnosticsModal({ onClose, onSync }) {
                   setSyncing(false);
                 }
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#235056] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#183b40] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F5E63] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0B4A4E] disabled:opacity-50"
             >
               {syncing ? <Loader2 size={14} className="animate-spin" /> : <CloudDownload size={14} />}
               Sync Emails from Resend API
@@ -993,9 +1004,9 @@ function ConversationDetailModal({
 
   if (loading) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211F]/40 p-4">
         <div className="flex flex-col items-center gap-3 rounded-2xl bg-white p-8 shadow-2xl">
-          <Loader2 size={32} className="animate-spin text-[#235056]" />
+          <Loader2 size={32} className="animate-spin text-[#0F5E63]" />
           <p className="text-sm font-semibold text-slate-700">Loading conversation thread...</p>
         </div>
       </div>
@@ -1006,13 +1017,13 @@ function ConversationDetailModal({
   const customer = conversation?.customer || {};
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-3 sm:p-5">
-      <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211F]/40 p-3 sm:p-5">
+      <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF]">
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-6 py-4">
           <div className="min-w-0 pr-4">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-[#d26c51]">
+              <span className="font-mono text-xs font-bold text-[#0F5E63]">
                 {conversation?.conversationId}
               </span>
               <StatusPill status={conversation?.status} />
@@ -1056,11 +1067,11 @@ function ConversationDetailModal({
         {/* Customer Information Bar */}
         <div className="grid grid-cols-1 border-b border-slate-100 bg-[#123f46]/[0.03] px-6 py-3 text-xs sm:grid-cols-4 sm:gap-4">
           <div className="flex items-center gap-2 py-1">
-            <User size={14} className="text-[#235056]" />
+            <User size={14} className="text-[#0F5E63]" />
             <span className="font-semibold text-slate-800">{customer.name || "-"}</span>
           </div>
           <div className="flex items-center gap-2 py-1">
-            <Mail size={14} className="text-[#235056]" />
+            <Mail size={14} className="text-[#0F5E63]" />
             <a
               href={`mailto:${customer.email}`}
               className="truncate font-semibold text-[#0f766e] hover:underline"
@@ -1069,11 +1080,11 @@ function ConversationDetailModal({
             </a>
           </div>
           <div className="flex items-center gap-2 py-1">
-            <Phone size={14} className="text-[#235056]" />
+            <Phone size={14} className="text-[#0F5E63]" />
             <span className="text-slate-700">{customer.phone || "No phone"}</span>
           </div>
           <div className="flex items-center gap-2 py-1">
-            <Building size={14} className="text-[#235056]" />
+            <Building size={14} className="text-[#0F5E63]" />
             <span className="text-slate-700">{customer.company || "Direct inquiry"}</span>
           </div>
         </div>
@@ -1177,7 +1188,7 @@ function ConversationDetailModal({
           <form onSubmit={handleSendReply} className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label htmlFor="replyText" className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600">
-                <Reply size={14} className="text-[#235056]" />
+                <Reply size={14} className="text-[#0F5E63]" />
                 Reply to {customer.name || customer.email}
               </label>
 
@@ -1185,7 +1196,7 @@ function ConversationDetailModal({
                 <button
                   type="button"
                   onClick={() => setShowCcBcc(!showCcBcc)}
-                  className="text-xs font-semibold text-slate-600 hover:text-[#235056]"
+                  className="text-xs font-semibold text-slate-600 hover:text-[#0F5E63]"
                 >
                   {showCcBcc ? "Hide CC/BCC" : "+ CC / BCC"}
                 </button>
@@ -1206,14 +1217,14 @@ function ConversationDetailModal({
                   value={replyCc}
                   onChange={(e) => setReplyCc(e.target.value)}
                   placeholder="CC (comma-separated emails)"
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#235056]"
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#0F5E63]"
                 />
                 <input
                   type="text"
                   value={replyBcc}
                   onChange={(e) => setReplyBcc(e.target.value)}
                   placeholder="BCC (comma-separated emails)"
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#235056]"
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#0F5E63]"
                 />
               </div>
             )}
@@ -1236,7 +1247,7 @@ function ConversationDetailModal({
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
                 placeholder="Write your response to the customer. This will be sent via Resend..."
-                className="w-full resize-none rounded-xl border border-slate-200 bg-white p-3.5 text-sm text-slate-900 outline-none transition focus:border-[#235056] focus:ring-2 focus:ring-[#235056]/15"
+                className="w-full resize-none rounded-xl border border-slate-200 bg-white p-3.5 text-sm text-slate-900 outline-none transition focus:border-[#0F5E63] focus:ring-2 focus:ring-[#0F5E63]/15"
                 required
               />
             )}
@@ -1257,7 +1268,7 @@ function ConversationDetailModal({
                 <button
                   type="submit"
                   disabled={sendingReply || !replyText.trim()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#235056] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#183b40] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#0F5E63] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#0B4A4E] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {sendingReply ? (
                     <>
@@ -1382,11 +1393,11 @@ function ComposeEmailModal({ initialDraft = null, senderIdentity, onClose, onEma
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-3 sm:p-5">
-      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211F]/40 p-3 sm:p-5">
+      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF]">
         <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-6 py-4">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#235056] text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0F5E63] text-white">
               <PenSquare size={16} />
             </span>
             <div>
@@ -1419,7 +1430,7 @@ function ComposeEmailModal({ initialDraft = null, senderIdentity, onClose, onEma
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
                 placeholder="client@example.com, team@example.com"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#235056] focus:bg-white focus:ring-2 focus:ring-[#235056]/15"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#0F5E63] focus:bg-white focus:ring-2 focus:ring-[#0F5E63]/15"
                 required
               />
             </div>
@@ -1434,7 +1445,7 @@ function ComposeEmailModal({ initialDraft = null, senderIdentity, onClose, onEma
                 value={recipientName}
                 onChange={(e) => setRecipientName(e.target.value)}
                 placeholder="Amar Kumar"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#235056] focus:bg-white focus:ring-2 focus:ring-[#235056]/15"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#0F5E63] focus:bg-white focus:ring-2 focus:ring-[#0F5E63]/15"
               />
             </div>
           </div>
@@ -1450,7 +1461,7 @@ function ComposeEmailModal({ initialDraft = null, senderIdentity, onClose, onEma
                 value={cc}
                 onChange={(e) => setCc(e.target.value)}
                 placeholder="cc1@example.com, cc2@example.com"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#235056] focus:bg-white focus:ring-2 focus:ring-[#235056]/15"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#0F5E63] focus:bg-white focus:ring-2 focus:ring-[#0F5E63]/15"
               />
             </div>
 
@@ -1464,7 +1475,7 @@ function ComposeEmailModal({ initialDraft = null, senderIdentity, onClose, onEma
                 value={bcc}
                 onChange={(e) => setBcc(e.target.value)}
                 placeholder="bcc@example.com"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#235056] focus:bg-white focus:ring-2 focus:ring-[#235056]/15"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#0F5E63] focus:bg-white focus:ring-2 focus:ring-[#0F5E63]/15"
               />
             </div>
           </div>
@@ -1479,7 +1490,7 @@ function ComposeEmailModal({ initialDraft = null, senderIdentity, onClose, onEma
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="e.g. Next.js Website Architecture & Scope"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#235056] focus:bg-white focus:ring-2 focus:ring-[#235056]/15"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#0F5E63] focus:bg-white focus:ring-2 focus:ring-[#0F5E63]/15"
               required
             />
           </div>
@@ -1514,7 +1525,7 @@ function ComposeEmailModal({ initialDraft = null, senderIdentity, onClose, onEma
                 value={bodyText}
                 onChange={(e) => setBodyText(e.target.value)}
                 placeholder="Write your email content..."
-                className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-900 outline-none transition focus:border-[#235056] focus:bg-white focus:ring-2 focus:ring-[#235056]/15"
+                className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-900 outline-none transition focus:border-[#0F5E63] focus:bg-white focus:ring-2 focus:ring-[#0F5E63]/15"
                 required
               />
             )}
@@ -1546,7 +1557,7 @@ function ComposeEmailModal({ initialDraft = null, senderIdentity, onClose, onEma
               <button
                 type="submit"
                 disabled={sending || !to.trim() || !subject.trim() || !bodyText.trim()}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#235056] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#183b40] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0F5E63] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#0B4A4E] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {sending ? (
                   <>
@@ -1568,9 +1579,95 @@ function ComposeEmailModal({ initialDraft = null, senderIdentity, onClose, onEma
   );
 }
 
-/**
- * Main Super Admin Email & Messages Management Page
- */
+function TestSendModal({ open, onClose, onSent }) {
+  const [targetEmail, setTargetEmail] = useState("");
+  const [sending, setSending] = useState(false);
+
+  if (!open) return null;
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!targetEmail.trim()) return;
+    setSending(true);
+    try {
+      const res = await apiRequest("/emails/test-send", {
+        method: "POST",
+        body: JSON.stringify({ to: targetEmail.trim() }),
+      });
+      toast.success(res.message || `Test email sent to ${targetEmail.trim()}`);
+      setTargetEmail("");
+      onClose();
+      if (onSent) onSent();
+    } catch (err) {
+      toast.error(err.message || "Test send failed");
+      if (onSent) onSent();
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211F]/40 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="test-send-title"
+    >
+      <div className="flex w-full max-w-md flex-col overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF]">
+        <div className="flex items-center justify-between border-b border-[#E4E7E5] px-5 py-3.5">
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-wider text-[#5C6865]">
+              Resend Delivery Check
+            </p>
+            <h2
+              id="test-send-title"
+              className="mt-0.5 text-[15px] font-semibold text-[#17211F]"
+            >
+              Send test email
+            </h2>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onClose}
+            aria-label="Close"
+            className="h-8 w-8 p-0"
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4 p-5">
+          <Field
+            label="Recipient email"
+            hint="Verifies delivery and database logging"
+            required
+          >
+            <Input
+              autoFocus
+              required
+              type="email"
+              value={targetEmail}
+              onChange={(e) => setTargetEmail(e.target.value)}
+              placeholder="you@example.com"
+            />
+          </Field>
+
+          <div className="flex justify-end gap-2 border-t border-[#E4E7E5] pt-3">
+            <Button type="button" variant="secondary" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="primary" disabled={sending}>
+              {sending ? "Sending..." : "Send test"}
+            </Button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 export default function MainMessagesPage() {
   const [activeTab, setActiveTab] = useState("all_emails");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -1592,13 +1689,16 @@ export default function MainMessagesPage() {
   const [isComposeOpen, setIsComposeOpen] = useState(false);
   const [editingDraft, setEditingDraft] = useState(null);
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
+  const [isTestSendOpen, setIsTestSendOpen] = useState(false);
   const [retryingId, setRetryingId] = useState("");
   const [syncing, setSyncing] = useState(false);
 
-  // Support deep links like ?tab=failed or ?selected=MSG-...
+  const [deleteConfirm, setDeleteConfirm] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const timer = setTimeout(() => {
+    const timer = window.setTimeout(() => {
       const sp = new URLSearchParams(window.location.search);
       const tabParam = sp.get("tab");
       const selectedParam = sp.get("selected");
@@ -1609,7 +1709,7 @@ export default function MainMessagesPage() {
         setSelectedEmailId(selectedParam);
       }
     }, 0);
-    return () => clearTimeout(timer);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const fetchStats = useCallback(async () => {
@@ -1624,7 +1724,6 @@ export default function MainMessagesPage() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError("");
-
     try {
       const params = new URLSearchParams({ page: String(page), limit: "20" });
       if (search.trim()) params.set("search", search.trim());
@@ -1634,7 +1733,9 @@ export default function MainMessagesPage() {
       if (dateTo) params.set("dateTo", dateTo);
 
       if (activeTab === "inbox") {
-        const res = await apiRequest(`/emails/conversations?${params.toString()}`);
+        const res = await apiRequest(
+          `/emails/conversations?${params.toString()}`
+        );
         setConversations(res.data || []);
         setPagination(res.pagination || null);
       } else {
@@ -1665,107 +1766,77 @@ export default function MainMessagesPage() {
   }, [activeTab, page, search, sourceFilter, statusFilter, dateFrom, dateTo]);
 
   useEffect(() => {
-    const timer = setTimeout(fetchStats, 0);
-    return () => clearTimeout(timer);
+    const timer = window.setTimeout(fetchStats, 0);
+    return () => window.clearTimeout(timer);
   }, [fetchStats]);
 
   useEffect(() => {
-    const timer = setTimeout(fetchData, search.trim() ? 300 : 0);
-    return () => clearTimeout(timer);
+    const timer = window.setTimeout(fetchData, search.trim() ? 300 : 0);
+    return () => window.clearTimeout(timer);
   }, [fetchData, search]);
 
   const handleCloseEmail = useCallback(() => setSelectedEmailId(null), []);
-  const handleCloseConversation = useCallback(() => setSelectedConversationId(null), []);
+  const handleCloseConversation = useCallback(
+    () => setSelectedConversationId(null),
+    []
+  );
   const handleCloseCompose = useCallback(() => {
     setIsComposeOpen(false);
     setEditingDraft(null);
   }, []);
-  const handleCloseDiagnostics = useCallback(() => setIsDiagnosticsOpen(false), []);
+  const handleCloseDiagnostics = useCallback(
+    () => setIsDiagnosticsOpen(false),
+    []
+  );
   const handleRefreshAll = useCallback(() => {
     fetchData();
     fetchStats();
   }, [fetchData, fetchStats]);
 
-  const handleRetryFailed = async (message) => {
-    setRetryingId(message._id);
+  const handleRetryFailed = useCallback(
+    async (message) => {
+      setRetryingId(message._id);
+      try {
+        await apiRequest(`/emails/messages/${message._id}/retry`, {
+          method: "POST",
+        });
+        toast.success("Email re-submitted to Resend");
+        fetchData();
+        fetchStats();
+      } catch (err) {
+        toast.error(err.message || "Resend failed");
+        fetchData();
+        fetchStats();
+      } finally {
+        setRetryingId("");
+      }
+    },
+    [fetchData, fetchStats]
+  );
+
+  const handleConfirmDelete = async () => {
+    if (!deleteConfirm) return;
+    setDeleting(true);
     try {
-      await apiRequest(`/emails/messages/${message._id}/retry`, { method: "POST" });
-      Swal.fire({
-        icon: "success",
-        title: "Email resent",
-        text: "Outbound email re-submitted to Resend successfully.",
-        timer: 1500,
-        showConfirmButton: false,
-      });
+      if (deleteConfirm.kind === "conversation") {
+        await apiRequest(
+          `/emails/conversations/${deleteConfirm.item.conversationId}`,
+          { method: "DELETE" }
+        );
+        toast.success("Conversation deleted");
+      } else {
+        await apiRequest(`/emails/messages/${deleteConfirm.item._id}`, {
+          method: "DELETE",
+        });
+        toast.success("Email deleted");
+      }
+      setDeleteConfirm(null);
       fetchData();
       fetchStats();
     } catch (err) {
-      Swal.fire({
-        icon: "error",
-        title: "Resend failed",
-        text: err.message,
-      });
-      fetchData();
-      fetchStats();
+      toast.error(err.message || "Delete failed");
     } finally {
-      setRetryingId("");
-    }
-  };
-
-  const handleDeleteEmail = async (message) => {
-    const result = await Swal.fire({
-      icon: "warning",
-      title: "Delete this email?",
-      text: `Subject: "${message.subject || "(No Subject)"}" — This permanently removes the email record.`,
-      showCancelButton: true,
-      confirmButtonColor: "#dc2626",
-      confirmButtonText: "Yes, delete",
-      cancelButtonText: "Cancel",
-    });
-
-    if (!result.isConfirmed) return;
-
-    try {
-      await apiRequest(`/emails/messages/${message._id}`, { method: "DELETE" });
-      Swal.fire({
-        icon: "success",
-        title: "Deleted",
-        timer: 1300,
-        showConfirmButton: false,
-      });
-      fetchData();
-      fetchStats();
-    } catch (err) {
-      Swal.fire({ icon: "error", title: "Delete failed", text: err.message });
-    }
-  };
-
-  const handleDeleteConversation = async (conv) => {
-    const result = await Swal.fire({
-      icon: "warning",
-      title: "Delete conversation thread?",
-      text: `This will delete "${conv.subject}" and all messages inside it.`,
-      showCancelButton: true,
-      confirmButtonColor: "#dc2626",
-      confirmButtonText: "Delete Thread",
-    });
-
-    if (!result.isConfirmed) return;
-
-    try {
-      await apiRequest(`/emails/conversations/${conv.conversationId}`, {
-        method: "DELETE",
-      });
-      Swal.fire({
-        icon: "success",
-        title: "Conversation deleted",
-        timer: 1300,
-        showConfirmButton: false,
-      });
-      fetchData();
-      fetchStats();
-    } catch (err) {
-      Swal.fire({ icon: "error", title: "Delete failed", text: err.message });
+      setDeleting(false);
     }
   };
 
@@ -1773,63 +1844,13 @@ export default function MainMessagesPage() {
     setSyncing(true);
     try {
       const res = await apiRequest("/emails/sync", { method: "POST" });
-      Swal.fire({
-        icon: "success",
-        title: "Resend Sync Complete",
-        text: res.message,
-      });
+      toast.success(res.message || "Resend sync complete");
       fetchData();
       fetchStats();
     } catch (err) {
-      Swal.fire({
-        icon: "error",
-        title: "Sync Failed",
-        text: err.message,
-      });
+      toast.error(err.message || "Resend sync failed");
     } finally {
       setSyncing(false);
-    }
-  };
-
-  const handleTestSend = async () => {
-    const { value: targetEmail } = await Swal.fire({
-      title: "Send Test Email via Resend",
-      text: "Enter recipient email to verify delivery & database logging:",
-      input: "email",
-      inputPlaceholder: "you@example.com",
-      showCancelButton: true,
-      confirmButtonText: "Send Test",
-      confirmButtonColor: "#235056",
-    });
-
-    if (!targetEmail) return;
-
-    Swal.fire({
-      title: "Sending test email...",
-      allowOutsideClick: false,
-      didOpen: () => Swal.showLoading(),
-    });
-
-    try {
-      const res = await apiRequest("/emails/test-send", {
-        method: "POST",
-        body: JSON.stringify({ to: targetEmail }),
-      });
-      Swal.fire({
-        icon: "success",
-        title: "Test Sent & Logged",
-        text: res.message || `Email sent to ${targetEmail}`,
-      });
-      fetchData();
-      fetchStats();
-    } catch (err) {
-      Swal.fire({
-        icon: "error",
-        title: "Test Send Failed",
-        text: err.message,
-      });
-      fetchData();
-      fetchStats();
     }
   };
 
@@ -1843,632 +1864,661 @@ export default function MainMessagesPage() {
   };
 
   const hasActiveFilters =
-    search.trim() || statusFilter !== "all" || sourceFilter !== "all" || dateFrom || dateTo;
+    search.trim() ||
+    statusFilter !== "all" ||
+    sourceFilter !== "all" ||
+    dateFrom ||
+    dateTo;
 
-  const statusOptions = activeTab === "inbox" ? CONVERSATION_STATUSES : EMAIL_STATUSES;
+  const statusOptions =
+    activeTab === "inbox" ? CONVERSATION_STATUSES : EMAIL_STATUSES;
 
-  return (
-    <div className="min-h-full w-full bg-[#F8F9FB] p-4 sm:p-6 lg:p-8">
-      {/* Page Title & Main Actions */}
-      <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <div className="mb-1 flex items-center gap-2">
-            <span className="h-0.5 w-5 rounded-full bg-[#d26c51]" />
-            <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
-              Email Management & Resend Activity
+  const conversationColumns = React.useMemo(
+    () => [
+      {
+        key: "customer",
+        header: "Customer",
+        cellClassName: "min-w-[220px]",
+        render: (conv) => (
+          <div className="flex items-center gap-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-[#E4E7E5] bg-[#EBF4F4] text-[11px] font-semibold text-[#0F5E63]">
+              {(conv.customer?.name || "C").slice(0, 2).toUpperCase()}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate font-semibold text-[#17211F]">
+                {conv.customer?.name || "—"}
+              </p>
+              <p className="truncate text-[11px] text-[#5C6865]">
+                {conv.customer?.email || "—"}
+              </p>
+            </div>
+          </div>
+        ),
+      },
+      {
+        key: "subject",
+        header: "Subject & preview",
+        cellClassName: "max-w-[320px]",
+        render: (conv) => (
+          <div>
+            <p className="truncate font-semibold text-[#17211F]">
+              {conv.subject || "—"}
+            </p>
+            <p className="truncate text-[11px] text-[#5C6865]">
+              {conv.latestMessageSnippet || "(No content)"}
             </p>
           </div>
-          <h1 className="text-2xl font-black text-slate-950 sm:text-3xl">
-            Email & Messages Center
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Send, receive, track delivery statuses, manage drafts, and sync Resend API activity.
-          </p>
-        </div>
+        ),
+      },
+      {
+        key: "status",
+        header: "Status",
+        render: (conv) => <StatusPill status={conv.status} />,
+      },
+      {
+        key: "source",
+        header: "Source",
+        render: (conv) => (
+          <StatusBadge
+            variant="neutral"
+            label={conv.source?.replace(/_/g, " ") || "direct"}
+          />
+        ),
+      },
+      {
+        key: "lastMessageAt",
+        header: "Last activity",
+        cellClassName: "whitespace-nowrap text-[12px] text-[#5C6865] tabular-nums",
+        render: (conv) => formatDateTime(conv.lastMessageAt || conv.createdAt),
+      },
+      {
+        key: "actions",
+        header: "Actions",
+        headerClassName: "text-right",
+        cellClassName: "text-right whitespace-nowrap",
+        render: (conv) => (
+          <div className="inline-flex items-center gap-1">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setSelectedConversationId(conv.conversationId)}
+            >
+              <Eye className="h-3.5 w-3.5" />
+              Open
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() =>
+                setDeleteConfirm({ kind: "conversation", item: conv })
+              }
+              title="Delete thread"
+              aria-label={`Delete conversation ${conv.subject || ""}`}
+              className="h-8 w-8 p-0 text-[#B91C1C] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        ),
+      },
+    ],
+    []
+  );
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setIsDiagnosticsOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50"
-          >
-            <Settings2 size={14} className="text-[#235056]" />
-            Resend Status
-          </button>
+  const emailColumns = React.useMemo(
+    () => [
+      {
+        key: "parties",
+        header: "Sender & recipient",
+        cellClassName: "min-w-[240px]",
+        render: (msg) => {
+          const toText = msg.to?.length
+            ? msg.to.join(", ")
+            : msg.recipient?.email || "—";
+          return (
+            <div>
+              <div className="flex items-center gap-2">
+                <DirectionBadge direction={msg.direction} />
+                {msg.attachments?.length > 0 ? (
+                  <span
+                    className="inline-flex items-center gap-0.5 rounded-[4px] border border-[#E4E7E5] bg-[#F2F4F3] px-1.5 py-0.5 text-[10px] font-medium text-[#17211F]"
+                    title={`${msg.attachments.length} attachment(s)`}
+                  >
+                    <Paperclip className="h-2.5 w-2.5" />
+                    {msg.attachments.length}
+                  </span>
+                ) : null}
+              </div>
+              <p className="mt-1 max-w-[240px] truncate text-[12px] font-semibold text-[#17211F]">
+                From: {msg.sender?.email || "—"}
+              </p>
+              <p className="max-w-[240px] truncate text-[11px] text-[#5C6865]">
+                To: {toText}
+              </p>
+            </div>
+          );
+        },
+      },
+      {
+        key: "subject",
+        header: "Subject & message",
+        cellClassName: "max-w-[280px]",
+        render: (msg) => (
+          <div>
+            <p className="truncate font-semibold text-[#17211F]">
+              {msg.subject || "(No Subject)"}
+            </p>
+            <p className="truncate text-[11px] text-[#5C6865]">
+              {msg.bodyText || "(HTML email)"}
+            </p>
+          </div>
+        ),
+      },
+      {
+        key: "status",
+        header: "Status",
+        render: (msg) => (
+          <div>
+            <StatusPill status={msg.status} />
+            {msg.errorMessage ? (
+              <p className="mt-1 max-w-[200px] truncate text-[10px] text-[#B91C1C]">
+                {msg.errorMessage}
+              </p>
+            ) : null}
+          </div>
+        ),
+      },
+      {
+        key: "resendEmailId",
+        header: "Resend ID",
+        cellClassName: "font-mono text-[11px] text-[#5C6865]",
+        render: (msg) => msg.resendEmailId || "—",
+      },
+      {
+        key: "createdAt",
+        header: "Date",
+        cellClassName: "whitespace-nowrap text-[12px] text-[#5C6865] tabular-nums",
+        render: (msg) => (
+          <div>
+            <p>{formatDateTime(msg.receivedAt || msg.sentAt || msg.createdAt)}</p>
+            {msg.deliveredAt ? (
+              <p className="text-[10px] text-[#156E3F]">
+                Delivered: {formatDateTime(msg.deliveredAt)}
+              </p>
+            ) : null}
+          </div>
+        ),
+      },
+      {
+        key: "actions",
+        header: "Actions",
+        headerClassName: "text-right",
+        cellClassName: "text-right whitespace-nowrap",
+        render: (msg) => {
+          const isFailed = [
+            "failed",
+            "bounced",
+            "complained",
+            "delivery_delayed",
+          ].includes(msg.status);
+          const isDraft = msg.status === "draft";
+          return (
+            <div
+              className="inline-flex items-center gap-1"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setSelectedEmailId(msg._id)}
+                title="View full email"
+                aria-label={`View ${msg.subject || "email"}`}
+                className="h-8 w-8 p-0"
+              >
+                <Eye className="h-3.5 w-3.5" />
+              </Button>
 
-          <button
-            type="button"
-            disabled={syncing}
-            onClick={handleSyncResend}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-50"
-            title="Pull inbound & outbound emails from Resend API"
-          >
-            <CloudDownload size={14} className={syncing ? "animate-bounce text-[#235056]" : "text-[#235056]"} />
-            {syncing ? "Syncing..." : "Sync Resend"}
-          </button>
+              {isDraft ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setEditingDraft(msg);
+                    setIsComposeOpen(true);
+                  }}
+                >
+                  <FileEdit className="h-3.5 w-3.5" />
+                  Edit
+                </Button>
+              ) : null}
 
-          <button
-            type="button"
-            onClick={handleTestSend}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50"
-          >
-            <Sparkles size={14} className="text-[#d26c51]" />
-            Test Send
-          </button>
+              {isFailed ? (
+                <Button
+                  type="button"
+                  variant="danger"
+                  size="sm"
+                  disabled={retryingId === msg._id}
+                  onClick={() => handleRetryFailed(msg)}
+                >
+                  <RotateCcw
+                    className={`h-3.5 w-3.5 ${
+                      retryingId === msg._id ? "animate-spin" : ""
+                    }`}
+                  />
+                  Resend
+                </Button>
+              ) : null}
 
-          <button
-            type="button"
-            onClick={() => {
-              fetchData();
-              fetchStats();
-            }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50"
-          >
-            <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-            Refresh
-          </button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setDeleteConfirm({ kind: "email", item: msg })}
+                title="Delete email"
+                aria-label={`Delete ${msg.subject || "email"}`}
+                className="h-8 w-8 p-0 text-[#B91C1C] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+          );
+        },
+      },
+    ],
+    [handleRetryFailed, retryingId]
+  );
 
-          <button
-            type="button"
-            onClick={() => {
-              setEditingDraft(null);
-              setIsComposeOpen(true);
-            }}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#235056] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#183b40]"
-          >
-            <PenSquare size={15} />
-            Compose Email
-          </button>
-        </div>
-      </div>
-
-      {/* Resend Status Strip */}
-      {stats && (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-xs shadow-sm">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="flex items-center gap-1.5 font-semibold text-slate-700">
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  stats.isResendReady ? "bg-emerald-500" : "bg-rose-500"
-                }`}
+  return (
+    <>
+      <PageHeader
+        title="Email & Inbox"
+        description="Send, receive, track delivery statuses, manage drafts, and sync Resend activity."
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              onClick={() => setIsDiagnosticsOpen(true)}
+            >
+              <Settings2 className="h-3.5 w-3.5" />
+              Resend status
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              disabled={syncing}
+              onClick={handleSyncResend}
+            >
+              <CloudDownload
+                className={`h-3.5 w-3.5 ${syncing ? "animate-bounce" : ""}`}
               />
-              Resend API: {stats.isResendReady ? "Connected" : "Not Configured"}
-            </span>
-            <span className="flex items-center gap-1.5 font-semibold text-slate-700">
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  stats.isWebhookSecretConfigured ? "bg-emerald-500" : "bg-amber-500"
-                }`}
+              {syncing ? "Syncing..." : "Sync Resend"}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              onClick={() => setIsTestSendOpen(true)}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Test send
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              onClick={handleRefreshAll}
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
               />
-              Webhook Secret: {stats.isWebhookSecretConfigured ? "Verified" : "Not Set"}
-            </span>
-            <span className="text-slate-500">
-              Sender: <strong className="text-slate-800">{stats.senderIdentity}</strong>
+              Refresh
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              onClick={() => {
+                setEditingDraft(null);
+                setIsComposeOpen(true);
+              }}
+            >
+              <PenSquare className="h-4 w-4" />
+              Compose email
+            </Button>
+          </>
+        }
+      />
+
+      <div className="mx-auto max-w-[1440px] space-y-5 p-4 sm:p-6">
+        {stats ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF] px-4 py-2.5 text-[12px]">
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="inline-flex items-center gap-2 font-medium text-[#17211F]">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    stats.isResendReady ? "bg-[#156E3F]" : "bg-[#B91C1C]"
+                  }`}
+                />
+                Resend API:{" "}
+                {stats.isResendReady ? "Connected" : "Not configured"}
+              </span>
+              <span className="inline-flex items-center gap-2 font-medium text-[#17211F]">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    stats.isWebhookSecretConfigured
+                      ? "bg-[#156E3F]"
+                      : "bg-[#9A5209]"
+                  }`}
+                />
+                Webhook secret:{" "}
+                {stats.isWebhookSecretConfigured ? "Verified" : "Not set"}
+              </span>
+              <span className="text-[#5C6865]">
+                Sender:{" "}
+                <strong className="text-[#17211F]">
+                  {stats.senderIdentity}
+                </strong>
+              </span>
+            </div>
+            <span className="text-[11px] text-[#5C6865] tabular-nums">
+              Webhook events:{" "}
+              <strong className="text-[#17211F]">
+                {stats.webhookEventsCount ?? 0}
+              </strong>
             </span>
           </div>
-          <span className="text-[11px] text-slate-400">
-            Webhook Events Processed: <strong className="text-slate-700">{stats.webhookEventsCount ?? 0}</strong>
-          </span>
+        ) : null}
+
+        <div className="overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF]">
+          <div className="grid grid-cols-2 divide-y divide-[#E4E7E5] sm:grid-cols-3 lg:grid-cols-6 lg:divide-x lg:divide-y-0">
+            {[
+              ["All emails", stats ? stats.allEmailsCount : "—", "text-[#17211F]"],
+              ["Sent", stats ? stats.sentCount : "—", "text-[#17211F]"],
+              ["Delivered", stats ? stats.deliveredCount : "—", "text-[#156E3F]"],
+              [
+                "Received",
+                stats ? stats.receivedCount : "—",
+                stats?.receivedCount > 0 ? "text-[#0F5E63]" : "text-[#17211F]",
+              ],
+              [
+                "Failed / bounced",
+                stats ? stats.failedCount : "—",
+                stats?.failedCount > 0 ? "text-[#B91C1C]" : "text-[#17211F]",
+              ],
+              ["Drafts", stats ? stats.draftCount : "—", "text-[#17211F]"],
+            ].map(([label, value, tone]) => (
+              <div key={label} className="px-4 py-3.5">
+                <div className="text-[11px] font-medium text-[#5C6865]">
+                  {label}
+                </div>
+                <div
+                  className={`mt-1 text-[22px] font-semibold tabular-nums ${tone}`}
+                >
+                  {value}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-      )}
 
-      {/* Stats Counter Cards */}
-      <div className="mb-6 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        <StatCard
-          icon={Mail}
-          label="All Emails"
-          value={stats ? stats.allEmailsCount : "-"}
-        />
-        <StatCard
-          icon={Send}
-          label="Sent Emails"
-          value={stats ? stats.sentCount : "-"}
-        />
-        <StatCard
-          icon={CheckCircle2}
-          label="Delivered"
-          value={stats ? stats.deliveredCount : "-"}
-        />
-        <StatCard
-          icon={ArrowDownLeft}
-          label="Received"
-          value={stats ? stats.receivedCount : "-"}
-          highlight={true}
-        />
-        <StatCard
-          icon={AlertCircle}
-          label="Failed / Bounced"
-          value={stats ? stats.failedCount : "-"}
-          alert={true}
-        />
-        <StatCard
-          icon={FileEdit}
-          label="Drafts"
-          value={stats ? stats.draftCount : "-"}
-        />
-      </div>
+        <Panel bodyClassName="p-0">
+          <div className="flex overflow-x-auto border-b border-[#E4E7E5] bg-[#F7F8F7] px-3">
+            {TABS.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              const count =
+                tab.id === "inbox"
+                  ? stats?.unreadCount
+                  : tab.id === "failed"
+                  ? stats?.failedCount
+                  : tab.id === "drafts"
+                  ? stats?.draftCount
+                  : tab.id === "received"
+                  ? stats?.receivedCount
+                  : null;
 
-      {/* Main Email Management Container */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        {/* Navigation Tabs */}
-        <div className="flex overflow-x-auto border-b border-slate-100 bg-slate-50/60 px-3 pt-2">
-          {TABS.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            const count =
-              tab.id === "inbox"
-                ? stats?.unreadCount
-                : tab.id === "failed"
-                ? stats?.failedCount
-                : tab.id === "drafts"
-                ? stats?.draftCount
-                : tab.id === "received"
-                ? stats?.receivedCount
-                : null;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    setStatusFilter("all");
+                    setPage(1);
+                  }}
+                  className={`relative flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-[13px] font-medium transition-colors ${
+                    isActive
+                      ? "border-[#0F5E63] text-[#0F5E63]"
+                      : "border-transparent text-[#5C6865] hover:text-[#17211F]"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{tab.label}</span>
+                  {Boolean(count && count > 0) ? (
+                    <span
+                      className={`rounded-[4px] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+                        tab.id === "failed"
+                          ? "bg-[#FEF2F2] text-[#B91C1C]"
+                          : "bg-[#EBF4F4] text-[#0F5E63]"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
 
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  setStatusFilter("all");
+          <div className="flex flex-col justify-between gap-3 border-b border-[#E4E7E5] px-4 py-3 xl:flex-row xl:items-center">
+            <div className="relative w-full xl:max-w-sm">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#76827F]" />
+              <Input
+                type="text"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
                   setPage(1);
                 }}
-                className={`relative flex items-center gap-2 whitespace-nowrap px-4 py-3 text-xs font-bold transition ${
-                  isActive
-                    ? "border-b-2 border-[#235056] text-[#235056]"
-                    : "text-slate-500 hover:text-slate-900"
-                }`}
-              >
-                <Icon size={15} />
-                {tab.label}
-                {Boolean(count && count > 0) && (
-                  <span
-                    className={`ml-1 rounded-full px-1.5 py-0.2 text-[10px] font-black ${
-                      tab.id === "failed"
-                        ? "bg-rose-100 text-rose-700"
-                        : tab.id === "drafts"
-                        ? "bg-slate-200 text-slate-700"
-                        : "bg-orange-100 text-orange-700"
-                    }`}
-                  >
-                    {count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+                placeholder="Search sender, recipient, subject, Resend ID..."
+                className="pl-9"
+              />
+            </div>
 
-        {/* Search & Filter Toolbar */}
-        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 xl:flex-row xl:items-center xl:justify-between">
-          <div className="relative w-full xl:max-w-sm">
-            <Search
-              size={15}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-            />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Search sender, recipient, subject, Resend ID..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3.5 text-xs text-slate-900 outline-none transition focus:border-[#235056] focus:bg-white focus:ring-2 focus:ring-[#235056]/10"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600">
-              <Filter size={13} className="text-slate-400" />
-              <span>Status:</span>
-              <select
+            <div className="flex flex-wrap items-center gap-2">
+              <Select
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
                   setPage(1);
                 }}
-                className="cursor-pointer bg-transparent text-xs font-bold text-slate-800 outline-none"
+                aria-label="Filter status"
+                className="w-auto min-w-[140px]"
               >
                 {statusOptions.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.label}
                   </option>
                 ))}
-              </select>
-            </div>
+              </Select>
 
-            <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600">
-              <span>Source:</span>
-              <select
+              <Select
                 value={sourceFilter}
                 onChange={(e) => {
                   setSourceFilter(e.target.value);
                   setPage(1);
                 }}
-                className="cursor-pointer bg-transparent text-xs font-bold text-slate-800 outline-none"
+                aria-label="Filter source"
+                className="w-auto min-w-[140px]"
               >
                 {SOURCES.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.label}
                   </option>
                 ))}
-              </select>
+              </Select>
+
+              <div className="flex items-center gap-1.5 rounded-[6px] border border-[#E4E7E5] bg-[#FFFFFF] px-2.5 py-1 text-[12px] text-[#5C6865]">
+                <Calendar className="h-3.5 w-3.5 text-[#76827F]" />
+                <input
+                  type="date"
+                  aria-label="Filter from date"
+                  value={dateFrom}
+                  onChange={(e) => {
+                    setDateFrom(e.target.value);
+                    setPage(1);
+                  }}
+                  className="bg-transparent text-[12px] text-[#17211F] outline-none"
+                />
+                <span>to</span>
+                <input
+                  type="date"
+                  aria-label="Filter to date"
+                  value={dateTo}
+                  onChange={(e) => {
+                    setDateTo(e.target.value);
+                    setPage(1);
+                  }}
+                  className="bg-transparent text-[12px] text-[#17211F] outline-none"
+                />
+              </div>
+
+              {hasActiveFilters ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={clearFilters}
+                >
+                  Clear
+                </Button>
+              ) : null}
             </div>
-
-            <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-600">
-              <Calendar size={13} className="text-slate-400" />
-              <input
-                type="date"
-                aria-label="Filter from date"
-                value={dateFrom}
-                onChange={(e) => {
-                  setDateFrom(e.target.value);
-                  setPage(1);
-                }}
-                className="bg-transparent text-xs font-semibold text-slate-800 outline-none"
-              />
-              <span className="text-slate-400">to</span>
-              <input
-                type="date"
-                aria-label="Filter to date"
-                value={dateTo}
-                onChange={(e) => {
-                  setDateTo(e.target.value);
-                  setPage(1);
-                }}
-                className="bg-transparent text-xs font-semibold text-slate-800 outline-none"
-              />
-            </div>
-
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
-              >
-                Clear
-              </button>
-            )}
           </div>
-        </div>
 
-        {error && (
-          <div className="border-b border-rose-100 bg-rose-50 px-5 py-3 text-xs font-medium text-rose-700">
-            {error}
-          </div>
-        )}
-
-        {/* Table View */}
-        <div className="overflow-x-auto">
           {activeTab === "inbox" ? (
-            /* Conversations Thread List Table */
-            <table className="w-full whitespace-nowrap text-left">
-              <thead>
-                <tr className="border-b border-slate-100 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  <th className="px-5 py-3.5">Customer</th>
-                  <th className="px-5 py-3.5">Subject & Preview</th>
-                  <th className="px-5 py-3.5">Status</th>
-                  <th className="px-5 py-3.5">Source</th>
-                  <th className="px-5 py-3.5">Last Activity</th>
-                  <th className="px-5 py-3.5 text-center">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {loading ? (
-                  <tr>
-                    <td colSpan={6} className="px-5 py-16 text-center text-slate-400">
-                      <Loader2 size={24} className="mx-auto animate-spin" />
-                      <span className="mt-2 block text-xs">Loading conversations...</span>
-                    </td>
-                  </tr>
-                ) : conversations.length ? (
-                  conversations.map((conv) => {
-                    const isUnread = conv.status === "unread";
-                    return (
-                      <tr
-                        key={conv._id}
-                        className={`transition hover:bg-[#235056]/[0.02] ${
-                          isUnread ? "bg-orange-50/25 font-medium" : ""
-                        }`}
-                      >
-                        <td className="px-5 py-4">
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#235056]/10 text-xs font-black text-[#235056]">
-                              {(conv.customer?.name || "C").slice(0, 2).toUpperCase()}
-                            </div>
-                            <div className="min-w-0">
-                              <p className="truncate text-xs font-bold text-slate-900">
-                                {conv.customer?.name || "-"}
-                              </p>
-                              <p className="truncate text-[11px] text-slate-400">
-                                {conv.customer?.email || "-"}
-                              </p>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-5 py-4">
-                          <p className="max-w-[320px] truncate text-xs font-bold text-slate-900">
-                            {conv.subject || "-"}
-                          </p>
-                          <p className="max-w-[320px] truncate text-[11px] text-slate-400">
-                            {conv.latestMessageSnippet || "(No content)"}
-                          </p>
-                        </td>
-                        <td className="px-5 py-4">
-                          <StatusPill status={conv.status} />
-                        </td>
-                        <td className="px-5 py-4 text-xs capitalize text-slate-600">
-                          <span className="rounded-md bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-700">
-                            {conv.source?.replace(/_/g, " ")}
-                          </span>
-                        </td>
-                        <td className="px-5 py-4 text-xs text-slate-400">
-                          {formatDateTime(conv.lastMessageAt || conv.createdAt)}
-                        </td>
-                        <td className="px-5 py-4 text-center">
-                          <div className="flex items-center justify-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedConversationId(conv.conversationId)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-[#235056]/40 hover:bg-[#235056] hover:text-white"
-                            >
-                              <Eye size={13} />
-                              Open
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteConversation(conv)}
-                              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
-                              title="Delete thread"
-                            >
-                              <Trash2 size={14} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                ) : (
-                  <tr>
-                    <td colSpan={6} className="px-5 py-16 text-center text-slate-400">
-                      <div className="mx-auto flex max-w-sm flex-col items-center gap-2">
-                        <Inbox size={28} className="text-slate-300" />
-                        <p className="text-xs font-semibold text-slate-500">
-                          No conversation threads match the current filter.
-                        </p>
-                      </div>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+            <DataTable
+              columns={conversationColumns}
+              rows={conversations}
+              loading={loading}
+              error={error}
+              onRetry={fetchData}
+              stickyFirst
+              stickyLast
+              className="border-0 rounded-none"
+              pagination={{
+                page: pagination?.page || page,
+                totalPages: pagination?.totalPages || 1,
+                total: pagination?.total || 0,
+                limit: pagination?.limit || 20,
+                itemLabel: "threads",
+                onPageChange: setPage,
+              }}
+              emptyProps={{
+                icon: Inbox,
+                title: "No conversation threads",
+                description: "No conversation threads match the current filter.",
+              }}
+            />
           ) : (
-            /* Individual Email Messages Table (All / Sent / Received / Failed / Drafts) */
-            <table className="w-full whitespace-nowrap text-left">
-              <thead>
-                <tr className="border-b border-slate-100 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  <th className="px-5 py-3.5">Sender & Recipient</th>
-                  <th className="px-5 py-3.5">Subject & Message</th>
-                  <th className="px-5 py-3.5">Status</th>
-                  <th className="px-5 py-3.5">Resend ID</th>
-                  <th className="px-5 py-3.5">Date</th>
-                  <th className="px-5 py-3.5 text-center">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {loading ? (
-                  <tr>
-                    <td colSpan={6} className="px-5 py-16 text-center text-slate-400">
-                      <Loader2 size={24} className="mx-auto animate-spin" />
-                      <span className="mt-2 block text-xs">Loading emails...</span>
-                    </td>
-                  </tr>
-                ) : emails.length ? (
-                  emails.map((msg) => {
-                    const isFailed = ["failed", "bounced", "complained", "delivery_delayed"].includes(
-                      msg.status
-                    );
-                    const isDraft = msg.status === "draft";
-                    const toText = msg.to?.length
-                      ? msg.to.join(", ")
-                      : msg.recipient?.email || "-";
-
-                    return (
-                      <tr
-                        key={msg._id}
-                        className="cursor-pointer transition hover:bg-[#235056]/[0.02]"
-                        onClick={() => setSelectedEmailId(msg._id)}
-                      >
-                        <td className="px-5 py-4">
-                          <div className="flex items-center gap-2">
-                            <DirectionBadge direction={msg.direction} />
-                            {msg.attachments?.length > 0 && (
-                              <span
-                                className="inline-flex items-center gap-0.5 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600"
-                                title={`${msg.attachments.length} attachment(s)`}
-                              >
-                                <Paperclip size={10} />
-                                {msg.attachments.length}
-                              </span>
-                            )}
-                          </div>
-                          <p className="mt-1 max-w-[240px] truncate text-xs font-bold text-slate-900">
-                            From: {msg.sender?.email || "-"}
-                          </p>
-                          <p className="max-w-[240px] truncate text-[11px] text-slate-500">
-                            To: {toText}
-                          </p>
-                        </td>
-
-                        <td className="px-5 py-4">
-                          <p className="max-w-[280px] truncate text-xs font-bold text-slate-900">
-                            {msg.subject || "(No Subject)"}
-                          </p>
-                          <p className="max-w-[280px] truncate text-[11px] text-slate-400">
-                            {msg.bodyText || "(HTML email)"}
-                          </p>
-                        </td>
-
-                        <td className="px-5 py-4">
-                          <StatusPill status={msg.status} />
-                          {msg.errorMessage && (
-                            <p className="mt-1 max-w-[200px] truncate text-[10px] text-rose-600">
-                              {msg.errorMessage}
-                            </p>
-                          )}
-                        </td>
-
-                        <td className="px-5 py-4 font-mono text-[11px] text-slate-500">
-                          {msg.resendEmailId || "-"}
-                        </td>
-
-                        <td className="px-5 py-4 text-xs text-slate-500">
-                          <p>{formatDateTime(msg.receivedAt || msg.sentAt || msg.createdAt)}</p>
-                          {msg.deliveredAt && (
-                            <p className="text-[10px] text-emerald-600">
-                              Delivered: {formatDateTime(msg.deliveredAt)}
-                            </p>
-                          )}
-                        </td>
-
-                        <td
-                          className="px-5 py-4 text-center"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <div className="flex items-center justify-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedEmailId(msg._id)}
-                              className="rounded-lg p-1.5 text-slate-500 transition hover:bg-blue-50 hover:text-blue-600"
-                              title="View full email & delivery details"
-                            >
-                              <Eye size={15} />
-                            </button>
-
-                            {isDraft && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setEditingDraft(msg);
-                                  setIsComposeOpen(true);
-                                }}
-                                className="inline-flex items-center gap-1 rounded-lg bg-[#235056]/10 px-2.5 py-1.5 text-xs font-bold text-[#235056] transition hover:bg-[#235056] hover:text-white"
-                                title="Edit & send draft"
-                              >
-                                <FileEdit size={13} />
-                                Edit
-                              </button>
-                            )}
-
-                            {isFailed && (
-                              <button
-                                type="button"
-                                disabled={retryingId === msg._id}
-                                onClick={() => handleRetryFailed(msg)}
-                                className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
-                                title="Resend failed email"
-                              >
-                                {retryingId === msg._id ? (
-                                  <Loader2 size={13} className="animate-spin" />
-                                ) : (
-                                  <RotateCcw size={13} />
-                                )}
-                                Resend
-                              </button>
-                            )}
-
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteEmail(msg)}
-                              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
-                              title="Delete email"
-                            >
-                              <Trash2 size={14} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                ) : (
-                  <tr>
-                    <td colSpan={6} className="px-5 py-16 text-center text-slate-400">
-                      <div className="mx-auto flex max-w-sm flex-col items-center gap-2">
-                        <Mail size={28} className="text-slate-300" />
-                        <p className="text-xs font-semibold text-slate-500">
-                          No emails match this filter.
-                        </p>
-                      </div>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+            <DataTable
+              columns={emailColumns}
+              rows={emails}
+              loading={loading}
+              error={error}
+              onRetry={fetchData}
+              stickyFirst
+              stickyLast
+              onRowClick={(msg) => setSelectedEmailId(msg._id)}
+              className="border-0 rounded-none"
+              pagination={{
+                page: pagination?.page || page,
+                totalPages: pagination?.totalPages || 1,
+                total: pagination?.total || 0,
+                limit: pagination?.limit || 20,
+                itemLabel: activeTab === "drafts" ? "drafts" : "emails",
+                onPageChange: setPage,
+              }}
+              emptyProps={{
+                icon: Mail,
+                title: "No emails found",
+                description: "No email messages match this filter.",
+              }}
+            />
           )}
-        </div>
+        </Panel>
 
-        {/* Pagination */}
-        <Pagination
-          page={pagination?.page || page}
-          totalPages={pagination?.totalPages || 1}
-          total={pagination?.total || 0}
-          limit={pagination?.limit || 20}
-          itemLabel={
-            activeTab === "inbox"
-              ? "threads"
-              : activeTab === "drafts"
-              ? "drafts"
-              : "emails"
+        {selectedEmailId ? (
+          <EmailDetailModal
+            emailId={selectedEmailId}
+            onClose={handleCloseEmail}
+            onOpenConversation={setSelectedConversationId}
+            onEditDraft={(draft) => {
+              setEditingDraft(draft);
+              setIsComposeOpen(true);
+            }}
+            onRetry={handleRetryFailed}
+            onDelete={(msg) => setDeleteConfirm({ kind: "email", item: msg })}
+          />
+        ) : null}
+
+        {selectedConversationId ? (
+          <ConversationDetailModal
+            conversationId={selectedConversationId}
+            senderIdentity={stats?.senderIdentity}
+            onClose={handleCloseConversation}
+            onConversationUpdated={handleRefreshAll}
+          />
+        ) : null}
+
+        {isComposeOpen ? (
+          <ComposeEmailModal
+            initialDraft={editingDraft}
+            senderIdentity={stats?.senderIdentity}
+            onClose={handleCloseCompose}
+            onEmailSent={handleRefreshAll}
+          />
+        ) : null}
+
+        {isDiagnosticsOpen ? (
+          <ResendDiagnosticsModal
+            onClose={handleCloseDiagnostics}
+            onSync={handleSyncResend}
+          />
+        ) : null}
+
+        <TestSendModal
+          open={isTestSendOpen}
+          onClose={() => setIsTestSendOpen(false)}
+          onSent={handleRefreshAll}
+        />
+
+        <ConfirmDialog
+          open={Boolean(deleteConfirm)}
+          title={
+            deleteConfirm?.kind === "conversation"
+              ? "Delete conversation thread"
+              : "Delete email"
           }
-          onPageChange={setPage}
+          description={
+            deleteConfirm?.kind === "conversation"
+              ? `Permanently delete "${deleteConfirm?.item?.subject || "this conversation"}" and all messages inside it?`
+              : `Permanently delete "${deleteConfirm?.item?.subject || "(No Subject)"}"?`
+          }
+          confirmLabel="Delete"
+          variant="danger"
+          loading={deleting}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setDeleteConfirm(null)}
         />
       </div>
-
-      {/* Individual Email Detail & Delivery Modal */}
-      {selectedEmailId && (
-        <EmailDetailModal
-          emailId={selectedEmailId}
-          onClose={handleCloseEmail}
-          onOpenConversation={setSelectedConversationId}
-          onEditDraft={(draft) => {
-            setEditingDraft(draft);
-            setIsComposeOpen(true);
-          }}
-          onRetry={handleRetryFailed}
-          onDelete={handleDeleteEmail}
-        />
-      )}
-
-      {/* Conversation Thread & Reply Modal */}
-      {selectedConversationId && (
-        <ConversationDetailModal
-          conversationId={selectedConversationId}
-          senderIdentity={stats?.senderIdentity}
-          onClose={handleCloseConversation}
-          onConversationUpdated={handleRefreshAll}
-        />
-      )}
-
-      {/* Compose / Edit Draft Email Modal */}
-      {isComposeOpen && (
-        <ComposeEmailModal
-          initialDraft={editingDraft}
-          senderIdentity={stats?.senderIdentity}
-          onClose={handleCloseCompose}
-          onEmailSent={handleRefreshAll}
-        />
-      )}
-
-      {/* Resend Diagnostics Modal */}
-      {isDiagnosticsOpen && (
-        <ResendDiagnosticsModal
-          onClose={handleCloseDiagnostics}
-          onSync={handleSyncResend}
-        />
-      )}
-    </div>
+    </>
   );
 }

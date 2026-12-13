@@ -1,31 +1,37 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeftRight,
-  CheckCircle2,
   Edit2,
-  ExternalLink,
   Plus,
   RefreshCw,
   Search,
   Trash2,
   X,
-  AlertCircle,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import Frame from "@/components/Frame/Frame";
 import { apiRequest, formatDate } from "@/components/api";
-import { ContentLoader } from "@/components/AsyncState";
-import Swal from "sweetalert2";
+import {
+  Button,
+  ConfirmDialog,
+  DataTable,
+  Field,
+  Input,
+  PageHeader,
+  Panel,
+  Select,
+  StatusBadge,
+  StickySaveBar,
+} from "@/components/ui";
 
 export default function RedirectsPage() {
   const [redirects, setRedirects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
-  // Modal State
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [formSource, setFormSource] = useState("");
@@ -35,8 +41,8 @@ export default function RedirectsPage() {
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  // Delete State
-  const [deletingId, setDeletingId] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const fetchRedirects = useCallback(async () => {
     setLoading(true);
@@ -53,8 +59,9 @@ export default function RedirectsPage() {
   }, [search]);
 
   useEffect(() => {
-    fetchRedirects();
-  }, [fetchRedirects]);
+    const id = window.setTimeout(fetchRedirects, search ? 250 : 0);
+    return () => window.clearTimeout(id);
+  }, [fetchRedirects, search]);
 
   const openAddModal = () => {
     setEditingItem(null);
@@ -82,8 +89,20 @@ export default function RedirectsPage() {
     setFormError("");
   };
 
+  const modalDirty = useMemo(() => {
+    if (!editingItem) {
+      return Boolean(formSource.trim() || formDestination.trim());
+    }
+    return (
+      formSource !== (editingItem.source || "") ||
+      formDestination !== (editingItem.destination || "") ||
+      formType !== (editingItem.type || "301") ||
+      formActive !== (editingItem.active ?? true)
+    );
+  }, [editingItem, formActive, formDestination, formSource, formType]);
+
   const handleSave = async (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
     setFormError("");
 
     const cleanSource = formSource.trim();
@@ -100,14 +119,13 @@ export default function RedirectsPage() {
     }
 
     if (cleanSource === cleanDest) {
-      setFormError("Source and destination cannot be identical (would cause an infinite loop).");
+      setFormError("Source and destination cannot be identical.");
       return;
     }
 
     setSaving(true);
     try {
       if (editingItem) {
-        // Update
         await apiRequest(`/admin/redirects/${editingItem._id}`, {
           method: "PUT",
           body: JSON.stringify({
@@ -117,9 +135,8 @@ export default function RedirectsPage() {
             active: formActive,
           }),
         });
-        setSuccess("Redirect updated successfully.");
+        toast.success("Redirect updated");
       } else {
-        // Create
         await apiRequest("/admin/redirects", {
           method: "POST",
           body: JSON.stringify({
@@ -129,12 +146,11 @@ export default function RedirectsPage() {
             active: formActive,
           }),
         });
-        setSuccess("Redirect created successfully.");
+        toast.success("Redirect created");
       }
 
       closeModal();
       fetchRedirects();
-      setTimeout(() => setSuccess(""), 4000);
     } catch (err) {
       setFormError(err.message || "Failed to save redirect.");
     } finally {
@@ -142,47 +158,26 @@ export default function RedirectsPage() {
     }
   };
 
-  const handleDelete = async (id, sourcePath = "this redirect") => {
-    const confirmation = await Swal.fire({
-      icon: "warning",
-      title: "Delete redirect?",
-      text: `Are you sure you want to permanently delete redirect for "${sourcePath}"? This cannot be undone.`,
-      showCancelButton: true,
-      confirmButtonText: "Yes, Delete",
-      confirmButtonColor: "#dc2626",
-      cancelButtonColor: "#64748b",
-    });
-
-    if (!confirmation.isConfirmed) {
-      return;
-    }
-
-    setDeletingId(id);
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      await apiRequest(`/admin/redirects/${id}`, { method: "DELETE" });
-      setSuccess("Redirect deleted successfully.");
-      setRedirects((prev) => prev.filter((item) => item._id !== id));
-      setTimeout(() => setSuccess(""), 4000);
-      await Swal.fire({
-        icon: "success",
-        title: "Redirect Deleted",
-        text: "The URL redirect has been removed.",
-        timer: 1500,
-        showConfirmButton: false,
+      await apiRequest(`/admin/redirects/${deleteTarget._id}`, {
+        method: "DELETE",
       });
+      setRedirects((prev) =>
+        prev.filter((item) => item._id !== deleteTarget._id)
+      );
+      toast.success("Redirect deleted");
+      setDeleteTarget(null);
     } catch (err) {
-      setError(err.message || "Failed to delete redirect.");
-      Swal.fire({
-        icon: "error",
-        title: "Delete Failed",
-        text: err.message || "Failed to delete redirect.",
-      });
+      toast.error(err.message || "Failed to delete redirect.");
     } finally {
-      setDeletingId(null);
+      setDeleting(false);
     }
   };
 
-  const handleToggleActive = async (item) => {
+  const handleToggleActive = useCallback(async (item) => {
     try {
       const updatedStatus = !item.active;
       await apiRequest(`/admin/redirects/${item._id}`, {
@@ -190,306 +185,296 @@ export default function RedirectsPage() {
         body: JSON.stringify({ active: updatedStatus }),
       });
       setRedirects((prev) =>
-        prev.map((r) => (r._id === item._id ? { ...r, active: updatedStatus } : r))
+        prev.map((r) =>
+          r._id === item._id ? { ...r, active: updatedStatus } : r
+        )
       );
+      toast.success(updatedStatus ? "Redirect enabled" : "Redirect disabled");
     } catch (err) {
-      setError(err.message || "Failed to toggle redirect status.");
+      toast.error(err.message || "Failed to toggle redirect status.");
     }
-  };
+  }, []);
+
+  const columns = useMemo(
+    () => [
+      {
+        key: "source",
+        header: "Source (old URL)",
+        cellClassName: "font-mono text-[12px] font-semibold text-[#0F5E63] min-w-[200px]",
+        render: (item) => item.source,
+      },
+      {
+        key: "destination",
+        header: "Destination (new URL)",
+        cellClassName: "font-mono text-[12px] text-[#17211F] min-w-[200px]",
+        render: (item) => item.destination,
+      },
+      {
+        key: "type",
+        header: "Type",
+        render: (item) => (
+          <StatusBadge
+            variant={item.type === "301" ? "success" : "warning"}
+            label={`${item.type} ${item.type === "301" ? "Permanent" : "Temporary"}`}
+          />
+        ),
+      },
+      {
+        key: "active",
+        header: "Status",
+        render: (item) => (
+          <button
+            type="button"
+            onClick={() => handleToggleActive(item)}
+            className="inline-flex cursor-pointer"
+            title="Click to toggle status"
+          >
+            <StatusBadge
+              variant={item.active ? "success" : "neutral"}
+              label={item.active ? "Active" : "Disabled"}
+              dot
+            />
+          </button>
+        ),
+      },
+      {
+        key: "createdAt",
+        header: "Created",
+        cellClassName: "whitespace-nowrap text-[12px] text-[#5C6865] tabular-nums",
+        render: (item) => formatDate(item.createdAt),
+      },
+      {
+        key: "actions",
+        header: "Actions",
+        headerClassName: "text-right",
+        cellClassName: "text-right whitespace-nowrap",
+        render: (item) => (
+          <div className="inline-flex items-center gap-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => openEditModal(item)}
+              title="Edit redirect"
+              aria-label={`Edit ${item.source}`}
+              className="h-8 w-8 p-0"
+            >
+              <Edit2 className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setDeleteTarget(item)}
+              title="Delete redirect"
+              aria-label={`Delete ${item.source}`}
+              className="h-8 w-8 p-0 text-[#B91C1C] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        ),
+      },
+    ],
+    [handleToggleActive]
+  );
 
   return (
     <Frame>
-      <main className="min-h-full bg-[#edf5f4] px-4 py-6 sm:px-6 lg:px-9 lg:py-8">
-        <div className="mx-auto max-w-6xl">
-          {/* Header Banner */}
-          <section className="relative mb-6 overflow-hidden rounded-3xl border border-[#0f5960]/20 bg-gradient-to-br from-[#123f46] via-[#0f5960] to-[#1b6870] p-6 text-white shadow-xl shadow-[#0f5960]/15 sm:p-8">
-            <div className="absolute -right-14 -top-14 h-52 w-52 rounded-full bg-[#f7c56d]/15 blur-3xl" />
-            <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-              <div>
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-[#f7d994]">
-                  SEO &amp; URL Rules
-                </p>
-                <h1 className="mt-2 flex items-center gap-2.5 text-3xl font-black">
-                  <ArrowLeftRight size={28} /> Redirect Management
-                </h1>
-                <p className="mt-2 text-sm text-[#dcebea] max-w-2xl">
-                  Manage 301 permanent and 302 temporary redirects stored in the database.
-                  These rules are processed before page rendering by Next.js middleware.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={openAddModal}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#f7c56d] px-5 py-2.5 text-sm font-bold text-[#123f46] transition hover:bg-[#ffe09c] shadow"
-                >
-                  <Plus size={18} /> Add Redirect Rule
-                </button>
-                <button
-                  type="button"
-                  onClick={fetchRedirects}
-                  disabled={loading}
-                  className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20 disabled:opacity-60"
-                >
-                  <RefreshCw size={16} className={loading ? "animate-spin" : ""} /> Refresh
-                </button>
-              </div>
-            </div>
-          </section>
-
-          {/* Alert Messages */}
-          {error && (
-            <div className="mb-6 flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">
-              <AlertCircle size={18} className="shrink-0 text-rose-600" />
-              {error}
-            </div>
-          )}
-          {success && (
-            <div className="mb-6 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
-              <CheckCircle2 size={18} className="shrink-0 text-emerald-600" />
-              {success}
-            </div>
-          )}
-
-          {/* Search & Filter Bar */}
-          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative max-w-md flex-1">
-              <Search
-                size={16}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5d7679]"
+      <PageHeader
+        title="URL Redirects"
+        description="Manage 301 permanent and 302 temporary redirect rules across the public site."
+        meta={`${redirects.length} rules`}
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              onClick={fetchRedirects}
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
               />
-              <input
-                type="text"
+              Refresh
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              onClick={openAddModal}
+            >
+              <Plus className="h-4 w-4" />
+              Add redirect
+            </Button>
+          </>
+        }
+      />
+
+      <div className="mx-auto max-w-[1440px] space-y-5 p-4 sm:p-6">
+        <Panel
+          title="Redirect rules"
+          actions={
+            <div className="relative w-72">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#76827F]" />
+              <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by source or destination URL..."
-                className="w-full rounded-xl border border-[#0f5960]/15 bg-white py-2.5 pl-10 pr-4 text-sm text-[#123f46] shadow-sm outline-none transition focus:border-[#0f5960] focus:ring-2 focus:ring-[#0f5960]/20"
+                placeholder="Search source or destination..."
+                className="pl-9"
               />
             </div>
-            <div className="text-xs font-bold text-[#5d7679]">
-              Total rules: <span className="text-[#123f46]">{redirects.length}</span>
-            </div>
-          </div>
-
-          {/* Table / List */}
-          <div className="overflow-hidden rounded-3xl border border-[#0f5960]/12 bg-white shadow-sm">
-            {loading ? (
-              <div className="p-12">
-                <ContentLoader label="Loading redirects from database..." />
-              </div>
-            ) : redirects.length === 0 ? (
-              <div className="p-12 text-center">
-                <ArrowLeftRight size={36} className="mx-auto mb-3 text-slate-300" />
-                <h3 className="text-base font-bold text-[#123f46]">No redirect rules found</h3>
-                <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
-                  {search
-                    ? "No redirect matches your search query."
-                    : "Add your first redirect to forward old URLs to their canonical destinations."}
-                </p>
-                <button
+          }
+          bodyClassName="p-0"
+        >
+          <DataTable
+            columns={columns}
+            rows={redirects}
+            loading={loading}
+            error={error}
+            onRetry={fetchRedirects}
+            stickyFirst
+            stickyLast
+            className="border-0 rounded-none"
+            emptyProps={{
+              icon: ArrowLeftRight,
+              title: "No redirects configured",
+              description:
+                "Add a 301 or 302 rule when renaming slugs or restructuring URLs.",
+              action: (
+                <Button
                   type="button"
+                  variant="primary"
+                  size="sm"
                   onClick={openAddModal}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#0f5960] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#123f46]"
                 >
-                  <Plus size={15} /> Create Redirect
-                </button>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-[#0f5960]/10 bg-[#f8fbfa] text-[11px] font-black uppercase tracking-wider text-[#5d7679]">
-                    <tr>
-                      <th className="px-6 py-4">Source (Old URL)</th>
-                      <th className="px-6 py-4">Destination (New URL)</th>
-                      <th className="px-4 py-4 text-center">Type</th>
-                      <th className="px-4 py-4 text-center">Status</th>
-                      <th className="px-6 py-4">Created</th>
-                      <th className="px-6 py-4 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#0f5960]/08">
-                    {redirects.map((item) => (
-                      <tr key={item._id} className="transition hover:bg-[#edf5f4]/50">
-                        <td className="px-6 py-4">
-                          <span className="font-mono text-xs font-semibold text-[#0f5960]">
-                            {item.source}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className="font-mono text-xs font-semibold text-slate-700">
-                            {item.destination}
-                          </span>
-                        </td>
-                        <td className="px-4 py-4 text-center">
-                          <span
-                            className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-black tracking-wide ${
-                              item.type === "301"
-                                ? "bg-emerald-100 text-emerald-800"
-                                : "bg-amber-100 text-amber-800"
-                            }`}
-                          >
-                            {item.type} {item.type === "301" ? "Permanent" : "Temporary"}
-                          </span>
-                        </td>
-                        <td className="px-4 py-4 text-center">
-                          <button
-                            type="button"
-                            onClick={() => handleToggleActive(item)}
-                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold capitalize transition ${
-                              item.active
-                                ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                                : "border-slate-200 bg-slate-100 text-slate-500 hover:bg-slate-200"
-                            }`}
-                          >
-                            <span
-                              className={`h-1.5 w-1.5 rounded-full ${
-                                item.active ? "bg-emerald-500" : "bg-slate-400"
-                              }`}
-                            />
-                            {item.active ? "Active" : "Disabled"}
-                          </button>
-                        </td>
-                        <td className="px-6 py-4 text-xs text-slate-500">
-                          {formatDate(item.createdAt)}
-                        </td>
-                        <td className="px-6 py-4 text-right">
-                          <div className="flex items-center justify-end gap-2">
-                            <button
-                              type="button"
-                              onClick={() => openEditModal(item)}
-                              title="Edit"
-                              className="rounded-lg border border-[#0f5960]/15 bg-white p-2 text-[#0f5960] transition hover:bg-[#edf5f4]"
-                            >
-                              <Edit2 size={14} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDelete(item._id, item.fromPath || "this redirect")}
-                              disabled={deletingId === item._id}
-                              title="Delete"
-                              className="rounded-lg border border-rose-200 bg-white p-2 text-rose-600 transition hover:bg-rose-50 disabled:opacity-50"
-                            >
-                              <Trash2 size={14} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        </div>
-      </main>
+                  <Plus className="h-3.5 w-3.5" />
+                  Add redirect
+                </Button>
+              ),
+            }}
+          />
+        </Panel>
 
-      {/* Modal for Add / Edit */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-3xl border border-[#0f5960]/20 bg-white p-6 shadow-2xl sm:p-8">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <h2 className="text-xl font-black text-[#123f46]">
-                {editingItem ? "Edit Redirect Rule" : "Create Redirect Rule"}
-              </h2>
-              <button
-                type="button"
-                onClick={closeModal}
-                className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {formError && (
-              <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-700">
-                {formError}
-              </div>
-            )}
-
-            <form onSubmit={handleSave} className="mt-5 space-y-4">
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#5d7679] mb-1.5">
-                  Source Path (From)
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formSource}
-                  onChange={(e) => setFormSource(e.target.value)}
-                  placeholder="/blog/old-article-slug"
-                  className="w-full rounded-xl border border-[#0f5960]/20 px-3.5 py-2.5 font-mono text-sm text-[#123f46] outline-none transition focus:border-[#0f5960] focus:ring-2 focus:ring-[#0f5960]/20"
-                />
-                <p className="mt-1 text-[11px] text-slate-500">
-                  Must start with &apos;/&apos;. Exact incoming URL path.
-                </p>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#5d7679] mb-1.5">
-                  Destination URL (To)
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formDestination}
-                  onChange={(e) => setFormDestination(e.target.value)}
-                  placeholder="/seo/old-article-slug"
-                  className="w-full rounded-xl border border-[#0f5960]/20 px-3.5 py-2.5 font-mono text-sm text-[#123f46] outline-none transition focus:border-[#0f5960] focus:ring-2 focus:ring-[#0f5960]/20"
-                />
-                <p className="mt-1 text-[11px] text-slate-500">
-                  Target path (e.g. &apos;/category/slug&apos;) or absolute URL (e.g. &apos;https://...&apos;).
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#5d7679] mb-1.5">
-                    Redirect Type
-                  </label>
-                  <select
-                    value={formType}
-                    onChange={(e) => setFormType(e.target.value)}
-                    className="w-full rounded-xl border border-[#0f5960]/20 px-3 py-2 text-sm text-[#123f46] outline-none transition focus:border-[#0f5960]"
-                  >
-                    <option value="301">301 - Permanent</option>
-                    <option value="302">302 - Temporary</option>
-                  </select>
-                </div>
-
-                <div className="flex flex-col justify-end">
-                  <label className="flex items-center gap-2 cursor-pointer py-2">
-                    <input
-                      type="checkbox"
-                      checked={formActive}
-                      onChange={(e) => setFormActive(e.target.checked)}
-                      className="h-4 w-4 rounded text-[#0f5960] focus:ring-[#0f5960]"
-                    />
-                    <span className="text-xs font-bold text-[#123f46]">Active Status</span>
-                  </label>
-                </div>
-              </div>
-
-              <div className="mt-6 flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
-                <button
+        {modalOpen ? (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211F]/40 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="redirect-modal-title"
+          >
+            <div className="flex w-full max-w-lg flex-col overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-[#FFFFFF]">
+              <div className="flex items-center justify-between border-b border-[#E4E7E5] px-5 py-3.5">
+                <h2
+                  id="redirect-modal-title"
+                  className="text-[15px] font-semibold text-[#17211F]"
+                >
+                  {editingItem ? "Edit redirect rule" : "Create redirect rule"}
+                </h2>
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={closeModal}
-                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50"
+                  aria-label="Close"
+                  className="h-8 w-8 p-0"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0f5960] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#123f46] disabled:opacity-60"
-                >
-                  {saving && <RefreshCw size={14} className="animate-spin" />}
-                  {editingItem ? "Save Changes" : "Create Redirect"}
-                </button>
+                  <X className="h-4 w-4" />
+                </Button>
               </div>
-            </form>
+
+              <form onSubmit={handleSave} className="space-y-4 p-5">
+                {formError ? (
+                  <div className="rounded-[6px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12px] font-medium text-[#B91C1C]">
+                    {formError}
+                  </div>
+                ) : null}
+
+                <Field
+                  label="Source path (from)"
+                  hint="Must start with '/'"
+                  required
+                >
+                  <Input
+                    type="text"
+                    required
+                    value={formSource}
+                    onChange={(e) => setFormSource(e.target.value)}
+                    placeholder="/blog/old-article-slug"
+                    className="font-mono"
+                  />
+                </Field>
+
+                <Field
+                  label="Destination URL (to)"
+                  hint="Relative path or full https:// URL"
+                  required
+                >
+                  <Input
+                    type="text"
+                    required
+                    value={formDestination}
+                    onChange={(e) => setFormDestination(e.target.value)}
+                    placeholder="/seo/old-article-slug"
+                    className="font-mono"
+                  />
+                </Field>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Field label="Redirect type">
+                    <Select
+                      value={formType}
+                      onChange={(e) => setFormType(e.target.value)}
+                    >
+                      <option value="301">301 - Permanent</option>
+                      <option value="302">302 - Temporary</option>
+                    </Select>
+                  </Field>
+
+                  <div className="flex items-end pb-1.5">
+                    <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#17211F]">
+                      <input
+                        type="checkbox"
+                        checked={formActive}
+                        onChange={(e) => setFormActive(e.target.checked)}
+                        className="h-4 w-4 rounded border-[#CFD5D2] accent-[#0F5E63]"
+                      />
+                      Active rule
+                    </label>
+                  </div>
+                </div>
+              </form>
+
+              <StickySaveBar
+                dirty={modalDirty}
+                saving={saving}
+                onSave={handleSave}
+                onCancel={closeModal}
+                saveLabel={editingItem ? "Save changes" : "Create redirect"}
+                cancelLabel="Cancel"
+                dirtyLabel={
+                  editingItem ? "Unsaved changes" : "Ready to create redirect"
+                }
+                cleanLabel="No changes"
+                className="border-t border-[#E4E7E5] rounded-none"
+              />
+            </div>
           </div>
-        </div>
-      )}
+        ) : null}
+
+        <ConfirmDialog
+          open={Boolean(deleteTarget)}
+          title="Delete redirect"
+          description={`Permanently delete redirect from "${
+            deleteTarget?.source || "this path"
+          }"?`}
+          confirmLabel="Delete"
+          variant="danger"
+          loading={deleting}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setDeleteTarget(null)}
+        />
+      </div>
     </Frame>
   );
 }

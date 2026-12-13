@@ -1,10 +1,18 @@
 "use client";
 
 import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
-// Third-party browser components must cross the App Router boundary through
-// a local client component. Rendering ToastContainer directly from the server
-// layout makes Next resolve its named client export as an invalid lazy element.
 export default function ToastProvider() {
-  return <ToastContainer />;
+  return (
+    <ToastContainer
+      position="bottom-right"
+      autoClose={3500}
+      hideProgressBar
+      newestOnTop
+      closeOnClick
+      pauseOnHover
+      theme="light"
+    />
+  );
 }

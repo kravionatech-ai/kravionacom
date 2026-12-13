@@ -1,13 +1,126 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { RefreshCw, ShieldCheck } from "lucide-react";
 import Frame from "@/components/Frame/Frame";
 import { apiRequest, formatDate } from "@/components/api";
-import Swal from "sweetalert2";
-import { ContentLoader, EmptyState } from "@/components/AsyncState";
+import { Button, DataTable, PageHeader, StatusBadge } from "@/components/ui";
 
 export default function LoginHistoryPage() {
-  const [history, setHistory] = useState([]); const [loading, setLoading] = useState(true); const [error, setError] = useState("");
-  useEffect(() => { apiRequest("/login-history?limit=100").then((result) => setHistory(result.data || [])).catch((err) => { const message = err.message || "Unable to load login history"; setError(message); Swal.fire({ icon: "error", title: "History unavailable", text: message }); }).finally(() => setLoading(false)); }, []);
-  return <Frame><div className="min-h-full bg-[#edf5f4] p-5 sm:p-6 lg:p-8"><div className="rounded-2xl border border-[#0f5960]/20 bg-white p-6 shadow-sm"><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#d85e3d]">Security audit</p><h1 className="mt-1 text-2xl font-bold text-slate-900">Login history</h1><p className="mt-1 text-sm text-slate-500">Super admins see all activity; everyone else sees only their own sign-ins.</p></div>{error ? <p className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</p> : <div className="mt-5 overflow-hidden rounded-2xl border border-[#0f5960]/20 bg-white shadow-sm">{loading ? <ContentLoader label="Loading login history…" /> : history.length ? <div className="overflow-x-auto"><table className="min-w-full"><thead className="bg-[#e7f1f0] text-left text-xs font-bold uppercase tracking-wide text-[#0a454b]"><tr><th className="p-4">Account</th><th className="p-4">Date & time</th><th className="p-4">IP address</th><th className="p-4">Method</th></tr></thead><tbody>{history.map((item) => <tr key={item._id} className="border-t border-slate-200 hover:bg-[#f8fbfa]"><td className="p-4"><div className="flex items-center gap-3">{item.user?.avatar ? <img src={item.user.avatar} alt="" className="h-9 w-9 rounded-full object-cover" /> : <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#e7f1f0] text-xs font-bold text-[#0f5960]">{item.user?.name?.slice(0, 2).toUpperCase() || "--"}</span>}<span><b className="block text-slate-900">{item.user?.name || "No data found."}</b><small className="block text-slate-500">{item.user?.email || ""}</small></span></div></td><td className="p-4 text-sm text-slate-700">{formatDate(item.createdAt)}<span className="ml-2 text-slate-500">{new Date(item.createdAt).toLocaleTimeString()}</span></td><td className="p-4 text-sm text-slate-700">{item.ipAddress || "No data found."}</td><td className="p-4"><span className="rounded-full bg-[#e7f1f0] px-3 py-1 text-xs font-semibold capitalize text-[#0a454b]">{item.method}</span></td></tr>)}</tbody></table></div> : <EmptyState title="No login activity found" message="New successful sign-ins will appear here." />}</div>}</div></Frame>;
+  const [history, setHistory] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const loadHistory = useCallback(() => {
+    setLoading(true);
+    setError("");
+    apiRequest("/login-history?limit=100")
+      .then((result) => setHistory(result.data || []))
+      .catch((err) => setError(err.message || "Unable to load login history"))
+      .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => {
+    const id = window.setTimeout(loadHistory, 0);
+    return () => window.clearTimeout(id);
+  }, [loadHistory]);
+
+  const columns = useMemo(
+    () => [
+      {
+        key: "account",
+        header: "Account",
+        cellClassName: "min-w-[240px]",
+        render: (item) => (
+          <div className="flex items-center gap-2.5">
+            {item.user?.avatar ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={item.user.avatar}
+                alt=""
+                className="h-8 w-8 shrink-0 rounded-[6px] border border-[#E4E7E5] object-cover"
+              />
+            ) : (
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-[#E4E7E5] bg-[#EBF4F4] text-[11px] font-semibold text-[#0F5E63]">
+                {item.user?.name?.slice(0, 2).toUpperCase() || "--"}
+              </span>
+            )}
+            <div className="min-w-0">
+              <p className="truncate font-semibold text-[#17211F]">
+                {item.user?.name || "—"}
+              </p>
+              <p className="truncate text-[12px] text-[#5C6865]">
+                {item.user?.email || ""}
+              </p>
+            </div>
+          </div>
+        ),
+      },
+      {
+        key: "createdAt",
+        header: "Date & time",
+        cellClassName: "whitespace-nowrap text-[13px] text-[#5C6865] tabular-nums",
+        render: (item) => (
+          <span>
+            {formatDate(item.createdAt)}{" "}
+            <span className="text-[#76827F]">
+              {new Date(item.createdAt).toLocaleTimeString()}
+            </span>
+          </span>
+        ),
+      },
+      {
+        key: "ipAddress",
+        header: "IP address",
+        cellClassName: "font-mono text-[12px] text-[#17211F] tabular-nums",
+        render: (item) => item.ipAddress || "—",
+      },
+      {
+        key: "method",
+        header: "Method",
+        render: (item) => (
+          <StatusBadge variant="info" label={item.method || "login"} />
+        ),
+      },
+    ],
+    []
+  );
+
+  return (
+    <Frame>
+      <PageHeader
+        title="Login History"
+        description="Super admins see all activity; other roles see only their own sign-ins."
+        meta={`${history.length} events`}
+        actions={
+          <Button
+            type="button"
+            variant="secondary"
+            size="md"
+            onClick={loadHistory}
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </Button>
+        }
+      />
+
+      <div className="mx-auto max-w-[1440px] space-y-5 p-4 sm:p-6">
+        <DataTable
+          columns={columns}
+          rows={history}
+          loading={loading}
+          error={error}
+          onRetry={loadHistory}
+          stickyFirst
+          stickyLast={false}
+          emptyProps={{
+            icon: ShieldCheck,
+            title: "No login activity found",
+            description: "New successful sign-ins will appear here.",
+          }}
+        />
+      </div>
+    </Frame>
+  );
 }

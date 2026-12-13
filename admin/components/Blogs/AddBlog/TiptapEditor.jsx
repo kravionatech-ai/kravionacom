@@ -76,10 +76,10 @@ function ToolbarButton({ active = false, label, onClick, children, disabled = fa
       aria-pressed={active}
       disabled={disabled}
       onClick={onClick}
-      className={`rounded-md p-1.5 text-sm font-medium transition-colors disabled:opacity-40 ${
+      className={`inline-flex h-7 w-7 items-center justify-center rounded-[5px] text-[13px] font-medium transition-colors disabled:opacity-40 ${
         active
-          ? "bg-[#dcebea] text-[#0f5960]"
-          : "text-[#36575b] hover:bg-[#edf5f4] hover:text-[#123f46]"
+          ? "bg-[#EBF4F4] text-[#0F5E63]"
+          : "text-[#5C6865] hover:bg-[#E4E7E5]/60 hover:text-[#17211F]"
       }`}
     >
       {children}
@@ -88,7 +88,7 @@ function ToolbarButton({ active = false, label, onClick, children, disabled = fa
 }
 
 function Divider() {
-  return <span className="mx-0.5 h-5 w-px self-center bg-[#0f5960]/15" />;
+  return <span className="mx-0.5 h-4 w-px self-center bg-[#E4E7E5]" />;
 }
 
 export default function TiptapEditor({ value = "", onChange }) {
@@ -147,14 +147,12 @@ export default function TiptapEditor({ value = "", onChange }) {
     content: value,
     editorProps: {
       attributes: {
-        class:
-          "prose max-w-none min-h-[420px] focus:outline-none text-[#123f46]",
+        class: "prose max-w-none min-h-[340px] focus:outline-none text-[#17211F]",
       },
       handlePaste: (_view, event) => {
         const clipboard = event.clipboardData;
         if (!clipboard) return false;
 
-        // 1. Direct image paste (screenshots / copied images)
         const files = Array.from(clipboard.files || []);
         const imageFile = files.find((f) => f.type?.startsWith("image/"));
         if (imageFile) {
@@ -168,12 +166,10 @@ export default function TiptapEditor({ value = "", onChange }) {
         const hasSemanticHtml = /<(h[1-6]|ul|ol|li|table|thead|tbody|tr|th|td|blockquote|pre|strong|b|em|a)\b/i.test(html);
         const insideCodeBlock = Boolean(editorRef.current?.isActive("codeBlock"));
 
-        // Inside a code block, allow plain code paste without converting HTML/Markdown
         if (insideCodeBlock && plain) {
           return false;
         }
 
-        // 2. Markdown or TSV table or raw HTML snippet in plain text
         if (plain && !hasSemanticHtml) {
           if (looksLikeHtml(plain) || looksLikeMarkdown(plain) || looksLikeTsvTable(plain)) {
             event.preventDefault();
@@ -183,7 +179,6 @@ export default function TiptapEditor({ value = "", onChange }) {
           }
         }
 
-        // 3. Rich HTML paste (Google Docs / Word / Notion / Web) — strip style clutter
         if (html && hasSemanticHtml) {
           event.preventDefault();
           const clean = sanitizePastedHtml(html);
@@ -191,7 +186,6 @@ export default function TiptapEditor({ value = "", onChange }) {
           return true;
         }
 
-        // 4. Multi-paragraph plain text — preserve clean paragraphs
         if (plain && plain.includes("\n")) {
           event.preventDefault();
           editorRef.current?.chain().focus().insertContent(convertPastedInputToHtml(plain)).run();
@@ -237,7 +231,7 @@ export default function TiptapEditor({ value = "", onChange }) {
 
   const button = (label, Icon, command, active = false) => (
     <ToolbarButton label={label} onClick={command} active={active}>
-      <Icon size={15} />
+      <Icon size={14} />
     </ToolbarButton>
   );
 
@@ -268,23 +262,23 @@ export default function TiptapEditor({ value = "", onChange }) {
     <div
       className={
         expanded
-          ? "fixed inset-4 z-50 flex flex-col rounded-2xl border border-[#0f5960]/25 bg-white shadow-2xl"
-          : "tiptap-editor overflow-hidden rounded-xl border border-[#0f5960]/20 bg-white shadow-xs"
+          ? "fixed inset-4 z-50 flex flex-col overflow-hidden rounded-[8px] border border-[#CFD5D2] bg-white shadow-xl"
+          : "tiptap-editor flex flex-col overflow-clip rounded-[8px] border border-[#E4E7E5] bg-white"
       }
     >
-      {/* Toolbar */}
-      <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#0f5960]/15 bg-[#f8fbfa] px-3 py-2">
+      {/* Sticky Formatting Toolbar */}
+      <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E7E5] bg-[#F7F8F7] px-3 py-2">
         <div className="flex flex-wrap items-center gap-0.5">
           <select
             aria-label="Text style"
-            className="h-8 rounded-lg border border-[#0f5960]/20 bg-white px-2.5 text-xs font-semibold text-[#123f46] outline-none focus:border-[#0f5960]"
+            className="h-7 rounded-[5px] border border-[#E4E7E5] bg-white px-2 text-[12px] font-medium text-[#17211F] outline-none focus:border-[#0F5E63]"
             onChange={setBlockType}
             value={blockType}
           >
             <option value="paragraph">Paragraph</option>
             <option value="heading-1">Heading 1</option>
-            <option value="heading-2">Heading 2 (SEO Section)</option>
-            <option value="heading-3">Heading 3 (Sub-section)</option>
+            <option value="heading-2">Heading 2 (TOC)</option>
+            <option value="heading-3">Heading 3</option>
           </select>
           <Divider />
           {button("Bold", Bold, () => editor.chain().focus().toggleBold().run(), editor.isActive("bold"))}
@@ -323,14 +317,14 @@ export default function TiptapEditor({ value = "", onChange }) {
 
         <div className="flex items-center gap-1.5">
           {pastingImage && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-[#dcebea] px-2 py-1 text-[11px] font-semibold text-[#0f5960]">
-              <Loader2 size={12} className="animate-spin" /> Uploading image…
+            <span className="inline-flex items-center gap-1 rounded-[5px] bg-[#EBF4F4] px-2 py-1 text-[11px] font-medium text-[#0F5E63]">
+              <Loader2 size={12} className="animate-spin" /> Uploading…
             </span>
           )}
           <button
             type="button"
             onClick={() => setPasteModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#0f5960]/20 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0f5960] transition hover:bg-[#dcebea]"
+            className="inline-flex h-7 items-center gap-1 rounded-[5px] border border-[#E4E7E5] bg-white px-2 text-[12px] font-medium text-[#17211F] transition-colors hover:bg-[#F2F4F3]"
             title="Paste Markdown or HTML cleanly"
           >
             <ClipboardPaste size={13} /> Paste Markdown/HTML
@@ -340,86 +334,90 @@ export default function TiptapEditor({ value = "", onChange }) {
             onClick={() => setExpanded((prev) => !prev)}
             active={expanded}
           >
-            {expanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+            {expanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
           </ToolbarButton>
         </div>
       </div>
 
       {/* Contextual Table Toolbar */}
       {editor.isActive("table") && (
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-[#0f5960]/12 bg-[#edf5f4] px-3 py-1.5 text-[11px] font-semibold text-[#123f46]">
-          <span className="mr-1 text-[#0f5960]">Table:</span>
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-[#E4E7E5] bg-[#EBF4F4] px-3 py-1.5 text-[11px] font-medium text-[#17211F]">
+          <span className="mr-1 text-[#0F5E63]">Table:</span>
           <button
             type="button"
             onClick={() => editor.chain().focus().addRowAfter().run()}
-            className="rounded border border-[#0f5960]/20 bg-white px-2 py-0.5 hover:bg-[#dcebea]"
+            className="rounded-[4px] border border-[#E4E7E5] bg-white px-2 py-0.5 hover:bg-[#F7F8F7]"
           >
             + Row
           </button>
           <button
             type="button"
             onClick={() => editor.chain().focus().deleteRow().run()}
-            className="rounded border border-[#0f5960]/20 bg-white px-2 py-0.5 hover:bg-[#dcebea]"
+            className="rounded-[4px] border border-[#E4E7E5] bg-white px-2 py-0.5 hover:bg-[#F7F8F7]"
           >
             − Row
           </button>
           <button
             type="button"
             onClick={() => editor.chain().focus().addColumnAfter().run()}
-            className="rounded border border-[#0f5960]/20 bg-white px-2 py-0.5 hover:bg-[#dcebea]"
+            className="rounded-[4px] border border-[#E4E7E5] bg-white px-2 py-0.5 hover:bg-[#F7F8F7]"
           >
             + Column
           </button>
           <button
             type="button"
             onClick={() => editor.chain().focus().deleteColumn().run()}
-            className="rounded border border-[#0f5960]/20 bg-white px-2 py-0.5 hover:bg-[#dcebea]"
+            className="rounded-[4px] border border-[#E4E7E5] bg-white px-2 py-0.5 hover:bg-[#F7F8F7]"
           >
             − Column
           </button>
           <button
             type="button"
             onClick={() => editor.chain().focus().toggleHeaderRow().run()}
-            className="rounded border border-[#0f5960]/20 bg-white px-2 py-0.5 hover:bg-[#dcebea]"
+            className="rounded-[4px] border border-[#E4E7E5] bg-white px-2 py-0.5 hover:bg-[#F7F8F7]"
           >
             Toggle header
           </button>
           <button
             type="button"
             onClick={() => editor.chain().focus().deleteTable().run()}
-            className="ml-auto inline-flex items-center gap-1 rounded border border-red-200 bg-white px-2 py-0.5 text-red-700 hover:bg-red-50"
+            className="ml-auto inline-flex items-center gap-1 rounded-[4px] border border-[#FECACA] bg-white px-2 py-0.5 text-[#B91C1C] hover:bg-[#FEF2F2]"
           >
             <Trash2 size={12} /> Delete table
           </button>
         </div>
       )}
 
-      {/* Editor Surface */}
-      <div className={`tiptap-editor bg-white p-4 sm:p-5 ${expanded ? "flex-1 overflow-y-auto" : "min-h-[420px]"}`}>
+      {/* Scrollable Editor Surface */}
+      <div
+        className={`tiptap-editor bg-white p-4 sm:p-5 ${
+          expanded ? "flex-1 overflow-y-auto" : "min-h-[380px] max-h-[60dvh] overflow-y-auto"
+        }`}
+      >
         <EditorContent editor={editor} />
       </div>
 
       {/* Footer status */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#0f5960]/12 bg-[#f8fbfa] px-4 py-2 text-[11px] text-[#5d7679]">
-        <span>Tip: Paste directly (`Ctrl+V`) from ChatGPT, Google Docs, Word, Markdown, or screenshots.</span>
-        <span className="font-semibold text-[#123f46] tabular-nums">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E7E5] bg-[#F7F8F7] px-3.5 py-2 text-[12px] text-[#5C6865]">
+        <span>Paste directly (`Ctrl+V`) from docs, Markdown, or screenshots.</span>
+        <span className="tabular-nums font-medium text-[#17211F]">
           {words} words · {Math.max(1, Math.round(words / 200))} min read
         </span>
       </div>
 
       {/* Paste Markdown / HTML Modal */}
       {pasteModalOpen && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/40 p-4" role="dialog" aria-modal="true">
-          <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[#0f5960]/20 bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#0f5960]/15 bg-[#f8fbfa] px-5 py-3.5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#17211F]/40 p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-2xl overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-white shadow-lg">
+            <div className="flex items-center justify-between border-b border-[#E4E7E5] bg-[#F7F8F7] px-5 py-3.5">
               <div>
-                <h3 className="text-sm font-bold text-[#123f46]">Paste Markdown or HTML</h3>
-                <p className="text-xs text-[#5d7679]">Converts headings, lists, links, tables & code cleanly at cursor position.</p>
+                <h3 className="text-[14px] font-semibold text-[#17211F]">Paste Markdown or HTML</h3>
+                <p className="text-[12px] text-[#5C6865]">Converts headings, lists, links, tables and code cleanly at cursor position.</p>
               </div>
               <button
                 type="button"
                 onClick={() => setPasteModalOpen(false)}
-                className="rounded-lg p-1.5 text-[#5d7679] hover:bg-[#dcebea] hover:text-[#123f46]"
+                className="rounded-[6px] p-1 text-[#5C6865] hover:bg-[#E4E7E5]/60 hover:text-[#17211F]"
               >
                 <X size={16} />
               </button>
@@ -430,14 +428,14 @@ export default function TiptapEditor({ value = "", onChange }) {
                 value={pasteText}
                 onChange={(e) => setPasteText(e.target.value)}
                 placeholder="Paste Markdown (## Heading, **bold**, - list) or HTML here..."
-                className="w-full rounded-xl border border-[#0f5960]/20 bg-white p-3 text-sm text-[#123f46] outline-none focus:border-[#0f5960]"
+                className="w-full rounded-[6px] border border-[#E4E7E5] bg-white p-3 text-[13px] text-[#17211F] outline-none focus:border-[#0F5E63]"
                 autoFocus
               />
               <div className="mt-4 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setPasteModalOpen(false)}
-                  className="rounded-lg border border-[#0f5960]/20 px-4 py-2 text-xs font-semibold text-[#36575b] hover:bg-[#edf5f4]"
+                  className="h-8 rounded-[6px] border border-[#E4E7E5] bg-white px-3 text-[13px] font-medium text-[#17211F] hover:bg-[#F7F8F7]"
                 >
                   Cancel
                 </button>
@@ -445,9 +443,9 @@ export default function TiptapEditor({ value = "", onChange }) {
                   type="button"
                   onClick={handleInsertPastedContent}
                   disabled={!pasteText.trim()}
-                  className="rounded-lg bg-[#d85e3d] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#b94b31] disabled:opacity-50"
+                  className="h-8 rounded-[6px] bg-[#0F5E63] px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-[#0B4A4E] disabled:opacity-50"
                 >
-                  Insert into Editor
+                  Insert into editor
                 </button>
               </div>
             </div>
