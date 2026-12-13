@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { Sparkles, X } from "lucide-react";
+import { MessageCircle, UserCheck, X } from "lucide-react";
 
 /**
  * Technical and Service Knowledge Dictionary
@@ -443,6 +443,7 @@ export default function AssistantTextExplainer({
   disabled = false,
   onActiveChange = () => {},
   onBoundsChange = () => {},
+  onAskAdvisor = null,
 }) {
   const [explanationData, setExplanationData] = useState(null);
   const [displayedText, setDisplayedText] = useState("");
@@ -539,7 +540,7 @@ export default function AssistantTextExplainer({
 
       const token = ++activeTokenRef.current;
 
-      setExplanationData({ title, fullText, isSelection });
+      setExplanationData({ title, fullText, isSelection, selectedQuery: title });
       setDisplayedText("");
       setIsTyping(true);
       onActiveChange(true);
@@ -598,8 +599,7 @@ export default function AssistantTextExplainer({
         if (!rect || (rect.width === 0 && rect.height === 0)) return;
 
         // Get verified explanation for selected content
-        const match = getExplanationForText(selected, false);
-        if (!match) return;
+        const match = getExplanationForText(selected, false) || { title: selected.slice(0, 60), explanation: `Click "Ask Advisor" below to get a tailored explanation of "${selected.slice(0, 80)}" on this page.` };
 
         startTyping(
           match.explanation,
@@ -795,7 +795,7 @@ export default function AssistantTextExplainer({
             {/* Glowing Cyan Status Dot */}
             <span className="relative flex h-2.5 w-2.5 shrink-0 items-center justify-center">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00F2FE] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00F2FE] shadow-[0_0_8px_#00F2FE]" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#0f5960]" />
             </span>
 
             {/* Canonical Title: Starts after left padding and remains completely visible */}
@@ -813,7 +813,7 @@ export default function AssistantTextExplainer({
           <button
             type="button"
             onClick={dismiss}
-            className="absolute top-2.5 right-3 flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition-colors shrink-0 focus:outline-none focus:ring-2 focus:ring-[#00F2FE]"
+            className="absolute top-2.5 right-3 flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition-colors shrink-0 focus:outline-none focus:ring-2 focus:ring-[#2D6E7A]"
             aria-label="Close explanation popup"
           >
             <X className="w-4 h-4" />
@@ -825,7 +825,7 @@ export default function AssistantTextExplainer({
           {displayedText}
           {isTyping && (
             <span
-              className="inline-block w-1.5 h-3.5 ml-1 bg-[#00F2FE] shadow-[0_0_8px_#00F2FE] rounded-sm animate-pulse align-middle"
+              className="inline-block w-1.5 h-3.5 ml-1 bg-[#0f5960] rounded-sm animate-pulse align-middle"
               aria-hidden="true"
             />
           )}
@@ -834,10 +834,10 @@ export default function AssistantTextExplainer({
         {/* Footer Meta Row */}
         <div className="px-4 py-2 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/40 dark:bg-slate-900/30 flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium">
           <div className="flex items-center gap-1.5 text-teal-800 dark:text-teal-400 font-semibold">
-            <Sparkles className="w-3 h-3 text-[#00F2FE]" />
-            <span>Kraviona AI Assistant</span>
+            <UserCheck className="w-3 h-3 text-[#0f5960]" />
+            <span>Kraviona Tech Advisor</span>
           </div>
-          <span className="text-slate-400 text-[9px]">Press Esc to dismiss</span>
+          {explanationData.isSelection && onAskAdvisor ? (<button type="button" onClick={() => { const q = explanationData.selectedQuery; dismiss(); onAskAdvisor(q); }} className="inline-flex items-center gap-1 rounded-full bg-[#0f5960] px-2.5 py-1 text-[10px] font-semibold text-white hover:bg-[#0a454b] transition-colors"><MessageCircle className="w-3 h-3" /> Ask Advisor</button>) : (<span className="text-slate-400 text-[9px]">Press Esc to dismiss</span>)}
         </div>
       </div>
     </div>

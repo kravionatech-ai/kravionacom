@@ -9,7 +9,7 @@ import {
   Layers,
   BarChart,
   Settings,
-  Cpu,
+  UserCheck,
   ArrowRight,
   CheckCircle2,
   Loader2,
@@ -101,7 +101,7 @@ const FALLBACK_SERVICES = [
 const SERVICE_ICONS = [
   <Layers key="layers" className="w-7 h-7" />,
   <BarChart key="chart" className="w-7 h-7" />,
-  <Cpu key="cpu" className="w-7 h-7" />,
+  <UserCheck key="cpu" className="w-7 h-7" />,
   <Settings key="settings" className="w-7 h-7" />,
   <Server key="server" className="w-7 h-7" />,
   <Layout key="layout" className="w-7 h-7" />,

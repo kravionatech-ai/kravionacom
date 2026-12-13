@@ -8,7 +8,7 @@ import { normalizePublicContact } from "@/lib/publicContact";
 export const revalidate = 3600;
 
 const canonical = canonicalUrl("/news");
-const title = "Latest Technology & AI Insights | Kraviona News";
+const title = "Tech News and Industry Updates India | Kraviona";
 const description =
   "Authoritative reporting, architectural deep-dives, and market intelligence across artificial intelligence, autonomous agents, modern full-stack web systems, and digital growth.";
 

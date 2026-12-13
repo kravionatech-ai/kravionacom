@@ -7,7 +7,7 @@ export const dynamic = "force-static";
 
 export const metadata = {
   title: {
-    absolute: "Pricing | Transparent AI, Software & SEO Plans | Kraviona",
+    absolute: "Web Development and SEO Pricing India | Kraviona",
   },
   description:
     "Compare transparent Kraviona pricing for AI-ready software, custom web applications, SaaS MVPs, autonomous AI automation, and technical SEO / GEO packages.",
@@ -25,7 +25,7 @@ export const metadata = {
   creator: "Kraviona Tech Solutions",
   alternates: { canonical: "https://www.kraviona.com/pricing" },
   openGraph: {
-    title: "Pricing | Transparent AI, Software & SEO Plans | Kraviona",
+    title: "Web Development and SEO Pricing India | Kraviona",
     description:
       "Transparent pricing for AI-ready software, custom platforms, intelligent automation, and technical SEO services.",
     url: "https://www.kraviona.com/pricing",
@@ -45,7 +45,7 @@ export const metadata = {
     card: "summary_large_image",
     site: "@KravionaTech",
     creator: "@KravionaTech",
-    title: "Pricing | Transparent AI, Software & SEO Plans | Kraviona",
+    title: "Web Development and SEO Pricing India | Kraviona",
     description:
       "Transparent pricing for AI-ready software, custom platforms, intelligent automation, and technical SEO services.",
     images: ["/og-image.jpg"],
@@ -250,7 +250,7 @@ const Pricing = () => {
             Transparent Pricing
           </span>
           <h1 className="mt-3 text-4xl md:text-6xl font-extrabold text-primary tracking-tight leading-tight">
-            Plans for serious AI & software growth
+            Web Development and SEO Pricing
           </h1>
           <p className="mt-5 text-gray-500 text-lg leading-relaxed">
             Choose a starting package for AI-ready software, custom platforms,

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Clock, Sparkles, Tag } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock, Newspaper, Tag } from "lucide-react";
 import { getImageUrl, getPostDate, getReadingTime } from "./NewsCard";
 
 const stripHtml = (value = "") => value.replace(/<[^>]*>?/gm, "").trim();
@@ -86,7 +86,7 @@ export default function NewsHeroCard({ post }) {
           />
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-[#102629] to-[#173F43] flex flex-col items-center justify-center p-8 text-center">
-            <Sparkles size={40} className="text-[#00CBA9] mb-3 opacity-60" />
+            <Newspaper size={40} className="text-[#00CBA9] mb-3 opacity-60" />
             <span className="text-white/40 text-xs font-bold uppercase tracking-widest">
               Kraviona Technology Dispatch
             </span>

@@ -150,18 +150,20 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "MERN Stack Development Company | React & Node.js | Kraviona",
-      "metaDescription": "Hire expert MERN stack engineers for AI-ready web applications, React frontends, scalable Node.js microservices, and MongoDB vector architectures.",
-      "keywords": [
-        "MERN Stack Development",
-        "AI-Ready MERN Applications",
-        "Hire MERN Developer India",
-        "React Node MongoDB Agency",
-        "Full Stack JavaScript Development",
-        "Custom MERN Web Applications"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "MERN Stack Development Services Delhi NCR | Kraviona",
+          "metaDescription": "MERN stack development services in Delhi NCR. Hire MERN stack developers for scalable React, Node.js, Express, and MongoDB applications.",
+          "primaryKeyword": "MERN stack development services Delhi NCR",
+          "secondaryKeywords": [
+                "hire MERN stack developers",
+                "MERN stack development company",
+                "React Node MongoDB development"
+          ],
+          "keywords": [
+                "MERN stack development services Delhi NCR",
+                "hire MERN stack developers",
+                "MERN stack development company",
+                "React Node MongoDB development"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -328,17 +330,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "Full-Stack Software Development Services | Kraviona",
-      "metaDescription": "End-to-end full-stack development for modern businesses. We build responsive frontends, secure backends, AI API integrations, and scalable cloud architectures.",
-      "keywords": [
-        "Full Stack Development Services",
-        "AI-Powered Software Development",
-        "Hire Full Stack Developer India",
-        "End to End Web Engineering",
-        "Custom Software Development"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "Full Stack Development Services Delhi NCR | Kraviona",
+          "metaDescription": "Full stack development services in Delhi NCR by Kraviona. Hire full stack developers for Next.js, React, Python, Node.js, and cloud SQL systems.",
+          "primaryKeyword": "full stack development services Delhi NCR",
+          "secondaryKeywords": [
+                "full stack development company India",
+                "hire full stack developers"
+          ],
+          "keywords": [
+                "full stack development services Delhi NCR",
+                "full stack development company India",
+                "hire full stack developers"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -501,17 +504,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "Next.js AI-Native Web Development Services | Kraviona",
-      "metaDescription": "Build high-velocity Next.js App Router applications, streaming AI interfaces, and SSR websites with Kraviona. Core Web Vitals compliant and search-optimized.",
-      "keywords": [
-        "Next.js Development Company India",
-        "Next.js AI Development",
-        "Next.js App Router Agency",
-        "React Server Components India",
-        "Sub-Second Next.js Performance"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "Next.js Development Company India | Kraviona",
+          "metaDescription": "Leading Next.js development company in India offering App Router, SSR, and SEO-first Next.js development services. Hire Next.js developers today.",
+          "primaryKeyword": "Next.js development company India",
+          "secondaryKeywords": [
+                "Next.js development services",
+                "hire Next.js developers"
+          ],
+          "keywords": [
+                "Next.js development company India",
+                "Next.js development services",
+                "hire Next.js developers"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -676,17 +680,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "React.js Web Development Services | Kraviona",
-      "metaDescription": "Build dynamic, high-performance React frontends and conversational AI interfaces with Kraviona. Clean state management, component architecture, and sub-second load times.",
-      "keywords": [
-        "React Development Services",
-        "React JS Developers India",
-        "Frontend Engineering Agency",
-        "Conversational UI React",
-        "Next.js React Frontend"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "React.js Development Services Delhi NCR | Kraviona",
+          "metaDescription": "React.js development services in Delhi NCR from a trusted React development company in India. Hire React developers for fast web interfaces.",
+          "primaryKeyword": "React.js development services Delhi NCR",
+          "secondaryKeywords": [
+                "React development company India",
+                "hire React developers"
+          ],
+          "keywords": [
+                "React.js development services Delhi NCR",
+                "React development company India",
+                "hire React developers"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -853,17 +858,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "Node.js Backend Development Services | Kraviona",
-      "metaDescription": "Scalable Node.js microservices, asynchronous APIs, real-time systems, and AI agent backends engineered for high concurrency and sub-millisecond execution.",
-      "keywords": [
-        "Node.js Development Services",
-        "Node.js Backend Engineers",
-        "High Concurrency API India",
-        "AI Agent Backend Node.js",
-        "Express.js Development Agency"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "Node.js Development Services Delhi NCR | Kraviona",
+          "metaDescription": "Node.js development services in Delhi NCR for high-concurrency APIs and microservices. Partner with a Node.js development company in India.",
+          "primaryKeyword": "Node.js development services Delhi NCR",
+          "secondaryKeywords": [
+                "Node.js development company India",
+                "hire Node.js developers"
+          ],
+          "keywords": [
+                "Node.js development services Delhi NCR",
+                "Node.js development company India",
+                "hire Node.js developers"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -1030,17 +1036,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "Custom Web Application Development Services | Kraviona",
-      "metaDescription": "Build enterprise-grade web applications, client portals, and custom business management software with Kraviona. Secure, scalable, and tailored to your workflows.",
-      "keywords": [
-        "Web App Development Services",
-        "Custom Web Applications India",
-        "Enterprise Portal Development",
-        "Business Management Software",
-        "Custom Software Development Delhi"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "Web Application Development Services | Kraviona",
+          "metaDescription": "Custom web application development services by Kraviona. A web app development company in India building interactive portals, dashboards, and PWAs.",
+          "primaryKeyword": "web application development services",
+          "secondaryKeywords": [
+                "custom web app development company",
+                "web app developers India"
+          ],
+          "keywords": [
+                "web application development services",
+                "custom web app development company",
+                "web app developers India"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -1204,17 +1211,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "UI/UX Design & Conversational Interface Systems | Kraviona",
-      "metaDescription": "Design intuitive digital products, SaaS dashboards, and conversational AI interfaces with Kraviona. Figma design systems, wireframes, and user experience research.",
-      "keywords": [
-        "UI UX Design Services Delhi",
-        "Conversational UI Design",
-        "SaaS Product Design India",
-        "Figma Design Systems Agency",
-        "Mobile App UI UX Design"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "UI/UX Design Services Delhi NCR | Kraviona",
+          "metaDescription": "UI/UX design services in Delhi NCR by Kraviona. A product-focused UI UX design agency in India crafting Figma systems and web app UI design.",
+          "primaryKeyword": "UI/UX design services Delhi NCR",
+          "secondaryKeywords": [
+                "UI UX design agency India",
+                "web app UI design"
+          ],
+          "keywords": [
+                "UI/UX design services Delhi NCR",
+                "UI UX design agency India",
+                "web app UI design"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -1387,18 +1395,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "AI Automation & Autonomous Agent Development | Kraviona",
-      "metaDescription": "Automate complex business operations with custom AI agents, multi-step LLM workflows, RAG knowledge systems, and document processing from Kraviona.",
-      "keywords": [
-        "AI Agent Development",
-        "AI Workflow Automation Delhi",
-        "Autonomous AI Agents India",
-        "Business Process Automation AI",
-        "RAG Knowledge Systems",
-        "Custom LLM Workflows"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "AI Workflow Automation Services & Agency | Kraviona",
+          "metaDescription": "AI workflow automation services and business process automation with AI. Partner with Kraviona's AI automation agency for n8n, LangChain, and agents.",
+          "primaryKeyword": "AI workflow automation services",
+          "secondaryKeywords": [
+                "AI automation agency",
+                "business process automation with AI"
+          ],
+          "keywords": [
+                "AI workflow automation services",
+                "AI automation agency",
+                "business process automation with AI"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -1563,17 +1571,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "Custom AI Chatbot & Assistant Development | Kraviona",
-      "metaDescription": "Deploy intelligent, context-aware AI chatbots trained on your private business data. 24/7 customer support, lead qualification, and internal knowledge assistants.",
-      "keywords": [
-        "AI Chatbot Development Services",
-        "Conversational AI India",
-        "RAG AI Assistant Delhi",
-        "WhatsApp AI Bot Development",
-        "Customer Support AI Chatbots"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "Custom AI Chatbot Development Services | Kraviona",
+          "metaDescription": "Custom AI chatbot development services by Kraviona. Expert AI chatbot developers building RAG support and business chatbot solutions.",
+          "primaryKeyword": "custom AI chatbot development services",
+          "secondaryKeywords": [
+                "AI chatbot developers",
+                "business chatbot development"
+          ],
+          "keywords": [
+                "custom AI chatbot development services",
+                "AI chatbot developers",
+                "business chatbot development"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -1750,17 +1759,20 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "Technical SEO, AEO & GEO Optimization Services | Kraviona",
-      "metaDescription": "Dominate search and AI answer engines with Kraviona. Technical SEO audits, Core Web Vitals, Schema.org graphs, AEO and GEO for ChatGPT, Perplexity, and Google AI.",
-      "keywords": [
-        "Technical SEO Services",
-        "Answer Engine Optimization AEO",
-        "Generative Engine Optimization GEO",
-        "Core Web Vitals Optimization",
-        "Schema.org Structured Data India"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "Technical SEO Services, AEO & GEO | Kraviona",
+          "metaDescription": "Technical SEO services, technical SEO audits, Core Web Vitals optimization, and AEO & GEO optimization services for Google and AI search engines.",
+          "primaryKeyword": "technical SEO services",
+          "secondaryKeywords": [
+                "AEO and GEO optimization services",
+                "technical SEO audit",
+                "Core Web Vitals optimization"
+          ],
+          "keywords": [
+                "technical SEO services",
+                "AEO and GEO optimization services",
+                "technical SEO audit",
+                "Core Web Vitals optimization"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -1925,17 +1937,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "Web Performance & Core Web Vitals Optimization | Kraviona",
-      "metaDescription": "Speed up your website to sub-second load times. Pass Google Core Web Vitals, optimize JavaScript bundles, reduce server latency, and improve conversion rates.",
-      "keywords": [
-        "Web Performance Optimization",
-        "Core Web Vitals Fix Delhi",
-        "PageSpeed 90+ Optimization",
-        "Next.js Speed Optimization",
-        "Reduce LCP and INP"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "Web Performance Optimization Services | Kraviona",
+          "metaDescription": "Web performance optimization services and website speed optimization. Dedicated Core Web Vitals fix service for sub-second LCP and 90+ PageSpeed.",
+          "primaryKeyword": "web performance optimization services",
+          "secondaryKeywords": [
+                "website speed optimization",
+                "Core Web Vitals fix service"
+          ],
+          "keywords": [
+                "web performance optimization services",
+                "website speed optimization",
+                "Core Web Vitals fix service"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -2101,17 +2114,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "AI SaaS Product Development Services | Kraviona",
-      "metaDescription": "Architect scalable AI SaaS platforms and MVPs with Kraviona. Multi-tenant isolation, Stripe billing, role-based dashboards, and automated onboarding.",
-      "keywords": [
-        "AI SaaS Development Services",
-        "SaaS Product Engineering India",
-        "Multi-Tenant SaaS Architecture",
-        "AI SaaS MVP Development",
-        "Cloud Software Platforms"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "SaaS Application Development Services | Kraviona",
+          "metaDescription": "SaaS application development services and SaaS MVP development by Kraviona—a SaaS product development company building multi-tenant cloud platforms.",
+          "primaryKeyword": "SaaS application development services",
+          "secondaryKeywords": [
+                "SaaS product development company",
+                "SaaS MVP development"
+          ],
+          "keywords": [
+                "SaaS application development services",
+                "SaaS product development company",
+                "SaaS MVP development"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -2278,17 +2292,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "Cloud Backend Architecture & API Development | Kraviona",
-      "metaDescription": "Engineer scalable, secure backend systems, microservices, and AI data pipelines. Robust business logic, database modeling, and high-availability cloud infrastructure.",
-      "keywords": [
-        "Backend Development Services",
-        "Cloud Backend Architecture",
-        "Custom API Engineering",
-        "Secure Server Side Systems",
-        "AWS Cloud Backend India"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "Backend Development Services Delhi NCR | Kraviona",
+          "metaDescription": "Backend development services in Delhi NCR from Kraviona. Hire backend developers in India for Node.js, Python, secure microservices, and cloud systems.",
+          "primaryKeyword": "backend development services Delhi NCR",
+          "secondaryKeywords": [
+                "hire backend developers",
+                "backend development company India"
+          ],
+          "keywords": [
+                "backend development services Delhi NCR",
+                "hire backend developers",
+                "backend development company India"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -2455,17 +2470,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "Custom API Development & AI Integration Services | Kraviona",
-      "metaDescription": "Build high-performance RESTful and GraphQL APIs, AI model gateways, and webhook microservices. Fully documented with OpenAPI, secure authentication, and rate limiting.",
-      "keywords": [
-        "API Development Services",
-        "RESTful API Development India",
-        "GraphQL API Architecture",
-        "LLM API Integration",
-        "Secure API Gateways"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "API Development and Integration Services | Kraviona",
+          "metaDescription": "API development and integration services by Kraviona. A REST API development company handling third-party API integration, GraphQL, and webhooks.",
+          "primaryKeyword": "API development and integration services",
+          "secondaryKeywords": [
+                "REST API development company",
+                "third party API integration"
+          ],
+          "keywords": [
+                "API development and integration services",
+                "REST API development company",
+                "third party API integration"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -2630,17 +2646,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "Database Architecture & Vector Storage Services | Kraviona",
-      "metaDescription": "Optimize database performance, vector search storage, and data modeling with Kraviona. MongoDB, PostgreSQL, Redis, and Pinecone architectures for AI and web scale.",
-      "keywords": [
-        "Database Architecture Services",
-        "Vector Database Integration",
-        "MongoDB Schema Optimization",
-        "PostgreSQL Performance Tuning",
-        "High Concurrency Data Modeling"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "Database Architecture and Optimization | Kraviona",
+          "metaDescription": "Database architecture and optimization services by Kraviona. MongoDB optimization services, PostgreSQL schema design, Redis caching, and indexing.",
+          "primaryKeyword": "database architecture and optimization",
+          "secondaryKeywords": [
+                "MongoDB optimization services",
+                "database design services"
+          ],
+          "keywords": [
+                "database architecture and optimization",
+                "MongoDB optimization services",
+                "database design services"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -2805,17 +2822,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "AI-Powered E-Commerce Development & Growth | Kraviona",
-      "metaDescription": "Build and scale high-converting online stores with AI recommendation engines, headless Next.js storefronts, frictionless, fast checkouts, and multi-channel sync.",
-      "keywords": [
-        "AI E-Commerce Development",
-        "Custom Online Store India",
-        "Headless Next.js Shopify",
-        "AI Product Recommendations",
-        "Ecommerce Conversion Optimization"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "Ecommerce Development and Marketing | Kraviona",
+          "metaDescription": "Integrated ecommerce development and marketing from Kraviona—an ecommerce website development company and ecommerce marketing agency.",
+          "primaryKeyword": "ecommerce development and marketing",
+          "secondaryKeywords": [
+                "ecommerce website development company",
+                "ecommerce marketing agency"
+          ],
+          "keywords": [
+                "ecommerce development and marketing",
+                "ecommerce website development company",
+                "ecommerce marketing agency"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -2978,17 +2996,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "Marketplace Account Operations & Seller Growth | Kraviona",
-      "metaDescription": "Comprehensive marketplace account handling for Amazon, Flipkart, and Meesho sellers. Maintain account health, resolve suspensions, and scale daily sales.",
-      "keywords": [
-        "Marketplace Account Operations",
-        "Amazon Account Management Delhi",
-        "Flipkart Seller Operations India",
-        "Marketplace Growth Agency",
-        "Seller Account Health Management"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "Marketplace Account Management Services | Kraviona",
+          "metaDescription": "Marketplace account management services for online brands—dedicated Amazon account management and Flipkart account management for healthy growth.",
+          "primaryKeyword": "marketplace account management services",
+          "secondaryKeywords": [
+                "Amazon account management",
+                "Flipkart account management"
+          ],
+          "keywords": [
+                "marketplace account management services",
+                "Amazon account management",
+                "Flipkart account management"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -3152,17 +3171,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "AI-Assisted Marketplace Product Cataloging | Kraviona",
-      "metaDescription": "Professional catalog creation and listing optimization for Amazon, Flipkart, and e-commerce stores. Keyword-rich titles, bullet points, and parent-child variations.",
-      "keywords": [
-        "AI Product Cataloging Services",
-        "Amazon Listing Optimization Delhi",
-        "Flipkart Flat File Cataloging",
-        "Ecommerce Catalog Management",
-        "Parent Child Variation Architecture"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "Marketplace Product Cataloging Services | Kraviona",
+          "metaDescription": "Marketplace product cataloging services including Amazon cataloging services, A+ listings, and structured product listing services.",
+          "primaryKeyword": "marketplace product cataloging services",
+          "secondaryKeywords": [
+                "Amazon cataloging services",
+                "product listing services"
+          ],
+          "keywords": [
+                "marketplace product cataloging services",
+                "Amazon cataloging services",
+                "product listing services"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -3325,17 +3345,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "E-Commerce Settlement Reconciliation & Bookkeeping | Kraviona",
-      "metaDescription": "Gain complete financial clarity on marketplace sales. Payout reconciliation, return loss tracking, fee audits, and GST compliance for online sellers.",
-      "keywords": [
-        "Marketplace Settlement Reconciliation",
-        "Amazon Payout Reconciliation Delhi",
-        "Ecommerce Bookkeeping India",
-        "Flipkart Fee Audit Services",
-        "Seller GST Reconciliation"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "Ecommerce Seller Accounting Services | Kraviona",
+          "metaDescription": "Ecommerce seller accounting services for online sellers—marketplace payout reconciliation, GST compliance, fee audits, and margin tracking.",
+          "primaryKeyword": "ecommerce seller accounting services",
+          "secondaryKeywords": [
+                "marketplace payout reconciliation",
+                "accounting for online sellers"
+          ],
+          "keywords": [
+                "ecommerce seller accounting services",
+                "marketplace payout reconciliation",
+                "accounting for online sellers"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -3497,17 +3518,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "Marketplace PPC Advertising & ROAS Management | Kraviona",
-      "metaDescription": "Lower your ACOS and boost organic ranking with structured Amazon and Flipkart PPC campaigns. Negative keyword harvesting, bid optimization, and weekly ROAS reports.",
-      "keywords": [
-        "Marketplace Advertising Services",
-        "Amazon PPC Management Delhi",
-        "Flipkart Sponsored Ads India",
-        "Reduce Amazon ACOS",
-        "Marketplace ROAS Optimization"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "Marketplace PPC Advertising Services | Kraviona",
+          "metaDescription": "Marketplace PPC advertising services, Amazon PPC management, and ROAS management agency support to scale profitable marketplace sales.",
+          "primaryKeyword": "marketplace PPC advertising services",
+          "secondaryKeywords": [
+                "Amazon PPC management",
+                "ROAS management agency"
+          ],
+          "keywords": [
+                "marketplace PPC advertising services",
+                "Amazon PPC management",
+                "ROAS management agency"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -3670,17 +3692,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "E-Commerce Operations & Seller Training | Kraviona",
-      "metaDescription": "Practical e-commerce training for marketplace sellers and internal teams. Learn catalog flat files, Amazon PPC, account health management, and automation routines.",
-      "keywords": [
-        "Ecommerce Seller Training Delhi",
-        "Amazon Seller Training India",
-        "Flipkart Account Management Training",
-        "Marketplace Operations Workshop",
-        "Seller Training Programs"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "Ecommerce Seller Training & Coaching | Kraviona",
+          "metaDescription": "Practical ecommerce seller training and marketplace seller coaching, including Amazon seller training in India for internal teams and founders.",
+          "primaryKeyword": "ecommerce seller training",
+          "secondaryKeywords": [
+                "marketplace seller coaching",
+                "Amazon seller training India"
+          ],
+          "keywords": [
+                "ecommerce seller training",
+                "marketplace seller coaching",
+                "Amazon seller training India"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -3844,17 +3867,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "Digital Marketing & AI Growth Agency | Kraviona",
-      "metaDescription": "Scale qualified inbound pipeline with Kraviona. High-intent Google Ads, Answer Engine Optimization (AEO), technical SEO, and conversion rate optimization.",
-      "keywords": [
-        "Digital Marketing Services Delhi",
-        "AEO Digital Marketing Agency",
-        "Google Ads Management India",
-        "Performance Marketing Agency",
-        "B2B Tech Marketing Solutions"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "Digital Marketing Agency Delhi NCR | Kraviona",
+          "metaDescription": "Performance-driven digital marketing agency in Delhi NCR offering SEO and ads agency execution and measurable performance marketing services.",
+          "primaryKeyword": "digital marketing agency Delhi NCR",
+          "secondaryKeywords": [
+                "SEO and ads agency",
+                "performance marketing services"
+          ],
+          "keywords": [
+                "digital marketing agency Delhi NCR",
+                "SEO and ads agency",
+                "performance marketing services"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -4018,17 +4042,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "Social Media Marketing & Brand Positioning | Kraviona",
-      "metaDescription": "Build brand authority and generate qualified leads across LinkedIn, Twitter, and Instagram with high-impact content, executive positioning, and paid campaigns.",
-      "keywords": [
-        "Social Media Marketing Services",
-        "B2B LinkedIn Marketing Delhi",
-        "Tech Brand Social Media",
-        "Paid Social Advertising India",
-        "Social Media Management Agency"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "Social Media Marketing Services Delhi | Kraviona",
+          "metaDescription": "Social media marketing services in Delhi by Kraviona—a results-focused social media agency in Delhi for content and social media management.",
+          "primaryKeyword": "social media marketing services Delhi",
+          "secondaryKeywords": [
+                "social media agency Delhi",
+                "social media management"
+          ],
+          "keywords": [
+                "social media marketing services Delhi",
+                "social media agency Delhi",
+                "social media management"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -4193,17 +4218,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "Email Marketing & Lifecycle Automation Services | Kraviona",
-      "metaDescription": "Convert leads and retain customers with automated email journeys, smart behavioral triggers, newsletter engineering, and deliverability optimization from Kraviona.",
-      "keywords": [
-        "Email Marketing Services",
-        "Lifecycle Automation India",
-        "B2B Email Drip Campaigns",
-        "Email Deliverability Services",
-        "Customer Retention Marketing"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "Email Marketing Services & Automation | Kraviona",
+          "metaDescription": "Email marketing services, email automation services, and lifecycle email campaign management designed to retain customers and convert leads.",
+          "primaryKeyword": "email marketing services",
+          "secondaryKeywords": [
+                "email automation services",
+                "email campaign management"
+          ],
+          "keywords": [
+                "email marketing services",
+                "email automation services",
+                "email campaign management"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",
@@ -4366,17 +4392,18 @@ export const seedServicesData = [
       "href": "/contact"
     },
     "seo": {
-      "metaTitle": "Tech Brand Identity & UI Design Systems | Kraviona",
-      "metaDescription": "Craft a distinctive brand identity for your technology company. Logo systems, typography, color tokens, Figma UI component libraries, and brand guidelines.",
-      "keywords": [
-        "Brand Identity Design Services",
-        "Tech Brand Identity Delhi",
-        "UI Design Systems Agency",
-        "Logo Design Technology Companies",
-        "Brand Guidelines India"
-      ],
-      "ogImage": "/og-image.jpg",
-      "noIndex": false
+          "metaTitle": "Brand Identity Design Services Delhi | Kraviona",
+          "metaDescription": "Brand identity design services in Delhi including logo and brand design, visual systems, and strategic branding agency Delhi support.",
+          "primaryKeyword": "brand identity design services Delhi",
+          "secondaryKeywords": [
+                "logo and brand design",
+                "branding agency Delhi"
+          ],
+          "keywords": [
+                "brand identity design services Delhi",
+                "logo and brand design",
+                "branding agency Delhi"
+          ]
     },
     "expert": {
       "name": "Amar Kumar",

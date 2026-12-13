@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight,
-  Sparkles,
+  Award,
   PhoneCall,
   Calendar,
   MessageSquare,
@@ -14,7 +14,7 @@ import {
   Compass,
   Code2,
   Search,
-  Cpu,
+  UserCheck,
 } from "lucide-react";
 import { getImageUrl, formatDate } from "@/utils/dataHelpers";
 
@@ -54,7 +54,7 @@ const SERVICES_CATALOG = [
     title: "AI Workflows & Agents",
     category: "Automation",
     badge: "2026 Ready",
-    icon: Cpu,
+    icon: UserCheck,
     description: "Custom LLM integrations, autonomous AI agents, and WhatsApp/CRM workflow pipelines.",
     tags: ["Custom AI Agents", "n8n Automation", "LLM Workflows"],
     matchKeys: ["ai", "automation", "chatgpt", "agent", "machine-learning", "claude"],
@@ -74,7 +74,7 @@ const SERVICES_CATALOG = [
     title: "Full-Stack Engineering",
     category: "Enterprise Software",
     badge: "End-to-End",
-    icon: Sparkles,
+    icon: Award,
     description: "Turnkey digital products, SaaS dashboards, and cloud-native backend systems.",
     tags: ["SaaS MVPs", "Custom Portals", "Cloud Deployments"],
     matchKeys: ["full-stack", "enterprise", "software", "java"],
@@ -282,7 +282,7 @@ export default function BlogSidebar({
             ? "bg-[#C85A3C]/20 border border-[#C85A3C]/40 text-[#FF8E5C]"
             : "bg-[#2D6E7A]/10 border border-[#2D6E7A]/25 text-[#2D6E7A]"
         }`}>
-          <Sparkles size={11} />
+          <Award size={11} />
           Direct Engineer Access
         </div>
 

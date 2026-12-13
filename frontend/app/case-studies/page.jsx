@@ -9,7 +9,7 @@ export const revalidate = 300;
 
 export const metadata = {
   title: {
-    absolute: "Case Studies & AI Engineering Results | Kraviona",
+    absolute: "Software Development Case Studies | Kraviona",
   },
   description:
     "Explore Kraviona case studies showing how AI-ready software, Next.js architecture, intelligent automation, and technical SEO / GEO deliver measurable business results.",
@@ -17,7 +17,7 @@ export const metadata = {
   creator: "Kraviona Tech Solutions",
   alternates: { canonical: "https://www.kraviona.com/case-studies" },
   openGraph: {
-    title: "Case Studies & AI Engineering Results | Kraviona",
+    title: "Software Development Case Studies | Kraviona",
     description:
       "Discover how Kraviona delivers measurable business results. Read case studies on AI-ready software, Next.js architecture, intelligent automation, and technical SEO.",
     url: "https://www.kraviona.com/case-studies",
@@ -38,7 +38,7 @@ export const metadata = {
     card: "summary_large_image",
     site: "@KravionaTech",
     creator: "@KravionaTech",
-    title: "Case Studies & AI Engineering Results | Kraviona",
+    title: "Software Development Case Studies | Kraviona",
     description:
       "Real case studies showcasing measurable results from Kraviona's AI and software engineering projects.",
     images: [DEFAULT_OG_IMAGE],
@@ -78,13 +78,13 @@ export default async function CaseStudiesPage() {
       />
       <JsonLd
         data={webPageSchema({
-          name: "Case Studies & AI Engineering Results | Kraviona",
+          name: "Software Development Case Studies | Kraviona",
           url: "https://www.kraviona.com/case-studies",
           description:
             "Explore Kraviona case studies showing how AI-ready software, intelligent automation, and technical SEO deliver measurable business results.",
         })}
       />
-      <GalleryPage initialProjects={projects} />
+      <GalleryPage initialProjects={projects} variant="case-studies" />
     </>
   );
 }

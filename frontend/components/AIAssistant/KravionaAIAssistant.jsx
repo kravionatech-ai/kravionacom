@@ -6,18 +6,16 @@ import RobotCursorFollower from "./RobotCursorFollower";
 import AssistantChatPanel from "./AssistantChatPanel";
 import AssistantLauncher from "./AssistantLauncher";
 import AssistantTextExplainer from "./AssistantTextExplainer";
-import {
-  extractPageContext,
-} from "./AssistantPageContext";
+import { extractPageContext } from "./AssistantPageContext";
 import { attachFormObserver } from "./AssistantFormGuide";
 import { getFallbackChatResponse } from "@/components/Chatbot/fallbackKnowledge";
 
 const INITIAL_WELCOME = {
   id: "welcome-msg",
   sender: "bot",
-  text: `Hello! 👋 I'm Kraviona's AI Assistant.
+  text: `Hi! 👋 I'm Kraviona's Tech Advisor.
 
-I can guide you through our **IT & Technology Services**, **Autonomous AI Agents**, **SaaS Products**, **E-commerce Solutions**, and **Technical SEO / GEO** capabilities, explain page concepts, or answer questions about your next software build. How can I assist you today?`,
+Ask me about **Web & App Development**, **AI Automation**, **Technical SEO**, **Pricing**, or ask me to **summarize this page**. How can I help today?`,
   sources: [],
   timestamp: "Just now",
 };
@@ -32,14 +30,16 @@ export default function KravionaAIAssistant() {
   const [viseme] = useState(0);
   const [tooltipBounds, setTooltipBounds] = useState(null);
 
-  // Chat conversation state
   const [messages, setMessages] = useState([INITIAL_WELCOME]);
   const [isLoading, setIsLoading] = useState(false);
-
-  // Form guidance state
   const [activeFormField, setActiveFormField] = useState(null);
 
   const bubbleTimeoutRef = useRef(null);
+  const messagesRef = useRef(messages);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
 
   const showTemporaryBubble = useCallback((text, durationMs = 4500) => {
     setSpeechBubble(text);
@@ -54,7 +54,6 @@ export default function KravionaAIAssistant() {
     return () => clearTimeout(t);
   }, []);
 
-  // Form field observer integration (Visual guidance only, zero audio)
   useEffect(() => {
     if (!mounted) return;
 
@@ -62,14 +61,11 @@ export default function KravionaAIAssistant() {
       onFieldFocus: (meta) => {
         setActiveFormField(meta);
         setExpression("curious");
-
-        // Compute gaze toward field center
         if (typeof window !== "undefined") {
           const rx = (meta.fieldCenterX - window.innerWidth / 2) / (window.innerWidth / 2);
           const ry = (meta.fieldCenterY - window.innerHeight / 2) / (window.innerHeight / 2);
           setOverrideGaze({ x: rx, y: ry });
         }
-
         showTemporaryBubble(meta.guidance, 4500);
       },
       onFieldBlur: () => {
@@ -85,9 +81,8 @@ export default function KravionaAIAssistant() {
     return () => cleanup();
   }, [mounted, showTemporaryBubble]);
 
-  // Send message to AI endpoint (with instant verified knowledge fallback)
   const handleSendMessage = async (textToSend) => {
-    const query = String(textToSend).trim();
+    const query = String(textToSend || "").trim();
     if (!query || isLoading) return;
 
     const userMsg = {
@@ -97,16 +92,25 @@ export default function KravionaAIAssistant() {
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     };
 
+    const currentHistory = messagesRef.current.slice(-6);
     setMessages((prev) => [...prev, userMsg]);
     setIsLoading(true);
     setExpression("thinking");
 
+    const pageContext = extractPageContext();
     let replyText = null;
     let replySources = [];
 
-    // 1. Try GET API route handler
     try {
-      const res = await fetch(`/api/assistant/chat?message=${encodeURIComponent(query)}`);
+      const res = await fetch("/api/assistant/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: query,
+          pageContext,
+          history: currentHistory,
+        }),
+      });
       if (res.ok) {
         const json = await res.json();
         if (json.success && json.data?.reply) {
@@ -115,12 +119,11 @@ export default function KravionaAIAssistant() {
         }
       }
     } catch {
-      // Proceed to fallback
+      // Fall back cleanly
     }
 
-    // 2. Client-side verified knowledge fallback
     if (!replyText) {
-      const fallback = getFallbackChatResponse(query);
+      const fallback = getFallbackChatResponse(query, pageContext);
       replyText = fallback.reply;
       replySources = fallback.sources || [];
     }
@@ -130,6 +133,7 @@ export default function KravionaAIAssistant() {
       sender: "bot",
       text: replyText,
       sources: replySources,
+      isNew: true,
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     };
 
@@ -139,39 +143,40 @@ export default function KravionaAIAssistant() {
     setTimeout(() => setExpression("idle"), 2500);
   };
 
-  // Action: Explain Page
   const handleReadPage = () => {
     setIsOpen(true);
     const context = extractPageContext();
-    handleSendMessage(`Please explain the technical offerings and services presented on this page: "${context.title} — ${context.h1}".`);
+    handleSendMessage(`Please explain this page: "${context.h1 || context.title}".`);
   };
 
-  // Action: Summarize Page
   const handleSummarizePage = () => {
     setIsOpen(true);
     const context = extractPageContext();
-    handleSendMessage(`Please summarize the key offerings and business advantages of this page: "${context.title} — ${context.h1}".`);
+    handleSendMessage(`Please summarize this page: "${context.h1 || context.title}".`);
+  };
+
+  const handleAskFromSelection = (selectedText) => {
+    setIsOpen(true);
+    handleSendMessage(`Explain "${selectedText}" in the context of this page.`);
   };
 
   if (!mounted) return null;
 
-  // Prevent assistant from appearing on admin or login pages
   if (pathname && (pathname.startsWith("/admin") || pathname.startsWith("/login"))) {
     return null;
   }
 
   return (
     <>
-      {/* Real-time Hover & Text Selection Explainer Panel (Typing Animation, Auto Viewport Bounds) */}
       <AssistantTextExplainer
         disabled={isOpen}
         onBoundsChange={setTooltipBounds}
+        onAskAdvisor={handleAskFromSelection}
         onActiveChange={(active) => {
           setExpression(active ? "curious" : "idle");
         }}
       />
 
-      {/* Smooth Following Cursor Robot Companion (Transparent, Zero Background/Backdrop Glow) */}
       <RobotCursorFollower
         expression={expression}
         isSpeaking={false}
@@ -185,13 +190,11 @@ export default function KravionaAIAssistant() {
         }}
       />
 
-      {/* Interactive Floating AI Chatbot Launcher in Bottom-Right Corner */}
       <AssistantLauncher
         isOpen={isOpen}
         onToggle={() => setIsOpen((prev) => !prev)}
       />
 
-      {/* 100% Text-Based AI Assistant Chat Window (All Audio Controls & TTS Removed) */}
       <AssistantChatPanel
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}

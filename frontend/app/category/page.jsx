@@ -5,7 +5,7 @@ import { breadcrumbSchema, webPageSchema } from "@/lib/schema";
 import { API_URL } from "@/utils/api";
 
 const canonical = "https://www.kraviona.com/category";
-const title = "Blog Categories & Topic Hubs | Kraviona";
+const title = "Kraviona Blog Categories & Topic Hubs | Kraviona";
 const description =
   "Browse Kraviona blog categories for practical guides on MERN stack development, technical SEO, AI automation, UI/UX, cloud, and digital growth.";
 

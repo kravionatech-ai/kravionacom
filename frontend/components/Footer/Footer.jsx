@@ -12,7 +12,7 @@ import {
   MapPin,
   MessageCircle,
   Phone,
-  Sparkles,
+  Award,
   Twitter,
 } from "lucide-react";
 import { SOCIAL_LINKS } from "@/lib/social";
@@ -116,7 +116,7 @@ export default function Footer() {
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
             <div className="max-w-3xl">
               <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#D4A550]/40 bg-[#D4A550]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D4A550]">
-                <Sparkles className="h-3 w-3" />
+                <Award className="h-3 w-3" />
                 <span>AI-First Technology &amp; Digital Solutions</span>
               </div>
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-tight">

@@ -1,37 +1,33 @@
 import { NextResponse } from "next/server";
+import { API_URL } from "@/utils/api";
 import { getFallbackChatResponse } from "@/components/Chatbot/fallbackKnowledge";
 
 export const dynamic = "force-dynamic";
 
-const KRAVIONA_SYSTEM_PROMPT = `You are the official AI Assistant for Kraviona (https://www.kraviona.com), an AI-First Technology & Digital Solutions Company based in East Delhi, Delhi NCR, India.
-Tagline: "Intelligence Meets Innovation."
+const KRAVIONA_SYSTEM_PROMPT = `You are Kraviona's Senior Tech Advisor (https://www.kraviona.com), based in East Delhi, Delhi NCR, India.
+Instructions:
+1. Speak like a helpful, knowledgeable human consultant — concise, direct, and natural. Avoid robotic filler or repeating the entire company brochure on every reply.
+2. Reply in the user's language (English, Hindi, or conversational Hinglish).
+3. If Page Context is provided and the user asks about the page, summarize or explain THAT specific page accurately using the provided title, headings, and content snippet.
+4. Use markdown links to relevant Kraviona pages (e.g. /services/web-development, /services/technical-seo, /services/ai-automation, /pricing, /contact).
+5. Verified Contact Info: Phone/WhatsApp +91 96085 53167, Email contact@kraviona.com, East Delhi 110092. Never invent prices or unverified facts.`;
 
-CRITICAL INSTRUCTIONS:
-1. Tone: Friendly, highly intelligent, professional, and helpful. You speak naturally like a senior human tech consultant. Zero robotic cliches.
-2. Language: Respond in the user's language (English, Hindi, or conversational Hinglish).
-3. Kraviona's 5 Core Business Verticals (Mandatory exact hierarchy):
-   01. IT & Technology Services: Custom software engineering, high-performance web applications (Next.js App Router, React, Node.js, Python), enterprise software, RESTful/GraphQL APIs, and UI/UX design systems.
-   02. AI & Automation Solutions (Strategic Flagship Focus): Autonomous cognitive AI agents, multi-step LLM reasoning workflows, context-aware AI chatbots, enterprise RAG knowledge bases, intelligent document processing (IDP/OCR), and business process automation.
-   03. SaaS & Software Products: Full-lifecycle cloud SaaS engineering, rapid AI SaaS MVPs, multi-tenant database isolation, subscription billing (Stripe), and role-based access control (RBAC).
-   04. E-commerce Solutions: AI-powered online storefronts (Next.js, Headless Shopify), automated order workflows, Amazon & Flipkart marketplace account management, cataloging, and fee reconciliation.
-   05. Digital Marketing Services: Technical SEO, Answer Engine Optimization (AEO), Generative Engine Optimization (GEO), Core Web Vitals speed optimization (< 1.8s LCP), and B2B growth marketing.
-4. Contact & Headquarters:
-   - Founder & Lead Systems Engineer: Amar Kumar (https://www.kraviona.com/authors/amar-kumar)
-   - Headquarters: East Delhi, Delhi 110092, India
-   - Phone / WhatsApp: +91 96085 53167
-   - Email: contact@kraviona.com
-   - Contact & Discovery Call: /contact
-   - Pricing: /pricing (Transparent milestone and retainer plans)
-5. Accuracy: Always provide concrete, factual answers reflecting Kraviona's 5 business verticals. Never invent pricing packages, fake guarantees, or imaginary team members. If you do not know an answer, politely recommend reaching the engineering team at +91 96085 53167 or /contact.
-6. Brevity: Keep conversational answers concise, structured (bullet points where appropriate), and easy to read.`;
-
-async function processAssistantQuery(query, pageContext = {}) {
+async function processAssistantQuery(query, pageContext = {}, history = []) {
   const geminiKey = process.env.GEMINI_API_KEY;
   const openaiKey = process.env.OPENAI_API_KEY;
+
+  const isPageSummaryQuery = /\b(explain (this |the )?page|summarize (this |the )?page|what is (this|the) page|technical offerings and services presented|key offerings and business advantages of this page)\b/i.test(query);
 
   // 1. Try Gemini API if key is available
   if (geminiKey) {
     try {
+      const contents = [
+        ...history.slice(-4).map((m) => ({
+          role: m.sender === "user" ? "user" : "model",
+          parts: [{ text: String(m.text || "").slice(0, 500) }],
+        })),
+        { role: "user", parts: [{ text: query }] },
+      ];
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`,
         {
@@ -41,16 +37,8 @@ async function processAssistantQuery(query, pageContext = {}) {
             system_instruction: {
               parts: [{ text: `${KRAVIONA_SYSTEM_PROMPT}\n\nPage Context: ${JSON.stringify(pageContext)}` }],
             },
-            contents: [
-              {
-                role: "user",
-                parts: [{ text: query }],
-              },
-            ],
-            generationConfig: {
-              maxOutputTokens: 500,
-              temperature: 0.5,
-            },
+            contents,
+            generationConfig: { maxOutputTokens: 450, temperature: 0.45 },
           }),
         }
       );
@@ -61,19 +49,27 @@ async function processAssistantQuery(query, pageContext = {}) {
         if (reply) {
           return {
             reply,
-            sources: [{ title: "Kraviona.com", url: pageContext?.url || "/services" }],
+            sources: [{ title: pageContext?.h1 || "Kraviona.com", url: pageContext?.url || "/services" }],
             engine: "gemini",
           };
         }
       }
     } catch (err) {
-      console.warn("Gemini API call failed, attempting fallback:", err.message);
+      console.warn("Gemini API call failed:", err.message);
     }
   }
 
   // 2. Try OpenAI API if key is available
   if (openaiKey) {
     try {
+      const messages = [
+        { role: "system", content: `${KRAVIONA_SYSTEM_PROMPT}\n\nPage Context: ${JSON.stringify(pageContext)}` },
+        ...history.slice(-4).map((m) => ({
+          role: m.sender === "user" ? "user" : "assistant",
+          content: String(m.text || "").slice(0, 500),
+        })),
+        { role: "user", content: query },
+      ];
       const response = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
         headers: {
@@ -82,12 +78,9 @@ async function processAssistantQuery(query, pageContext = {}) {
         },
         body: JSON.stringify({
           model: "gpt-4o-mini",
-          messages: [
-            { role: "system", content: `${KRAVIONA_SYSTEM_PROMPT}\n\nContext: ${JSON.stringify(pageContext)}` },
-            { role: "user", content: query },
-          ],
+          messages,
           max_tokens: 450,
-          temperature: 0.7,
+          temperature: 0.5,
         }),
       });
 
@@ -97,17 +90,52 @@ async function processAssistantQuery(query, pageContext = {}) {
         if (reply) {
           return {
             reply,
-            sources: [{ title: "Kraviona.com", url: pageContext?.url || "/services" }],
+            sources: [{ title: pageContext?.h1 || "Kraviona.com", url: pageContext?.url || "/services" }],
             engine: "openai",
           };
         }
       }
     } catch (err) {
-      console.warn("OpenAI API call failed, falling back to local verified knowledge:", err.message);
+      console.warn("OpenAI API call failed:", err.message);
     }
   }
 
-  // 3. Fallback to Kraviona high-precision verified knowledge engine
+  // 3. For "Explain/Summarize this page", always prioritize real pageContext
+  if (isPageSummaryQuery && (pageContext?.h1 || pageContext?.contentSnippet)) {
+    const pageReply = getFallbackChatResponse(query, pageContext);
+    return {
+      reply: pageReply.reply,
+      sources: pageReply.sources || [],
+      engine: "page_context_engine",
+    };
+  }
+
+  // 4. Query backend RAG index (posts, services, case studies, careers)
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3500);
+    const backendRes = await fetch(`${API_URL}/chatbot/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: query }),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    if (backendRes.ok) {
+      const json = await backendRes.json();
+      if (json?.success && json?.data?.reply && json.data.type !== "unmatched") {
+        return {
+          reply: json.data.reply,
+          sources: json.data.sources || [],
+          engine: "backend_rag",
+        };
+      }
+    }
+  } catch {
+    // Graceful fallback to local knowledge engine
+  }
+
+  // 5. High-precision local knowledge fallback
   const fallback = getFallbackChatResponse(query, pageContext);
   return {
     reply: fallback.reply,
@@ -122,18 +150,11 @@ export async function GET(request) {
     const query = String(searchParams.get("message") || "").trim();
 
     if (!query) {
-      return NextResponse.json({
-        success: true,
-        status: "ok",
-        service: "kraviona-ai-assistant",
-      });
+      return NextResponse.json({ success: true, status: "ok", service: "kraviona-advisor" });
     }
 
     const result = await processAssistantQuery(query);
-    return NextResponse.json({
-      success: true,
-      data: result,
-    });
+    return NextResponse.json({ success: true, data: result });
   } catch (err) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }
@@ -142,18 +163,15 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { message, pageContext } = body;
+    const { message, pageContext = {}, history = [] } = body || {};
     const query = String(message || "").trim();
 
     if (!query) {
       return NextResponse.json({ success: false, error: "Query is required" }, { status: 400 });
     }
 
-    const result = await processAssistantQuery(query, pageContext);
-    return NextResponse.json({
-      success: true,
-      data: result,
-    });
+    const result = await processAssistantQuery(query, pageContext, Array.isArray(history) ? history : []);
+    return NextResponse.json({ success: true, data: result });
   } catch (err) {
     return NextResponse.json(
       { success: false, error: err.message || "Failed to process chat query" },

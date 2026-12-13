@@ -10,7 +10,6 @@ import {
   Settings2,
   ChevronDown,
   Gauge,
-  Sparkles,
   Radio,
 } from "lucide-react";
 

@@ -6,7 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   Clock,
-  Sparkles,
+  Award,
   X,
   ArrowRight,
   ExternalLink,
@@ -204,7 +204,7 @@ export default function SiteEventPopup() {
           className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-xs"
           style={{ backgroundColor: event.badgeColor || "#F15A35" }}
         >
-          <Sparkles className="h-3 w-3" />
+          <Award className="h-3 w-3" />
           <span>{event.badge || "Special Offer"}</span>
         </div>
 
@@ -274,7 +274,7 @@ export default function SiteEventPopup() {
           className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-xs"
           style={{ backgroundColor: event.badgeColor || "#F15A35" }}
         >
-          <Sparkles className="h-3.5 w-3.5" />
+          <Award className="h-3.5 w-3.5" />
           <span>{event.badge || "Special Offer"}</span>
         </div>
 

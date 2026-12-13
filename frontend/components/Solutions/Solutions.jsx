@@ -14,7 +14,7 @@ import {
   Workflow,
   RefreshCw,
   ShieldAlert,
-  Bot,
+  Users,
   Zap,
 } from "lucide-react";
 
@@ -91,7 +91,7 @@ const challenges = [
       "Tired of manual data entry and spreadsheet copy-pasting? We build custom automation pipelines and cognitive AI agents that handle repetitive tasks reliably.",
   },
   {
-    icon: <Bot />,
+    icon: <Users />,
     title: "Enterprise AI & Knowledge Retrieval",
     description:
       "Want real AI utility rather than gimmicks? We integrate context-aware assistants and RAG systems trained on your private company documentation.",

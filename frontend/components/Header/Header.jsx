@@ -5,18 +5,26 @@ import React, { useState, useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowRight,
+  Award,
   BarChart3,
-  Bot,
+  BookOpen,
   BriefcaseBusiness,
+  Building2,
   ChevronDown,
   Cloud,
   Code2,
   Database,
+  FolderKanban,
+  Gauge,
   Grid3X3,
+  Headphones,
   Layers3,
   Layout,
+  Mail,
+  Megaphone,
   Menu,
   MessageSquare,
+  Newspaper,
   PackageCheck,
   Palette,
   Phone,
@@ -24,127 +32,48 @@ import {
   ServerCog,
   ShoppingCart,
   Target,
+  UserCheck,
   UsersRound,
+  Workflow,
   X,
 } from "lucide-react";
 
 // ── Data ──────────────────────────────────────────────────────────────────
 const SERVICE_CATEGORIES = [
   {
-    label: "IT & Technology",
+    label: "Web & Software",
     color: "text-primary",
     hubHref: "/services/web-development",
     services: [
-      {
-        name: "MERN Stack Development",
-        path: "/services/mern-stack-development",
-        desc: "MongoDB, Express, React & Node.js",
-        Icon: Layers3,
-      },
-      {
-        name: "Full-Stack Development",
-        path: "/services/full-stack-development",
-        desc: "End-to-end full-stack solutions",
-        Icon: Code2,
-      },
-      {
-        name: "Next.js Development",
-        path: "/services/nextjs-development",
-        desc: "High-performance App Router & SSR web apps",
-        Icon: Code2,
-      },
-      {
-        name: "React.js Development",
-        path: "/services/react-development",
-        desc: "Dynamic React frontends & interactive portals",
-        Icon: Code2,
-      },
-      {
-        name: "Node.js Development",
-        path: "/services/nodejs-development",
-        desc: "Scalable APIs & backend systems",
-        Icon: ServerCog,
-      },
-      {
-        name: "Web App Development",
-        path: "/services/web-app-development",
-        desc: "Custom web applications & portals",
-        Icon: Layout,
-      },
-      {
-        name: "UI/UX Design",
-        path: "/services/ui-ux-design",
-        desc: "Wireframes, UI systems & UX design",
-        Icon: Palette,
-      },
+      { name: "Custom Web Applications", path: "/services/web-app-development", desc: "Custom web apps & client portals", Icon: Layout },
+      { name: "Next.js Development", path: "/services/nextjs-development", desc: "App Router & SSR performance", Icon: Code2 },
+      { name: "MERN Stack Development", path: "/services/mern-stack-development", desc: "MongoDB, Express, React & Node.js", Icon: Layers3 },
+      { name: "Full-Stack Development", path: "/services/full-stack-development", desc: "End-to-end engineering delivery", Icon: Code2 },
+      { name: "React.js Development", path: "/services/react-development", desc: "Dynamic React frontends & UI", Icon: Code2 },
+      { name: "Node.js Development", path: "/services/nodejs-development", desc: "Scalable APIs & backend services", Icon: ServerCog },
+      { name: "UI/UX Design", path: "/services/ui-ux-design", desc: "Wireframes, Figma & design systems", Icon: Palette },
     ],
   },
   {
-    label: "AI & Automation",
+    label: "AI & Performance",
     color: "text-primary-light",
     hubHref: "/services/performance-ai",
     services: [
-      {
-        name: "AI Automation",
-        path: "/services/ai-automation",
-        desc: "LLM integration & cognitive workflows",
-        Icon: Bot,
-      },
-      {
-        name: "AI Chatbot Development",
-        path: "/services/ai-chatbot-development",
-        desc: "Custom AI assistants & conversational agents",
-        Icon: MessageSquare,
-      },
-      {
-        name: "RAG Knowledge Systems",
-        path: "/services/ai-automation",
-        desc: "Semantic retrieval over private documents",
-        Icon: Database,
-      },
-      {
-        name: "Process Automation",
-        path: "/services/ai-automation",
-        desc: "End-to-end intelligent operational pipelines",
-        Icon: ServerCog,
-      },
+      { name: "AI Workflow Automation", path: "/services/ai-automation", desc: "Intelligent business workflows", Icon: Workflow },
+      { name: "AI Chatbot Development", path: "/services/ai-chatbot-development", desc: "Human-grade support & RAG assistants", Icon: Headphones },
+      { name: "Web Speed Optimization", path: "/services/web-performance-optimization", desc: "Core Web Vitals & sub-second speed", Icon: Gauge },
+      { name: "Industry Solutions", path: "/solutions", desc: "Domain-tailored software systems", Icon: Building2 },
     ],
   },
   {
-    label: "SaaS & Products",
+    label: "SaaS & Backend",
     color: "text-primary-hover",
     hubHref: "/services/backend-architecture",
     services: [
-      {
-        name: "SaaS Development",
-        path: "/services/saas-development",
-        desc: "Scalable cloud-based SaaS products",
-        Icon: Cloud,
-      },
-      {
-        name: "SaaS MVP Development",
-        path: "/services/saas-development",
-        desc: "Rapid 4-to-8 week MVP builds",
-        Icon: Code2,
-      },
-      {
-        name: "Backend Architecture",
-        path: "/services/backend-development",
-        desc: "Robust & secure server-side logic",
-        Icon: ServerCog,
-      },
-      {
-        name: "API Development",
-        path: "/services/api-development",
-        desc: "Custom RESTful & GraphQL APIs",
-        Icon: Cloud,
-      },
-      {
-        name: "Database Architecture",
-        path: "/services/database-architecture",
-        desc: "Optimised database structures",
-        Icon: Database,
-      },
+      { name: "SaaS Development", path: "/services/saas-development", desc: "Cloud SaaS platforms & MVPs", Icon: Cloud },
+      { name: "Backend Development", path: "/services/backend-development", desc: "Secure server logic & microservices", Icon: ServerCog },
+      { name: "API & Integrations", path: "/services/api-development", desc: "REST, GraphQL & third-party APIs", Icon: Cloud },
+      { name: "Database Architecture", path: "/services/database-architecture", desc: "MongoDB, SQL & query optimization", Icon: Database },
     ],
   },
   {
@@ -152,169 +81,67 @@ const SERVICE_CATEGORIES = [
     color: "text-accent-dark",
     hubHref: "/services/marketplace-seller",
     services: [
-      {
-        name: "E-Commerce Dev & Marketing",
-        path: "/services/ecommerce-development-marketing",
-        desc: "Storefronts built to sell",
-        Icon: ShoppingCart,
-      },
-      {
-        name: "AI Product Recommendations",
-        path: "/services/ecommerce-development-marketing",
-        desc: "Personalization & automated upselling",
-        Icon: Bot,
-      },
-      {
-        name: "Account Management",
-        path: "/services/account-management",
-        desc: "End-to-end marketplace account care",
-        Icon: BriefcaseBusiness,
-      },
-      {
-        name: "Cataloging",
-        path: "/services/cataloging",
-        desc: "Listings, variations & optimisation",
-        Icon: PackageCheck,
-      },
-      {
-        name: "Accounting",
-        path: "/services/accounting",
-        desc: "Bookkeeping & profitability tracking",
-        Icon: BarChart3,
-      },
-      {
-        name: "Advertising",
-        path: "/services/advertising",
-        desc: "PPC campaigns that drive sales",
-        Icon: Target,
-      },
-      {
-        name: "Seller Training",
-        path: "/services/seller-training",
-        desc: "Hands-on marketplace onboarding",
-        Icon: UsersRound,
-      },
+      { name: "E-Commerce Dev & Growth", path: "/services/ecommerce-development-marketing", desc: "Storefronts built to convert", Icon: ShoppingCart },
+      { name: "Account Management", path: "/services/account-management", desc: "Amazon & Flipkart account care", Icon: BriefcaseBusiness },
+      { name: "Product Cataloging", path: "/services/cataloging", desc: "Listings, variations & enrichment", Icon: PackageCheck },
+      { name: "Seller Accounting", path: "/services/accounting", desc: "Payout reconciliation & audits", Icon: BarChart3 },
+      { name: "Marketplace Ads (PPC)", path: "/services/advertising", desc: "ROAS-focused ad campaigns", Icon: Target },
+      { name: "Seller Training", path: "/services/seller-training", desc: "Hands-on seller coaching", Icon: UsersRound },
     ],
   },
   {
-    label: "Digital Marketing",
+    label: "SEO & Marketing",
     color: "text-accent-dark",
     hubHref: "/services/branding-marketing",
     services: [
-      {
-        name: "Technical SEO",
-        path: "/services/technical-seo",
-        desc: "Core Web Vitals & crawlability",
-        Icon: SearchCheck,
-      },
-      {
-        name: "AEO & GEO Optimization",
-        path: "/services/technical-seo",
-        desc: "Perplexity & ChatGPT AI search readiness",
-        Icon: SearchCheck,
-      },
-      {
-        name: "Web Performance Opt.",
-        path: "/services/web-performance-optimization",
-        desc: "Lighthouse 90+ & speed optimisation",
-        Icon: BarChart3,
-      },
-      {
-        name: "Digital Marketing",
-        path: "/services/digital-marketing",
-        desc: "SEO, PPC & performance campaigns",
-        Icon: Target,
-      },
-      {
-        name: "Social Media Marketing",
-        path: "/services/social-media-marketing",
-        desc: "Content strategy & audience growth",
-        Icon: UsersRound,
-      },
-      {
-        name: "Email Marketing",
-        path: "/services/email-marketing",
-        desc: "Lifecycle campaigns & automation",
-        Icon: MessageSquare,
-      },
-      {
-        name: "Brand Identity & Design",
-        path: "/services/brand-identity",
-        desc: "Logos, design systems & brand kits",
-        Icon: BriefcaseBusiness,
-      },
+      { name: "Technical SEO & AEO", path: "/services/technical-seo", desc: "Crawlability, schema & AI search", Icon: SearchCheck },
+      { name: "Digital Marketing", path: "/services/digital-marketing", desc: "SEO, paid search & growth strategy", Icon: Megaphone },
+      { name: "Social Media Marketing", path: "/services/social-media-marketing", desc: "Audience growth & content campaigns", Icon: UsersRound },
+      { name: "Email Marketing", path: "/services/email-marketing", desc: "Lifecycle automation & campaigns", Icon: Mail },
+      { name: "Brand Identity Design", path: "/services/brand-identity", desc: "Logos, brand systems & guidelines", Icon: Award },
     ],
   },
 ];
 
-const TOTAL_SERVICES = SERVICE_CATEGORIES.reduce(
-  (sum, cat) => sum + cat.services.length,
-  0,
+const UNIQUE_SERVICE_PATHS = new Set(
+  SERVICE_CATEGORIES.flatMap((cat) =>
+    cat.services.map((s) => s.path).filter((p) => p.startsWith("/services/")),
+  ),
 );
-
-const FEATURED = [
-  {
-    name: "Technical SEO",
-    path: "/services/technical-seo",
-    desc: "Core Web Vitals & indexing",
-    badge: "Popular",
-    badgeColor: "bg-[#C85A3C]/10 text-[#C85A3C] border border-[#C85A3C]/20",
-    Icon: SearchCheck,
-  },
-  {
-    name: "MERN Stack Dev",
-    path: "/services/mern-stack-development",
-    desc: "High-performance web apps",
-    badge: "Top Rated",
-    badgeColor: "bg-[#D4A550]/15 text-[#9E7320] border border-[#D4A550]/30",
-    Icon: Layers3,
-  },
-  {
-    name: "Account Management",
-    path: "/services/account-management",
-    desc: "Marketplace growth & care",
-    badge: "New",
-    badgeColor: "bg-[#2D6E7A]/10 text-[#2D6E7A] border border-[#2D6E7A]/20",
-    Icon: BriefcaseBusiness,
-  },
-  {
-    name: "AI Automation",
-    path: "/services/ai-automation",
-    desc: "Custom LLMs & workflows",
-    badge: "Trending",
-    badgeColor: "bg-[#2D6E7A]/10 text-[#2D6E7A] border border-[#2D6E7A]/20",
-    Icon: Bot,
-  },
-];
+const TOTAL_SERVICES = UNIQUE_SERVICE_PATHS.size;
 
 const SIMPLE_MENUS = {
+  Solutions: [
+    { name: "Industry Solutions", path: "/solutions", desc: "FinTech, Healthcare, E-Commerce & SaaS", Icon: Building2 },
+    { name: "Case Studies", path: "/case-studies", desc: "Real client results & architecture", Icon: FolderKanban },
+    { name: "Work Gallery", path: "/gallery", desc: "Visual showcase of shipped work", Icon: Grid3X3 },
+  ],
   Blog: [
-    { name: "All Articles", path: "/blog" },
-    { name: "MERN Stack", path: "/category/mern-stack" },
-    { name: "Technical SEO", path: "/category/technical-seo" },
-    { name: "Web Performance", path: "/category/web-performance" },
-    { name: "AI & Automation", path: "/category/ai-and-automation" },
+    { name: "All Blog Articles", path: "/blog", Icon: BookOpen },
+    { name: "Tech & AI News", path: "/news", Icon: Newspaper },
+    { name: "Browse Categories", path: "/category", Icon: Grid3X3 },
+    { name: "MERN Stack Guides", path: "/category/mern-stack", Icon: Layers3 },
+    { name: "Technical SEO Guides", path: "/category/technical-seo", Icon: SearchCheck },
+    { name: "Web Performance", path: "/category/web-performance", Icon: Gauge },
+    { name: "AI & Automation", path: "/category/ai-and-automation", Icon: UserCheck },
   ],
   Company: [
-    { name: "About Us", path: "/about" },
-    { name: "Careers", path: "/careers" },
-    { name: "Solutions", path: "/solutions" },
-    { name: "Portfolio", path: "/gallery" },
-    { name: "Pricing", path: "/pricing" },
+    { name: "About Kraviona", path: "/about", Icon: Building2 },
+    { name: "Our Team", path: "/team", Icon: UsersRound },
+    { name: "Careers", path: "/careers", Icon: BriefcaseBusiness },
+    { name: "Contact Us", path: "/contact", Icon: MessageSquare },
   ],
 };
 
 const NAV_ITEMS = [
   { name: "Home", path: "/" },
   { name: "Services", path: "/services", mega: true },
-  { name: "Case Studies", path: "/case-studies" },
+  { name: "Solutions", dropdown: SIMPLE_MENUS.Solutions, path: "/solutions" },
+  { name: "Pricing", path: "/pricing" },
   { name: "Blog", dropdown: SIMPLE_MENUS.Blog, path: "/blog" },
-  { name: "News", path: "/news" },
   { name: "Company", dropdown: SIMPLE_MENUS.Company, path: "/about" },
   { name: "Contact", path: "/contact" },
 ];
-
-// ── Component ─────────────────────────────────────────────────────────────
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileAcc, setMobileAcc] = useState(null);
@@ -335,38 +162,26 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
-    // Services and Blog sit behind menu buttons, so Next.js cannot always
-    // viewport-prefetch them like a visible Link. Warm their RSC payloads once
-    // the browser is idle to make the two heaviest navigations immediate.
     const prefetchPrimaryRoutes = () => {
       router.prefetch("/services");
       router.prefetch("/blog");
+      router.prefetch("/pricing");
     };
-
     if ("requestIdleCallback" in window) {
-      const idleId = window.requestIdleCallback(prefetchPrimaryRoutes, {
-        timeout: 2500,
-      });
+      const idleId = window.requestIdleCallback(prefetchPrimaryRoutes, { timeout: 2500 });
       return () => window.cancelIdleCallback(idleId);
     }
-
     const timer = window.setTimeout(prefetchPrimaryRoutes, 1200);
     return () => window.clearTimeout(timer);
   }, [router]);
 
   useEffect(() => {
     if (!mobileOpen) return undefined;
-
     const previouslyFocused = document.activeElement;
     const focusableSelector = [
-      "a[href]",
-      "button:not([disabled])",
-      "input:not([disabled])",
-      "select:not([disabled])",
-      "textarea:not([disabled])",
-      '[tabindex]:not([tabindex="-1"])',
+      "a[href]", "button:not([disabled])", "input:not([disabled])",
+      "select:not([disabled])", "textarea:not([disabled])", '[tabindex]:not([tabindex="-1"])',
     ].join(", ");
-
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -374,36 +189,24 @@ export default function Header() {
         setMobileAcc(null);
         return;
       }
-
       if (event.key !== "Tab") return;
-
-      const focusable = Array.from(
-        mobileDialogRef.current?.querySelectorAll(focusableSelector) || [],
-      );
+      const focusable = Array.from(mobileDialogRef.current?.querySelectorAll(focusableSelector) || []);
       if (!focusable.length) return;
-
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
-
       if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
+        event.preventDefault(); last.focus();
       } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
+        event.preventDefault(); first.focus();
       }
     };
-
     const focusFrame = window.requestAnimationFrame(() => {
       mobileDialogRef.current?.querySelector(focusableSelector)?.focus();
     });
-
     document.addEventListener("keydown", handleKeyDown);
-
     return () => {
       window.cancelAnimationFrame(focusFrame);
       document.removeEventListener("keydown", handleKeyDown);
-
       if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) {
         previouslyFocused.focus();
       }
@@ -412,100 +215,66 @@ export default function Header() {
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
+    return () => { document.body.style.overflow = ""; };
   }, [mobileOpen]);
 
-  const closeMobile = () => {
-    setMobileOpen(false);
-    setMobileAcc(null);
-  };
+  const closeMobile = () => { setMobileOpen(false); setMobileAcc(null); };
   const closeMenus = () => {
-    clearTimeout(megaTimer.current);
-    clearTimeout(dropTimer.current);
-    setMegaOpen(false);
-    setOpenDropdown(null);
+    clearTimeout(megaTimer.current); clearTimeout(dropTimer.current);
+    setMegaOpen(false); setOpenDropdown(null);
   };
-
   const onMegaEnter = () => {
     router.prefetch("/services");
-    clearTimeout(megaTimer.current);
-    setOpenDropdown(null);
-    setMegaOpen(true);
+    clearTimeout(megaTimer.current); setOpenDropdown(null); setMegaOpen(true);
   };
-  const onMegaLeave = () => {
-    megaTimer.current = setTimeout(() => setMegaOpen(false), 160);
-  };
+  const onMegaLeave = () => { megaTimer.current = setTimeout(() => setMegaOpen(false), 180); };
   const onDropEnter = (idx) => {
     router.prefetch(NAV_ITEMS[idx]?.path || "/blog");
-    clearTimeout(dropTimer.current);
-    setMegaOpen(false);
-    setOpenDropdown(idx);
+    clearTimeout(dropTimer.current); setMegaOpen(false); setOpenDropdown(idx);
   };
-  const onDropLeave = () => {
-    dropTimer.current = setTimeout(() => setOpenDropdown(null), 120);
-  };
-
+  const onDropLeave = () => { dropTimer.current = setTimeout(() => setOpenDropdown(null), 150); };
   const toggleMega = () => {
     router.prefetch("/services");
-    clearTimeout(megaTimer.current);
-    clearTimeout(dropTimer.current);
-    setOpenDropdown(null);
-    setMegaOpen((current) => !current);
+    clearTimeout(megaTimer.current); clearTimeout(dropTimer.current);
+    setOpenDropdown(null); setMegaOpen((c) => !c);
   };
-
   const toggleDropdown = (idx) => {
     router.prefetch(NAV_ITEMS[idx]?.path || "/blog");
-    clearTimeout(megaTimer.current);
-    clearTimeout(dropTimer.current);
-    setMegaOpen(false);
-    setOpenDropdown((current) => (current === idx ? null : idx));
+    clearTimeout(megaTimer.current); clearTimeout(dropTimer.current);
+    setMegaOpen(false); setOpenDropdown((c) => (c === idx ? null : idx));
   };
-
   const closeMenuAfterBlur = (event, menu) => {
     const menuItem = event.currentTarget;
-
     window.setTimeout(() => {
       if (menuItem.contains(document.activeElement)) return;
-
-      if (menu === "mega") {
-        setMegaOpen(false);
-        return;
-      }
-
-      setOpenDropdown((current) => (current === menu ? null : current));
+      if (menu === "mega") { setMegaOpen(false); return; }
+      setOpenDropdown((c) => (c === menu ? null : c));
     }, 0);
   };
-
   const handleDesktopMenuKeyDown = (event) => {
-    if (event.key !== "Escape" || (!megaOpen && openDropdown === null)) {
-      return;
-    }
-
+    if (event.key !== "Escape" || (!megaOpen && openDropdown === null)) return;
     event.preventDefault();
     const triggerKey = megaOpen ? "services" : `dropdown-${openDropdown}`;
     const trigger = desktopTriggerRefs.current[triggerKey];
-
     closeMenus();
     window.requestAnimationFrame(() => trigger?.focus());
   };
-
   const setDesktopTriggerRef = (key) => (node) => {
-    if (node) {
-      desktopTriggerRefs.current[key] = node;
-      return;
-    }
-
-    delete desktopTriggerRefs.current[key];
+    if (node) desktopTriggerRefs.current[key] = node;
+    else delete desktopTriggerRefs.current[key];
   };
-
-  const isActive = (path) =>
-    path && (path === "/" ? pathname === "/" : pathname.startsWith(path));
-
+  const isActive = (item) => {
+    if (!item?.path) return false;
+    if (item.path === "/") return pathname === "/";
+    if (item.dropdown) {
+      return item.dropdown.some((sub) =>
+        sub.path === "/" ? pathname === "/" : pathname.startsWith(sub.path),
+      );
+    }
+    return pathname.startsWith(item.path);
+  };
   return (
     <>
-      {/* ─────────────── DESKTOP ─────────────────────────────────────── */}
       <header
         className={`hidden lg:flex fixed top-0 left-0 z-50 isolate w-full items-center justify-between border-b
           px-8 xl:px-12 transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]
@@ -515,43 +284,17 @@ export default function Header() {
               : "h-[80px] border-[#E8E4DE]/80 bg-[#FEFCF9]/95 backdrop-blur-md shadow-[0_1px_3px_rgba(0,0,0,0.02)]"
           }`}
       >
-        {/* Logo */}
-        <Link
-          href="/"
-          aria-label="Kraviona – Homepage"
-          className="flex flex-shrink-0 items-center group py-1"
-        >
-          <Image
-            src="/full-logo.webp"
-            alt="Kraviona – vision innovative development"
-            width={160}
-            height={52}
-            priority
-            sizes="160px"
-            className="h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
-          />
+        <Link href="/" aria-label="Kraviona – Homepage" className="flex flex-shrink-0 items-center group py-1">
+          <Image src="/full-logo.webp" alt="Kraviona – vision innovative development" width={160} height={52} priority sizes="160px" className="h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-105" />
         </Link>
 
-        {/* Nav */}
-        <nav
-          aria-label="Main navigation"
-          className="mx-6 flex min-w-0 flex-1 justify-center"
-          onKeyDown={handleDesktopMenuKeyDown}
-        >
-          <ul className="flex items-center gap-1.5">
+        <nav aria-label="Main navigation" className="mx-4 xl:mx-6 flex min-w-0 flex-1 justify-center" onKeyDown={handleDesktopMenuKeyDown}>
+          <ul className="flex items-center gap-1 xl:gap-1.5">
             {NAV_ITEMS.map((item, idx) => {
-              const active = isActive(item.path);
-
-              /* ── Mega menu */
+              const active = isActive(item);
               if (item.mega)
                 return (
-                  <li
-                    key={item.name}
-                    className="relative"
-                    onMouseEnter={onMegaEnter}
-                    onMouseLeave={onMegaLeave}
-                    onBlur={(event) => closeMenuAfterBlur(event, "mega")}
-                  >
+                  <li key={item.name} className="relative" onMouseEnter={onMegaEnter} onMouseLeave={onMegaLeave} onBlur={(event) => closeMenuAfterBlur(event, "mega")}>
                     <button
                       id="desktop-services-trigger"
                       ref={setDesktopTriggerRef("services")}
@@ -561,137 +304,85 @@ export default function Header() {
                       aria-expanded={megaOpen}
                       aria-controls="desktop-services-panel"
                       aria-current={active ? "page" : undefined}
-                      className={`group flex items-center gap-1.5 rounded-[6px] border-b-2 px-3.5 py-2 text-[14px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40
-                      ${
-                        active || megaOpen
-                          ? "border-[#2D6E7A] text-[#2D6E7A] bg-[#EAF3F5]/70"
-                          : "border-transparent text-[#1A3840] hover:text-[#2D6E7A] hover:bg-[#EAF3F5]/50"
+                      className={`group flex items-center gap-1.5 rounded-[6px] border-b-2 px-3 xl:px-3.5 py-2 text-[14px] font-semibold transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40 ${
+                        active || megaOpen ? "border-[#2D6E7A] text-[#2D6E7A] bg-[#EAF3F5]/70" : "border-transparent text-[#1A3840] hover:text-[#2D6E7A] hover:bg-[#EAF3F5]/50"
                       }`}
                     >
                       Services
-                      <ChevronDown
-                        size={15}
-                        strokeWidth={2.2}
-                        className={`transition-transform duration-300 ${megaOpen ? "rotate-180 text-[#2D6E7A]" : "text-[#5A7A82] group-hover:text-[#2D6E7A]"}`}
-                      />
+                      <ChevronDown size={15} strokeWidth={2.2} className={`transition-transform duration-300 ${megaOpen ? "rotate-180 text-[#2D6E7A]" : "text-[#5A7A82] group-hover:text-[#2D6E7A]"}`} />
                     </button>
 
-                    {/* ── Mega panel (Fixed & Centered on Viewport, Zero Clipping, Zero Scrollbar) ── */}
                     <div
                       id="desktop-services-panel"
-                      className={`fixed top-[74px] left-1/2 z-50 w-[min(1120px,calc(100vw-48px))] -translate-x-1/2
-                      transition-all duration-250 ease-[cubic-bezier(0.4,0,0.2,1)]
-                      ${megaOpen ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 -translate-y-2 pointer-events-none"}`}
+                      className={`fixed left-1/2 z-50 w-[min(1140px,calc(100vw-40px))] -translate-x-1/2 pt-2 transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] ${scrolled ? "top-[64px]" : "top-[74px]"} ${megaOpen ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 -translate-y-2 pointer-events-none"}`}
                       aria-hidden={!megaOpen}
                       aria-labelledby="desktop-services-trigger"
                       inert={!megaOpen}
                     >
                       <div className="rounded-[14px] border border-[#E8E4DE] bg-[#FEFCF9] shadow-[0_24px_60px_rgba(26,56,64,0.12)] overflow-hidden">
-                        {/* ── Top Bar ── */}
                         <div className="flex items-center justify-between border-b border-[#E8E4DE] bg-[#F7F5F1] px-6 py-3">
                           <div className="flex items-center gap-2.5">
                             <span className="flex h-7 w-7 items-center justify-center rounded-[6px] bg-white text-[#2D6E7A] shadow-xs border border-[#E8E4DE]">
                               <Grid3X3 size={15} strokeWidth={2.2} />
                             </span>
-                            <span className="text-[13px] font-bold text-[#1A3840]">
-                              AI &amp; Technology Engineering Pillars
-                            </span>
-                            <span className="rounded-full bg-[#EAF3F5] border border-[#2D6E7A]/20 px-2 py-0.5 text-[10px] font-bold text-[#2D6E7A]">
-                              {TOTAL_SERVICES} services
+                            <span className="text-[13px] font-bold text-[#1A3840]">Engineering, AI &amp; Digital Growth Services</span>
+                            <span className="rounded-full bg-[#EAF3F5] border border-[#2D6E7A]/20 px-2.5 py-0.5 text-[10px] font-bold text-[#2D6E7A]">
+                              {TOTAL_SERVICES} specialized services
                             </span>
                           </div>
-                          <Link
-                            href="/services"
-                            onClick={closeMenus}
-                            className="group/all flex items-center gap-1.5 text-[12px] font-bold text-[#2D6E7A] hover:text-[#C85A3C] transition-colors"
-                          >
-                            Explore All Services <ArrowRight size={13} strokeWidth={2.2} className="transition-transform group-hover/all:translate-x-1" />
+                          <Link href="/services" onClick={closeMenus} className="group/all flex items-center gap-1.5 text-[12px] font-bold text-[#2D6E7A] hover:text-[#C85A3C] transition-colors">
+                            View All Services <ArrowRight size={13} strokeWidth={2.2} className="transition-transform group-hover/all:translate-x-1" />
                           </Link>
                         </div>
 
-                        {/* ── 5 Balanced Category Columns (Neat & Clean, Identical Height) ── */}
                         <div className="grid grid-cols-5 divide-x divide-[#E8E4DE]/70 p-5 bg-[#FEFCF9]">
-                          {SERVICE_CATEGORIES.map((cat, catIdx) => {
-                            // Display top 4 primary services per category for perfect visual balance
-                            const displayServices = cat.services.slice(0, 4);
-
-                            return (
-                              <div key={cat.label} className="px-3 first:pl-1 last:pr-1 flex flex-col justify-between">
-                                <div>
-                                  {/* Category Title Link */}
-                                  <Link
-                                    href={cat.hubHref || "/services"}
-                                    onClick={closeMenus}
-                                    className="group/cat flex items-center justify-between pb-2 mb-2.5 border-b border-[#E8E4DE]/80"
-                                  >
-                                    <span className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-[#1A3840] group-hover/cat:text-[#2D6E7A] transition-colors">
-                                      {cat.label}
-                                    </span>
-                                    <ArrowRight size={11} className="opacity-0 -translate-x-1 group-hover/cat:opacity-100 group-hover/cat:translate-x-0 transition-all text-[#2D6E7A]" />
-                                  </Link>
-
-                                  {/* Services list */}
-                                  <ul className="space-y-1">
-                                    {displayServices.map((svc) => {
-                                      const ServiceIcon = svc.Icon;
-                                      return (
-                                        <li key={svc.name}>
-                                          <Link
-                                            href={svc.path}
-                                            onClick={closeMenus}
-                                            className="group/item flex items-center gap-2 rounded-[6px] px-2 py-1.5 transition-all duration-150 hover:bg-[#EAF3F5]"
-                                          >
-                                            <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-[5px] bg-[#EAF3F5] text-[#2D6E7A] transition-colors group-hover/item:bg-[#2D6E7A] group-hover/item:text-white">
-                                              <ServiceIcon size={13} strokeWidth={2.1} />
+                          {SERVICE_CATEGORIES.map((cat) => (
+                            <div key={cat.label} className="px-3 first:pl-1 last:pr-1 flex flex-col justify-between">
+                              <div>
+                                <Link href={cat.hubHref || "/services"} onClick={closeMenus} className="group/cat flex items-center justify-between pb-2 mb-2.5 border-b border-[#E8E4DE]/80">
+                                  <span className="text-[11.5px] font-bold uppercase tracking-[0.1em] text-[#1A3840] group-hover/cat:text-[#2D6E7A] transition-colors">
+                                    {cat.label}
+                                  </span>
+                                  <ArrowRight size={11} className="opacity-0 -translate-x-1 group-hover/cat:opacity-100 group-hover/cat:translate-x-0 transition-all text-[#2D6E7A]" />
+                                </Link>
+                                <ul className="space-y-1">
+                                  {cat.services.map((svc) => {
+                                    const ServiceIcon = svc.Icon;
+                                    const svcActive = pathname === svc.path;
+                                    return (
+                                      <li key={svc.name}>
+                                        <Link href={svc.path} onClick={closeMenus} className={`group/item flex items-center gap-2 rounded-[6px] px-2 py-1.5 transition-all duration-150 ${svcActive ? "bg-[#EAF3F5]" : "hover:bg-[#EAF3F5]"}`}>
+                                          <span className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-[5px] transition-colors ${svcActive ? "bg-[#2D6E7A] text-white" : "bg-[#EAF3F5] text-[#2D6E7A] group-hover/item:bg-[#2D6E7A] group-hover/item:text-white"}`}>
+                                            <ServiceIcon size={13} strokeWidth={2.1} />
+                                          </span>
+                                          <span className="min-w-0 flex-1">
+                                            <span className={`block text-[12px] font-semibold leading-tight transition-colors truncate ${svcActive ? "text-[#2D6E7A]" : "text-[#1A3840] group-hover/item:text-[#2D6E7A]"}`}>
+                                              {svc.name}
                                             </span>
-                                            <span className="min-w-0 flex-1">
-                                              <span className="block text-[12px] font-semibold leading-tight text-[#1A3840] transition-colors group-hover/item:text-[#2D6E7A] truncate">
-                                                {svc.name}
-                                              </span>
-                                            </span>
-                                          </Link>
-                                        </li>
-                                      );
-                                    })}
-                                  </ul>
-                                </div>
-
-                                {/* Category Hub Link at bottom */}
-                                <div className="pt-2.5 mt-2 border-t border-[#E8E4DE]/60">
-                                  <Link
-                                    href={cat.hubHref || "/services"}
-                                    onClick={closeMenus}
-                                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2D6E7A] hover:text-[#C85A3C] transition-colors"
-                                  >
-                                    All {cat.services.length} services →
-                                  </Link>
-                                </div>
+                                          </span>
+                                        </Link>
+                                      </li>
+                                    );
+                                  })}
+                                </ul>
                               </div>
-                            );
-                          })}
+                              <div className="pt-2.5 mt-3 border-t border-[#E8E4DE]/60">
+                                <Link href={cat.hubHref || "/services"} onClick={closeMenus} className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2D6E7A] hover:text-[#C85A3C] transition-colors">
+                                  Explore {cat.label} →
+                                </Link>
+                              </div>
+                            </div>
+                          ))}
                         </div>
 
-                        {/* ── Bottom Agency Strip & Quick CTAs ── */}
                         <div className="flex items-center justify-between border-t border-[#E8E4DE] bg-[#F7F5F1] px-6 py-2.5">
                           <div className="flex items-center gap-2.5">
-                            <span className="h-2 w-2 rounded-full bg-[#2D6E7A] animate-pulse" />
-                            <p className="text-[11.5px] text-[#5A7A82]">
-                              Founder-led AI systems engineering, technical SEO, and practical delivery.
-                            </p>
+                            <span className="h-2 w-2 rounded-full bg-[#2D6E7A]" />
+                            <p className="text-[11.5px] text-[#5A7A82]">Founder-led software engineering, technical SEO, and practical delivery.</p>
                           </div>
                           <div className="flex items-center gap-3">
-                            <Link
-                              href="/pricing"
-                              onClick={closeMenus}
-                              className="text-[12px] font-semibold text-[#5A7A82] hover:text-[#2D6E7A] transition-colors"
-                            >
-                              Pricing Plans
-                            </Link>
-                            <Link
-                              href="/contact"
-                              onClick={closeMenus}
-                              className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#C85A3C] hover:bg-[#B04D31] px-3.5 py-1.5 text-[12px] font-bold text-white shadow-xs transition-all"
-                            >
+                            <Link href="/pricing" onClick={closeMenus} className="text-[12px] font-semibold text-[#5A7A82] hover:text-[#2D6E7A] transition-colors">Pricing Plans</Link>
+                            <Link href="/contact" onClick={closeMenus} className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#C85A3C] hover:bg-[#B04D31] px-3.5 py-1.5 text-[12px] font-bold text-white shadow-xs transition-all">
                               Start a Project <ArrowRight size={12} strokeWidth={2.2} />
                             </Link>
                           </div>
@@ -701,16 +392,9 @@ export default function Header() {
                   </li>
                 );
 
-              /* ── Simple dropdown */
               if (item.dropdown)
                 return (
-                  <li
-                    key={item.name}
-                    className="relative"
-                    onMouseEnter={() => onDropEnter(idx)}
-                    onMouseLeave={onDropLeave}
-                    onBlur={(event) => closeMenuAfterBlur(event, idx)}
-                  >
+                  <li key={item.name} className="relative" onMouseEnter={() => onDropEnter(idx)} onMouseLeave={onDropLeave} onBlur={(event) => closeMenuAfterBlur(event, idx)}>
                     <button
                       id={`desktop-${item.name.toLowerCase()}-trigger`}
                       ref={setDesktopTriggerRef(`dropdown-${idx}`)}
@@ -720,59 +404,58 @@ export default function Header() {
                       aria-expanded={openDropdown === idx}
                       aria-controls={`desktop-${item.name.toLowerCase()}-panel`}
                       aria-current={active ? "page" : undefined}
-                      className={`group flex items-center gap-1.5 rounded-[6px] border-b-2 px-3.5 py-2 text-[14px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40
-                      ${
-                        active || openDropdown === idx
-                          ? "border-[#2D6E7A] text-[#2D6E7A] bg-[#EAF3F5]/70"
-                          : "border-transparent text-[#1A3840] hover:text-[#2D6E7A] hover:bg-[#EAF3F5]/50"
+                      className={`group flex items-center gap-1.5 rounded-[6px] border-b-2 px-3 xl:px-3.5 py-2 text-[14px] font-semibold transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40 ${
+                        active || openDropdown === idx ? "border-[#2D6E7A] text-[#2D6E7A] bg-[#EAF3F5]/70" : "border-transparent text-[#1A3840] hover:text-[#2D6E7A] hover:bg-[#EAF3F5]/50"
                       }`}
                     >
                       {item.name}
-                      <ChevronDown
-                        size={15}
-                        strokeWidth={2.2}
-                        className={`transition-transform duration-300 ${openDropdown === idx ? "rotate-180 text-[#2D6E7A]" : "text-[#5A7A82] group-hover:text-[#2D6E7A]"}`}
-                      />
+                      <ChevronDown size={15} strokeWidth={2.2} className={`transition-transform duration-300 ${openDropdown === idx ? "rotate-180 text-[#2D6E7A]" : "text-[#5A7A82] group-hover:text-[#2D6E7A]"}`} />
                     </button>
 
                     <div
                       id={`desktop-${item.name.toLowerCase()}-panel`}
-                      className={`absolute top-[calc(100%+14px)] left-0 min-w-[220px]
-                      transition-all duration-250 ease-[cubic-bezier(0.4,0,0.2,1)]
-                      ${openDropdown === idx ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 -translate-y-3 pointer-events-none"}`}
+                      className={`absolute top-full left-0 pt-2 min-w-[250px] transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] ${openDropdown === idx ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 -translate-y-2 pointer-events-none"}`}
                       aria-hidden={openDropdown !== idx}
                       aria-labelledby={`desktop-${item.name.toLowerCase()}-trigger`}
                       inert={openDropdown !== idx}
                     >
                       <div className="rounded-[12px] border border-[#E8E4DE] bg-[#FEFCF9] p-2 shadow-[0_16px_46px_rgba(26,56,64,0.12)]">
-                        {item.dropdown.map((sub) => (
-                          <Link
-                            key={sub.name}
-                            href={sub.path}
-                            onClick={closeMenus}
-                            className="block rounded-[6px] px-3.5 py-2.5 text-[13px] font-medium text-[#1A3840] transition-colors duration-150 hover:bg-[#EAF3F5] hover:text-[#2D6E7A]"
-                          >
-                            {sub.name}
-                          </Link>
-                        ))}
+                        {item.dropdown.map((sub) => {
+                          const SubIcon = sub.Icon;
+                          const subActive = sub.path === "/" ? pathname === "/" : pathname === sub.path || pathname.startsWith(`${sub.path}/`);
+                          return (
+                            <Link
+                              key={sub.name}
+                              href={sub.path}
+                              onClick={closeMenus}
+                              className={`group/sub flex items-start gap-2.5 rounded-[8px] px-3 py-2.5 transition-colors duration-150 ${subActive ? "bg-[#EAF3F5] text-[#2D6E7A]" : "text-[#1A3840] hover:bg-[#EAF3F5] hover:text-[#2D6E7A]"}`}
+                            >
+                              {SubIcon && (
+                                <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[5px] transition-colors ${subActive ? "bg-[#2D6E7A] text-white" : "bg-[#EAF3F5] text-[#2D6E7A] group-hover/sub:bg-[#2D6E7A] group-hover/sub:text-white"}`}>
+                                  <SubIcon size={13} strokeWidth={2.1} />
+                                </span>
+                              )}
+                              <span className="min-w-0">
+                                <span className="block text-[13px] font-semibold leading-tight">{sub.name}</span>
+                                {sub.desc && <span className="mt-0.5 block text-[11px] font-normal text-[#5A7A82]">{sub.desc}</span>}
+                              </span>
+                            </Link>
+                          );
+                        })}
                       </div>
                     </div>
                   </li>
                 );
 
-              /* ── Plain link */
               return (
                 <li key={item.name}>
                   <Link
                     href={item.path}
                     onClick={closeMenus}
                     aria-current={active ? "page" : undefined}
-                    className={`flex items-center rounded-[6px] border-b-2 px-3.5 py-2 text-[14px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40
-                      ${
-                        active
-                          ? "border-[#2D6E7A] text-[#2D6E7A] bg-[#EAF3F5]/70"
-                          : "border-transparent text-[#1A3840] hover:text-[#2D6E7A] hover:bg-[#EAF3F5]/50"
-                      }`}
+                    className={`flex items-center rounded-[6px] border-b-2 px-3 xl:px-3.5 py-2 text-[14px] font-semibold transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40 ${
+                      active ? "border-[#2D6E7A] text-[#2D6E7A] bg-[#EAF3F5]/70" : "border-transparent text-[#1A3840] hover:text-[#2D6E7A] hover:bg-[#EAF3F5]/50"
+                    }`}
                   >
                     {item.name}
                   </Link>
@@ -782,63 +465,26 @@ export default function Header() {
           </ul>
         </nav>
 
-        {/* Desktop CTA */}
-        <Link
-          href="/contact"
-          className="flex items-center gap-2 rounded-[6px] bg-[#B54629] hover:bg-[#9C3B21] px-5 py-2.5 text-[13.5px] font-bold text-white shadow-sm transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40"
-          aria-label="Start a project"
-        >
+        <Link href="/contact" className="flex items-center gap-2 rounded-[6px] bg-[#B54629] hover:bg-[#9C3B21] px-4 xl:px-5 py-2.5 text-[13.5px] font-bold text-white shadow-sm transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40" aria-label="Start a project">
           Start Project
           <ArrowRight size={15} strokeWidth={2.2} />
         </Link>
       </header>
-
-      {/* ─────────────── MOBILE BAR ──────────────────────────────────── */}
       <header
-        className={`lg:hidden fixed top-0 left-0 w-full z-50 flex items-center justify-between px-4 transition-all duration-300
-          ${
-            scrolled
-              ? "h-[62px] border-b border-[#E8E4DE] bg-[#FEFCF9]/98 backdrop-blur-xl shadow-xs"
-              : "h-[68px] border-b border-[#E8E4DE]/80 bg-[#FEFCF9]/95 backdrop-blur-md"
-          }`}
+        className={`lg:hidden fixed top-0 left-0 w-full z-50 flex items-center justify-between px-4 transition-all duration-300 ${
+          scrolled ? "h-[62px] border-b border-[#E8E4DE] bg-[#FEFCF9]/98 backdrop-blur-xl shadow-xs" : "h-[68px] border-b border-[#E8E4DE]/80 bg-[#FEFCF9]/95 backdrop-blur-md"
+        }`}
       >
-        <Link
-          href="/"
-          onClick={closeMobile}
-          aria-label="Kraviona – Homepage"
-          className="flex items-center"
-        >
-          <Image
-            src="/full-logo.webp"
-            alt="Kraviona – vision innovative development"
-            width={135}
-            height={44}
-            priority
-            sizes="135px"
-            className="h-8 w-auto object-contain"
-          />
+        <Link href="/" onClick={closeMobile} aria-label="Kraviona – Homepage" className="flex items-center">
+          <Image src="/full-logo.webp" alt="Kraviona – vision innovative development" width={135} height={44} priority sizes="135px" className="h-8 w-auto object-contain" />
         </Link>
-
-        <button
-          type="button"
-          onClick={() => setMobileOpen(true)}
-          className="flex h-10 w-10 items-center justify-center rounded-[6px] bg-[#EAF3F5] text-[#1A3840] border border-[#E8E4DE] transition-colors hover:bg-[#2D6E7A] hover:text-white focus-visible:outline-none"
-          aria-label="Open navigation"
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-nav"
-        >
+        <button type="button" onClick={() => setMobileOpen(true)} className="flex h-10 w-10 items-center justify-center rounded-[6px] bg-[#EAF3F5] text-[#1A3840] border border-[#E8E4DE] transition-colors hover:bg-[#2D6E7A] hover:text-white focus-visible:outline-none" aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls="mobile-nav">
           <Menu size={20} strokeWidth={2.2} />
         </button>
       </header>
 
-      {/* ─────────────── MOBILE OVERLAY ──────────────────────────────── */}
-      <div
-        onClick={closeMobile}
-        aria-hidden="true"
-        className={`fixed inset-0 bg-[#1A3840]/40 backdrop-blur-[2px] z-[60] lg:hidden transition-opacity duration-300 ${mobileOpen ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-      />
+      <div onClick={closeMobile} aria-hidden="true" className={`fixed inset-0 bg-[#1A3840]/40 backdrop-blur-[2px] z-[60] lg:hidden transition-opacity duration-300 ${mobileOpen ? "opacity-100" : "opacity-0 pointer-events-none"}`} />
 
-      {/* ─────────────── MOBILE DRAWER ───────────────────────────────── */}
       <div
         id="mobile-nav"
         ref={mobileDialogRef}
@@ -847,87 +493,34 @@ export default function Header() {
         aria-label="Navigation"
         aria-hidden={!mobileOpen}
         inert={!mobileOpen}
-        className={`fixed top-0 right-0 h-full w-[88%] max-w-[370px] bg-[#FEFCF9] text-[#1A3840] z-[70] lg:hidden flex flex-col
-          shadow-[-16px_0_48px_rgba(26,56,64,0.18)] border-l border-[#E8E4DE]
-          transition-transform duration-350 ease-[cubic-bezier(0.4,0,0.2,1)]
-          ${mobileOpen ? "translate-x-0" : "translate-x-full"}`}
+        className={`fixed top-0 right-0 h-full w-[88%] max-w-[370px] bg-[#FEFCF9] text-[#1A3840] z-[70] lg:hidden flex flex-col shadow-[-16px_0_48px_rgba(26,56,64,0.18)] border-l border-[#E8E4DE] transition-transform duration-350 ease-[cubic-bezier(0.4,0,0.2,1)] ${mobileOpen ? "translate-x-0" : "translate-x-full"}`}
       >
-        {/* Drawer header */}
         <div className="flex h-[70px] items-center justify-between border-b border-[#E8E4DE] bg-[#F7F5F1] px-5">
-          <Link
-            href="/"
-            onClick={closeMobile}
-            className="flex items-center"
-          >
-            <Image
-              src="/full-logo.webp"
-              alt="Kraviona – vision innovative development"
-              width={130}
-              height={42}
-              sizes="130px"
-              className="h-8 w-auto object-contain"
-            />
+          <Link href="/" onClick={closeMobile} className="flex items-center">
+            <Image src="/full-logo.webp" alt="Kraviona – vision innovative development" width={130} height={42} sizes="130px" className="h-8 w-auto object-contain" />
           </Link>
-          <button
-            type="button"
-            onClick={closeMobile}
-            className="flex h-10 w-10 items-center justify-center rounded-[6px] text-[#1A3840] bg-white border border-[#E8E4DE] transition-colors hover:bg-[#EAF3F5]"
-            aria-label="Close navigation"
-          >
+          <button type="button" onClick={closeMobile} className="flex h-10 w-10 items-center justify-center rounded-[6px] text-[#1A3840] bg-white border border-[#E8E4DE] transition-colors hover:bg-[#EAF3F5]" aria-label="Close navigation">
             <X size={19} strokeWidth={2.2} />
           </button>
         </div>
 
-        {/* Drawer nav */}
-        <nav
-          className="flex-1 overflow-y-auto py-3 px-3"
-          aria-label="Mobile navigation"
-        >
+        <nav className="flex-1 overflow-y-auto py-3 px-3" aria-label="Mobile navigation">
           <ul className="space-y-1">
-            <MobileLink
-              href="/"
-              active={pathname === "/"}
-              onClick={closeMobile}
-            >
-              Home
-            </MobileLink>
+            <MobileLink href="/" active={pathname === "/"} onClick={closeMobile}>Home</MobileLink>
 
-            {/* Services accordion */}
-            <MobileAccordion
-              label="Services"
-              open={mobileAcc === "services"}
-              onToggle={() => {
-                router.prefetch("/services");
-                setMobileAcc(mobileAcc === "services" ? null : "services");
-              }}
-            >
-              <Link
-                href="/services"
-                onClick={closeMobile}
-                className="flex items-center justify-between border-b border-[#E8E4DE] px-4 py-3 text-[13px] font-bold text-[#2D6E7A] bg-[#EAF3F5]/50 transition-colors hover:bg-[#EAF3F5]"
-              >
+            <MobileAccordion label="Services" open={mobileAcc === "services"} onToggle={() => { router.prefetch("/services"); setMobileAcc(mobileAcc === "services" ? null : "services"); }}>
+              <Link href="/services" onClick={closeMobile} className="flex items-center justify-between border-b border-[#E8E4DE] px-4 py-3 text-[13px] font-bold text-[#2D6E7A] bg-[#EAF3F5]/50 transition-colors hover:bg-[#EAF3F5]">
                 View All Services <ArrowRight size={15} strokeWidth={2.2} />
               </Link>
               {SERVICE_CATEGORIES.map((cat) => (
-                <div
-                  key={cat.label}
-                  className="border-b border-[#E8E4DE] last:border-0"
-                >
-                  <p
-                    className="px-4 pt-3.5 pb-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-[#5A7A82]"
-                  >
+                <div key={cat.label} className="border-b border-[#E8E4DE] last:border-0">
+                  <Link href={cat.hubHref || "/services"} onClick={closeMobile} className="block px-4 pt-3.5 pb-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-[#5A7A82] hover:text-[#2D6E7A]">
                     {cat.label}
-                  </p>
+                  </Link>
                   {cat.services.map((svc) => {
                     const ServiceIcon = svc.Icon;
-
                     return (
-                      <Link
-                        key={svc.name}
-                        href={svc.path}
-                        onClick={closeMobile}
-                        className="flex items-center gap-3 px-4 py-2.5 text-[13px] font-medium text-[#1A3840] transition-colors hover:bg-[#EAF3F5] hover:text-[#2D6E7A]"
-                      >
+                      <Link key={svc.name} href={svc.path} onClick={closeMobile} className="flex items-center gap-3 px-4 py-2.5 text-[13px] font-medium text-[#1A3840] transition-colors hover:bg-[#EAF3F5] hover:text-[#2D6E7A]">
                         <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md border border-[#E8E4DE] bg-white text-[#2D6E7A]">
                           <ServiceIcon size={14} strokeWidth={2.1} />
                         </span>
@@ -939,88 +532,41 @@ export default function Header() {
               ))}
             </MobileAccordion>
 
-            <MobileLink
-              href="/case-studies"
-              active={pathname.startsWith("/case-studies")}
-              onClick={closeMobile}
-            >
-              Case Studies
-            </MobileLink>
+            <MobileAccordion label="Solutions" open={mobileAcc === "solutions"} onToggle={() => { router.prefetch("/solutions"); setMobileAcc(mobileAcc === "solutions" ? null : "solutions"); }}>
+              {SIMPLE_MENUS.Solutions.map((s) => (
+                <Link key={s.name} href={s.path} onClick={closeMobile} className="block border-b border-[#E8E4DE] px-4 py-3 text-[13px] font-medium text-[#1A3840] transition-colors hover:bg-[#EAF3F5] hover:text-[#2D6E7A] last:border-0">
+                  {s.name}
+                </Link>
+              ))}
+            </MobileAccordion>
 
-            {/* Blog accordion */}
-            <MobileAccordion
-              label="Blog"
-              open={mobileAcc === "blog"}
-              onToggle={() => {
-                router.prefetch("/blog");
-                setMobileAcc(mobileAcc === "blog" ? null : "blog");
-              }}
-            >
+            <MobileLink href="/pricing" active={pathname.startsWith("/pricing")} onClick={closeMobile}>Pricing</MobileLink>
+
+            <MobileAccordion label="Blog" open={mobileAcc === "blog"} onToggle={() => { router.prefetch("/blog"); setMobileAcc(mobileAcc === "blog" ? null : "blog"); }}>
               {SIMPLE_MENUS.Blog.map((s) => (
-                <Link
-                  key={s.name}
-                  href={s.path}
-                  onClick={closeMobile}
-                  className="block border-b border-[#E8E4DE] px-4 py-3 text-[13px] font-medium text-[#1A3840] transition-colors hover:bg-[#EAF3F5] hover:text-[#2D6E7A] last:border-0"
-                >
+                <Link key={s.name} href={s.path} onClick={closeMobile} className="block border-b border-[#E8E4DE] px-4 py-3 text-[13px] font-medium text-[#1A3840] transition-colors hover:bg-[#EAF3F5] hover:text-[#2D6E7A] last:border-0">
                   {s.name}
                 </Link>
               ))}
             </MobileAccordion>
 
-            <MobileLink
-              href="/news"
-              active={pathname.startsWith("/news")}
-              onClick={closeMobile}
-            >
-              News
-            </MobileLink>
-
-            {/* Company accordion */}
-            <MobileAccordion
-              label="Company"
-              open={mobileAcc === "company"}
-              onToggle={() => {
-                router.prefetch("/about");
-                setMobileAcc(mobileAcc === "company" ? null : "company");
-              }}
-            >
+            <MobileAccordion label="Company" open={mobileAcc === "company"} onToggle={() => { router.prefetch("/about"); setMobileAcc(mobileAcc === "company" ? null : "company"); }}>
               {SIMPLE_MENUS.Company.map((s) => (
-                <Link
-                  key={s.name}
-                  href={s.path}
-                  onClick={closeMobile}
-                  className="block border-b border-[#E8E4DE] px-4 py-3 text-[13px] font-medium text-[#1A3840] transition-colors hover:bg-[#EAF3F5] hover:text-[#2D6E7A] last:border-0"
-                >
+                <Link key={s.name} href={s.path} onClick={closeMobile} className="block border-b border-[#E8E4DE] px-4 py-3 text-[13px] font-medium text-[#1A3840] transition-colors hover:bg-[#EAF3F5] hover:text-[#2D6E7A] last:border-0">
                   {s.name}
                 </Link>
               ))}
             </MobileAccordion>
 
-            <MobileLink
-              href="/contact"
-              active={pathname === "/contact"}
-              onClick={closeMobile}
-            >
-              Contact
-            </MobileLink>
+            <MobileLink href="/contact" active={pathname === "/contact"} onClick={closeMobile}>Contact</MobileLink>
           </ul>
         </nav>
 
-        {/* Drawer footer */}
         <div className="flex-shrink-0 space-y-2.5 border-t border-[#E8E4DE] bg-[#F7F5F1] p-4">
-          <Link
-            href="/contact"
-            onClick={closeMobile}
-            className="flex w-full items-center justify-center gap-2 rounded-[6px] bg-[#C85A3C] hover:bg-[#B04D31] py-3.5 text-[13.5px] font-bold text-white shadow-sm transition-all"
-          >
+          <Link href="/contact" onClick={closeMobile} className="flex w-full items-center justify-center gap-2 rounded-[6px] bg-[#C85A3C] hover:bg-[#B04D31] py-3.5 text-[13.5px] font-bold text-white shadow-sm transition-all">
             Start Project <ArrowRight size={15} strokeWidth={2.2} />
           </Link>
-          <a
-            href="tel:+919608553167"
-            onClick={closeMobile}
-            className="flex w-full items-center justify-center gap-2 rounded-[6px] border border-[#2D6E7A] bg-white py-3 text-[13.5px] font-semibold text-[#2D6E7A] transition-colors hover:bg-[#EAF3F5]"
-          >
+          <a href="tel:+919608553167" onClick={closeMobile} className="flex w-full items-center justify-center gap-2 rounded-[6px] border border-[#2D6E7A] bg-white py-3 text-[13.5px] font-semibold text-[#2D6E7A] transition-colors hover:bg-[#EAF3F5]">
             <Phone size={16} strokeWidth={2.1} />
             +91 96085 53167
           </a>
@@ -1030,16 +576,10 @@ export default function Header() {
   );
 }
 
-// ── Sub-components ────────────────────────────────────────────────────────
 function MobileLink({ href, active, onClick, children }) {
   return (
     <li>
-      <Link
-        href={href}
-        onClick={onClick}
-        className={`block rounded-[6px] px-4 py-3 text-[14px] font-semibold transition-colors
-          ${active ? "bg-[#EAF3F5] text-[#2D6E7A]" : "text-[#1A3840] hover:bg-[#EAF3F5] hover:text-[#2D6E7A]"}`}
-      >
+      <Link href={href} onClick={onClick} className={`block rounded-[6px] px-4 py-3 text-[14px] font-semibold transition-colors ${active ? "bg-[#EAF3F5] text-[#2D6E7A]" : "text-[#1A3840] hover:bg-[#EAF3F5] hover:text-[#2D6E7A]"}`}>
         {children}
       </Link>
     </li>
@@ -1048,34 +588,15 @@ function MobileLink({ href, active, onClick, children }) {
 
 function MobileAccordion({ label, open, onToggle, children }) {
   const panelId = `mobile-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-panel`;
-
   return (
     <li className="overflow-hidden rounded-[6px]">
-      <button
-        type="button"
-        onClick={onToggle}
-        className="flex w-full items-center justify-between px-4 py-3 text-[14px] font-semibold text-[#1A3840] transition-colors hover:bg-[#EAF3F5] hover:text-[#2D6E7A]"
-        aria-expanded={open}
-        aria-controls={panelId}
-      >
+      <button type="button" onClick={onToggle} className="flex w-full items-center justify-between px-4 py-3 text-[14px] font-semibold text-[#1A3840] transition-colors hover:bg-[#EAF3F5] hover:text-[#2D6E7A]" aria-expanded={open} aria-controls={panelId}>
         {label}
-        <ChevronDown
-          size={16}
-          strokeWidth={2.2}
-          className={`transition-transform duration-200 text-[#5A7A82] ${open ? "rotate-180 text-[#2D6E7A]" : ""}`}
-        />
+        <ChevronDown size={16} strokeWidth={2.2} className={`transition-transform duration-200 text-[#5A7A82] ${open ? "rotate-180 text-[#2D6E7A]" : ""}`} />
       </button>
-
-      <div
-        id={panelId}
-        aria-hidden={!open}
-        inert={!open}
-        className={`grid transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
-      >
+      <div id={panelId} aria-hidden={!open} inert={!open} className={`grid transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
         <div className="overflow-hidden">
-          <div className="mx-1 mb-2 overflow-hidden rounded-[8px] border border-[#E8E4DE] bg-[#F7F5F1]">
-            {children}
-          </div>
+          <div className="mx-1 mb-2 overflow-hidden rounded-[8px] border border-[#E8E4DE] bg-[#F7F5F1]">{children}</div>
         </div>
       </div>
     </li>

@@ -11,7 +11,7 @@ import {
   RotateCw, 
   Share2, 
   Check, 
-  Cpu, 
+  UserCheck, 
   Layers, 
   Code2, 
   TrendingUp, 
@@ -269,7 +269,7 @@ export default function DigitalVisitingCard() {
                   <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border flex items-center gap-1 ${
                     isDark ? "bg-[#da724d]/20 border-[#da724d]/40 text-[#fed7aa]" : "bg-[#da724d]/08 border-[#da724d]/30 text-[#b94f26]"
                   }`}>
-                    <Cpu className="w-3.5 h-3.5 text-[#da724d]" /> AI Agents
+                    <UserCheck className="w-3.5 h-3.5 text-[#da724d]" /> AI Agents
                   </span>
                   <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border flex items-center gap-1 ${
                     isDark ? "bg-[#11434a]/50 border-[#4b878f]/30 text-[#99f6e4]" : "bg-[#11434a]/06 border-[#11434a]/22 text-[#11434a]"

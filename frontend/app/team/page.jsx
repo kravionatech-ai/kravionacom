@@ -74,7 +74,7 @@ const allowedImageHosts = [
 ];
 
 export const metadata = buildMetadata({
-  title: "Kraviona Team | AI Systems & Software Engineering Experts",
+  title: "Kraviona Team | MERN Stack & Technical SEO Experts",
   description:
     "Meet the Kraviona team building AI-ready software, Next.js platforms, cloud backends, and Generative Engine Optimization for ambitious businesses.",
   path: "/team",
@@ -180,7 +180,7 @@ const TeamPage = async () => {
               Kraviona Team
             </p>
             <h1 className="mt-5 max-w-4xl text-4xl font-black leading-tight tracking-tight text-[#1A2E33] sm:text-5xl lg:text-6xl">
-              The people building fast, search-ready digital systems.
+              Meet the Kraviona Team
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-8 text-[#5C7A82]">
               Kraviona is a founder-led technology team focused on MERN stack

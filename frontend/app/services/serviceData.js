@@ -213,16 +213,14 @@ export const SERVICE_PAGES = {
     "category": "Web Development",
     "description": "Enterprise-grade MongoDB, Express.js, React.js, and Node.js web applications engineered for sub-second speeds, AI-ready data layers, and modular cloud scale.",
     "seo": {
-      "metaTitle": "MERN Stack Development Company | React & Node.js | Kraviona",
-      "metaDescription": "Hire expert MERN stack engineers for AI-ready web applications, React frontends, scalable Node.js microservices, and MongoDB vector architectures.",
-      "keywords": [
-        "MERN Stack Development",
-        "AI-Ready MERN Applications",
-        "Hire MERN Developer India",
-        "React Node MongoDB Agency",
-        "Full Stack JavaScript Development",
-        "Custom MERN Web Applications"
-      ]
+          "metaTitle": "MERN Stack Development Services Delhi NCR | Kraviona",
+          "metaDescription": "MERN stack development services in Delhi NCR. Hire MERN stack developers for scalable React, Node.js, Express, and MongoDB applications.",
+          "keywords": [
+                "MERN stack development services Delhi NCR",
+                "hire MERN stack developers",
+                "MERN stack development company",
+                "React Node MongoDB development"
+          ]
     },
     "hero": {
       "eyebrow": "AI-Ready Full-Stack Web Engineering",
@@ -329,15 +327,13 @@ export const SERVICE_PAGES = {
     "category": "Web Development",
     "description": "End-to-end full-stack software engineering combining modern React/Next.js frontends, Python/Node.js backends, AI API integrations, and cloud DevOps.",
     "seo": {
-      "metaTitle": "Full-Stack Software Development Services | Kraviona",
-      "metaDescription": "End-to-end full-stack development for modern businesses. We build responsive frontends, secure backends, AI API integrations, and scalable cloud architectures.",
-      "keywords": [
-        "Full Stack Development Services",
-        "AI-Powered Software Development",
-        "Hire Full Stack Developer India",
-        "End to End Web Engineering",
-        "Custom Software Development"
-      ]
+          "metaTitle": "Full Stack Development Services Delhi NCR | Kraviona",
+          "metaDescription": "Full stack development services in Delhi NCR by Kraviona. Hire full stack developers for Next.js, React, Python, Node.js, and cloud SQL systems.",
+          "keywords": [
+                "full stack development services Delhi NCR",
+                "full stack development company India",
+                "hire full stack developers"
+          ]
     },
     "hero": {
       "eyebrow": "End-to-End Software Engineering",
@@ -437,15 +433,13 @@ export const SERVICE_PAGES = {
     "category": "Web Development",
     "description": "High-performance React and Next.js user interfaces, conversational AI components, reusable design systems, and responsive frontends.",
     "seo": {
-      "metaTitle": "React.js Web Development Services | Kraviona",
-      "metaDescription": "Build dynamic, high-performance React frontends and conversational AI interfaces with Kraviona. Clean state management, component architecture, and sub-second load times.",
-      "keywords": [
-        "React Development Services",
-        "React JS Developers India",
-        "Frontend Engineering Agency",
-        "Conversational UI React",
-        "Next.js React Frontend"
-      ]
+          "metaTitle": "React.js Development Services Delhi NCR | Kraviona",
+          "metaDescription": "React.js development services in Delhi NCR from a trusted React development company in India. Hire React developers for fast web interfaces.",
+          "keywords": [
+                "React.js development services Delhi NCR",
+                "React development company India",
+                "hire React developers"
+          ]
     },
     "hero": {
       "eyebrow": "Interactive Frontend Architecture",
@@ -543,15 +537,13 @@ export const SERVICE_PAGES = {
     "category": "Web Development",
     "description": "High-concurrency Node.js microservices, asynchronous event-driven architectures, real-time WebSocket communication, and AI agent orchestration backends.",
     "seo": {
-      "metaTitle": "Node.js Backend Development Services | Kraviona",
-      "metaDescription": "Scalable Node.js microservices, asynchronous APIs, real-time systems, and AI agent backends engineered for high concurrency and sub-millisecond execution.",
-      "keywords": [
-        "Node.js Development Services",
-        "Node.js Backend Engineers",
-        "High Concurrency API India",
-        "AI Agent Backend Node.js",
-        "Express.js Development Agency"
-      ]
+          "metaTitle": "Node.js Development Services Delhi NCR | Kraviona",
+          "metaDescription": "Node.js development services in Delhi NCR for high-concurrency APIs and microservices. Partner with a Node.js development company in India.",
+          "keywords": [
+                "Node.js development services Delhi NCR",
+                "Node.js development company India",
+                "hire Node.js developers"
+          ]
     },
     "hero": {
       "eyebrow": "High-Concurrency Server Architecture",
@@ -651,15 +643,13 @@ export const SERVICE_PAGES = {
     "category": "Backend & Architecture",
     "description": "Robust server-side systems, business logic engines, secure authentication, AI processing pipelines, and scalable cloud architecture on AWS.",
     "seo": {
-      "metaTitle": "Cloud Backend Architecture & API Development | Kraviona",
-      "metaDescription": "Engineer scalable, secure backend systems, microservices, and AI data pipelines. Robust business logic, database modeling, and high-availability cloud infrastructure.",
-      "keywords": [
-        "Backend Development Services",
-        "Cloud Backend Architecture",
-        "Custom API Engineering",
-        "Secure Server Side Systems",
-        "AWS Cloud Backend India"
-      ]
+          "metaTitle": "Backend Development Services Delhi NCR | Kraviona",
+          "metaDescription": "Backend development services in Delhi NCR from Kraviona. Hire backend developers in India for Node.js, Python, secure microservices, and cloud systems.",
+          "keywords": [
+                "backend development services Delhi NCR",
+                "hire backend developers",
+                "backend development company India"
+          ]
     },
     "hero": {
       "eyebrow": "Resilient Server-Side Architecture",
@@ -759,15 +749,13 @@ export const SERVICE_PAGES = {
     "category": "Backend & Architecture",
     "description": "Enterprise RESTful and GraphQL API engineering, LLM endpoint integration, third-party webhook integrations, OpenAPI documentation, and rate-limited gateways.",
     "seo": {
-      "metaTitle": "Custom API Development & AI Integration Services | Kraviona",
-      "metaDescription": "Build high-performance RESTful and GraphQL APIs, AI model gateways, and webhook microservices. Fully documented with OpenAPI, secure authentication, and rate limiting.",
-      "keywords": [
-        "API Development Services",
-        "RESTful API Development India",
-        "GraphQL API Architecture",
-        "LLM API Integration",
-        "Secure API Gateways"
-      ]
+          "metaTitle": "API Development and Integration Services | Kraviona",
+          "metaDescription": "API development and integration services by Kraviona. A REST API development company handling third-party API integration, GraphQL, and webhooks.",
+          "keywords": [
+                "API development and integration services",
+                "REST API development company",
+                "third party API integration"
+          ]
     },
     "hero": {
       "eyebrow": "Microservice & API Architecture",
@@ -867,15 +855,13 @@ export const SERVICE_PAGES = {
     "category": "Backend & Architecture",
     "description": "High-availability database modeling, vector database integration (Pinecone, pgvector), MongoDB, PostgreSQL, Redis caching, and sub-millisecond query performance.",
     "seo": {
-      "metaTitle": "Database Architecture & Vector Storage Services | Kraviona",
-      "metaDescription": "Optimize database performance, vector search storage, and data modeling with Kraviona. MongoDB, PostgreSQL, Redis, and Pinecone architectures for AI and web scale.",
-      "keywords": [
-        "Database Architecture Services",
-        "Vector Database Integration",
-        "MongoDB Schema Optimization",
-        "PostgreSQL Performance Tuning",
-        "High Concurrency Data Modeling"
-      ]
+          "metaTitle": "Database Architecture and Optimization | Kraviona",
+          "metaDescription": "Database architecture and optimization services by Kraviona. MongoDB optimization services, PostgreSQL schema design, Redis caching, and indexing.",
+          "keywords": [
+                "database architecture and optimization",
+                "MongoDB optimization services",
+                "database design services"
+          ]
     },
     "hero": {
       "eyebrow": "Data Modeling & Vector Storage",
@@ -973,15 +959,13 @@ export const SERVICE_PAGES = {
     "category": "Backend & Architecture",
     "description": "Cloud-based SaaS platforms, AI-powered MVPs, multi-tenant architectures, automated subscription billing, and enterprise client dashboards.",
     "seo": {
-      "metaTitle": "AI SaaS Product Development Services | Kraviona",
-      "metaDescription": "Architect scalable AI SaaS platforms and MVPs with Kraviona. Multi-tenant isolation, Stripe billing, role-based dashboards, and automated onboarding.",
-      "keywords": [
-        "AI SaaS Development Services",
-        "SaaS Product Engineering India",
-        "Multi-Tenant SaaS Architecture",
-        "AI SaaS MVP Development",
-        "Cloud Software Platforms"
-      ]
+          "metaTitle": "SaaS Application Development Services | Kraviona",
+          "metaDescription": "SaaS application development services and SaaS MVP development by Kraviona—a SaaS product development company building multi-tenant cloud platforms.",
+          "keywords": [
+                "SaaS application development services",
+                "SaaS product development company",
+                "SaaS MVP development"
+          ]
     },
     "hero": {
       "eyebrow": "Cloud & AI Software Product Engineering",
@@ -1080,15 +1064,14 @@ export const SERVICE_PAGES = {
     "category": "Performance & AI",
     "description": "Core Web Vitals remediation, Schema.org entity graphs, Answer Engine Optimization (AEO), and Generative Engine Optimization (GEO) for ChatGPT and Google AI Overviews.",
     "seo": {
-      "metaTitle": "Technical SEO, AEO & GEO Optimization Services | Kraviona",
-      "metaDescription": "Dominate search and AI answer engines with Kraviona. Technical SEO audits, Core Web Vitals, Schema.org graphs, AEO and GEO for ChatGPT, Perplexity, and Google AI.",
-      "keywords": [
-        "Technical SEO Services",
-        "Answer Engine Optimization AEO",
-        "Generative Engine Optimization GEO",
-        "Core Web Vitals Optimization",
-        "Schema.org Structured Data India"
-      ]
+          "metaTitle": "Technical SEO Services, AEO & GEO | Kraviona",
+          "metaDescription": "Technical SEO services, technical SEO audits, Core Web Vitals optimization, and AEO & GEO optimization services for Google and AI search engines.",
+          "keywords": [
+                "technical SEO services",
+                "AEO and GEO optimization services",
+                "technical SEO audit",
+                "Core Web Vitals optimization"
+          ]
     },
     "hero": {
       "eyebrow": "Search & AI Answer Engine Optimization",
@@ -1198,15 +1181,13 @@ export const SERVICE_PAGES = {
     "category": "Performance & AI",
     "description": "Sub-second load times, Core Web Vitals (LCP, INP, CLS) optimization, asset streaming, Edge caching, and AI-search crawler accessibility.",
     "seo": {
-      "metaTitle": "Web Performance & Core Web Vitals Optimization | Kraviona",
-      "metaDescription": "Speed up your website to sub-second load times. Pass Google Core Web Vitals, optimize JavaScript bundles, reduce server latency, and improve conversion rates.",
-      "keywords": [
-        "Web Performance Optimization",
-        "Core Web Vitals Fix Delhi",
-        "PageSpeed 90+ Optimization",
-        "Next.js Speed Optimization",
-        "Reduce LCP and INP"
-      ]
+          "metaTitle": "Web Performance Optimization Services | Kraviona",
+          "metaDescription": "Web performance optimization services and website speed optimization. Dedicated Core Web Vitals fix service for sub-second LCP and 90+ PageSpeed.",
+          "keywords": [
+                "web performance optimization services",
+                "website speed optimization",
+                "Core Web Vitals fix service"
+          ]
     },
     "hero": {
       "eyebrow": "Sub-Second Speed & Low Latency",
@@ -1304,16 +1285,13 @@ export const SERVICE_PAGES = {
     "category": "Performance & AI",
     "description": "Custom autonomous AI agents, multi-step LLM workflows (LangChain, n8n), business process automation, RAG knowledge systems, and intelligent document processing.",
     "seo": {
-      "metaTitle": "AI Automation & Autonomous Agent Development | Kraviona",
-      "metaDescription": "Automate complex business operations with custom AI agents, multi-step LLM workflows, RAG knowledge systems, and document processing from Kraviona.",
-      "keywords": [
-        "AI Agent Development",
-        "AI Workflow Automation Delhi",
-        "Autonomous AI Agents India",
-        "Business Process Automation AI",
-        "RAG Knowledge Systems",
-        "Custom LLM Workflows"
-      ]
+          "metaTitle": "AI Workflow Automation Services & Agency | Kraviona",
+          "metaDescription": "AI workflow automation services and business process automation with AI. Partner with Kraviona's AI automation agency for n8n, LangChain, and agents.",
+          "keywords": [
+                "AI workflow automation services",
+                "AI automation agency",
+                "business process automation with AI"
+          ]
     },
     "hero": {
       "eyebrow": "Autonomous Agents & Workflow Systems",
@@ -1419,15 +1397,13 @@ export const SERVICE_PAGES = {
     "category": "Performance & AI",
     "description": "Intelligent conversational AI assistants and chatbots trained on your internal business data, SOPs, and product catalogs with human-in-the-loop escalation.",
     "seo": {
-      "metaTitle": "Custom AI Chatbot & Assistant Development | Kraviona",
-      "metaDescription": "Deploy intelligent, context-aware AI chatbots trained on your private business data. 24/7 customer support, lead qualification, and internal knowledge assistants.",
-      "keywords": [
-        "AI Chatbot Development Services",
-        "Conversational AI India",
-        "RAG AI Assistant Delhi",
-        "WhatsApp AI Bot Development",
-        "Customer Support AI Chatbots"
-      ]
+          "metaTitle": "Custom AI Chatbot Development Services | Kraviona",
+          "metaDescription": "Custom AI chatbot development services by Kraviona. Expert AI chatbot developers building RAG support and business chatbot solutions.",
+          "keywords": [
+                "custom AI chatbot development services",
+                "AI chatbot developers",
+                "business chatbot development"
+          ]
     },
     "hero": {
       "eyebrow": "Conversational AI & Knowledge Assistants",
@@ -1525,15 +1501,13 @@ export const SERVICE_PAGES = {
     "category": "Branding & Marketing",
     "description": "Data-driven digital marketing campaigns combining technical SEO, Google Search Ads, AEO citation building, conversion rate optimization, and pipeline tracking.",
     "seo": {
-      "metaTitle": "Digital Marketing & AI Growth Agency | Kraviona",
-      "metaDescription": "Scale qualified inbound pipeline with Kraviona. High-intent Google Ads, Answer Engine Optimization (AEO), technical SEO, and conversion rate optimization.",
-      "keywords": [
-        "Digital Marketing Services Delhi",
-        "AEO Digital Marketing Agency",
-        "Google Ads Management India",
-        "Performance Marketing Agency",
-        "B2B Tech Marketing Solutions"
-      ]
+          "metaTitle": "Digital Marketing Agency Delhi NCR | Kraviona",
+          "metaDescription": "Performance-driven digital marketing agency in Delhi NCR offering SEO and ads agency execution and measurable performance marketing services.",
+          "keywords": [
+                "digital marketing agency Delhi NCR",
+                "SEO and ads agency",
+                "performance marketing services"
+          ]
     },
     "hero": {
       "eyebrow": "Data-Driven Inbound Acquisition",
@@ -1630,15 +1604,13 @@ export const SERVICE_PAGES = {
     "category": "Branding & Marketing",
     "description": "B2B brand positioning, high-impact content calendars, paid social campaigns, and community engagement strategies across LinkedIn, Twitter/X, and Instagram.",
     "seo": {
-      "metaTitle": "Social Media Marketing & Brand Positioning | Kraviona",
-      "metaDescription": "Build brand authority and generate qualified leads across LinkedIn, Twitter, and Instagram with high-impact content, executive positioning, and paid campaigns.",
-      "keywords": [
-        "Social Media Marketing Services",
-        "B2B LinkedIn Marketing Delhi",
-        "Tech Brand Social Media",
-        "Paid Social Advertising India",
-        "Social Media Management Agency"
-      ]
+          "metaTitle": "Social Media Marketing Services Delhi | Kraviona",
+          "metaDescription": "Social media marketing services in Delhi by Kraviona—a results-focused social media agency in Delhi for content and social media management.",
+          "keywords": [
+                "social media marketing services Delhi",
+                "social media agency Delhi",
+                "social media management"
+          ]
     },
     "hero": {
       "eyebrow": "Social Authority & Paid Acquisition",
@@ -1735,15 +1707,13 @@ export const SERVICE_PAGES = {
     "category": "Branding & Marketing",
     "description": "High-converting lifecycle email campaigns, automated onboarding drips, customer retention flows, smart segmentation, and deliverability monitoring.",
     "seo": {
-      "metaTitle": "Email Marketing & Lifecycle Automation Services | Kraviona",
-      "metaDescription": "Convert leads and retain customers with automated email journeys, smart behavioral triggers, newsletter engineering, and deliverability optimization from Kraviona.",
-      "keywords": [
-        "Email Marketing Services",
-        "Lifecycle Automation India",
-        "B2B Email Drip Campaigns",
-        "Email Deliverability Services",
-        "Customer Retention Marketing"
-      ]
+          "metaTitle": "Email Marketing Services & Automation | Kraviona",
+          "metaDescription": "Email marketing services, email automation services, and lifecycle email campaign management designed to retain customers and convert leads.",
+          "keywords": [
+                "email marketing services",
+                "email automation services",
+                "email campaign management"
+          ]
     },
     "hero": {
       "eyebrow": "Automated Retention & Lifecycle Flows",
@@ -1841,15 +1811,13 @@ export const SERVICE_PAGES = {
     "category": "Branding & Marketing",
     "description": "Modern technology brand identity, design tokens, UI component design systems, typography, vector assets, and positioning guidelines for AI & tech companies.",
     "seo": {
-      "metaTitle": "Tech Brand Identity & UI Design Systems | Kraviona",
-      "metaDescription": "Craft a distinctive brand identity for your technology company. Logo systems, typography, color tokens, Figma UI component libraries, and brand guidelines.",
-      "keywords": [
-        "Brand Identity Design Services",
-        "Tech Brand Identity Delhi",
-        "UI Design Systems Agency",
-        "Logo Design Technology Companies",
-        "Brand Guidelines India"
-      ]
+          "metaTitle": "Brand Identity Design Services Delhi | Kraviona",
+          "metaDescription": "Brand identity design services in Delhi including logo and brand design, visual systems, and strategic branding agency Delhi support.",
+          "keywords": [
+                "brand identity design services Delhi",
+                "logo and brand design",
+                "branding agency Delhi"
+          ]
     },
     "hero": {
       "eyebrow": "Visual Identity & Design Systems",
@@ -1945,15 +1913,13 @@ export const SERVICE_PAGES = {
     "category": "Marketplace & Seller",
     "description": "High-converting e-commerce web storefronts, AI product recommendation engines, automated checkout funnels, payment gateways, and multi-channel synchronization.",
     "seo": {
-      "metaTitle": "AI-Powered E-Commerce Development & Growth | Kraviona",
-      "metaDescription": "Build and scale high-converting online stores with AI recommendation engines, headless Next.js storefronts, frictionless, fast checkouts, and multi-channel sync.",
-      "keywords": [
-        "AI E-Commerce Development",
-        "Custom Online Store India",
-        "Headless Next.js Shopify",
-        "AI Product Recommendations",
-        "Ecommerce Conversion Optimization"
-      ]
+          "metaTitle": "Ecommerce Development and Marketing | Kraviona",
+          "metaDescription": "Integrated ecommerce development and marketing from Kraviona—an ecommerce website development company and ecommerce marketing agency.",
+          "keywords": [
+                "ecommerce development and marketing",
+                "ecommerce website development company",
+                "ecommerce marketing agency"
+          ]
     },
     "hero": {
       "eyebrow": "Intelligent Storefronts & Growth",
@@ -2051,15 +2017,13 @@ export const SERVICE_PAGES = {
     "category": "Marketplace & Seller",
     "description": "End-to-end multi-channel marketplace account operations (Amazon, Flipkart, Meesho), Buy Box maintenance, policy compliance, and automated seller growth.",
     "seo": {
-      "metaTitle": "Marketplace Account Operations & Seller Growth | Kraviona",
-      "metaDescription": "Comprehensive marketplace account handling for Amazon, Flipkart, and Meesho sellers. Maintain account health, resolve suspensions, and scale daily sales.",
-      "keywords": [
-        "Marketplace Account Operations",
-        "Amazon Account Management Delhi",
-        "Flipkart Seller Operations India",
-        "Marketplace Growth Agency",
-        "Seller Account Health Management"
-      ]
+          "metaTitle": "Marketplace Account Management Services | Kraviona",
+          "metaDescription": "Marketplace account management services for online brands—dedicated Amazon account management and Flipkart account management for healthy growth.",
+          "keywords": [
+                "marketplace account management services",
+                "Amazon account management",
+                "Flipkart account management"
+          ]
     },
     "hero": {
       "eyebrow": "Multi-Channel Marketplace Operations",
@@ -2155,15 +2119,13 @@ export const SERVICE_PAGES = {
     "category": "Marketplace & Seller",
     "description": "High-volume catalog creation, AI-assisted title & attribute generation, parent-child variation structuring, A+ content, and marketplace taxonomy compliance.",
     "seo": {
-      "metaTitle": "AI-Assisted Marketplace Product Cataloging | Kraviona",
-      "metaDescription": "Professional catalog creation and listing optimization for Amazon, Flipkart, and e-commerce stores. Keyword-rich titles, bullet points, and parent-child variations.",
-      "keywords": [
-        "AI Product Cataloging Services",
-        "Amazon Listing Optimization Delhi",
-        "Flipkart Flat File Cataloging",
-        "Ecommerce Catalog Management",
-        "Parent Child Variation Architecture"
-      ]
+          "metaTitle": "Marketplace Product Cataloging Services | Kraviona",
+          "metaDescription": "Marketplace product cataloging services including Amazon cataloging services, A+ listings, and structured product listing services.",
+          "keywords": [
+                "marketplace product cataloging services",
+                "Amazon cataloging services",
+                "product listing services"
+          ]
     },
     "hero": {
       "eyebrow": "Listing Optimization & Catalog Systems",
@@ -2260,15 +2222,13 @@ export const SERVICE_PAGES = {
     "category": "Marketplace & Seller",
     "description": "Multi-marketplace fee reconciliation, automated payment tracking, SKU-level gross margin analysis, GST compliance, and financial clarity for online sellers.",
     "seo": {
-      "metaTitle": "E-Commerce Settlement Reconciliation & Bookkeeping | Kraviona",
-      "metaDescription": "Gain complete financial clarity on marketplace sales. Payout reconciliation, return loss tracking, fee audits, and GST compliance for online sellers.",
-      "keywords": [
-        "Marketplace Settlement Reconciliation",
-        "Amazon Payout Reconciliation Delhi",
-        "Ecommerce Bookkeeping India",
-        "Flipkart Fee Audit Services",
-        "Seller GST Reconciliation"
-      ]
+          "metaTitle": "Ecommerce Seller Accounting Services | Kraviona",
+          "metaDescription": "Ecommerce seller accounting services for online sellers—marketplace payout reconciliation, GST compliance, fee audits, and margin tracking.",
+          "keywords": [
+                "ecommerce seller accounting services",
+                "marketplace payout reconciliation",
+                "accounting for online sellers"
+          ]
     },
     "hero": {
       "eyebrow": "Financial Clarity & Payout Auditing",
@@ -2364,15 +2324,13 @@ export const SERVICE_PAGES = {
     "category": "Marketplace & Seller",
     "description": "Data-driven marketplace PPC campaigns (Amazon Ads, Flipkart Ads), automated bid management, keyword harvesting, negative keyword pruning, and ROAS maximization.",
     "seo": {
-      "metaTitle": "Marketplace PPC Advertising & ROAS Management | Kraviona",
-      "metaDescription": "Lower your ACOS and boost organic ranking with structured Amazon and Flipkart PPC campaigns. Negative keyword harvesting, bid optimization, and weekly ROAS reports.",
-      "keywords": [
-        "Marketplace Advertising Services",
-        "Amazon PPC Management Delhi",
-        "Flipkart Sponsored Ads India",
-        "Reduce Amazon ACOS",
-        "Marketplace ROAS Optimization"
-      ]
+          "metaTitle": "Marketplace PPC Advertising Services | Kraviona",
+          "metaDescription": "Marketplace PPC advertising services, Amazon PPC management, and ROAS management agency support to scale profitable marketplace sales.",
+          "keywords": [
+                "marketplace PPC advertising services",
+                "Amazon PPC management",
+                "ROAS management agency"
+          ]
     },
     "hero": {
       "eyebrow": "Sponsored Ads & ROAS Optimization",
@@ -2467,15 +2425,13 @@ export const SERVICE_PAGES = {
     "category": "Marketplace & Seller",
     "description": "Hands-on operational training for seller teams: account health workflows, inventory planning, advertising strategies, and AI tools for daily seller tasks.",
     "seo": {
-      "metaTitle": "E-Commerce Operations & Seller Training | Kraviona",
-      "metaDescription": "Practical e-commerce training for marketplace sellers and internal teams. Learn catalog flat files, Amazon PPC, account health management, and automation routines.",
-      "keywords": [
-        "Ecommerce Seller Training Delhi",
-        "Amazon Seller Training India",
-        "Flipkart Account Management Training",
-        "Marketplace Operations Workshop",
-        "Seller Training Programs"
-      ]
+          "metaTitle": "Ecommerce Seller Training & Coaching | Kraviona",
+          "metaDescription": "Practical ecommerce seller training and marketplace seller coaching, including Amazon seller training in India for internal teams and founders.",
+          "keywords": [
+                "ecommerce seller training",
+                "marketplace seller coaching",
+                "Amazon seller training India"
+          ]
     },
     "hero": {
       "eyebrow": "Practical Operational Knowledge Transfer",
@@ -2571,15 +2527,13 @@ export const SERVICE_PAGES = {
     "category": "Web Development",
     "description": "Human-centered UI/UX design, conversational AI interfaces, SaaS dashboards, Figma design systems, interactive prototypes, and user journey optimization.",
     "seo": {
-      "metaTitle": "UI/UX Design & Conversational Interface Systems | Kraviona",
-      "metaDescription": "Design intuitive digital products, SaaS dashboards, and conversational AI interfaces with Kraviona. Figma design systems, wireframes, and user experience research.",
-      "keywords": [
-        "UI UX Design Services Delhi",
-        "Conversational UI Design",
-        "SaaS Product Design India",
-        "Figma Design Systems Agency",
-        "Mobile App UI UX Design"
-      ]
+          "metaTitle": "UI/UX Design Services Delhi NCR | Kraviona",
+          "metaDescription": "UI/UX design services in Delhi NCR by Kraviona. A product-focused UI UX design agency in India crafting Figma systems and web app UI design.",
+          "keywords": [
+                "UI/UX design services Delhi NCR",
+                "UI UX design agency India",
+                "web app UI design"
+          ]
     },
     "hero": {
       "eyebrow": "User Experience & Interface Architecture",
@@ -2676,15 +2630,13 @@ export const SERVICE_PAGES = {
     "category": "Web Development",
     "description": "Enterprise web applications, client portals, internal business management software, cloud-native architectures, and secure data processing engines.",
     "seo": {
-      "metaTitle": "Custom Web Application Development Services | Kraviona",
-      "metaDescription": "Build enterprise-grade web applications, client portals, and custom business management software with Kraviona. Secure, scalable, and tailored to your workflows.",
-      "keywords": [
-        "Web App Development Services",
-        "Custom Web Applications India",
-        "Enterprise Portal Development",
-        "Business Management Software",
-        "Custom Software Development Delhi"
-      ]
+          "metaTitle": "Web Application Development Services | Kraviona",
+          "metaDescription": "Custom web application development services by Kraviona. A web app development company in India building interactive portals, dashboards, and PWAs.",
+          "keywords": [
+                "web application development services",
+                "custom web app development company",
+                "web app developers India"
+          ]
     },
     "hero": {
       "eyebrow": "Custom Enterprise Software Engineering",
@@ -2785,15 +2737,13 @@ export const SERVICE_PAGES = {
     "category": "Web Development",
     "description": "Production-grade Next.js web applications built with React Server Components, App Router, streaming AI responses, SSR, and Core Web Vitals excellence.",
     "seo": {
-      "metaTitle": "Next.js AI-Native Web Development Services | Kraviona",
-      "metaDescription": "Build high-velocity Next.js App Router applications, streaming AI interfaces, and SSR websites with Kraviona. Core Web Vitals compliant and search-optimized.",
-      "keywords": [
-        "Next.js Development Company India",
-        "Next.js AI Development",
-        "Next.js App Router Agency",
-        "React Server Components India",
-        "Sub-Second Next.js Performance"
-      ]
+          "metaTitle": "Next.js Development Company India | Kraviona",
+          "metaDescription": "Leading Next.js development company in India offering App Router, SSR, and SEO-first Next.js development services. Hire Next.js developers today.",
+          "keywords": [
+                "Next.js development company India",
+                "Next.js development services",
+                "hire Next.js developers"
+          ]
     },
     "hero": {
       "eyebrow": "Next.js AI-Native Engineering",
@@ -2902,18 +2852,19 @@ export const SERVICE_CATEGORY_HUBS = {
   "web-development": {
     categoryLabel: "IT & Technology Services",
     slug: "web-development",
-    h1: "IT & Technology Services — AI-Ready Web & Custom Software Development",
-    metaTitle: "IT & Technology Services | Custom Software & Web Apps | Kraviona",
+    h1: "Custom Software Development Services & IT Engineering",
+    metaTitle: "Custom Software Development Services Delhi NCR | Kraviona",
     metaDescription:
-      "Kraviona engineers custom software, scalable web applications, enterprise platforms, and secure APIs planned for high performance and AI readiness.",
+      "Custom software development services in Delhi NCR by Kraviona. Enterprise web development, scalable architectures, and IT technology services engineered for growth.",
     intro: [
-      "Every Kraviona engineering project starts with one core objective: what does the business need the technology to achieve? Whether that is scaling a customer portal, developing custom enterprise software, building an AI-ready web application, or replacing a legacy monolith, the technical decisions follow from business value.",
-      "Our core technology stack spans Next.js, React, Node.js, Python, and scalable databases. We build production-grade web systems, RESTful microservices, and modular software architectures planned for high performance, maintainability, and modular, future-ready AI integrations.",
-      "Every project ships with responsive layouts, Core Web Vitals–compliant performance, structured semantic schema for search, and clear handover documentation so your internal team can operate with full confidence.",
+      "Every Kraviona custom software engagement starts with business outcomes: replacing fragmented tools, building enterprise web platforms, or modernizing core operational systems.",
+      "As a web development company in Delhi NCR, our engineering stack spans Next.js, React, Node.js, Python, and scalable cloud databases built for maintainability and future-ready AI integrations.",
+      "Looking specifically for interactive client portals or SaaS apps? Explore our dedicated Web Application Development Services or browse each technology practice below.",
     ],
     serviceKeys: [
       "mern-stack-development",
       "full-stack-development",
+      "nextjs-development",
       "react-development",
       "nodejs-development",
       "web-app-development",
@@ -2923,14 +2874,14 @@ export const SERVICE_CATEGORY_HUBS = {
   "performance-ai": {
     categoryLabel: "AI & Automation Solutions",
     slug: "performance-ai",
-    h1: "AI & Automation Solutions — Autonomous Agents, Chatbots & Workflows",
-    metaTitle: "AI & Automation Solutions | Cognitive Agents & RAG | Kraviona",
+    h1: "Web Performance & Intelligent AI Automation Services",
+    metaTitle: "Web Performance & AI Automation Services | Kraviona",
     metaDescription:
-      "Deploy autonomous AI agents, conversational chatbots, enterprise RAG knowledge bases, and intelligent process automations built for measurable ROI.",
+      "Web performance and AI automation services combining sub-second speed optimization, SEO readiness, and intelligent automation services by Kraviona.",
     intro: [
-      "Artificial intelligence is not just a feature — it is the new backbone of competitive business operations. Kraviona builds practical, enterprise-grade AI solutions that remove manual bottlenecks, synthesize knowledge, and automate complex workflows.",
-      "Our AI solutions span autonomous cognitive agents with multi-step reasoning, context-aware AI chatbots trained on your internal documentation, RAG (Retrieval-Augmented Generation) knowledge systems, intelligent document processing (OCR & extraction), and custom LLM workflows orchestrated with LangChain and n8n.",
-      "Every AI system is designed with strict data privacy boundaries, ensuring proprietary business and customer data remains isolated and secure while delivering measurable operational ROI.",
+      "Modern digital growth depends on two multipliers: sub-second site speed and intelligent workflow automation. Kraviona connects both under one engineering practice.",
+      "Whether you need Core Web Vitals speed optimization or autonomous AI agents and chatbots orchestrated with LangChain and n8n, we build measurable systems with strict data privacy.",
+      "Explore each specialized practice below—from AI workflow automation and custom chatbots to dedicated Web Performance Optimization.",
     ],
     serviceKeys: [
       "ai-automation",
@@ -2942,14 +2893,14 @@ export const SERVICE_CATEGORY_HUBS = {
   "backend-architecture": {
     categoryLabel: "SaaS & Software Products",
     slug: "backend-architecture",
-    h1: "SaaS & Software Products — Cloud Platforms, MVPs & Multi-Tenant Systems",
-    metaTitle: "SaaS & Software Products | Cloud Systems & MVPs | Kraviona",
+    h1: "Backend Architecture Services & Scalable System Design",
+    metaTitle: "Backend Architecture Services & System Design | Kraviona",
     metaDescription:
-      "Build and scale cloud SaaS products, rapid AI MVPs, multi-tenant databases, and subscription architectures engineered for high availability and growth.",
+      "Scalable backend architecture services, API and database design, and cloud-native SaaS system foundations engineered for high concurrency and uptime.",
     intro: [
-      "Building a software product requires more than writing code — it demands multi-tenant data isolation, resilient subscription billing, API rate limiting, and architectures that scale gracefully under load.",
-      "Kraviona engineers full-lifecycle cloud SaaS products and rapid MVPs. From user authentication and role-based access control (RBAC) to Stripe billing workflows and automated data pipelines, we build software products ready for commercial traction.",
-      "Whether you are launching a new B2B AI SaaS product or scaling an existing software platform, we deliver clean, documented code and infrastructure designed for high SLA and continuous delivery.",
+      "High-growth software products rely on resilient backend architecture—multi-tenant data isolation, clean API boundaries, caching strategies, and horizontal database scaling.",
+      "Kraviona designs fault-tolerant system architectures across PostgreSQL, MongoDB, Redis, and cloud microservices before a single production bottleneck occurs.",
+      "Need hands-on server implementation or SaaS product builds? Explore our SaaS Application Development and Backend Development services below.",
     ],
     serviceKeys: [
       "saas-development",
@@ -2961,14 +2912,14 @@ export const SERVICE_CATEGORY_HUBS = {
   "marketplace-seller": {
     categoryLabel: "E-commerce Solutions",
     slug: "marketplace-seller",
-    h1: "E-commerce Solutions — AI Recommendations, Storefronts & Automation",
-    metaTitle: "E-commerce Solutions | AI Storefronts & Operations | Kraviona",
+    h1: "Marketplace Seller Services & Ecommerce Growth",
+    metaTitle: "Marketplace Seller Services & Growth | Kraviona",
     metaDescription:
-      "Build high-converting e-commerce storefronts, automated order workflows, Amazon and Flipkart seller operations, and AI product cataloging systems.",
+      "Complete marketplace seller services for Amazon and Flipkart brands—account management, product cataloging, PPC advertising, and payout reconciliation.",
     intro: [
-      "Modern e-commerce requires intelligence at every touchpoint — from automated inventory synchronization to personalized product recommendations and fast, frictionless checkouts.",
-      "Kraviona develops high-converting e-commerce storefronts, automated order workflows, multi-channel marketplace integrations, and AI-powered recommendation systems that increase average order value and customer retention.",
-      "We also support seller operations with catalog optimization, marketplace advertising management, and profit-reconciliation systems that ensure sustainable unit economics.",
+      "Scaling across Indian and global marketplaces demands clean catalog data, disciplined ad spend, and airtight payout reconciliation.",
+      "Kraviona delivers end-to-end marketplace seller services alongside custom ecommerce storefronts—helping online sellers protect margins and grow unit sales.",
+      "Explore each marketplace and storefront service below to match your current growth stage.",
     ],
     serviceKeys: [
       "ecommerce-development-marketing",
@@ -2982,14 +2933,14 @@ export const SERVICE_CATEGORY_HUBS = {
   "branding-marketing": {
     categoryLabel: "Digital Marketing Services",
     slug: "branding-marketing",
-    h1: "Digital Marketing Services — Technical SEO, AEO, GEO & Growth",
-    metaTitle: "Digital Marketing Services | Technical SEO, AEO & GEO | Kraviona",
+    h1: "Branding and Digital Marketing Services",
+    metaTitle: "Branding & Digital Marketing Services | Kraviona",
     metaDescription:
-      "Accelerate organic customer acquisition with technical SEO, Answer Engine Optimization (AEO), Generative Engine Optimization (GEO), and brand systems.",
+      "Integrated branding and digital marketing services—brand positioning, technical SEO, performance campaigns, email automation, and social media growth.",
     intro: [
-      "The search landscape has evolved beyond traditional keywords into AI answer engines like Perplexity, ChatGPT, and Google Gemini. Kraviona's digital growth strategy combines technical SEO with modern Answer Engine Optimization (AEO) and Generative Engine Optimization (GEO).",
-      "We implement deep Schema.org structured data, semantic content clusters, Core Web Vitals speed optimization, and authoritative entity mapping that position your brand as a primary citation source in AI and search rankings.",
-      "Our performance marketing campaigns focus on measurable metrics: qualified inbound pipeline, customer acquisition cost (CAC), conversion rates, and sustainable organic compound growth.",
+      "Consistent revenue growth pairs clear brand positioning with measurable acquisition across Google Search, AI answer engines, paid ads, and lifecycle email.",
+      "Kraviona's branding and digital marketing services align technical search foundations with cohesive brand identity and conversion-focused campaigns.",
+      "Select a specialized growth service below to explore deliverables and timelines.",
     ],
     serviceKeys: [
       "technical-seo",

@@ -207,10 +207,10 @@ export async function generateMetadata() {
   const dynamicPage = await getDynamicPage("home");
   const seo = dynamicPage?.seo || {};
 
-  const title = seo.metaTitle || "Kraviona — AI-First Technology & Digital Solutions Company";
+  const title = seo.metaTitle || "AI Software Development Company in Delhi NCR | Kraviona";
   const description =
     seo.metaDescription ||
-    "Building Intelligent Businesses Through AI, Technology & Automation. Kraviona develops custom AI agents, intelligent software, SaaS products, and enterprise automation.";
+    "Building Intelligent Businesses Through AI, Technology & Automation. Kraviona is an AI software development company in Delhi NCR & Noida building custom software, AI agents, and SaaS solutions in India.";
   const canonical = seo.canonicalUrl || SITE_URL;
   const ogImage = seo.ogImage || DEFAULT_OG_IMAGE;
 

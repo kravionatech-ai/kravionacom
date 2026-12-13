@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ExternalLink,
   ArrowRight,
-  Sparkles,
+  Award,
   Search,
   Layers,
   CheckCircle2,
@@ -28,7 +28,8 @@ const cardVariants = {
   },
 };
 
-const GalleryPage = ({ initialProjects = [] }) => {
+const GalleryPage = ({ initialProjects = [], variant = "gallery" }) => {
+  const isCaseStudies = variant === "case-studies";
   const projects = Array.isArray(initialProjects) ? initialProjects : [];
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -79,13 +80,13 @@ const GalleryPage = ({ initialProjects = [] }) => {
 
         <div className="relative z-10 max-w-4xl mx-auto">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8622a]/10 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.2em] text-[#e8622a] mb-5">
-            <Sparkles className="w-3.5 h-3.5" /> Curated AI &amp; Software Portfolio
+            <Award className="w-3.5 h-3.5" /> {isCaseStudies ? "Client Case Studies & Outcomes" : "Kraviona Work Gallery"}
           </span>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 leading-[1.15]">
-            Engineering &amp; <span className="text-[#e8622a]">Software Portfolio</span>
+            {isCaseStudies ? (<>Software Development <span className="text-[#e8622a]">Case Studies</span></>) : (<>Kraviona <span className="text-[#e8622a]">Work Gallery</span></>) }
           </h1>
           <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto font-normal">
-            Explore our curated showcase of AI-powered web applications, custom software platforms, intelligent automation workflows, and technical SEO / GEO success stories.
+            {isCaseStudies ? "Deep-dive engineering case studies showing how Kraviona delivers measurable outcomes across custom software, AI automation, and technical SEO." : "Visual showcase and project gallery of shipped web applications, UI systems, and client platforms built by Kraviona."}
           </p>
 
           {/* Search & Filter Bar */}

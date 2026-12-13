@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Clock, Sparkles } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock, Newspaper } from "lucide-react";
 
 const stripHtml = (value = "") => value.replace(/<[^>]*>?/gm, "").trim();
 
@@ -60,7 +60,7 @@ export default function NewsCard({ post }) {
           />
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-[#102629] to-[#173F43] flex items-center justify-center">
-            <Sparkles size={28} className="text-[#00CBA9] opacity-40" />
+            <Newspaper size={28} className="text-[#00CBA9] opacity-40" />
           </div>
         )}
 

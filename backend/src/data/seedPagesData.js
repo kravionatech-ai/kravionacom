@@ -78,10 +78,10 @@ export const seedPagesData = [
       },
     ],
     seo: {
-      metaTitle: "Kraviona — AI-First Technology & Digital Solutions Company",
+      metaTitle: "AI Software Development Company in Delhi NCR | Kraviona",
       metaDescription: "Kraviona builds intelligent software, custom AI agents, SaaS products, and automated digital systems that help businesses innovate and scale.",
-      primaryKeyword: "AI-First Technology Company",
-      secondaryKeywords: ["AI Software Development", "Autonomous AI Agents", "Custom Software Solutions", "SaaS Development Company"],
+      primaryKeyword: "AI software development company in Delhi NCR",
+      secondaryKeywords: ["web development agency in Noida", "AI and SaaS solutions India", "custom software development company Delhi"],
       searchIntent: "Commercial / Navigational",
       h1: "We Build AI Agents, Custom Software & SaaS Platforms That Drive Real Growth",
       canonicalUrl: "https://www.kraviona.com",
@@ -167,7 +167,7 @@ export const seedPagesData = [
       },
     ],
     seo: {
-      metaTitle: "About Kraviona | AI-First Technology & Software Company",
+      metaTitle: "About Kraviona | AI-First Technology Company",
       metaDescription: "Learn about Kraviona, an AI-first technology company building intelligent software, autonomous AI agents, SaaS products, and automated digital systems.",
       primaryKeyword: "About Kraviona",
       secondaryKeywords: ["Kraviona Team", "AI Engineering Leadership", "Amar Kumar Kraviona", "Tech Agency Delhi"],
@@ -223,7 +223,7 @@ export const seedPagesData = [
       },
     ],
     seo: {
-      metaTitle: "Contact Kraviona | Free AI & Technology Consultation",
+      metaTitle: "Contact Kraviona | Hire AI Development Team",
       metaDescription: "Book a free technical consultation with Kraviona for AI agents, workflow automation, custom software, SaaS development, and digital solutions.",
       primaryKeyword: "Contact Kraviona",
       secondaryKeywords: ["Hire AI Developers", "Book Tech Consultation", "Software Engineering Agency Delhi", "Kraviona Phone Number"],

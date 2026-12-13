@@ -14,7 +14,7 @@ export async function generateMetadata() {
   const dynamicPage = await getDynamicPage("contact");
   const seo = dynamicPage?.seo || {};
 
-  const title = seo.metaTitle || "Contact Kraviona | Free AI & Technology Consultation";
+  const title = seo.metaTitle || "Contact Kraviona | Hire AI Development Team";
   const description =
     seo.metaDescription ||
     "Book a free technical consultation with Kraviona for AI agents, workflow automation, custom software, SaaS development, and digital solutions.";

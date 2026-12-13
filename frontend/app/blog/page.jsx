@@ -69,7 +69,7 @@ async function getInitialPosts() {
 
 export const metadata = {
   title: {
-    absolute: "AI Engineering, Software & Technical SEO Blog | Kraviona",
+    absolute: "AI Engineering and Technical SEO Blog | Kraviona",
   },
   description:
     "Explore Kraviona's blog for expert engineering insights on AI solutions, autonomous agents, Next.js App Router, Technical SEO, AEO/GEO, and cloud backends.",

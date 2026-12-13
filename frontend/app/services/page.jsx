@@ -40,7 +40,7 @@ const servicesPageSchema = {
   "@type": "CollectionPage",
   "@id": "https://www.kraviona.com/services#webpage",
   url: "https://www.kraviona.com/services",
-  name: "AI Solutions, Custom Software & Technology Services | Kraviona",
+  name: "AI and Software Development Services | Kraviona",
   description:
     "Explore Kraviona's complete suite of AI & automation solutions, IT & technology services, SaaS products, e-commerce solutions, and digital marketing services.",
   isPartOf: { "@id": "https://www.kraviona.com/#website" },
@@ -52,16 +52,16 @@ const servicesBreadcrumbSchema = breadcrumbSchema([
 ]);
 
 export const metadata = {
-  title: { absolute: "AI Solutions, Custom Software & Technology Services | Kraviona" },
+  title: { absolute: "AI and Software Development Services | Kraviona" },
   description:
-    "Explore Kraviona's AI-first technology services: AI agents, workflow automation, custom software development, SaaS engineering, e-commerce, and technical SEO.",
+    "Explore Kraviona's AI and software development services, workflow automation services, and SaaS engineering services for businesses in India.",
   authors: [{ name: "Kraviona", url: "https://www.kraviona.com" }],
   creator: "Kraviona",
   alternates: {
     canonical: "https://www.kraviona.com/services",
   },
   openGraph: {
-    title: "AI Solutions, Custom Software & Technology Services | Kraviona",
+    title: "AI and Software Development Services | Kraviona",
     description:
       "Explore Kraviona's AI-first technology services: AI agents, intelligent automation, custom software, SaaS products, and technical SEO.",
     url: "https://www.kraviona.com/services",
@@ -82,7 +82,7 @@ export const metadata = {
     card: "summary_large_image",
     site: "@KravionaTech",
     creator: "@KravionaTech",
-    title: "AI Solutions, Custom Software & Technology Services | Kraviona",
+    title: "AI and Software Development Services | Kraviona",
     description:
       "Custom AI agents, intelligent automation, SaaS products, and enterprise software engineering.",
     images: ["/og-image.jpg"],

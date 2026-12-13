@@ -5,11 +5,11 @@ import Link from "next/link";
 import {
   Code2,
   Search,
-  Cpu,
+  UserCheck,
   Layers,
   ArrowRight,
   CheckCircle2,
-  Sparkles,
+  Award,
   Zap,
 } from "lucide-react";
 
@@ -51,7 +51,7 @@ const FEATURED_SERVICES = [
     title: "AI Workflows & Automation",
     tagline: "Autonomous Business Pipelines",
     badge: "Next-Gen AI",
-    icon: Cpu,
+    icon: UserCheck,
     gradient: "from-purple-500/20 via-pink-500/10 to-transparent",
     borderHover: "hover:border-purple-500/50",
     description: "Custom LLM integrations, autonomous AI agents, document processing pipelines, and 24/7 intelligent customer engagement chatbots.",
@@ -99,7 +99,7 @@ export default function ServicesShowcaseSection({ dark = false }) {
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-[#E8622A]/15 border border-[#E8622A]/30 px-3 py-1 text-xs font-black uppercase tracking-widest text-[#E8622A] mb-3">
-              <Sparkles size={12} />
+              <Award size={12} />
               Kraviona Technical Services
             </div>
             <h2 className={`text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight ${titleText}`}>

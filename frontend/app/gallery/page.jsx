@@ -9,7 +9,7 @@ import { breadcrumbSchema, webPageSchema } from "@/lib/schema";
 import { API_URL } from "@/utils/api";
 
 const canonical = "https://www.kraviona.com/gallery";
-const title = "AI Engineering & Software Portfolio | Kraviona";
+const title = "Kraviona Work Gallery & Project Portfolio | Kraviona";
 const description =
   "Explore Kraviona projects, portfolio showcases, and engineering work covering AI-ready software, Next.js applications, intelligent automation, and scalable digital platforms.";
 
@@ -30,7 +30,7 @@ export const metadata = {
   creator: "Kraviona Tech Solutions",
   alternates: { canonical },
   openGraph: {
-    title: "AI Engineering & Software Portfolio | Kraviona",
+    title: "Kraviona Work Gallery & Project Portfolio | Kraviona",
     description:
       "Browse our portfolio of AI-ready software, Next.js platforms, and intelligent automation systems — built for scale, performance, and measurable impact.",
     url: canonical,
@@ -51,7 +51,7 @@ export const metadata = {
     card: "summary_large_image",
     site: "@KravionaTech",
     creator: "@KravionaTech",
-    title: "AI Engineering & Software Portfolio | Kraviona",
+    title: "Kraviona Work Gallery & Project Portfolio | Kraviona",
     description:
       "Browse our portfolio of AI-ready software, Next.js platforms, and intelligent automation systems.",
     images: [DEFAULT_OG_IMAGE],
@@ -130,7 +130,7 @@ const Gallery = async () => {
           ]),
         ].filter(Boolean)}
       />
-      <GalleryPage initialProjects={projects} />
+      <GalleryPage initialProjects={projects} variant="gallery" />
     </div>
   );
 };

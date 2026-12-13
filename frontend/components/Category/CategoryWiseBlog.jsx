@@ -8,6 +8,41 @@ import { getId } from "@/utils/dataHelpers";
 import { API_URL } from "@/utils/api";
 import PostCard from "@/components/Card/PostCard";
 
+const CATEGORY_CONFIG = {
+  "mern-stack": {
+    heading: "MERN Stack",
+    highlight: "Tutorials & Guides",
+    subtitle: "Step-by-step MERN stack tutorials, architecture guides, and full-stack developer insights.",
+    serviceName: "MERN Stack Development Services",
+    serviceHref: "/services/mern-stack-development",
+    serviceDesc: "Looking to build a production MERN application? Explore our Delhi NCR engineering services.",
+  },
+  "technical-seo": {
+    heading: "Technical SEO",
+    highlight: "Guide & Best Practices",
+    subtitle: "Practical technical SEO tips, crawl budget fixes, schema guides, and search optimization checklists.",
+    serviceName: "Technical SEO Services",
+    serviceHref: "/services/technical-seo",
+    serviceDesc: "Need an engineering-led technical SEO, AEO, or GEO audit for your website?",
+  },
+  "web-performance": {
+    heading: "Web Performance",
+    highlight: "Optimization Guide",
+    subtitle: "Proven web performance best practices for Core Web Vitals, faster page loads, and caching.",
+    serviceName: "Web Performance Optimization Services",
+    serviceHref: "/services/web-performance-optimization",
+    serviceDesc: "Want guaranteed Core Web Vitals and sub-second page speed for your site?",
+  },
+  "ai-and-automation": {
+    heading: "AI & Automation",
+    highlight: "Articles & Guides",
+    subtitle: "In-depth AI automation guides, autonomous agent blueprints, and practical business workflows.",
+    serviceName: "AI Workflow Automation Services",
+    serviceHref: "/services/ai-automation",
+    serviceDesc: "Ready to automate workflows or deploy custom AI chatbots in production?",
+  },
+};
+
 // --- Animations ---
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -101,6 +136,7 @@ const CategoryWiseBlog = ({
     posts.length > 0 && posts[0].category?.name
       ? posts[0].category.name
       : category.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
+  const catMeta = CATEGORY_CONFIG[category] || null;
 
   return (
     <section className="py-24 md:py-32 bg-[#F5F7F8] font-sans min-h-screen">
@@ -112,24 +148,40 @@ const CategoryWiseBlog = ({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <div className="flex items-center justify-center gap-3 mb-6">
-              <span className="text-gray-300">/</span>
+            <div className="flex items-center justify-center gap-2 mb-6 text-xs font-semibold text-gray-500">
+              <Link href="/" className="hover:text-[#1A2E33]">Home</Link>
+              <span>/</span>
+              <Link href="/category" className="hover:text-[#1A2E33]">Categories</Link>
+              <span>/</span>
               <span className="text-[#E8622A] text-[10px] font-black uppercase tracking-widest px-3 py-1 bg-[#E8622A]/10 rounded-md capitalize">
                 {formattedCategoryName}
               </span>
             </div>
 
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-[#1A2E33] tracking-tight leading-[1.1] capitalize">
-              {formattedCategoryName}{" "}
+              {catMeta ? catMeta.heading : formattedCategoryName}{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#2A4A52] to-[#E8622A]">
-                Articles
+                {catMeta ? catMeta.highlight : "Articles & Guides"}
               </span>
             </h1>
 
             <p className="mt-6 text-gray-500 text-lg">
-              Explore our latest insights, case studies, and expert guides
-              specifically focused on {formattedCategoryName}.
+              {catMeta
+                ? catMeta.subtitle
+                : `Explore our latest tutorials, technical guides, and insights focused on ${formattedCategoryName}.`}
             </p>
+
+            {catMeta && (
+              <div className="mt-8 inline-flex flex-col sm:flex-row items-center gap-3 rounded-2xl border border-[#2A4A52]/20 bg-white px-5 py-3.5 shadow-xs text-left">
+                <span className="text-xs text-gray-600">{catMeta.serviceDesc}</span>
+                <Link
+                  href={catMeta.serviceHref}
+                  className="shrink-0 rounded-xl bg-[#2A4A52] px-4 py-2 text-xs font-bold text-white hover:bg-[#E8622A] transition-colors"
+                >
+                  {catMeta.serviceName} →
+                </Link>
+              </div>
+            )}
           </motion.div>
         </div>
 

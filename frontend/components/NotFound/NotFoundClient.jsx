@@ -17,7 +17,7 @@ import {
   Phone,
   Search,
   Wrench,
-  Sparkles,
+  Compass,
 } from "lucide-react";
 
 const primaryLinks = [
@@ -219,7 +219,7 @@ export default function NotFoundClient({ suggestedPosts = [] }) {
             {/* Direct Founder Assistance Box */}
             <aside className="rounded-2xl border border-white/10 bg-white/[0.05] p-6 shadow-[0_24px_70px_rgba(42,74,82,0.16)]">
               <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.2em] text-[#F28C5E]">
-                <Sparkles className="h-3.5 w-3.5" />
+                <Compass className="h-3.5 w-3.5" />
                 Need direct help?
               </span>
               <h2 className="mt-3 text-2xl font-black text-white">

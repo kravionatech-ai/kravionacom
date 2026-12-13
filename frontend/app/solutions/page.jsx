@@ -8,7 +8,7 @@ const solutionsPageSchema = {
   "@type": "CollectionPage",
   "@id": "https://www.kraviona.com/solutions#webpage",
   url: "https://www.kraviona.com/solutions",
-  name: "AI & Industry Technology Solutions | Kraviona",
+  name: "Industry Technology Solutions | Business Software | Kraviona",
   description:
     "Explore Kraviona's AI solutions, custom software, and intelligent automation systems for finance, e-commerce, healthcare, real estate, SaaS, and logistics.",
   isPartOf: { "@id": "https://www.kraviona.com/#website" },
@@ -23,7 +23,7 @@ const solutionsPageSchema = {
 export const dynamic = "force-static";
 
 export const metadata = buildMetadata({
-  title: "AI Solutions & Industry Software | Kraviona",
+  title: "Industry Technology Solutions | Business Software | Kraviona",
   description:
     "Intelligent software, custom AI agents, and enterprise automation solutions for fintech, e-commerce, healthcare, real estate, and SaaS businesses.",
   path: "/solutions",

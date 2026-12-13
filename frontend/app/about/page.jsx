@@ -14,7 +14,7 @@ export async function generateMetadata() {
   const dynamicPage = await getDynamicPage("about");
   const seo = dynamicPage?.seo || {};
 
-  const title = seo.metaTitle || "About Kraviona | AI-First Technology & Software Company";
+  const title = seo.metaTitle || "About Kraviona | AI-First Technology Company";
   const description =
     seo.metaDescription ||
     "Meet Kraviona, an AI-first technology company helping businesses build intelligent software, develop AI-powered solutions, and automate complex workflows.";

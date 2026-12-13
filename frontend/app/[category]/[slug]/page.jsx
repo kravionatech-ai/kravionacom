@@ -10,7 +10,7 @@ import {
   ArrowLeft,
   Newspaper,
   Tag,
-  Sparkles,
+  Compass,
   ArrowRight,
   ShieldCheck,
   CheckCircle2,
@@ -260,99 +260,179 @@ export async function generateMetadata({ params }) {
 function getServiceBridgeData(post) {
   const text = `${post?.category?.slug || ""} ${post?.category?.name || ""} ${post?.title || ""} ${post?.slug || ""}`.toLowerCase();
 
-  if (text.includes("seo") || text.includes("crawl") || text.includes("traffic") || text.includes("keyword") || text.includes("google")) {
+  if (text.includes("chatbot") || text.includes("whatsapp")) {
     return {
-      badge: "Organic Search & Technical SEO",
+      badge: "Conversational AI & Support",
+      title: "Want a custom AI chatbot trained on your business data?",
+      description: "Kraviona builds custom AI chatbots and WhatsApp automation assistants grounded in your private docs, CRM, and catalogs—built for 24/7 lead capture and support.",
+      primaryService: {
+        name: "Custom AI Chatbot Development Services",
+        href: "/services/ai-chatbot-development",
+        tagline: "RAG knowledge chatbots for Web & WhatsApp",
+      },
+      secondaryService: {
+        name: "AI Workflow Automation Services",
+        href: "/services/ai-automation",
+        tagline: "Connect chatbots to CRM & n8n workflows",
+      },
+      ctaText: "Explore Chatbot Development",
+      ctaHref: "/contact",
+    };
+  }
+
+  if (text.includes("core web vitals") || text.includes("web-performance") || text.includes("page speed") || text.includes("speed")) {
+    return {
+      badge: "Web Performance & Core Web Vitals",
+      title: "Slow pages costing you rankings and conversions?",
+      description: "Our engineers diagnose JS bundle bloat, server latency, LCP, INP, and CLS bottlenecks to deliver sub-second load times and 90+ PageSpeed scores.",
+      primaryService: {
+        name: "Web Performance Optimization Services",
+        href: "/services/web-performance-optimization",
+        tagline: "Sub-1.8s LCP & Core Web Vitals remediation",
+      },
+      secondaryService: {
+        name: "Technical SEO Services",
+        href: "/services/technical-seo",
+        tagline: "Crawlability, schema & search architecture",
+      },
+      ctaText: "Book a Speed & SEO Audit",
+      ctaHref: "/contact",
+    };
+  }
+
+  if (text.includes("seo") || text.includes("crawl") || text.includes("traffic") || text.includes("keyword") || text.includes("core update") || text.includes("answer engine")) {
+    return {
+      badge: "Technical SEO, AEO & GEO",
       title: "Need to fix crawl errors, optimize speed, or scale organic rankings?",
-      description: "Kraviona's Technical SEO team conducts deep server log audits, resolves indexation roadblocks, passes Core Web Vitals, and builds search-native Next.js architectures that turn organic search into qualified inbound leads.",
+      description: "Kraviona's Technical SEO team conducts deep crawl audits, fixes canonical and indexation issues, passes Core Web Vitals, and optimizes for Google and AI answer engines.",
       primaryService: {
         name: "Technical SEO Services",
         href: "/services/technical-seo",
-        tagline: "Fix crawl lag, indexation errors & Core Web Vitals",
+        tagline: "Technical SEO audits, schema, AEO & GEO",
       },
       secondaryService: {
-        name: "Web Performance Optimization",
+        name: "Web Performance Optimization Services",
         href: "/services/web-performance-optimization",
-        tagline: "Sub-second load times & 90+ PageSpeed",
+        tagline: "Website speed & Core Web Vitals fixes",
       },
       ctaText: "Book a Technical SEO Discovery Call",
       ctaHref: "/contact",
     };
   }
 
-  if (text.includes("next") || text.includes("react") || text.includes("mern") || text.includes("node") || text.includes("javascript") || text.includes("typescript") || text.includes("tech stack") || text.includes("vibe coding")) {
+  if (text.includes("mern") || text.includes("hire-mern")) {
     return {
-      badge: "Full-Stack Web Engineering",
-      title: "Building a high-velocity web application or custom software product?",
-      description: "From Next.js App Router architecture to scalable Node.js and MERN stack systems, Kraviona delivers production-grade web applications engineered for speed, clean domain separation, and top search engine visibility.",
+      badge: "MERN Stack Engineering",
+      title: "Looking to build or scale a production MERN stack application?",
+      description: "Partner with Kraviona's Delhi NCR MERN stack engineers for clean MongoDB, Express.js, React, and Node.js architectures—from MVPs to enterprise web apps.",
       primaryService: {
         name: "MERN Stack Development Services",
         href: "/services/mern-stack-development",
-        tagline: "Enterprise MongoDB, Node, Express & React architecture",
+        tagline: "Production MongoDB, Express, React & Node.js",
       },
       secondaryService: {
-        name: "Next.js Development Company",
+        name: "Full Stack Development Services",
+        href: "/services/full-stack-development",
+        tagline: "Multi-stack cloud web engineering",
+      },
+      ctaText: "Discuss Your MERN Project",
+      ctaHref: "/contact",
+    };
+  }
+
+  if (text.includes("next") || text.includes("react")) {
+    return {
+      badge: "Modern Frontend & SSR Engineering",
+      title: "Building a fast, search-ready Next.js or React web application?",
+      description: "We engineer Next.js App Router and React frontends built for sub-second Core Web Vitals, clean component systems, and strong SEO performance.",
+      primaryService: {
+        name: "Next.js Development Company India",
         href: "/services/nextjs-development",
-        tagline: "Server components, SSR & SEO-first foundations",
+        tagline: "App Router, Server Components & SSR",
+      },
+      secondaryService: {
+        name: "React.js Development Services",
+        href: "/services/react-development",
+        tagline: "Interactive React dashboards & web apps",
       },
       ctaText: "Discuss Your Web Project",
       ctaHref: "/contact",
     };
   }
 
-  if (text.includes("ai") || text.includes("agent") || text.includes("automation") || text.includes("chatgpt") || text.includes("claude") || text.includes("llm") || text.includes("copilot")) {
+  if (text.includes("node") || text.includes("aws") || text.includes("deploy") || text.includes("cloud") || text.includes("docker") || text.includes("zero trust")) {
     return {
-      badge: "AI Automation & Agents",
-      title: "Want to automate manual workflows or deploy intelligent AI chatbots?",
-      description: "Kraviona builds custom LLM integrations, autonomous AI agent pipelines, and 24/7 intelligent customer engagement chatbots trained on your company's proprietary knowledge base.",
+      badge: "Node.js, Cloud & Backend Systems",
+      title: "Need scalable Node.js APIs, cloud deployment, or backend security?",
+      description: "We architect low-latency Node.js microservices, AWS/Docker deployments, and secure RESTful/GraphQL APIs built for high concurrency.",
       primaryService: {
-        name: "AI Workflow Automation Services",
-        href: "/services/ai-automation",
-        tagline: "Custom LLMs, n8n pipelines & automated workflows",
+        name: "Node.js Development Services",
+        href: "/services/nodejs-development",
+        tagline: "Scalable Node.js APIs & AWS deployment",
       },
       secondaryService: {
-        name: "Custom AI Chatbot Development",
-        href: "/services/ai-chatbot-development",
-        tagline: "24/7 lead qualification & knowledge base bots",
+        name: "Backend Development Services",
+        href: "/services/backend-development",
+        tagline: "Secure server logic & cloud infrastructure",
       },
-      ctaText: "Schedule an AI Discovery Consultation",
+      ctaText: "Consult with Backend Engineers",
       ctaHref: "/contact",
     };
   }
 
-  if (text.includes("deploy") || text.includes("aws") || text.includes("cloud") || text.includes("docker") || text.includes("security") || text.includes("zero trust")) {
+  if (text.includes("ai") || text.includes("agent") || text.includes("automation") || text.includes("n8n") || text.includes("chatgpt") || text.includes("claude") || text.includes("mcp")) {
     return {
-      badge: "Cloud Infrastructure & Backend",
-      title: "Need scalable cloud backend architecture and resilient APIs?",
-      description: "We architect low-latency Node.js microservices, Docker containerized AWS EC2 environments, and secure RESTful/GraphQL APIs built for high concurrency and zero downtime.",
+      badge: "AI Workflow Automation & Agents",
+      title: "Want to automate repetitive workflows or deploy business AI agents?",
+      description: "Kraviona builds custom n8n pipelines, autonomous AI workflows, and enterprise RAG integrations connected directly to your CRM and operations.",
       primaryService: {
-        name: "Backend Development Services",
-        href: "/services/backend-development",
-        tagline: "Resilient server logic & cloud microservices",
+        name: "AI Workflow Automation Services",
+        href: "/services/ai-automation",
+        tagline: "Custom n8n workflows & autonomous AI pipelines",
       },
       secondaryService: {
-        name: "API Development & Integration",
-        href: "/services/api-development",
-        tagline: "Secure REST/GraphQL APIs & webhooks",
+        name: "Custom AI Chatbot Development",
+        href: "/services/ai-chatbot-development",
+        tagline: "24/7 lead qualification & knowledge bots",
       },
-      ctaText: "Consult with Backend Architects",
+      ctaText: "Schedule an AI Discovery Call",
+      ctaHref: "/contact",
+    };
+  }
+
+  if (text.includes("javascript") || text.includes("typescript") || text.includes("tech stack") || text.includes("full-stack") || text.includes("full stack") || text.includes("vibe coding")) {
+    return {
+      badge: "Full-Stack & Custom Software",
+      title: "Choosing the right architecture for your web application?",
+      description: "Kraviona engineers custom web applications and full-stack software products with TypeScript, Next.js, Node.js, and Python tailored to your business goals.",
+      primaryService: {
+        name: "Full Stack Development Services",
+        href: "/services/full-stack-development",
+        tagline: "End-to-end TypeScript, React, Node & Python",
+      },
+      secondaryService: {
+        name: "Web Application Development Services",
+        href: "/services/web-app-development",
+        tagline: "Custom portals, SaaS & business web apps",
+      },
+      ctaText: "Book a Free Tech Consultation",
       ctaHref: "/contact",
     };
   }
 
   return {
-    badge: "Web Engineering & Growth",
-    title: "Partner with a founder-led engineering team to build your next digital product",
-    description: "Kraviona combines modern full-stack web engineering with data-driven technical SEO to help ambitious businesses across Delhi NCR, India, and global markets build faster and convert more visitors.",
+    badge: "Custom Software & Technical SEO",
+    title: "Partner with a founder-led engineering team to build your next product",
+    description: "Kraviona combines custom software engineering with data-driven technical SEO to help businesses in Delhi NCR and globally launch faster and rank higher.",
     primaryService: {
-      name: "MERN Stack Development Services",
-      href: "/services/mern-stack-development",
-      tagline: "Scalable full-stack JavaScript systems",
+      name: "Custom Software Development Services",
+      href: "/services/web-development",
+      tagline: "Custom software, web platforms & IT systems",
     },
     secondaryService: {
       name: "Technical SEO Services",
       href: "/services/technical-seo",
-      tagline: "Turn technical quality into Google rankings",
+      tagline: "Turn technical quality into organic rankings",
     },
     ctaText: "Book a Free Technical Discovery Call",
     ctaHref: "/contact",
@@ -366,7 +446,7 @@ const ArticleServiceBridge = ({ post }) => {
       <div className="absolute top-0 right-0 w-80 h-80 bg-[#E8622A]/10 rounded-full blur-3xl pointer-events-none" />
       <div className="relative z-10">
         <div className="inline-flex items-center gap-2 rounded-full bg-[#E8622A]/20 border border-[#E8622A]/40 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-[#FF8E5C] mb-4">
-          <Sparkles className="h-3.5 w-3.5" />
+          <Compass className="h-3.5 w-3.5" />
           <span>{data.badge}</span>
         </div>
         <h3 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight mb-3">
@@ -738,7 +818,7 @@ export default async function PostDetailPage({ params }) {
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
                     <div className="space-y-1.5">
                       <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#F15A35] bg-[#F15A35]/10 border border-[#F15A35]/20 px-2.5 py-0.5 rounded-full">
-                        <Sparkles size={11} />
+                        <Compass size={11} />
                         Kraviona Engineering & Advisory
                       </span>
                       <h3 className="text-lg font-extrabold text-[#102629]">
@@ -891,7 +971,7 @@ export default async function PostDetailPage({ params }) {
                   className="group rounded-2xl bg-white border border-[#E3E9E7] p-5 shadow-2xs hover:border-[#2D6E7A]/60 hover:shadow-xs transition-all"
                 >
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#102629]/10 text-[#173F43] mb-4 group-hover:bg-[#102629] group-hover:text-white transition-colors">
-                    <Sparkles size={18} />
+                    <Compass size={18} />
                   </div>
                   <h3 className="font-bold text-base text-[#102629] group-hover:text-[#173F43] transition-colors">
                     MERN & Next.js Systems

@@ -10,7 +10,7 @@ import {
   HelpCircle,
   Lightbulb,
   ArrowRight,
-  Sparkles,
+  Briefcase,
   BookOpen,
   Calendar,
   User,
@@ -215,7 +215,7 @@ const BlogDetailPage = ({ blog }) => {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="space-y-1.5">
             <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#FF8E5C] bg-[#E8622A]/20 border border-[#E8622A]/40 px-2.5 py-0.5 rounded-full">
-              <Sparkles size={11} />
+              <Briefcase size={11} />
               Professional Implementation
             </span>
             <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white">

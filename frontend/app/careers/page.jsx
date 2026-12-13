@@ -5,7 +5,7 @@ import {
   Clock3,
   MapPin,
   Search,
-  Sparkles,
+  Award,
   Users,
 } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
@@ -18,7 +18,7 @@ import {
 } from "./careerData.js";
 
 export const metadata = buildMetadata({
-  title: "Careers at Kraviona | AI & Software Engineering Jobs",
+  title: "Careers at Kraviona | Engineering & SEO Jobs",
   description:
     "Explore open roles at Kraviona across AI systems engineering, Next.js architecture, software development, and technical SEO. Join an AI-first technology team.",
   path: "/careers",
@@ -83,7 +83,7 @@ export default async function CareersPage({ searchParams }) {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(216,94,61,0.25),transparent_35rem)]" />
         <div className="relative mx-auto max-w-7xl">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-accent-hover">
-            <Sparkles className="h-4 w-4" /> Build your next chapter in AI &amp; engineering
+            <Award className="h-4 w-4" /> Build your next chapter in AI &amp; engineering
           </span>
           <h1 className="mt-6 max-w-4xl text-4xl font-black tracking-tight text-white sm:text-6xl">
             Do meaningful work with an AI-first engineering team.
@@ -96,7 +96,7 @@ export default async function CareersPage({ searchParams }) {
             {[
               [Users, "Small, focused teams"],
               [BriefcaseBusiness, "High-ownership roles"],
-              [Sparkles, "Continuous learning"],
+              [Award, "Continuous learning"],
             ].map(([Icon, label]) => (
               <div key={label} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.05] p-4 text-sm font-bold">
                 <Icon className="h-5 w-5 text-accent-hover" /> {label}

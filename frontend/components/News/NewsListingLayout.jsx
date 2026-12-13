@@ -10,7 +10,7 @@ import {
   Newspaper,
   RefreshCw,
   Search,
-  Sparkles,
+  Award,
   Zap,
   X,
 } from "lucide-react";
@@ -374,7 +374,7 @@ export default function NewsListingLayout({ initialPosts = [], initialPagination
               <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
                 <div className="max-w-2xl">
                   <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#00CBA9] bg-white/5 border border-white/10 px-3 py-1 rounded-full mb-3">
-                    <Sparkles size={12} />
+                    <Award size={12} />
                     Kraviona Engineering & Architecture
                   </div>
                   <h3 className="font-[family-name:var(--font-heading)] text-2xl sm:text-3xl font-black text-white leading-tight">
