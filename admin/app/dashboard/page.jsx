@@ -489,7 +489,7 @@ export default function DashboardPage() {
     };
   }, []);
 
-  const loadAnalytics = useCallback(async () => {
+  const loadAnalytics = useCallback(async (forceFresh = false) => {
     setLoading(true);
     setError("");
     try {
@@ -497,9 +497,10 @@ export default function DashboardPage() {
         period === "custom"
           ? `range=custom&start=${customStart}&end=${customEnd}`
           : `range=${period}`;
+      const opts = forceFresh === true ? { fresh: true } : {};
       const [insightsRes, dashboardRes] = await Promise.all([
-        apiRequest(`/analytics/insights?${query}`),
-        apiRequest("/analytics/dashboard").catch(() => null),
+        apiRequest(`/analytics/insights?${query}`, opts),
+        apiRequest("/analytics/dashboard", opts).catch(() => null),
       ]);
       setInsights(insightsRes.data || null);
       setOverview(dashboardRes?.data || null);
@@ -899,7 +900,7 @@ export default function DashboardPage() {
 
             <Button
               variant="secondary"
-              onClick={loadAnalytics}
+              onClick={() => loadAnalytics(true)}
               disabled={loading}
               className="rounded-[8px]"
             >

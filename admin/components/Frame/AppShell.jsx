@@ -5,9 +5,12 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   Bell,
+  ChevronDown,
   ChevronRight,
+  CircleUserRound,
   CornerDownLeft,
   Inbox,
+  LogOut,
   Menu,
   MessageSquare,
   Plus,
@@ -16,6 +19,7 @@ import {
 import Sidebar, { NAV_GROUPS, isNavItemActive } from "./Sidebar";
 import {
   apiRequest,
+  apiUrl,
   clearClientAuthCookies,
   refreshAuthSession,
 } from "@/components/api";
@@ -81,10 +85,10 @@ function resolveBreadcrumb(pathname) {
 export default function AppShell({ children }) {
   const router = useRouter();
   const pathname = usePathname();
-  const baseurl = process.env.NEXT_PUBLIC_API_URL;
   const searchRef = useRef(null);
   const searchWrapRef = useRef(null);
   const notifWrapRef = useRef(null);
+  const userWrapRef = useRef(null);
 
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const sidebarCollapsed = useSyncExternalStore(
@@ -103,6 +107,7 @@ export default function AppShell({ children }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [analytics, setAnalytics] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
 
@@ -175,11 +180,13 @@ export default function AppShell({ children }) {
         event.preventDefault();
         setSearchOpen(true);
         setNotificationsOpen(false);
+        setUserMenuOpen(false);
         searchRef.current?.focus();
       }
       if (event.key === "Escape") {
         setSearchOpen(false);
         setNotificationsOpen(false);
+        setUserMenuOpen(false);
         setMobileNavOpen(false);
       }
     };
@@ -190,6 +197,9 @@ export default function AppShell({ children }) {
       }
       if (notifWrapRef.current && !notifWrapRef.current.contains(event.target)) {
         setNotificationsOpen(false);
+      }
+      if (userWrapRef.current && !userWrapRef.current.contains(event.target)) {
+        setUserMenuOpen(false);
       }
     };
 
@@ -208,9 +218,16 @@ export default function AppShell({ children }) {
 
   const breadcrumb = resolveBreadcrumb(pathname);
 
+  const initials = (currentUser?.name || "A")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+
   const handleLogout = async () => {
     try {
-      await fetch(`${baseurl}/auth/logout`, { method: "POST", credentials: "include" });
+      await fetch(apiUrl("/auth/logout"), { method: "POST", credentials: "include" });
     } catch (error) {
       console.error("Logout request failed, redirecting anyway:", error);
     } finally {
@@ -239,9 +256,8 @@ export default function AppShell({ children }) {
   };
 
   return (
-    <div className="admin-shell flex min-h-dvh bg-[#F2F5F9] text-[#17211F]">
+    <div className="admin-shell flex min-h-dvh bg-[#F7F8F7] text-[#17211F]">
       <Sidebar
-        onLogout={handleLogout}
         isOpen={mobileNavOpen}
         onClose={() => setMobileNavOpen(false)}
         collapsed={sidebarCollapsed}
@@ -250,7 +266,7 @@ export default function AppShell({ children }) {
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#E5E9F0] bg-white/95 px-4 backdrop-blur-xs sm:px-6">
+        <header className="sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#E4E7E5] bg-white px-4 sm:px-6">
           {/* Left: Mobile Drawer Trigger + Breadcrumb */}
           <div className="flex min-w-0 items-center gap-2.5">
             <button
@@ -299,7 +315,7 @@ export default function AppShell({ children }) {
               }}
               placeholder="Jump to page or action..."
               aria-label="Quick navigation search"
-              className="h-9 w-full rounded-full border border-[#E5E9F0] bg-[#F2F5F9] pl-9 pr-14 text-[13px] text-[#17211F] placeholder:text-[#76827F] transition-colors focus:border-[#0F5E63] focus:bg-white focus:outline-none"
+              className="h-8 w-full rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] pl-9 pr-14 text-[13px] text-[#17211F] placeholder:text-[#76827F] transition-colors focus:border-[#0F5E63] focus:bg-white focus:outline-none"
             />
             <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-[4px] border border-[#E4E7E5] bg-white px-1.5 py-0.5 font-sans text-[11px] font-medium text-[#5C6865]">
               ⌘K
@@ -419,8 +435,71 @@ export default function AppShell({ children }) {
               className="inline-flex h-8 items-center gap-1.5 rounded-[6px] bg-[#C9502F] px-3 text-[13px] font-medium text-white transition-colors hover:bg-[#AF4224]"
             >
               <Plus size={15} strokeWidth={2.25} />
-              <span>New post</span>
+              <span className="hidden sm:inline">New post</span>
             </Link>
+
+            <div ref={userWrapRef} className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setUserMenuOpen((open) => !open);
+                  setNotificationsOpen(false);
+                }}
+                aria-label="Open account menu"
+                aria-expanded={userMenuOpen}
+                className="inline-flex h-8 items-center gap-2 rounded-[6px] border border-[#E4E7E5] bg-white pl-1.5 pr-2 text-left transition-colors hover:bg-[#F7F8F7]"
+              >
+                {currentUser?.avatar ? (
+                  <img
+                    src={currentUser.avatar}
+                    alt=""
+                    className="h-5 w-5 shrink-0 rounded-[4px] object-cover"
+                  />
+                ) : (
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] bg-[#EBF4F4] text-[10px] font-semibold text-[#0F5E63]">
+                    {initials}
+                  </span>
+                )}
+                <span className="hidden max-w-[110px] truncate text-[12.5px] font-medium text-[#17211F] md:inline">
+                  {currentUser?.name || "Account"}
+                </span>
+                <ChevronDown size={13} className="hidden text-[#5C6865] md:inline" />
+              </button>
+
+              {userMenuOpen && (
+                <div className="absolute right-0 top-[calc(100%+6px)] z-50 w-56 overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-white shadow-lg">
+                  <div className="border-b border-[#E4E7E5] px-3.5 py-2.5">
+                    <p className="truncate text-[13px] font-semibold text-[#17211F]">
+                      {currentUser?.name || "Admin account"}
+                    </p>
+                    <p className="truncate text-[11.5px] text-[#5C6865]">
+                      {currentUser?.email || (currentUser?.role ? currentUser.role.replace(/_/g, " ") : "Signed in")}
+                    </p>
+                  </div>
+                  <div className="p-1.5">
+                    <Link
+                      href="/account"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center gap-2 rounded-[6px] px-2.5 py-2 text-[13px] text-[#17211F] transition-colors hover:bg-[#F2F4F3]"
+                    >
+                      <CircleUserRound size={15} className="text-[#5C6865]" />
+                      <span>My Profile</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUserMenuOpen(false);
+                        handleLogout();
+                      }}
+                      className="flex w-full items-center gap-2 rounded-[6px] px-2.5 py-2 text-left text-[13px] text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
+                    >
+                      <LogOut size={15} />
+                      <span>Sign out</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 

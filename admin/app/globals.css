@@ -8,7 +8,7 @@
   color-scheme: light;
 
   /* Core surfaces & borders */
-  --bg-page: #F2F5F9;
+  --bg-page: #F7F8F7;
   --bg-surface: #FFFFFF;
   --bg-subtle: #F2F4F3;
   --border-default: #E4E7E5;
@@ -71,7 +71,7 @@ body {
 /* Custom subtle scrollbars for sidebar & tables */
 .kraviona-sidebar-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  scrollbar-color: #D7DCDA transparent;
 }
 
 .kraviona-sidebar-scroll::-webkit-scrollbar {
@@ -83,7 +83,7 @@ body {
 }
 
 .kraviona-sidebar-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.22);
+  background: #D7DCDA;
   border-radius: 9999px;
 }
 

@@ -3,6 +3,7 @@ import "./globals.css";
 import ToastProvider from "./ToastProvider";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import PersistentShell from "@/components/Frame/PersistentShell";
 
 const ibmPlexSans = IBM_Plex_Sans({
   subsets: ["latin"],
@@ -27,7 +28,7 @@ export default function RootLayout({ children }) {
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-[#F7F8F7] font-sans text-[14px] leading-5 text-[#17211F]"
       >
-        {children}
+        <PersistentShell>{children}</PersistentShell>
         <ToastProvider />
         <Analytics />
         <SpeedInsights />

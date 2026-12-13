@@ -24,8 +24,24 @@ export async function readJson(response) {
 }
 
 const ADMIN_SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
+const DEFAULT_GET_CACHE_TTL_MS = 25 * 1000;
+const getResponseCache = new Map();
+const inFlightGetRequests = new Map();
 let activeRefreshPromise = null;
 let hasTriggeredAuthRedirect = false;
+
+export function clearApiCache(prefix) {
+  if (!prefix) {
+    getResponseCache.clear();
+    return;
+  }
+  const cleanPrefix = String(prefix).replace(/^\/+/, "");
+  for (const key of getResponseCache.keys()) {
+    if (key.startsWith(cleanPrefix)) {
+      getResponseCache.delete(key);
+    }
+  }
+}
 
 export function setClientAuthMarker() {
   if (typeof document === "undefined") return;
@@ -38,6 +54,7 @@ export function clearClientAuthCookies() {
   document.cookie = "adminSession=; path=/; SameSite=Lax; Max-Age=0";
   document.cookie = "accessToken=; path=/; SameSite=Lax; Max-Age=0";
   document.cookie = "refreshToken=; path=/; SameSite=Lax; Max-Age=0";
+  clearApiCache();
 }
 
 function redirectToLoginOnce() {
@@ -80,53 +97,93 @@ export async function refreshAuthSession() {
 }
 
 export async function apiRequest(path, options = {}) {
-  const { _skipAuthRefresh = false, ...fetchOptions } = options;
-  const body = fetchOptions.body;
-  const isFormData =
-    typeof FormData !== "undefined" && body instanceof FormData;
-
-  const headers = {
-    ...(isFormData ? {} : { "Content-Type": "application/json" }),
-    ...(fetchOptions.headers || {}),
-  };
-
-  const executeFetch = () =>
-    fetch(apiUrl(path), {
-      credentials: "include",
-      ...fetchOptions,
-      headers,
-    });
-
-  let response = await executeFetch();
-  const normalizedPath = String(path || "").replace(/^\/+/, "").split("?")[0];
+  const {
+    _skipAuthRefresh = false,
+    fresh = false,
+    cacheTtlMs = DEFAULT_GET_CACHE_TTL_MS,
+    ...fetchOptions
+  } = options;
+  const method = String(fetchOptions.method || "GET").toUpperCase();
+  const cacheKey = String(path || "").replace(/^\/+/, "");
+  const normalizedPath = cacheKey.split("?")[0];
   const isAuthEndpoint =
     normalizedPath === "login" ||
     normalizedPath === "auth/refresh" ||
     normalizedPath === "refresh-token" ||
     normalizedPath === "auth/logout";
 
-  if (response.status === 401 && !_skipAuthRefresh && !isAuthEndpoint) {
-    const refreshed = await refreshAuthSession();
-    if (refreshed) {
-      response = await executeFetch();
-    } else {
-      clearClientAuthCookies();
-      redirectToLoginOnce();
+  if (method !== "GET") {
+    clearApiCache();
+  } else if (!fresh && cacheTtlMs > 0 && !isAuthEndpoint) {
+    const cached = getResponseCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data;
+    }
+    const existingFlight = inFlightGetRequests.get(cacheKey);
+    if (existingFlight) {
+      return existingFlight;
     }
   }
 
-  const data = await readJson(response);
+  const runRequest = async () => {
+    const body = fetchOptions.body;
+    const isFormData =
+      typeof FormData !== "undefined" && body instanceof FormData;
 
-  if (!response.ok || data?.success === false) {
-    const err = new Error(
-      data?.message || data?.error || `Request failed with ${response.status}`,
-    );
-    err.status = response.status;
-    err.isAuthError = response.status === 401 || response.status === 403;
-    throw err;
+    const headers = {
+      ...(isFormData ? {} : { "Content-Type": "application/json" }),
+      ...(fetchOptions.headers || {}),
+    };
+
+    const executeFetch = () =>
+      fetch(apiUrl(path), {
+        credentials: "include",
+        ...fetchOptions,
+        headers,
+      });
+
+    let response = await executeFetch();
+
+    if (response.status === 401 && !_skipAuthRefresh && !isAuthEndpoint) {
+      const refreshed = await refreshAuthSession();
+      if (refreshed) {
+        response = await executeFetch();
+      } else {
+        clearClientAuthCookies();
+        redirectToLoginOnce();
+      }
+    }
+
+    const data = await readJson(response);
+
+    if (!response.ok || data?.success === false) {
+      const err = new Error(
+        data?.message || data?.error || `Request failed with ${response.status}`,
+      );
+      err.status = response.status;
+      err.isAuthError = response.status === 401 || response.status === 403;
+      throw err;
+    }
+
+    if (method === "GET" && cacheTtlMs > 0 && !isAuthEndpoint) {
+      getResponseCache.set(cacheKey, {
+        data,
+        expiresAt: Date.now() + cacheTtlMs,
+      });
+    }
+
+    return data;
+  };
+
+  if (method === "GET" && !isAuthEndpoint) {
+    const promise = runRequest().finally(() => {
+      inFlightGetRequests.delete(cacheKey);
+    });
+    inFlightGetRequests.set(cacheKey, promise);
+    return promise;
   }
 
-  return data;
+  return runRequest();
 }
 
 export function formatDate(value, fallback = "-") {
