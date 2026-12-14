@@ -15,6 +15,8 @@ import {
 
 const PAGE_SLUG = "instant-website-development-deployment";
 const VERIFY_NOTE = /\[(?:V)ERIFY(?:\s*:[^\]]*)?\]/i;
+const DEFAULT_HERO_DESCRIPTION =
+  "Kraviona Tech Solutions provides Next.js, MERN stack, and custom website development and deployment services in Delhi. Project scope, delivery schedule, and deliverables are agreed in writing before work begins.";
 
 function containsVerifyNote(value) {
   if (typeof value === "string") return VERIFY_NOTE.test(value);
@@ -23,19 +25,48 @@ function containsVerifyNote(value) {
   return false;
 }
 
+/**
+ * Strips only unverified leaf fields / unverified array items without wiping
+ * entire parent containers (such as `hero`, `sections`, `faqs`, or `seo`).
+ */
 function removeUnverifiedContent(value) {
-  if (typeof value === "string") return VERIFY_NOTE.test(value) ? undefined : value;
+  if (typeof value === "string") {
+    return VERIFY_NOTE.test(value) ? undefined : value;
+  }
   if (Array.isArray(value)) {
     return value
-      .filter((item) => !containsVerifyNote(item))
-      .map(removeUnverifiedContent);
+      .map((item) => {
+        if (typeof item === "string") {
+          return VERIFY_NOTE.test(item) ? undefined : item;
+        }
+        // Keep table rows aligned by dropping any row with an unverified cell
+        if (Array.isArray(item)) {
+          return containsVerifyNote(item) ? undefined : item;
+        }
+        if (item && typeof item === "object") {
+          const isLeafItem =
+            "question" in item ||
+            "answer" in item ||
+            ("name" in item && "acceptedAnswer" in item) ||
+            (!("sections" in item) && !("items" in item) && !("rows" in item));
+          if (isLeafItem && containsVerifyNote(item)) {
+            return undefined;
+          }
+          return removeUnverifiedContent(item);
+        }
+        return item;
+      })
+      .filter((item) => item !== undefined);
   }
   if (value && typeof value === "object") {
-    return Object.fromEntries(
-      Object.entries(value)
-        .filter(([, item]) => !containsVerifyNote(item))
-        .map(([key, item]) => [key, removeUnverifiedContent(item)]),
-    );
+    const out = {};
+    for (const [key, item] of Object.entries(value)) {
+      const cleaned = removeUnverifiedContent(item);
+      if (cleaned !== undefined) {
+        out[key] = cleaned;
+      }
+    }
+    return out;
   }
   return value;
 }
@@ -209,10 +240,31 @@ export default async function InstantWebsiteDeploymentPage() {
 
   const schemaData = parsePageSchema(safePage);
   const h1 = safePage.h1 || safePage.seo?.h1 || safePage.hero?.title || safePage.title;
+  const heroDescription = safePage.hero?.description || DEFAULT_HERO_DESCRIPTION;
+  const primaryCtaLabel = safePage.hero?.ctaLabel || "Discuss Your Project";
+  const primaryCtaHref = safePage.hero?.ctaHref || "/contact";
+  const secondaryCtaLabel = safePage.hero?.secondaryCtaLabel || "View Pricing & Plans";
+  const secondaryCtaHref = safePage.hero?.secondaryCtaHref || "/pricing";
+
   const sections = (Array.isArray(safePage.sections) ? safePage.sections : [])
-    .filter((sec) => sec?.isVisible !== false)
+    .filter((sec) => {
+      if (!sec || sec.isVisible === false) return false;
+      const cleanItems = Array.isArray(sec.items)
+        ? sec.items.filter((it) => it && (it.title || it.description))
+        : [];
+      const hasRows = Array.isArray(sec.rows) && sec.rows.length > 0;
+      const hasCopy = Boolean(sec.directAnswer || sec.content);
+      return Boolean(sec.title && (cleanItems.length > 0 || hasRows || hasCopy));
+    })
+    .map((sec) => ({
+      ...sec,
+      items: Array.isArray(sec.items)
+        ? sec.items.filter((it) => it && (it.title || it.description))
+        : [],
+    }))
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-  const faqs = Array.isArray(safePage.faqs) && safePage.faqs.length ? safePage.faqs : (safePage.seo?.faqSchema || []);
+  const rawFaqs = Array.isArray(safePage.faqs) && safePage.faqs.length ? safePage.faqs : (safePage.seo?.faqSchema || []);
+  const faqs = rawFaqs.filter((faq) => faq?.question && faq?.answer);
   const formattedUpdated = safePage.updatedAt
     ? new Date(safePage.updatedAt).toLocaleDateString("en-IN", {
         day: "numeric",
@@ -248,27 +300,27 @@ export default async function InstantWebsiteDeploymentPage() {
             {h1}
           </h1>
 
-          {safePage.hero?.description && (
+          {heroDescription && (
             <p className="mt-5 max-w-3xl border-l-2 border-[#0F5960] pl-4 text-base leading-relaxed text-[#48666E] md:text-lg">
-              {safePage.hero.description}
+              {heroDescription}
             </p>
           )}
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            {safePage.hero?.ctaLabel && safePage.hero?.ctaHref && (
+            {primaryCtaLabel && primaryCtaHref && (
               <Link
-                href={safePage.hero.ctaHref}
+                href={primaryCtaHref}
                 className="inline-flex items-center justify-center rounded-lg bg-[#B54629] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#9C3B21]"
               >
-                {safePage.hero.ctaLabel}
+                {primaryCtaLabel}
               </Link>
             )}
-            {safePage.hero?.secondaryCtaLabel && safePage.hero?.secondaryCtaHref && (
+            {secondaryCtaLabel && secondaryCtaHref && (
               <Link
-                href={safePage.hero.secondaryCtaHref}
+                href={secondaryCtaHref}
                 className="inline-flex items-center justify-center rounded-lg border border-[#0F5960] px-6 py-3.5 text-sm font-semibold text-[#0F5960] transition hover:bg-[#EAF3F5]"
               >
-                {safePage.hero.secondaryCtaLabel}
+                {secondaryCtaLabel}
               </Link>
             )}
           </div>
