@@ -60,3 +60,67 @@ export const createFormRateLimiter = ({
 };
 
 export const formRateLimiter = createFormRateLimiter();
+
+/**
+ * Dedicated sliding-window rate limiter for high-frequency read/typeahead search endpoints.
+ * Uses an isolated per-limiter store so search traffic does not collide with contact form limits.
+ */
+export const createSearchRateLimiter = ({
+  windowMs = 60 * 1000, // 1 minute
+  maxRequests = 90,
+  message = "Search rate limit exceeded. Please wait a few seconds before searching again.",
+} = {}) => {
+  const ipWindowHistory = new Map();
+
+  setInterval(() => {
+    const now = Date.now();
+    for (const [ip, records] of ipWindowHistory.entries()) {
+      const valid = records.filter((ts) => now - ts < windowMs);
+      if (valid.length === 0) {
+        ipWindowHistory.delete(ip);
+      } else {
+        ipWindowHistory.set(ip, valid);
+      }
+    }
+  }, Math.max(60 * 1000, windowMs)).unref();
+
+  return (req, res, next) => {
+    const forwarded = req.headers["x-forwarded-for"];
+    const clientIp = forwarded
+      ? String(forwarded).split(",")[0].trim()
+      : req.ip || req.socket?.remoteAddress || "unknown-ip";
+
+    const now = Date.now();
+    const timestamps = (ipWindowHistory.get(clientIp) || []).filter(
+      (time) => now - time < windowMs,
+    );
+
+    if (timestamps.length >= maxRequests) {
+      const waitSeconds = Math.ceil((windowMs - (now - timestamps[0])) / 1000);
+      return res.status(429).json({
+        success: false,
+        message: `${message} (Retry after ${Math.max(waitSeconds, 1)}s)`,
+        retryAfter: Math.max(waitSeconds, 1),
+      });
+    }
+
+    timestamps.push(now);
+    ipWindowHistory.set(clientIp, timestamps);
+    return next();
+  };
+};
+
+export const searchQueryRateLimiter = createSearchRateLimiter({
+  windowMs: 60 * 1000,
+  maxRequests: 60,
+});
+
+export const searchSuggestionRateLimiter = createSearchRateLimiter({
+  windowMs: 60 * 1000,
+  maxRequests: 140,
+});
+
+export const searchTrackRateLimiter = createSearchRateLimiter({
+  windowMs: 60 * 1000,
+  maxRequests: 80,
+});

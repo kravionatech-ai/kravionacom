@@ -126,6 +126,30 @@ function loadMicrosoftClarity(clarityId) {
   });
 }
 
+function loadMetaPixel(pixelId) {
+  if (!pixelId || document.getElementById("meta-pixel-script")) return;
+  if (typeof window.fbq !== "function") {
+    const n = (window.fbq = function fbq() {
+      if (n.callMethod) {
+        n.callMethod.apply(n, arguments);
+      } else {
+        n.queue.push(arguments);
+      }
+    });
+    if (!window._fbq) window._fbq = n;
+    n.push = n;
+    n.loaded = true;
+    n.version = "2.0";
+    n.queue = [];
+  }
+  loadScript({
+    id: "meta-pixel-script",
+    src: "https://connect.facebook.net/en_US/fbevents.js",
+  });
+  window.fbq("init", pixelId);
+  window.fbq("track", "PageView");
+}
+
 function trackInitialPageView() {
   if (typeof window === "undefined") return;
 
@@ -139,49 +163,37 @@ function trackInitialPageView() {
   });
 }
 
-function injectHeadMarkup(html) {
-  if (!html || !html.trim()) return [];
-  const markerAttr = "data-kraviona-head-injected";
-  document.head.querySelectorAll(`[${markerAttr}]`).forEach((el) => el.remove());
-
-  const template = document.createElement("template");
-  template.innerHTML = html;
-  const added = [];
-
-  Array.from(template.content.childNodes).forEach((node) => {
-    if (node.nodeType !== Node.ELEMENT_NODE) return;
-    if (node.tagName === "SCRIPT") {
-      const script = document.createElement("script");
-      Array.from(node.attributes).forEach((attr) => script.setAttribute(attr.name, attr.value));
-      script.textContent = node.textContent;
-      script.setAttribute(markerAttr, "1");
-      document.head.appendChild(script);
-      added.push(script);
-    } else {
-      const clone = node.cloneNode(true);
-      clone.setAttribute(markerAttr, "1");
-      document.head.appendChild(clone);
-      added.push(clone);
-    }
-  });
-
-  return added;
-}
-
-export default function ThirdPartyScripts({ analyticsConfig = {}, headerCode = "" }) {
+export default function ThirdPartyScripts({ analyticsConfig = {} }) {
   useEffect(() => {
-    const gtmId = (analyticsConfig?.googleTagManagerId ?? DEFAULT_GTM_ID).trim();
+    const gtmId = (
+      typeof analyticsConfig?.googleTagManagerId === "string"
+        ? analyticsConfig.googleTagManagerId
+        : DEFAULT_GTM_ID
+    ).trim();
     const gtmEnabled = analyticsConfig?.googleTagManagerEnabled !== false && Boolean(gtmId);
-    const gaId = (analyticsConfig?.googleAnalyticsId ?? "G-WKDGR26N2Q").trim();
+    const gaId = (
+      typeof analyticsConfig?.googleAnalyticsId === "string"
+        ? analyticsConfig.googleAnalyticsId
+        : "G-WKDGR26N2Q"
+    ).trim();
     const adsenseEnabled = analyticsConfig?.googleAdsenseEnabled !== false;
     const adsenseAccount = adsenseEnabled
-      ? (analyticsConfig?.googleAdsenseAccount ?? DEFAULT_ADSENSE_ACCOUNT).trim()
+      ? (
+          typeof analyticsConfig?.googleAdsenseAccount === "string"
+            ? analyticsConfig.googleAdsenseAccount
+            : DEFAULT_ADSENSE_ACCOUNT
+        ).trim()
       : "";
     const swgEnabled = analyticsConfig?.googleNewsSwgEnabled !== false;
     const swgProductId = swgEnabled
-      ? (analyticsConfig?.googleNewsSwgProductId ?? DEFAULT_SWG_PRODUCT_ID).trim()
+      ? (
+          typeof analyticsConfig?.googleNewsSwgProductId === "string"
+            ? analyticsConfig.googleNewsSwgProductId
+            : DEFAULT_SWG_PRODUCT_ID
+        ).trim()
       : "";
     const clarityId = (analyticsConfig?.microsoftClarityId || "").trim();
+    const metaPixelId = (analyticsConfig?.metaPixelId || "").trim();
 
     ensureGtagAndConsent(gaId);
     if (gtmEnabled) {
@@ -191,8 +203,6 @@ export default function ThirdPartyScripts({ analyticsConfig = {}, headerCode = "
     }
     trackInitialPageView();
 
-    const injectedNodes = injectHeadMarkup(headerCode);
-
     let deferredLoaded = false;
     const loadOnInteraction = () => {
       if (deferredLoaded) return;
@@ -200,6 +210,7 @@ export default function ThirdPartyScripts({ analyticsConfig = {}, headerCode = "
       loadGoogleAdsense(adsenseAccount);
       loadGoogleNewsSwg(swgProductId);
       loadMicrosoftClarity(clarityId);
+      loadMetaPixel(metaPixelId);
       removeInteractionListeners();
     };
 
@@ -226,9 +237,8 @@ export default function ThirdPartyScripts({ analyticsConfig = {}, headerCode = "
 
     return () => {
       removeInteractionListeners();
-      injectedNodes.forEach((node) => node.remove());
     };
-  }, [analyticsConfig, headerCode]);
+  }, [analyticsConfig]);
 
   return null;
 }

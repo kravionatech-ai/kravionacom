@@ -6,31 +6,38 @@ import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, contactFaqSchema } from "@/lib/schema";
 import { defaultRobots, canonicalUrl } from "@/app/seoConfig.js";
 import { getDynamicPage } from "@/lib/pagesApi";
+import { getPublicSiteSeoSettings, resolveSiteRobots } from "@/lib/siteSettings";
 
 export const revalidate = 3600;
 
 export async function generateMetadata() {
-  const dynamicPage = await getDynamicPage("contact");
+  const [dynamicPage, siteSettings] = await Promise.all([
+    getDynamicPage("contact"),
+    getPublicSiteSeoSettings(),
+  ]);
   const seo = dynamicPage?.seo || {};
+  const globalSeo = siteSettings?.seoSettings || {};
 
   const title = seo.metaTitle || "Contact Kraviona | Hire AI Development Team";
   const description =
     seo.metaDescription ||
     "Book a free technical consultation with Kraviona for AI agents, workflow automation, custom software, SaaS development, and digital solutions.";
   const canonical = seo.canonicalUrl || canonicalUrl("/contact");
-  const ogImage = seo.ogImage || "/og-image.jpg";
+  const ogImage = seo.ogImage || globalSeo.ogImage || "/og-image.jpg";
+  const siteBrandName = globalSeo.siteName || "Kraviona";
+  const twitterHandle = globalSeo.twitterHandle || "@KravionaTech";
 
   return {
     title: { absolute: title },
     description,
-    authors: [{ name: "Kraviona", url: "https://www.kraviona.com" }],
-    creator: "Kraviona",
+    authors: [{ name: siteBrandName, url: "https://www.kraviona.com" }],
+    creator: siteBrandName,
     alternates: { canonical },
     openGraph: {
       title: seo.ogTitle || title,
       description: seo.ogDescription || description,
       url: canonical,
-      siteName: "Kraviona",
+      siteName: siteBrandName,
       type: "website",
       locale: "en_IN",
       images: [
@@ -44,13 +51,13 @@ export async function generateMetadata() {
     },
     twitter: {
       card: seo.twitterCard || "summary_large_image",
-      site: "@KravionaTech",
-      creator: "@KravionaTech",
+      site: twitterHandle,
+      creator: twitterHandle,
       title: seo.twitterTitle || title,
       description: seo.twitterDescription || description,
       images: [ogImage],
     },
-    robots: seo.noIndex ? { index: false, follow: false } : defaultRobots,
+    robots: resolveSiteRobots(globalSeo, defaultRobots, Boolean(seo.noIndex)),
   };
 }
 

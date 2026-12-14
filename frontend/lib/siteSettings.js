@@ -267,6 +267,24 @@ function mergeObject(fallback, incoming) {
   return { ...fallback, ...incoming };
 }
 
+export function resolveSiteRobots(seoSettings = {}, baseRobots = {}, pageNoIndex = false) {
+  if (pageNoIndex) {
+    return { index: false, follow: false };
+  }
+  const allowIndex = seoSettings?.defaultRobotsIndex !== false;
+  const allowFollow = seoSettings?.defaultRobotsFollow !== false;
+  return {
+    ...baseRobots,
+    index: allowIndex,
+    follow: allowFollow,
+    googleBot: {
+      ...(baseRobots?.googleBot || {}),
+      index: allowIndex,
+      follow: allowFollow,
+    },
+  };
+}
+
 export async function getPublicSiteSeoSettings() {
   const candidates = [API_URL];
   if (API_URL !== PRODUCTION_API_URL) {
@@ -276,7 +294,7 @@ export async function getPublicSiteSeoSettings() {
   for (const base of candidates) {
     try {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 3500);
+      const timeout = setTimeout(() => controller.abort(), 5000);
       const response = await fetch(`${base}/public/settings/seo`, {
         headers: { Accept: "application/json" },
         next: { revalidate: 300, tags: ["site-settings"] },

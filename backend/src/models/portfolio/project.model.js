@@ -30,4 +30,23 @@ const projectSchema = new Schema({
 
 projectSchema.index({ isActive: 1, isFeatured: 1, order: 1 });
 projectSchema.index({ createdBy: 1, createdAt: -1 });
+projectSchema.index(
+  {
+    title: "text",
+    category: "text",
+    description: "text",
+    overview: "text",
+    techStack: "text",
+  },
+  {
+    weights: {
+      title: 8,
+      category: 4,
+      description: 4,
+      techStack: 4,
+      overview: 2,
+    },
+    name: "ProjectSearchTextIndex",
+  },
+);
 export const Project = mongoose.models.Project || model("Project", projectSchema);

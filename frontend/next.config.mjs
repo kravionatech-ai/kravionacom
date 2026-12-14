@@ -99,40 +99,9 @@ const nextConfig = {
       {
         source: "/((?!api|_next/static|_next/image|favicon.ico|blog/).*)",
         headers: [
-          {
-            key: "Cache-Control",
-            value: "public, s-maxage=1800, stale-while-revalidate=3600",
-          },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "X-Robots-Tag", value: "index, follow" },
-        ],
-      },
-      {
-        source: "/",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=0, s-maxage=300, stale-while-revalidate=1800",
-          },
-        ],
-      },
-      {
-        source: "/blog/:slug*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=0, s-maxage=300, stale-while-revalidate=1800",
-          },
-        ],
-      },
-      {
-        source: "/category/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=0, s-maxage=300, stale-while-revalidate=1800",
-          },
         ],
       },
       {
@@ -198,15 +167,17 @@ const nextConfig = {
         ],
       },
       {
-        source: "/:path(robots.txt|sitemap.xml|sitemap_index.xml|rss.xml|llms.txt|ai.txt)",
+        source: "/:path(robots.txt|sitemap.xml|sitemap_index.xml|rss.xml|llms.txt|ai.txt|ads.txt)",
         headers: [
           { key: "X-Robots-Tag", value: "noindex, follow, noarchive" },
+          { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
         ],
       },
       {
         source: "/sitemap/:path*",
         headers: [
           { key: "X-Robots-Tag", value: "noindex, follow, noarchive" },
+          { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
         ],
       },
       {

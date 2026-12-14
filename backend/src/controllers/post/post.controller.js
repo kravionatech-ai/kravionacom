@@ -6,6 +6,7 @@ import { recordActivity } from "../../utils/activityLogger.js";
 import { notifyBlogSubscribers } from "../../services/blog-push.service.js";
 import { parseBoolean } from "../../utils/requestValues.js";
 import { invalidateChatbotIndex } from "../../services/chatbot/chatbot.service.js";
+import { invalidateSearchIndex } from "../../services/search/search.service.js";
 import { revalidateFrontend } from "../../utils/revalidateFrontend.js";
 
 // ==========================================
@@ -459,6 +460,7 @@ export const createPost = async (req, res) => {
     if (post.status === "published") {
       queueBlogNotification(post);
       invalidateChatbotIndex();
+      invalidateSearchIndex();
     }
 
     return res.status(201).json({
@@ -733,6 +735,7 @@ export const deletePost = async (req, res) => {
     await post.deleteOne();
     if (post.status === "published") {
       invalidateChatbotIndex();
+      invalidateSearchIndex();
     }
     await recordActivity(req, {
       userID: user.id,
@@ -999,6 +1002,7 @@ export const updatePost = async (req, res) => {
 
     if (wasPublished || post.status === "published") {
       invalidateChatbotIndex();
+      invalidateSearchIndex();
     }
 
     // Live Data Synchronization: Instant Next.js revalidation

@@ -3,6 +3,7 @@ import { Project } from "../../models/portfolio/project.model.js";
 import { publicProjects } from "../../data/publicCatalog.js";
 import { recordActivity } from "../../utils/activityLogger.js";
 import { parseBoolean } from "../../utils/requestValues.js";
+import { invalidateSearchIndex } from "../../services/search/search.service.js";
 
 const canManage = (user) => ["super_admin", "admin", "editor"].includes(user?.role);
 const canManageAll = (user) => user?.role === "super_admin";
@@ -63,6 +64,7 @@ export const createProject = async (req, res) => {
     const value = normalize(req.body);
     if (!value.title || !value.description) return res.status(400).json({ success: false, message: "Title and description are required" });
     const data = await Project.create({ ...value, createdBy: req.user.id });
+    invalidateSearchIndex();
     await recordActivity(req, { userID: req.user.id, module: "portfolio", action: "created", resourceId: data._id, resourceName: data.title, after: { title: data.title, isActive: data.isActive } });
     return res.status(201).json({ success: true, message: "Portfolio project created", data });
   } catch (error) {
@@ -78,6 +80,7 @@ export const updateProject = async (req, res) => {
     const before = { title: project.title, slug: project.slug, isActive: project.isActive };
     Object.assign(project, normalize({ ...project.toObject(), ...req.body }));
     await project.save();
+    invalidateSearchIndex();
     await recordActivity(req, { userID: req.user.id, module: "portfolio", action: "updated", resourceId: project._id, resourceName: project.title, before, after: { title: project.title, slug: project.slug, isActive: project.isActive } });
     return res.status(200).json({ success: true, message: "Portfolio project updated", data: project });
   } catch (error) {
@@ -90,6 +93,7 @@ export const deleteProject = async (req, res) => {
     if (!canManage(req.user)) return res.status(403).json({ success: false, message: "Forbidden" });
     const data = await Project.findOneAndDelete(canManageAll(req.user) ? { _id: req.params.id } : { _id: req.params.id, createdBy: req.user.id });
     if (!data) return res.status(404).json({ success: false, message: "No data found." });
+    invalidateSearchIndex();
     await recordActivity(req, { userID: req.user.id, module: "portfolio", action: "deleted", resourceId: data._id, resourceName: data.title, before: { title: data.title, slug: data.slug } });
     return res.status(200).json({ success: true, message: "Portfolio project deleted" });
   } catch (error) {

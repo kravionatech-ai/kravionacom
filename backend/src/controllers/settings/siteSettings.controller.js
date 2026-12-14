@@ -48,7 +48,12 @@ function mergeSeoBundleWithDefaults(docs = []) {
   const storedMap = {};
   const updatedAtByKey = {};
 
-  docs.forEach((doc) => {
+  // Sort oldest-first so if legacy mixed-case duplicates exist, the newest doc wins.
+  const sortedDocs = [...docs].sort(
+    (a, b) => new Date(a?.updatedAt || 0).getTime() - new Date(b?.updatedAt || 0).getTime(),
+  );
+
+  sortedDocs.forEach((doc) => {
     const canonical = resolveCanonicalKey(doc.key);
     if (!canonical) return;
     storedMap[canonical] = doc.value;
@@ -103,9 +108,27 @@ function mergeSeoBundleWithDefaults(docs = []) {
   };
 }
 
+async function upsertCanonicalSetting(canonicalKey, value, userId) {
+  const lowerKey = canonicalKey.toLowerCase();
+  const updated = await SiteSettingModel.findOneAndUpdate(
+    { key: lowerKey },
+    { $set: { key: lowerKey, value, updatedBy: userId } },
+    { new: true, upsert: true, runValidators: true },
+  ).select("key value updatedAt");
+
+  if (canonicalKey !== lowerKey) {
+    // Clean up any legacy mixed-case duplicate so reads never see stale values.
+    await SiteSettingModel.deleteMany({
+      key: { $in: [canonicalKey], $ne: lowerKey },
+    });
+  }
+
+  return updated;
+}
+
 async function triggerFrontendSeoRevalidation() {
   try {
-    await revalidateFrontend({
+    return await revalidateFrontend({
       paths: [
         "/",
         "/robots.txt",
@@ -115,23 +138,29 @@ async function triggerFrontendSeoRevalidation() {
         "/sitemap.xml",
         "/sitemap_index.xml",
         "/sitemap/pages.xml",
-        "/sitemap/blog.xml",
-        "/sitemap/news.xml",
         "/sitemap/services.xml",
+        "/sitemap/categories.xml",
+        "/sitemap/careers.xml",
+        "/sitemap/news.xml",
+        "/sitemap/blog.xml",
+        "/sitemap/all.xml",
       ],
       tags: ["site-settings", "code-injection"],
       revalidateSitemap: true,
     });
-  } catch {
+  } catch (error) {
     // Non-blocking: settings save succeeds even if frontend revalidation is unreachable.
+    return { success: false, error: error?.message || "Revalidation failed" };
   }
 }
 
 // GET /public/settings/code-injection
 export const getCodeInjection = async (req, res) => {
   try {
+    res.set("Cache-Control", "no-store, max-age=0, must-revalidate");
     const keys = ["headerCode", "bodyCode", "footerCode"];
     const settings = await SiteSettingModel.find(buildKeyQueryFilter(keys))
+      .sort({ updatedAt: 1 })
       .select("key value")
       .lean();
 
@@ -152,6 +181,7 @@ export const getCodeInjection = async (req, res) => {
 // GET /public/settings/seo
 export const getPublicSeoSettings = async (req, res) => {
   try {
+    res.set("Cache-Control", "no-store, max-age=0, must-revalidate");
     const docs = await SiteSettingModel.find(buildKeyQueryFilter(BUNDLE_KEYS))
       .select("key value updatedAt")
       .lean();
@@ -225,13 +255,7 @@ export const updateSeoBundle = async (req, res) => {
     const ops = [];
     for (const key of BUNDLE_KEYS) {
       if (!(key in payload)) continue;
-      ops.push(
-        SiteSettingModel.findOneAndUpdate(
-          { key: key.toLowerCase() },
-          { $set: { key: key.toLowerCase(), value: payload[key], updatedBy: user.id } },
-          { new: true, upsert: true, runValidators: true },
-        ),
-      );
+      ops.push(upsertCanonicalSetting(key, payload[key], user.id));
     }
 
     if (!ops.length) {
@@ -242,7 +266,7 @@ export const updateSeoBundle = async (req, res) => {
     }
 
     await Promise.all(ops);
-    await triggerFrontendSeoRevalidation();
+    const revalidation = await triggerFrontendSeoRevalidation();
 
     const docs = await SiteSettingModel.find(buildKeyQueryFilter(BUNDLE_KEYS))
       .select("key value updatedAt")
@@ -258,6 +282,7 @@ export const updateSeoBundle = async (req, res) => {
         defaults,
         updatedAtByKey,
         storedKeys,
+        revalidation,
       },
     });
   } catch (error) {
@@ -291,19 +316,13 @@ export const syncSeoDefaults = async (req, res) => {
     const ops = [];
     for (const key of BUNDLE_KEYS) {
       if (!overwrite && existingCanonical.has(key)) continue;
-      ops.push(
-        SiteSettingModel.findOneAndUpdate(
-          { key: key.toLowerCase() },
-          { $set: { key: key.toLowerCase(), value: defaults[key], updatedBy: user.id } },
-          { new: true, upsert: true, runValidators: true },
-        ),
-      );
+      ops.push(upsertCanonicalSetting(key, defaults[key], user.id));
     }
 
     if (ops.length) {
       await Promise.all(ops);
     }
-    await triggerFrontendSeoRevalidation();
+    const revalidation = await triggerFrontendSeoRevalidation();
 
     const docs = await SiteSettingModel.find(buildKeyQueryFilter(BUNDLE_KEYS))
       .select("key value updatedAt")
@@ -321,6 +340,7 @@ export const syncSeoDefaults = async (req, res) => {
         defaults: bundle.defaults,
         updatedAtByKey: bundle.updatedAtByKey,
         storedKeys: bundle.storedKeys,
+        revalidation,
       },
     });
   } catch (error) {
@@ -337,6 +357,7 @@ export const getSetting = async (req, res) => {
     }
 
     const setting = await SiteSettingModel.findOne(buildKeyQueryFilter([canonical]))
+      .sort({ updatedAt: -1 })
       .select("key value updatedAt")
       .lean();
     return res.status(200).json({
@@ -367,18 +388,14 @@ export const updateSetting = async (req, res) => {
     }
 
     const { value } = req.body;
-    const setting = await SiteSettingModel.findOneAndUpdate(
-      { key: canonical.toLowerCase() },
-      { $set: { key: canonical.toLowerCase(), value, updatedBy: user.id } },
-      { new: true, upsert: true, runValidators: true },
-    ).select("key value updatedAt");
+    const setting = await upsertCanonicalSetting(canonical, value, user.id);
 
-    await triggerFrontendSeoRevalidation();
+    const revalidation = await triggerFrontendSeoRevalidation();
 
     return res.status(200).json({
       success: true,
       message: "Setting updated",
-      data: { ...setting.toObject(), key: canonical },
+      data: { ...setting.toObject(), key: canonical, revalidation },
     });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });

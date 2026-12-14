@@ -24,14 +24,13 @@ import {
 } from "@/lib/sitemapData";
 
 export const dynamic = "force-dynamic";
-export const revalidate = 300;
 
-function xmlResponse(routes, maxAge = 3600) {
+function xmlResponse(routes) {
   return new NextResponse(formatUrlSetXml(routes), {
     status: 200,
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": `public, s-maxage=${maxAge}, stale-while-revalidate=${maxAge * 24}`,
+      "Cache-Control": "public, max-age=0, must-revalidate",
     },
   });
 }

@@ -148,7 +148,7 @@ export default function SeoSettingsPage() {
     setLoading(true);
     setError("");
     try {
-      const res = await apiRequest("/admin/settings/seo/bundle");
+      const res = await apiRequest("/admin/settings/seo/bundle", { fresh: true });
       applyBundle(res.data);
     } catch (err) {
       setError(err.message || "Failed to load SEO and analytics configuration.");
@@ -203,7 +203,14 @@ export default function SeoSettingsPage() {
         body: JSON.stringify({ settings: draftPayload }),
       });
       applyBundle(res.data);
-      toast.success("SEO, crawler files, and analytics synced to database & live site.");
+      const reval = res?.data?.revalidation;
+      if (reval && reval.success === false) {
+        toast.warning(
+          `Saved to database, but live cache sync warned: ${reval.error || "Frontend revalidation failed"}`,
+        );
+      } else {
+        toast.success("SEO, crawler files, and analytics synced to database & live site.");
+      }
     } catch (err) {
       toast.error(err.message || "Failed to save SEO settings.");
     } finally {
@@ -227,7 +234,14 @@ export default function SeoSettingsPage() {
         body: JSON.stringify({ overwrite: false }),
       });
       applyBundle(res.data);
-      toast.success(res.message || "Live website defaults synced to MongoDB.");
+      const reval = res?.data?.revalidation;
+      if (reval && reval.success === false) {
+        toast.warning(
+          `${res.message || "Synced to DB"}, but live cache sync warned: ${reval.error || "Frontend revalidation failed"}`,
+        );
+      } else {
+        toast.success(res.message || "Live website defaults synced to MongoDB.");
+      }
     } catch (err) {
       toast.error(err.message || "Failed to sync defaults.");
     } finally {

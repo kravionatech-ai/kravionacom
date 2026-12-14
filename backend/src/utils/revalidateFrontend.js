@@ -1,4 +1,5 @@
 import config from "../config/config.js";
+import { invalidateSearchIndex } from "../services/search/search.service.js";
 
 /**
  * Dispatches an on-demand cache revalidation call to the Next.js frontend.
@@ -11,6 +12,7 @@ import config from "../config/config.js";
  * @returns {Promise<{ success: boolean, data?: any, error?: string }>}
  */
 export async function revalidateFrontend({ paths = [], tags = [], revalidateSitemap = false }) {
+  invalidateSearchIndex();
   if (!paths.length && !tags.length && !revalidateSitemap) {
     return { success: true, message: "No paths or tags provided for revalidation." };
   }

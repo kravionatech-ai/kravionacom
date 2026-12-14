@@ -7,7 +7,7 @@ export default function GAPageTracker({ measurementId = "G-WKDGR26N2Q" }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const isInitialMount = useRef(true);
-  const activeId = (measurementId || "G-WKDGR26N2Q").trim();
+  const activeId = (typeof measurementId === "string" ? measurementId : "G-WKDGR26N2Q").trim();
 
   useEffect(() => {
     if (isInitialMount.current) {

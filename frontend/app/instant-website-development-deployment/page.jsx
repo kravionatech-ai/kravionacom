@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { getDynamicPage } from "@/lib/pagesApi";
+import { getPublicSiteSeoSettings, resolveSiteRobots } from "@/lib/siteSettings";
 import { PUBLIC_CONTACT_EMAIL } from "@/lib/publicContact";
 import {
   absoluteImageUrl,
@@ -146,7 +147,10 @@ function parsePageSchema(page) {
 }
 
 export async function generateMetadata() {
-  const rawPage = await getDynamicPage(PAGE_SLUG);
+  const [rawPage, siteSettings] = await Promise.all([
+    getDynamicPage(PAGE_SLUG),
+    getPublicSiteSeoSettings(),
+  ]);
   if (!rawPage || rawPage.status !== "published") {
     return {
       title: "Page Not Found | Kraviona",
@@ -155,6 +159,9 @@ export async function generateMetadata() {
   }
 
   const page = removeUnverifiedContent(rawPage);
+  const globalSeo = siteSettings?.seoSettings || {};
+  const twitterHandle = globalSeo.twitterHandle || SITE_TWITTER;
+  const siteBrandName = globalSeo.siteName || SITE_NAME;
 
   const title = page.metaTitle || page.seo?.metaTitle || page.title;
   const description = page.metaDescription || page.seo?.metaDescription || "";
@@ -167,27 +174,27 @@ export async function generateMetadata() {
     description,
     keywords,
     authors: [{ name: "Amar Kumar", url: `${SITE_URL}/authors/amar-kumar` }],
-    creator: SITE_NAME,
-    publisher: SITE_NAME,
+    creator: siteBrandName,
+    publisher: siteBrandName,
     alternates: { canonical },
     openGraph: {
       title: page.seo?.ogTitle || title,
       description: page.seo?.ogDescription || description,
       url: canonical,
-      siteName: SITE_NAME,
+      siteName: siteBrandName,
       type: "website",
       locale: "en_IN",
       images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: page.seo?.twitterCard || "summary_large_image",
-      site: SITE_TWITTER,
-      creator: SITE_TWITTER,
+      site: twitterHandle,
+      creator: twitterHandle,
       title: page.seo?.twitterTitle || title,
       description: page.seo?.twitterDescription || description,
       images: [ogImage],
     },
-    robots: page.seo?.noIndex ? { index: false, follow: false } : defaultRobots,
+    robots: resolveSiteRobots(globalSeo, defaultRobots, Boolean(page.seo?.noIndex)),
   };
 }
 

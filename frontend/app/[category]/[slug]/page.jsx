@@ -26,6 +26,7 @@ import PostCard from "@/components/Card/PostCard";
 import NewsCard from "@/components/News/NewsCard";
 import ReadingProgress from "@/components/Blog/ReadingProgress";
 import { JsonLd } from "@/components/JsonLd";
+import { getPublicSiteSeoSettings, resolveSiteRobots } from "@/lib/siteSettings";
 import {
   canonicalUrl,
   cleanExcerpt,
@@ -177,6 +178,9 @@ async function getRecommendedPosts(contentType = "blog") {
 // ─── Metadata ─────────────────────────────────────────────────────────────────
 
 export async function generateMetadata({ params }) {
+  const siteSettings = await getPublicSiteSeoSettings();
+  const globalSeo = siteSettings?.seoSettings || {};
+  const twitterHandle = globalSeo.twitterHandle || SITE_TWITTER;
   const { category, slug } = await params;
   const post = await getPost(slug);
 
@@ -244,13 +248,13 @@ export async function generateMetadata({ params }) {
       title: post.twitterTitle || post.ogTitle || seoTitle,
       description: post.twitterDescription || post.ogDescription || description,
       images: [featuredImageUrl || canonicalUrl(DEFAULT_OG_IMAGE)],
-      creator: SITE_TWITTER,
-      site: SITE_TWITTER,
+      creator: twitterHandle,
+      site: twitterHandle,
     },
     robots:
       post.isNoIndex || post.isNoFollow
         ? { index: !post.isNoIndex, follow: !post.isNoFollow }
-        : defaultRobots,
+        : resolveSiteRobots(globalSeo, defaultRobots, false),
   };
 }
 

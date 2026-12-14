@@ -13,7 +13,6 @@ import {
 } from "@/lib/sitemapData";
 
 export const dynamic = "force-dynamic";
-export const revalidate = 300;
 
 export async function GET() {
   try {
@@ -112,7 +111,7 @@ export async function GET() {
       status: 200,
       headers: {
         "Content-Type": "application/xml; charset=utf-8",
-        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
+        "Cache-Control": "public, max-age=0, must-revalidate",
       },
     });
   } catch (error) {

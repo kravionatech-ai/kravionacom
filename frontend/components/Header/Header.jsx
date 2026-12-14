@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useState, useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { useGlobalSearch } from "@/components/Search/SearchProvider";
 import {
   ArrowRight,
   Award,
@@ -28,6 +29,7 @@ import {
   PackageCheck,
   Palette,
   Phone,
+  Search,
   SearchCheck,
   ServerCog,
   ShoppingCart,
@@ -148,6 +150,7 @@ export default function Header() {
   const [megaOpen, setMegaOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
   const [scrolled, setScrolled] = useState(false);
+  const { openSearch } = useGlobalSearch();
   const pathname = usePathname();
   const router = useRouter();
   const megaTimer = useRef(null);
@@ -465,10 +468,25 @@ export default function Header() {
           </ul>
         </nav>
 
-        <Link href="/contact" className="flex items-center gap-2 rounded-[6px] bg-[#B54629] hover:bg-[#9C3B21] px-4 xl:px-5 py-2.5 text-[13.5px] font-bold text-white shadow-sm transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40" aria-label="Start a project">
-          Start Project
-          <ArrowRight size={15} strokeWidth={2.2} />
-        </Link>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => openSearch("")}
+            aria-label="Search Kraviona (Ctrl+K)"
+            className="flex h-10 items-center gap-2 rounded-[6px] border border-[#E8E4DE] bg-[#F7F5F1] px-3 text-[13px] font-medium text-[#5A7A82] transition-colors hover:border-[#2D6E7A] hover:bg-[#EAF3F5] hover:text-[#1A3840] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40"
+          >
+            <Search size={15} strokeWidth={2.1} className="text-[#2D6E7A]" aria-hidden="true" />
+            <span className="hidden xl:inline">Search...</span>
+            <kbd className="hidden xl:inline-flex items-center rounded border border-[#E8E4DE] bg-[#FEFCF9] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-[#5A7A82]">
+              Ctrl K
+            </kbd>
+          </button>
+
+          <Link href="/contact" className="flex items-center gap-2 rounded-[6px] bg-[#B54629] hover:bg-[#9C3B21] px-4 xl:px-5 py-2.5 text-[13.5px] font-bold text-white shadow-sm transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40" aria-label="Start a project">
+            Start Project
+            <ArrowRight size={15} strokeWidth={2.2} />
+          </Link>
+        </div>
       </header>
       <header
         className={`lg:hidden fixed top-0 left-0 w-full z-50 flex items-center justify-between px-4 transition-all duration-300 ${
@@ -478,9 +496,19 @@ export default function Header() {
         <Link href="/" onClick={closeMobile} aria-label="Kraviona – Homepage" className="flex items-center">
           <Image src="/full-logo.webp" alt="Kraviona – vision innovative development" width={135} height={44} priority sizes="135px" className="h-8 w-auto object-contain" />
         </Link>
-        <button type="button" onClick={() => setMobileOpen(true)} className="flex h-10 w-10 items-center justify-center rounded-[6px] bg-[#EAF3F5] text-[#1A3840] border border-[#E8E4DE] transition-colors hover:bg-[#2D6E7A] hover:text-white focus-visible:outline-none" aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls="mobile-nav">
-          <Menu size={20} strokeWidth={2.2} />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => openSearch("")}
+            className="flex h-10 w-10 items-center justify-center rounded-[6px] bg-[#F7F5F1] text-[#1A3840] border border-[#E8E4DE] transition-colors hover:bg-[#EAF3F5] hover:text-[#2D6E7A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40"
+            aria-label="Open search"
+          >
+            <Search size={18} strokeWidth={2.1} />
+          </button>
+          <button type="button" onClick={() => setMobileOpen(true)} className="flex h-10 w-10 items-center justify-center rounded-[6px] bg-[#EAF3F5] text-[#1A3840] border border-[#E8E4DE] transition-colors hover:bg-[#2D6E7A] hover:text-white focus-visible:outline-none" aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls="mobile-nav">
+            <Menu size={20} strokeWidth={2.2} />
+          </button>
+        </div>
       </header>
 
       <div onClick={closeMobile} aria-hidden="true" className={`fixed inset-0 bg-[#1A3840]/40 backdrop-blur-[2px] z-[60] lg:hidden transition-opacity duration-300 ${mobileOpen ? "opacity-100" : "opacity-0 pointer-events-none"}`} />
@@ -505,6 +533,18 @@ export default function Header() {
         </div>
 
         <nav className="flex-1 overflow-y-auto py-3 px-3" aria-label="Mobile navigation">
+          <button
+            type="button"
+            onClick={() => {
+              closeMobile();
+              openSearch("");
+            }}
+            className="mb-3 flex w-full items-center gap-2.5 rounded-[6px] border border-[#E8E4DE] bg-[#F7F5F1] px-3.5 py-2.5 text-left text-[13.5px] font-medium text-[#5A7A82] transition-colors hover:border-[#2D6E7A] hover:bg-[#EAF3F5] hover:text-[#1A3840]"
+          >
+            <Search size={16} strokeWidth={2} className="text-[#2D6E7A]" aria-hidden="true" />
+            <span className="flex-1">Search services, SEO, AI...</span>
+          </button>
+
           <ul className="space-y-1">
             <MobileLink href="/" active={pathname === "/"} onClick={closeMobile}>Home</MobileLink>
 

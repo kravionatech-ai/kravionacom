@@ -156,5 +156,28 @@ const pageSchema = new Schema(
 
 pageSchema.index({ status: 1, slug: 1 });
 pageSchema.index({ pageType: 1, status: 1 });
+pageSchema.index(
+  {
+    title: "text",
+    "seo.h1": "text",
+    "seo.metaTitle": "text",
+    "seo.metaDescription": "text",
+    "seo.keywords": "text",
+    "hero.title": "text",
+    "hero.description": "text",
+  },
+  {
+    weights: {
+      title: 8,
+      "seo.h1": 7,
+      "seo.metaTitle": 6,
+      "seo.keywords": 5,
+      "hero.title": 4,
+      "seo.metaDescription": 3,
+      "hero.description": 2,
+    },
+    name: "PageSearchTextIndex",
+  },
+);
 
 export const Page = mongoose.models.Page || model("Page", pageSchema);

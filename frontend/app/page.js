@@ -1,6 +1,7 @@
 import DeferredHomeSections from "@/components/Home/DeferredHomeSections";
 import { API_URL } from "@/utils/api";
 import { getDynamicPage } from "@/lib/pagesApi";
+import { getPublicSiteSeoSettings, resolveSiteRobots } from "@/lib/siteSettings";
 import { normalizePublicContact } from "@/lib/publicContact";
 import HeroSection from "@/components/Home/HeroSection";
 import Link from "next/link";
@@ -204,48 +205,58 @@ const testimonials = [
 
 // ─── Homepage Metadata ────────────────────────────────────────────────────────
 export async function generateMetadata() {
-  const dynamicPage = await getDynamicPage("home");
+  const [dynamicPage, siteSettings] = await Promise.all([
+    getDynamicPage("home"),
+    getPublicSiteSeoSettings(),
+  ]);
   const seo = dynamicPage?.seo || {};
+  const globalSeo = siteSettings?.seoSettings || {};
 
-  const title = seo.metaTitle || "AI Software Development Company in Delhi NCR | Kraviona";
+  const title =
+    seo.metaTitle ||
+    globalSeo.siteTitleDefault ||
+    "AI Software Development Company in Delhi NCR | Kraviona";
   const description =
     seo.metaDescription ||
+    globalSeo.metaDescription ||
     "Building Intelligent Businesses Through AI, Technology & Automation. Kraviona is an AI software development company in Delhi NCR & Noida building custom software, AI agents, and SaaS solutions in India.";
   const canonical = seo.canonicalUrl || SITE_URL;
-  const ogImage = seo.ogImage || DEFAULT_OG_IMAGE;
+  const ogImage = seo.ogImage || globalSeo.ogImage || DEFAULT_OG_IMAGE;
+  const siteBrandName = globalSeo.siteName || "Kraviona";
+  const twitterHandle = globalSeo.twitterHandle || SITE_TWITTER;
 
   return {
     title: { absolute: title },
     description,
-    authors: [{ name: "Kraviona", url: SITE_URL }],
-    creator: "Kraviona",
-    publisher: "Kraviona",
+    authors: [{ name: siteBrandName, url: SITE_URL }],
+    creator: siteBrandName,
+    publisher: siteBrandName,
     alternates: { canonical },
     openGraph: {
       type: "website",
       locale: "en_IN",
       url: canonical,
-      title: seo.ogTitle || title,
-      description: seo.ogDescription || description,
-      siteName: "Kraviona",
+      title: seo.ogTitle || globalSeo.ogTitle || title,
+      description: seo.ogDescription || globalSeo.ogDescription || description,
+      siteName: siteBrandName,
       images: [
         {
           url: ogImage,
           width: 1200,
           height: 630,
-          alt: "Kraviona — AI-First Technology & Digital Solutions Company",
+          alt: `${siteBrandName} — AI-First Technology & Digital Solutions Company`,
         },
       ],
     },
     twitter: {
       card: seo.twitterCard || "summary_large_image",
-      site: SITE_TWITTER,
-      creator: SITE_TWITTER,
-      title: seo.twitterTitle || title,
-      description: seo.twitterDescription || description,
+      site: twitterHandle,
+      creator: twitterHandle,
+      title: seo.twitterTitle || globalSeo.ogTitle || title,
+      description: seo.twitterDescription || globalSeo.ogDescription || description,
       images: [ogImage],
     },
-    robots: seo.noIndex ? { index: false, follow: false } : defaultRobots,
+    robots: resolveSiteRobots(globalSeo, defaultRobots, Boolean(seo.noIndex)),
   };
 }
 

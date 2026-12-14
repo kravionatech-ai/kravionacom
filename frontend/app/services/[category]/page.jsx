@@ -23,6 +23,7 @@ import {
 import ContactFormDetails from "@/components/Contact/ContactFormDetails";
 import { JsonLd } from "@/components/JsonLd";
 import { canonicalUrl, defaultRobots, SITE_URL } from "@/app/seoConfig.js";
+import { getPublicSiteSeoSettings, resolveSiteRobots } from "@/lib/siteSettings";
 import {
   breadcrumbSchema as buildBreadcrumbSchema,
   faqSchema as buildFaqSchema,
@@ -296,6 +297,9 @@ export const dynamicParams = true;
 export async function generateMetadata({ params }) {
   const { category } = await params;
   const slug = category?.toLowerCase()?.trim();
+  const siteSettings = await getPublicSiteSeoSettings();
+  const globalSeo = siteSettings?.seoSettings || {};
+  const twitterHandle = globalSeo.twitterHandle || "@KravionaTech";
 
   // ── Hub page metadata ──
   const hub = SERVICE_CATEGORY_HUBS[slug];
@@ -315,11 +319,11 @@ export async function generateMetadata({ params }) {
       },
       twitter: {
         card: "summary_large_image",
-        site: "@KravionaTech",
+        site: twitterHandle,
         title: hub.metaTitle,
         description: hub.metaDescription,
       },
-      robots: defaultRobots,
+      robots: resolveSiteRobots(globalSeo, defaultRobots, false),
     };
   }
 
@@ -370,15 +374,13 @@ export async function generateMetadata({ params }) {
     },
     twitter: {
       card: "summary_large_image",
-      site: "@KravionaTech",
-      creator: "@KravionaTech",
+      site: twitterHandle,
+      creator: twitterHandle,
       title: service.seo?.metaTitle || `${service.name} Services | Kraviona`,
       description: metaDescription,
       images: [service.seo?.ogImage || "/og-web-development.jpg"],
     },
-    robots: service.seo?.noIndex
-      ? { index: false, follow: false }
-      : defaultRobots,
+    robots: resolveSiteRobots(globalSeo, defaultRobots, Boolean(service.seo?.noIndex)),
   };
 }
 

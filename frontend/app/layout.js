@@ -16,8 +16,10 @@ const inter = Inter({
 });
 
 import { Suspense } from "react";
+import parse from "html-react-parser";
 import Header from "@/components/Header/Header";
 import Footer from "@/components/Footer/Footer";
+import SearchProvider from "@/components/Search/SearchProvider";
 import CookieConsentBanner from "@/components/Cookies/CookieConsentBanner";
 import GAPageTracker from "@/components/GAPageTracker";
 import { JsonLd } from "@/components/JsonLd";
@@ -180,15 +182,48 @@ export async function generateMetadata() {
   };
 }
 
+const ALLOWED_HEAD_TAGS = new Set(["meta", "link", "script", "style", "base", "noscript"]);
+
+function renderHeadInjection(headerCode = "") {
+  if (typeof headerCode !== "string" || !headerCode.trim()) return null;
+  try {
+    return parse(headerCode, {
+      replace: (domNode) => {
+        if (!domNode || domNode.type === "comment" || domNode.type === "text") {
+          return null;
+        }
+        if (domNode.type === "tag" || domNode.type === "script" || domNode.type === "style") {
+          const tag = String(domNode.name || "").toLowerCase();
+          if (!ALLOWED_HEAD_TAGS.has(tag)) {
+            return null;
+          }
+        }
+        return undefined;
+      },
+    });
+  } catch {
+    return null;
+  }
+}
+
 export default async function RootLayout({ children }) {
   const settings = await getPublicSiteSeoSettings();
   const integrations = settings?.analyticsIntegrations || {};
-  const gtmId = (integrations.googleTagManagerId || "GTM-5LX2JWGD").trim();
+  const gtmId = (
+    typeof integrations.googleTagManagerId === "string"
+      ? integrations.googleTagManagerId
+      : "GTM-5LX2JWGD"
+  ).trim();
   const gtmEnabled = integrations.googleTagManagerEnabled !== false && Boolean(gtmId);
-  const gaMeasurementId = (integrations.googleAnalyticsId || "G-WKDGR26N2Q").trim();
+  const gaMeasurementId = (
+    typeof integrations.googleAnalyticsId === "string"
+      ? integrations.googleAnalyticsId
+      : "G-WKDGR26N2Q"
+  ).trim();
   const bodyCode = settings?.bodyCode || "";
   const footerCode = settings?.footerCode || "";
   const headerCode = settings?.headerCode || "";
+  const headInjectedNodes = renderHeadInjection(headerCode);
 
   return (
     <html
@@ -204,6 +239,7 @@ export default async function RootLayout({ children }) {
           rel="dns-prefetch"
           href="https://pagead2.googlesyndication.com"
         />
+        {headInjectedNodes}
       </head>
 
       <body className="font-sans antialiased bg-[#F7F5F1] text-[#5A7A82]">
@@ -239,17 +275,19 @@ export default async function RootLayout({ children }) {
           />
         ) : null}
 
-        <Header />
+        <SearchProvider>
+          <Header />
 
-        <main id="main-content">{children}</main>
+          <main id="main-content">{children}</main>
 
-        <Footer />
+          <Footer />
+        </SearchProvider>
 
         <CookieConsentBanner />
         <SiteEventPopup />
         <WhatsAppFloat />
         <KravionaAIAssistant />
-        <ThirdPartyScripts analyticsConfig={integrations} headerCode={headerCode} />
+        <ThirdPartyScripts analyticsConfig={integrations} />
 
         {footerCode.trim() ? (
           <div

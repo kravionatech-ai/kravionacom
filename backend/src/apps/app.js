@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 import healthRouter from '../routes/health.routes.js';
 import Router from '../routes/router.routes.js';
 import plannerRoutes from '../routes/plannerRoutes.js';
+import searchRouter from '../routes/search.routes.js';
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import { v2 as cloudinary } from 'cloudinary';
@@ -84,14 +85,23 @@ app.get('/api-docs', (req, res) => {
 app.get('/health', healthRouter);
 
 // Ensure MongoDB is connected in serverless invocations before hitting API routes
-app.use('/api', async (_req, res, next) => {
+app.use('/api', async (req, res, next) => {
   if (process.env.NODE_ENV === "test" && process.env.TEST_WITH_DB !== "true") {
     return next();
   }
+  const isSearchRoute =
+    req.path === "/search" ||
+    req.path.startsWith("/search/") ||
+    req.path === "/v1/search" ||
+    req.path.startsWith("/v1/search/");
   try {
     await connectDB();
     return next();
   } catch (error) {
+    // Allow public intelligent search to fall back gracefully to verified static catalog if DB is down
+    if (isSearchRoute) {
+      return next();
+    }
     return res.status(503).json({
       success: false,
       message: error?.message || "Database connection unavailable",
@@ -101,6 +111,7 @@ app.use('/api', async (_req, res, next) => {
 
 app.use('/api/planner', plannerRoutes);
 app.use('/api/v1/planner', plannerRoutes);
+app.use('/api/search', searchRouter);
 app.use('/api/v1', Router);
 
 app.use((error, _req, res, _next) => {

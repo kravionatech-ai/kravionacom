@@ -4,7 +4,6 @@ import {
 } from "../ai-content.js";
 import { getPublicSiteSeoSettings } from "@/lib/siteSettings";
 
-export const revalidate = 300;
 export const dynamic = "force-dynamic";
 
 const formatList = (items, includeCategory = false) =>

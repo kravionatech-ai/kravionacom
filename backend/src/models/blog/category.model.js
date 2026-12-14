@@ -162,4 +162,14 @@ const categorySchema = new mongoose.Schema(
   },
 );
 
-export const CategoryModel = mongoose.model("Category", categorySchema);
+categorySchema.index({ status: 1, contentType: 1, order: 1 });
+categorySchema.index(
+  { name: "text", description: "text", metaKeywords: "text" },
+  {
+    weights: { name: 8, metaKeywords: 5, description: 3 },
+    name: "CategorySearchTextIndex",
+  },
+);
+
+export const CategoryModel =
+  mongoose.models.Category || mongoose.model("Category", categorySchema);

@@ -7,31 +7,38 @@ import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema } from "@/lib/schema";
 import { defaultRobots, canonicalUrl } from "@/app/seoConfig.js";
 import { getDynamicPage } from "@/lib/pagesApi";
+import { getPublicSiteSeoSettings, resolveSiteRobots } from "@/lib/siteSettings";
 
 export const revalidate = 3600;
 
 export async function generateMetadata() {
-  const dynamicPage = await getDynamicPage("about");
+  const [dynamicPage, siteSettings] = await Promise.all([
+    getDynamicPage("about"),
+    getPublicSiteSeoSettings(),
+  ]);
   const seo = dynamicPage?.seo || {};
+  const globalSeo = siteSettings?.seoSettings || {};
 
   const title = seo.metaTitle || "About Kraviona | AI-First Technology Company";
   const description =
     seo.metaDescription ||
     "Meet Kraviona, an AI-first technology company helping businesses build intelligent software, develop AI-powered solutions, and automate complex workflows.";
   const canonical = seo.canonicalUrl || canonicalUrl("/about");
-  const ogImage = seo.ogImage || "/og-image.jpg";
+  const ogImage = seo.ogImage || globalSeo.ogImage || "/og-image.jpg";
+  const siteBrandName = globalSeo.siteName || "Kraviona";
+  const twitterHandle = globalSeo.twitterHandle || "@KravionaTech";
 
   return {
     title: { absolute: title },
     description,
-    authors: [{ name: "Kraviona", url: "https://www.kraviona.com" }],
-    creator: "Kraviona",
+    authors: [{ name: siteBrandName, url: "https://www.kraviona.com" }],
+    creator: siteBrandName,
     alternates: { canonical },
     openGraph: {
       title: seo.ogTitle || title,
       description: seo.ogDescription || description,
       url: canonical,
-      siteName: "Kraviona",
+      siteName: siteBrandName,
       type: "website",
       locale: "en_IN",
       images: [
@@ -45,13 +52,13 @@ export async function generateMetadata() {
     },
     twitter: {
       card: seo.twitterCard || "summary_large_image",
-      site: "@KravionaTech",
-      creator: "@KravionaTech",
+      site: twitterHandle,
+      creator: twitterHandle,
       title: seo.twitterTitle || title,
       description: seo.twitterDescription || description,
       images: [ogImage],
     },
-    robots: seo.noIndex ? { index: false, follow: false } : defaultRobots,
+    robots: resolveSiteRobots(globalSeo, defaultRobots, Boolean(seo.noIndex)),
   };
 }
 

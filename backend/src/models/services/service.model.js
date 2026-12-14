@@ -100,6 +100,28 @@ const serviceSchema = new Schema(
 );
 
 serviceSchema.index({ isActive: 1, order: 1 });
+serviceSchema.index({ isActive: 1, status: 1, order: 1 });
 serviceSchema.index({ createdBy: 1, createdAt: -1 });
+serviceSchema.index(
+  {
+    title: "text",
+    description: "text",
+    intro: "text",
+    category: "text",
+    deliverables: "text",
+    "seo.keywords": "text",
+  },
+  {
+    weights: {
+      title: 8,
+      category: 4,
+      description: 4,
+      intro: 3,
+      deliverables: 2,
+      "seo.keywords": 5,
+    },
+    name: "ServiceSearchTextIndex",
+  },
+);
 
 export const Service = mongoose.models.Service || model("Service", serviceSchema);

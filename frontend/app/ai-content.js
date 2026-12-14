@@ -302,7 +302,7 @@ export function textResponse(body) {
   return new Response(body, {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": `public, max-age=0, s-maxage=${AI_CONTENT_REVALIDATE}, stale-while-revalidate=86400`,
+      "Cache-Control": "public, max-age=0, must-revalidate",
     },
   });
 }

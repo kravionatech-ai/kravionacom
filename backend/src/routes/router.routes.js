@@ -65,6 +65,11 @@ import {
 } from "../controllers/events/event.controller.js";
 import { generateCaptcha } from "../utils/captcha.js";
 import { requireCaptcha } from "../middleware/captcha.middleware.js";
+import searchRouter from "./search.routes.js";
+import {
+  getAdminSearchAnalytics,
+  syncSearchIndexEndpoint,
+} from "../controllers/search/search.controller.js";
 
 const Router = express.Router();
 
@@ -261,3 +266,8 @@ Router.post('/admin/events', verifyToken, createEvent);
 Router.patch('/admin/events/:id', verifyToken, updateEvent);
 Router.delete('/admin/events/:id', verifyToken, deleteEvent);
 Router.patch('/admin/events/:id/toggle', verifyToken, toggleEventStatus);
+
+// ─── Intelligent Public Search & Privacy-Safe Analytics ─────────────────────
+Router.use('/search', searchRouter);
+Router.post('/admin/search/sync', verifyToken, syncSearchIndexEndpoint);
+Router.get('/admin/search/analytics', verifyToken, getAdminSearchAnalytics);

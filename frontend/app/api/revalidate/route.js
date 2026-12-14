@@ -41,6 +41,9 @@ export async function POST(request) {
         const cleanPath = p.trim();
         try {
           revalidatePath(cleanPath);
+          if (cleanPath === "/") {
+            revalidatePath("/", "layout");
+          }
           revalidated.paths.push(cleanPath);
         } catch (err) {
           console.error(`[REVALIDATE_PATH_ERROR] Failed to revalidate ${cleanPath}:`, err?.message);
@@ -56,7 +59,7 @@ export async function POST(request) {
       if (typeof t === "string" && t.trim()) {
         const cleanTag = t.trim();
         try {
-          revalidateTag(cleanTag, "max");
+          revalidateTag(cleanTag, { expire: 0 });
           revalidated.tags.push(cleanTag);
         } catch (err) {
           console.error(`[REVALIDATE_TAG_ERROR] Failed to revalidate tag ${cleanTag}:`, err?.message);
@@ -64,18 +67,41 @@ export async function POST(request) {
       }
     }
 
-    // 3. Process Automatic Sitemap & LLMs Invalidation
+    // 3. Process Layout & Automatic Sitemap / Crawler Invalidation
+    if (
+      body.revalidateLayout ||
+      tags.some((t) => t === "site-settings" || t === "code-injection")
+    ) {
+      try {
+        revalidatePath("/", "layout");
+        if (!revalidated.paths.includes("/")) {
+          revalidated.paths.push("/");
+        }
+      } catch (err) {
+        console.error("[REVALIDATE_LAYOUT_ERROR]", err?.message);
+      }
+    }
+
     if (body.revalidateSitemap || body.revalidateAll || paths.some((p) => typeof p === "string" && (p.includes("/blog") || p.includes("/news") || p.includes("/category") || p.includes("/services") || p.includes("/instant-website")))) {
       try {
-        revalidatePath("/sitemap.xml");
-        revalidatePath("/sitemap_index.xml");
-        revalidatePath("/sitemap/pages.xml");
-        revalidatePath("/sitemap/[id]");
-        revalidatePath("/robots.txt");
-        revalidatePath("/llms.txt");
-        revalidatePath("/ai.txt");
-        revalidatePath("/ads.txt");
-        revalidated.paths.push("/sitemap.xml", "/sitemap/pages.xml", "/robots.txt", "/llms.txt", "/ai.txt", "/ads.txt");
+        const crawlerPaths = [
+          "/sitemap.xml",
+          "/sitemap_index.xml",
+          "/sitemap/pages.xml",
+          "/sitemap/services.xml",
+          "/sitemap/categories.xml",
+          "/sitemap/careers.xml",
+          "/sitemap/news.xml",
+          "/sitemap/blog.xml",
+          "/sitemap/all.xml",
+          "/robots.txt",
+          "/llms.txt",
+          "/ai.txt",
+          "/ads.txt",
+        ];
+        crawlerPaths.forEach((cp) => revalidatePath(cp));
+        revalidatePath("/sitemap/[id]", "page");
+        revalidated.paths.push(...crawlerPaths);
       } catch (err) {
         console.error("[REVALIDATE_SITEMAP_ERROR]", err?.message);
       }
