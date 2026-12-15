@@ -20,7 +20,18 @@ import { createProject, deleteProject, getProjects, getPublicProject, updateProj
 import { getLoginHistory } from "../controllers/login-history/login-history.controller.js";
 import { createService, deleteService, getPublicServiceBySlug, getServices, seedServices, updateService } from "../controllers/services/services.controller.js";
 import { createPage, deletePage, getAdminPageByIdOrSlug, getAdminPages, getAllPublicPages, getPublicPageBySlug, seedInitialPages, updatePage } from "../controllers/pages/pages.controller.js";
-import { getPublicKey, subscribeToBlogPush, unsubscribeFromBlogPush } from "../controllers/notifications/blog-push.controller.js";
+import {
+  getBlogPushAdminStats,
+  getPublicKey,
+  sendBlogPushTest,
+  subscribeToBlogPush,
+  triggerBlogPostPush,
+  unsubscribeFromBlogPush,
+} from "../controllers/notifications/blog-push.controller.js";
+import {
+  getAdminNotifications,
+  markAdminNotificationsRead,
+} from "../controllers/notifications/admin-notifications.controller.js";
 import { createCareer, deleteCareer, getAdminCareers, getPublicCareerBySlug, getPublicCareers, updateCareer } from "../controllers/careers/careers.controller.js";
 import { getCodeInjection, getPublicSeoSettings, getSeoBundle, getSetting, syncSeoDefaults, updateSeoBundle, updateSetting } from "../controllers/settings/siteSettings.controller.js";
 import { createRedirect, deleteRedirect, getPublicRedirects, getRedirects, updateRedirect } from "../controllers/settings/redirects.controller.js";
@@ -175,6 +186,13 @@ Router.get('/post/:slug', singleViewPost);
 Router.get('/push/blog/public-key', getPublicKey);
 Router.post('/push/blog/subscribe', subscribeToBlogPush);
 Router.delete('/push/blog/unsubscribe', unsubscribeFromBlogPush);
+Router.get('/push/blog/stats', verifyToken, getBlogPushAdminStats);
+Router.post('/push/blog/test', verifyToken, sendBlogPushTest);
+Router.post('/push/blog/send/:id', verifyToken, triggerBlogPostPush);
+
+// ─── Admin Live Notifications ───────────────────────────────────────────────
+Router.get('/notifications/admin', verifyToken, getAdminNotifications);
+Router.patch('/notifications/admin/read', verifyToken, markAdminNotificationsRead);
 
 Router.get('/private/post/:id', verifyToken, privateViewPost);
 

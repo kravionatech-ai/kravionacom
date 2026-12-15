@@ -170,6 +170,13 @@ export async function apiRequest(path, options = {}) {
         data,
         expiresAt: Date.now() + cacheTtlMs,
       });
+    } else if (
+      method !== "GET" &&
+      !isAuthEndpoint &&
+      !normalizedPath.startsWith("notifications/admin") &&
+      typeof window !== "undefined"
+    ) {
+      window.dispatchEvent(new Event("kraviona-notifications-updated"));
     }
 
     return data;

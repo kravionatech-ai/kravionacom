@@ -210,10 +210,20 @@ const queueDueScheduledPosts = () => {
   return scheduledPublishPromise;
 };
 
-const queueBlogNotification = (post) => {
-  void notifyBlogSubscribers(post).catch((error) => {
+const PUSH_AWAIT_TIMEOUT_MS = 4500;
+
+const queueBlogNotification = async (post) => {
+  try {
+    return await Promise.race([
+      notifyBlogSubscribers(post),
+      new Promise((resolve) =>
+        setTimeout(() => resolve({ timedOut: true, skipped: false }), PUSH_AWAIT_TIMEOUT_MS),
+      ),
+    ]);
+  } catch (error) {
     console.error("[blog-push] Background delivery failed:", error.message);
-  });
+    return { sent: 0, failed: 0, error: error.message };
+  }
 };
 
 export const publicPostFilter = (now = new Date()) => ({
@@ -458,7 +468,7 @@ export const createPost = async (req, res) => {
     });
 
     if (post.status === "published") {
-      queueBlogNotification(post);
+      await queueBlogNotification(post);
       invalidateChatbotIndex();
       invalidateSearchIndex();
     }
@@ -997,7 +1007,7 @@ export const updatePost = async (req, res) => {
     }
 
     if (!wasPublished && post.status === "published") {
-      queueBlogNotification(post);
+      await queueBlogNotification(post);
     }
 
     if (wasPublished || post.status === "published") {

@@ -5,15 +5,20 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   Bell,
+  Check,
+  CheckCheck,
   ChevronDown,
   ChevronRight,
   CircleUserRound,
   CornerDownLeft,
   Inbox,
   LogOut,
+  Mail,
   Menu,
+  MessageCircle,
   MessageSquare,
   Plus,
+  RefreshCw,
   Search,
 } from "lucide-react";
 import Sidebar, { NAV_GROUPS, isNavItemActive } from "./Sidebar";
@@ -108,7 +113,9 @@ export default function AppShell({ children }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [analytics, setAnalytics] = useState(null);
+  const [notificationsData, setNotificationsData] = useState(null);
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const [notifBusyId, setNotifBusyId] = useState("");
   const [currentUser, setCurrentUser] = useState(null);
 
   const toggleCollapse = useCallback(() => {
@@ -118,23 +125,44 @@ export default function AppShell({ children }) {
     window.dispatchEvent(new Event("kraviona-sidebar-toggle"));
   }, []);
 
-  const loadAlerts = useCallback(async () => {
+  const loadAlerts = useCallback(async ({ silent = true } = {}) => {
     try {
-      const response = await apiRequest("/analytics/dashboard");
-      setAnalytics(response.data);
+      if (!silent) setNotificationsLoading(true);
+      const response = await apiRequest("/notifications/admin", { fresh: true });
+      setNotificationsData(response?.data || null);
     } catch {
-      // Notifications stay non-blocking if analytics is unavailable.
+      // Notifications stay non-blocking if backend endpoint is temporarily unavailable.
+    } finally {
+      if (!silent) setNotificationsLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    const initialLoad = window.setTimeout(loadAlerts, 0);
-    const interval = window.setInterval(loadAlerts, 60000);
+    const initialLoad = window.setTimeout(() => loadAlerts({ silent: true }), 0);
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        loadAlerts({ silent: true });
+      }
+    }, 30000);
+    const handleEventRefresh = () => {
+      void loadAlerts({ silent: true });
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        void loadAlerts({ silent: true });
+      }
+    };
+    window.addEventListener("kraviona-notifications-updated", handleEventRefresh);
+    window.addEventListener("focus", handleEventRefresh);
+    document.addEventListener("visibilitychange", handleVisibility);
     return () => {
       window.clearTimeout(initialLoad);
       window.clearInterval(interval);
+      window.removeEventListener("kraviona-notifications-updated", handleEventRefresh);
+      window.removeEventListener("focus", handleEventRefresh);
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [loadAlerts]);
+  }, [loadAlerts, pathname]);
 
   useEffect(() => {
     let active = true;
@@ -212,9 +240,65 @@ export default function AppShell({ children }) {
   }, []);
 
   const isSuperAdmin = currentUser?.role === "super_admin";
-  const unreadMessages = isSuperAdmin ? Number(analytics?.summary?.unreadMessages || 0) : 0;
-  const newLeads = isSuperAdmin ? Number(analytics?.summary?.newLeads || 0) : 0;
-  const alertCount = unreadMessages + newLeads;
+  const notifSummary = notificationsData?.summary || {};
+  const unreadMessages = isSuperAdmin ? Number(notifSummary.unreadMessages || 0) : 0;
+  const unreadEmails = isSuperAdmin ? Number(notifSummary.unreadEmails || 0) : 0;
+  const newLeads = isSuperAdmin ? Number(notifSummary.newLeads || 0) : 0;
+  const pendingComments = Number(notifSummary.pendingComments || 0);
+  const notificationItems = Array.isArray(notificationsData?.items)
+    ? notificationsData.items
+    : [];
+  const alertCount = isSuperAdmin
+    ? unreadMessages + unreadEmails + newLeads + pendingComments
+    : pendingComments;
+
+  const formatNotificationTime = (dateVal) => {
+    if (!dateVal) return "";
+    const d = new Date(dateVal);
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  const handleMarkNotificationRead = async (item, event) => {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    if (!isSuperAdmin || !item?.markReadSupported) return;
+    try {
+      setNotifBusyId(item.id);
+      await apiRequest("/notifications/admin/read", {
+        method: "PATCH",
+        body: JSON.stringify({ action: "single", type: item.type, id: item.id }),
+      });
+      await loadAlerts({ silent: true });
+    } catch {
+      // Keep UI responsive
+    } finally {
+      setNotifBusyId("");
+    }
+  };
+
+  const handleMarkAllRead = async () => {
+    if (!isSuperAdmin) return;
+    try {
+      setNotifBusyId("all");
+      await apiRequest("/notifications/admin/read", {
+        method: "PATCH",
+        body: JSON.stringify({ action: "mark_all" }),
+      });
+      await loadAlerts({ silent: true });
+    } catch {
+      // Keep UI responsive
+    } finally {
+      setNotifBusyId("");
+    }
+  };
 
   const breadcrumb = resolveBreadcrumb(pathname);
 
@@ -369,7 +453,12 @@ export default function AppShell({ children }) {
             <div ref={notifWrapRef} className="relative">
               <button
                 type="button"
-                onClick={() => setNotificationsOpen((open) => !open)}
+                onClick={() => {
+                  const nextOpen = !notificationsOpen;
+                  setNotificationsOpen(nextOpen);
+                  setUserMenuOpen(false);
+                  if (nextOpen) void loadAlerts({ silent: false });
+                }}
                 className="relative inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-[#E4E7E5] bg-white text-[#5C6865] transition-colors hover:bg-[#F2F4F3] hover:text-[#17211F]"
                 aria-label="Open notifications"
                 aria-expanded={notificationsOpen}
@@ -377,52 +466,142 @@ export default function AppShell({ children }) {
                 <Bell size={15} />
                 {alertCount > 0 && (
                   <span className="tabular-nums absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#0F5E63] px-1 text-[10px] font-semibold text-white">
-                    {alertCount > 9 ? "9+" : alertCount}
+                    {alertCount > 99 ? "99+" : alertCount}
                   </span>
                 )}
               </button>
 
               {notificationsOpen && (
-                <div className="absolute right-0 top-[calc(100%+6px)] z-50 w-72 overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-white shadow-lg">
-                  <div className="border-b border-[#E4E7E5] px-3.5 py-2.5">
-                    <p className="text-[13px] font-semibold text-[#17211F]">Notifications</p>
-                    <p className="text-[12px] text-[#5C6865]">
-                      {isSuperAdmin ? "Live inbox & lead queue" : "Workspace updates"}
-                    </p>
+                <div className="absolute right-0 top-[calc(100%+6px)] z-50 w-80 overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-white shadow-lg sm:w-96">
+                  <div className="flex items-center justify-between border-b border-[#E4E7E5] px-3.5 py-2.5">
+                    <div>
+                      <p className="text-[13px] font-semibold text-[#17211F]">Notifications</p>
+                      <p className="text-[12px] text-[#5C6865]">
+                        {isSuperAdmin ? "Live inbox, emails, leads & comments" : "Pending moderation & updates"}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      {isSuperAdmin && unreadMessages + unreadEmails > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleMarkAllRead}
+                          disabled={notifBusyId === "all"}
+                          title="Mark all unread messages & emails as read"
+                          className="inline-flex items-center gap-1 rounded-[5px] border border-[#E4E7E5] bg-[#F7F8F7] px-2 py-1 text-[11px] font-medium text-[#0F5E63] transition-colors hover:bg-[#EBF4F4] disabled:opacity-50"
+                        >
+                          <CheckCheck size={12} />
+                          Mark read
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => void loadAlerts({ silent: false })}
+                        title="Refresh notifications"
+                        aria-label="Refresh notifications"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-[5px] border border-[#E4E7E5] bg-white text-[#5C6865] transition-colors hover:bg-[#F2F4F3] hover:text-[#17211F]"
+                      >
+                        <RefreshCw size={12.5} className={notificationsLoading ? "animate-spin" : ""} />
+                      </button>
+                    </div>
                   </div>
-                  <div className="p-1.5">
-                    {isSuperAdmin ? (
+
+                  {/* Quick Count Strip */}
+                  <div className="grid grid-cols-2 gap-1.5 border-b border-[#E4E7E5] bg-[#F7F8F7]/70 p-2 sm:grid-cols-4">
+                    {isSuperAdmin && (
                       <>
                         <Link
                           href="/messages"
                           onClick={() => setNotificationsOpen(false)}
-                          className="flex items-center justify-between rounded-[6px] px-2.5 py-2 text-[13px] text-[#17211F] transition-colors hover:bg-[#F2F4F3]"
+                          className="flex items-center justify-between rounded-[5px] border border-[#E4E7E5] bg-white px-2 py-1.5 text-[11.5px] font-medium text-[#17211F] hover:border-[#0F5E63]"
                         >
-                          <span className="flex items-center gap-2">
-                            <MessageSquare size={15} className="text-[#0F5E63]" />
-                            Unread messages
-                          </span>
-                          <span className="tabular-nums rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] px-1.5 py-0.5 text-[12px] font-medium text-[#17211F]">
-                            {unreadMessages}
-                          </span>
+                          <span className="truncate text-[#5C6865]">Emails</span>
+                          <span className="tabular-nums font-bold text-[#0F5E63]">{unreadEmails}</span>
+                        </Link>
+                        <Link
+                          href="/messages"
+                          onClick={() => setNotificationsOpen(false)}
+                          className="flex items-center justify-between rounded-[5px] border border-[#E4E7E5] bg-white px-2 py-1.5 text-[11.5px] font-medium text-[#17211F] hover:border-[#0F5E63]"
+                        >
+                          <span className="truncate text-[#5C6865]">Forms</span>
+                          <span className="tabular-nums font-bold text-[#0F5E63]">{unreadMessages}</span>
                         </Link>
                         <Link
                           href="/leads"
                           onClick={() => setNotificationsOpen(false)}
-                          className="flex items-center justify-between rounded-[6px] px-2.5 py-2 text-[13px] text-[#17211F] transition-colors hover:bg-[#F2F4F3]"
+                          className="flex items-center justify-between rounded-[5px] border border-[#E4E7E5] bg-white px-2 py-1.5 text-[11.5px] font-medium text-[#17211F] hover:border-[#0F5E63]"
                         >
-                          <span className="flex items-center gap-2">
-                            <Inbox size={15} className="text-[#0F5E63]" />
-                            New leads
-                          </span>
-                          <span className="tabular-nums rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] px-1.5 py-0.5 text-[12px] font-medium text-[#17211F]">
-                            {newLeads}
-                          </span>
+                          <span className="truncate text-[#5C6865]">Leads</span>
+                          <span className="tabular-nums font-bold text-[#0F5E63]">{newLeads}</span>
                         </Link>
                       </>
+                    )}
+                    <Link
+                      href="/comments"
+                      onClick={() => setNotificationsOpen(false)}
+                      className="flex items-center justify-between rounded-[5px] border border-[#E4E7E5] bg-white px-2 py-1.5 text-[11.5px] font-medium text-[#17211F] hover:border-[#0F5E63]"
+                    >
+                      <span className="truncate text-[#5C6865]">Comments</span>
+                      <span className="tabular-nums font-bold text-[#0F5E63]">{pendingComments}</span>
+                    </Link>
+                  </div>
+
+                  {/* Live Queue Items */}
+                  <div className="max-h-72 divide-y divide-[#E4E7E5]/70 overflow-y-auto p-1.5">
+                    {notificationItems.length > 0 ? (
+                      notificationItems.map((item) => {
+                        const ItemIcon =
+                          item.type === "email"
+                            ? Mail
+                            : item.type === "message"
+                              ? MessageSquare
+                              : item.type === "lead"
+                                ? Inbox
+                                : MessageCircle;
+                        return (
+                          <div
+                            key={`${item.type}-${item.id}`}
+                            className="group flex items-start gap-2 rounded-[6px] px-2.5 py-2 transition-colors hover:bg-[#F2F4F3]"
+                          >
+                            <Link
+                              href={item.href}
+                              onClick={() => setNotificationsOpen(false)}
+                              className="flex min-w-0 flex-1 items-start gap-2.5"
+                            >
+                              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] bg-[#EBF4F4] text-[#0F5E63]">
+                                <ItemIcon size={14} />
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="flex items-center justify-between gap-2">
+                                  <span className="truncate text-[12.5px] font-semibold text-[#17211F]">
+                                    {item.title}
+                                  </span>
+                                  <span className="shrink-0 text-[10.5px] text-[#76827F]">
+                                    {formatNotificationTime(item.createdAt)}
+                                  </span>
+                                </span>
+                                <span className="mt-0.5 line-clamp-2 block text-[11.5px] text-[#5C6865]">
+                                  {item.subtitle}
+                                </span>
+                              </span>
+                            </Link>
+                            {isSuperAdmin && item.markReadSupported && (
+                              <button
+                                type="button"
+                                onClick={(e) => handleMarkNotificationRead(item, e)}
+                                disabled={notifBusyId === item.id}
+                                title="Mark as read"
+                                aria-label="Mark as read"
+                                className="mt-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[#E4E7E5] bg-white text-[#5C6865] transition-colors hover:border-[#0F5E63] hover:text-[#0F5E63]"
+                              >
+                                <Check size={12} />
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })
                     ) : (
-                      <p className="px-2.5 py-4 text-center text-[12px] text-[#5C6865]">
-                        No new alerts for your account.
+                      <p className="px-3 py-6 text-center text-[12.5px] text-[#5C6865]">
+                        You are all caught up — no unread notifications.
                       </p>
                     )}
                   </div>

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import BlogEngagement from "@/components/Blog/BlogEngagement";
 import BlogDetailPage from "@/components/Blog/BlogDetails/BlogDetailPage";
+import BlogPushSubscribe from "@/components/Blog/BlogPushSubscribe";
 import BlogSidebar from "@/components/Blog/BlogSidebar";
 import ServicesShowcaseSection from "@/components/Blog/ServicesShowcaseSection";
 import SocialShareButtons from "@/components/Blog/SocialShareButtons";
@@ -1356,6 +1357,7 @@ export default async function PostDetailPage({ params }) {
           </section>
         )}
       </main>
+      <BlogPushSubscribe />
     </>
   );
 }

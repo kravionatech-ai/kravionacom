@@ -208,7 +208,18 @@ export default function BlogPushSubscribe() {
       }
 
       setSubscription(current);
-      setStatus("Blog alerts enabled. You will only receive new article updates.");
+      setStatus("Blog alerts enabled. You will receive notifications when new articles publish.");
+      if (registration?.showNotification && Notification.permission === "granted") {
+        void registration
+          .showNotification("Kraviona Blog Alerts Enabled", {
+            body: "You will be notified whenever a new Kraviona engineering or SEO article goes live.",
+            icon: "/icon-192.png",
+            badge: "/favicon-32x32.png",
+            tag: "kraviona-blog-welcome",
+            data: { topic: "blog", url: "/blog" },
+          })
+          .catch(() => null);
+      }
     } catch (error) {
       setStatus(error.message || "Unable to enable blog alerts.");
     } finally {
@@ -291,8 +302,7 @@ export default function BlogPushSubscribe() {
           </div>
         </div>
         <p className="mt-4 text-sm leading-6 text-white/75">
-          Browser notification sirf new Kraviona blog publish hone par milega.
-          No promotional spam.
+          Get instant browser notifications whenever a new Kraviona blog article is published. No spam.
         </p>
       </div>
 

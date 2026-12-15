@@ -1,4 +1,5 @@
 import CategoryWiseBlog from "@/components/Category/CategoryWiseBlog";
+import BlogPushSubscribe from "@/components/Blog/BlogPushSubscribe";
 import { JsonLd } from "@/components/JsonLd";
 import { notFound } from "next/navigation";
 import { canonicalUrl, defaultRobots } from "@/app/seoConfig.js";
@@ -180,6 +181,7 @@ const CategoryPage = async ({ params }) => {
         initialPosts={posts}
         initialPagination={pagination}
       />
+      <BlogPushSubscribe />
     </div>
   );
 };

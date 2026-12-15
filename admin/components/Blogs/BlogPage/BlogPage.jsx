@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { toast } from "react-toastify";
 import {
+  Bell,
   Edit,
   Eye,
   EyeOff,
@@ -11,6 +12,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Send,
   Trash2,
 } from "lucide-react";
 import { apiRequest } from "@/components/api";
@@ -53,6 +55,8 @@ export default function BlogPage() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [bulkConfirm, setBulkConfirm] = useState(null);
   const [busyAction, setBusyAction] = useState(false);
+  const [pushStats, setPushStats] = useState(null);
+  const [pushBusyId, setPushBusyId] = useState("");
 
   const [pagination, setPagination] = useState({
     totalPosts: 0,
@@ -63,6 +67,15 @@ export default function BlogPage() {
     indexabilityCounts: { noIndex: 0 },
   });
 
+  const loadPushStats = useCallback(async () => {
+    try {
+      const res = await apiRequest("/push/blog/stats", { fresh: true });
+      if (res?.data) setPushStats(res.data);
+    } catch {
+      // Non-blocking if push stats unavailable
+    }
+  }, []);
+
   useEffect(() => {
     let active = true;
     apiRequest("/categories")
@@ -70,10 +83,48 @@ export default function BlogPage() {
         if (active && Array.isArray(res?.data)) setCategories(res.data);
       })
       .catch(() => {});
+    apiRequest("/push/blog/stats", { fresh: true })
+      .then((res) => {
+        if (active && res?.data) setPushStats(res.data);
+      })
+      .catch(() => {});
     return () => {
       active = false;
     };
   }, []);
+
+  const handleSendTestPush = async () => {
+    try {
+      setPushBusyId("test");
+      const res = await apiRequest("/push/blog/test", { method: "POST" });
+      toast.success(res?.message || "Test push processed.");
+      await loadPushStats();
+    } catch (err) {
+      toast.error(err?.message || "Unable to send test push.");
+    } finally {
+      setPushBusyId("");
+    }
+  };
+
+  const handleSendPostPush = useCallback(
+    async (post) => {
+      if (!post?._id) return;
+      try {
+        setPushBusyId(post._id);
+        const res = await apiRequest(`/push/blog/send/${post._id}`, {
+          method: "POST",
+          body: JSON.stringify({ force: true }),
+        });
+        toast.success(res?.message || "Blog push notification sent.");
+        await loadPushStats();
+      } catch (err) {
+        toast.error(err?.message || "Failed to send blog push notification.");
+      } finally {
+        setPushBusyId("");
+      }
+    },
+    [loadPushStats],
+  );
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
@@ -320,6 +371,18 @@ export default function BlogPage() {
             >
               <Edit size={14} />
             </Link>
+            {(post.status || "").toLowerCase() === "published" && (
+              <button
+                type="button"
+                onClick={() => handleSendPostPush(post)}
+                disabled={pushBusyId === post._id}
+                title="Send browser push notification to subscribers"
+                aria-label={`Send push alert for ${post.title || "post"}`}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-[#5C6865] transition-colors hover:bg-[#EBF4F4] hover:text-[#0F5E63] disabled:opacity-50"
+              >
+                <Send size={13.5} />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setDeleteTarget(post)}
@@ -333,7 +396,7 @@ export default function BlogPage() {
         ),
       },
     ],
-    [],
+    [handleSendPostPush, pushBusyId],
   );
 
   const hasActiveFilters =
@@ -359,12 +422,29 @@ export default function BlogPage() {
         title="All Posts"
         description="Manage published articles, drafts, scheduled posts, and indexing status."
         meta={
-          <span className="tabular-nums rounded-[6px] border border-[#E4E7E5] bg-white px-2 py-0.5 text-[12px] font-medium text-[#5C6865]">
-            {pagination.totalPosts || 0} total
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="tabular-nums rounded-[6px] border border-[#E4E7E5] bg-white px-2 py-0.5 text-[12px] font-medium text-[#5C6865]">
+              {pagination.totalPosts || 0} total
+            </span>
+            {pushStats && (
+              <span className="inline-flex items-center gap-1 rounded-[6px] border border-[#E4E7E5] bg-[#EBF4F4] px-2 py-0.5 text-[12px] font-medium text-[#0F5E63]">
+                <Bell size={11.5} />
+                {pushStats.activeSubscribers || 0} push subscribers
+              </span>
+            )}
+          </div>
         }
         actions={
           <>
+            <Button
+              variant="secondary"
+              onClick={handleSendTestPush}
+              disabled={pushBusyId === "test"}
+              title="Send test push alert to active browser subscribers"
+            >
+              <Bell size={14} />
+              <span>{pushBusyId === "test" ? "Sending..." : "Test Push"}</span>
+            </Button>
             <Button
               variant="secondary"
               onClick={() => fetchPosts()}

@@ -2,7 +2,13 @@ import {
   BlogPushSubscription,
   hashPushEndpoint,
 } from "../../models/notifications/blog-push-subscription.model.js";
-import { getBlogPushPublicKey } from "../../services/blog-push.service.js";
+import { PostModel } from "../../models/blog/post.model.js";
+import {
+  getBlogPushPublicKey,
+  getBlogPushStats,
+  notifyBlogSubscribers,
+  sendTestBlogPush,
+} from "../../services/blog-push.service.js";
 
 const ALLOWED_PUSH_HOSTS = new Set([
   "fcm.googleapis.com",
@@ -130,6 +136,90 @@ export const unsubscribeFromBlogPush = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Blog notifications disabled.",
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const getBlogPushAdminStats = async (req, res) => {
+  try {
+    const role = String(req.user?.role || "").toLowerCase();
+    if (!["editor", "admin", "super_admin"].includes(role)) {
+      return res.status(403).json({ success: false, message: "Forbidden" });
+    }
+    const stats = await getBlogPushStats();
+    return res.status(200).json({ success: true, data: stats });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const sendBlogPushTest = async (req, res) => {
+  try {
+    const role = String(req.user?.role || "").toLowerCase();
+    if (!["admin", "super_admin"].includes(role)) {
+      return res.status(403).json({
+        success: false,
+        message: "Admin or super_admin role required to send test push notifications.",
+      });
+    }
+    const { title, body, url } = req.body || {};
+    const result = await sendTestBlogPush({ title, body, url });
+    if (result.skipped) {
+      return res.status(503).json({
+        success: false,
+        message: "Web Push VAPID keys are not configured on the backend.",
+        data: result,
+      });
+    }
+    return res.status(200).json({
+      success: true,
+      message: `Test notification processed (${result.sent} delivered, ${result.failed} failed out of ${result.totalSubscribers} subscribers).`,
+      data: result,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const triggerBlogPostPush = async (req, res) => {
+  try {
+    const role = String(req.user?.role || "").toLowerCase();
+    if (!["editor", "admin", "super_admin"].includes(role)) {
+      return res.status(403).json({ success: false, message: "Forbidden" });
+    }
+    const post = await PostModel.findById(req.params.id).lean();
+    if (!post) {
+      return res.status(404).json({ success: false, message: "Post not found" });
+    }
+    if (post.status !== "published") {
+      return res.status(400).json({
+        success: false,
+        message: "Only published posts can trigger push notifications.",
+      });
+    }
+
+    const force = Boolean(req.body?.force);
+    const result = await notifyBlogSubscribers(post, { force });
+    if (result.skipped && result.reason === "already-notified") {
+      return res.status(200).json({
+        success: true,
+        message: "Subscribers were already notified for this article. Pass force: true to resend.",
+        data: result,
+      });
+    }
+    if (result.skipped) {
+      return res.status(503).json({
+        success: false,
+        message: "Web Push VAPID keys are not configured on the backend.",
+        data: result,
+      });
+    }
+    return res.status(200).json({
+      success: true,
+      message: `Blog push sent (${result.sent} delivered, ${result.failed} failed out of ${result.totalSubscribers} subscribers).`,
+      data: result,
     });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });

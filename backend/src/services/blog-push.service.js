@@ -33,6 +33,13 @@ const absoluteImageUrl = (value) => {
   return `https://www.kraviona.com/${String(value).replace(/^\/+/, "")}`;
 };
 
+const resolvePostPath = (post = {}) => {
+  if (!post?.slug) return "/blog";
+  const categorySlug = String(post.category?.slug || "").trim();
+  if (categorySlug) return `/${categorySlug}/${post.slug}`;
+  return post.contentType === "news" ? `/news/${post.slug}` : `/blog/${post.slug}`;
+};
+
 const buildPayload = (post) => ({
   title: `New on Kraviona: ${plainText(post.title).slice(0, 80)}`,
   body:
@@ -41,13 +48,12 @@ const buildPayload = (post) => ({
   icon: "/icon-192.png",
   badge: "/favicon-32x32.png",
   image: absoluteImageUrl(post.featuredImage?.url),
-  tag: `kraviona-blog-${post._id}`,
+  tag: `kraviona-blog-${post._id || Date.now()}`,
   renotify: false,
   data: {
     topic: "blog",
-    // Keep navigation on the origin that owns the service worker. This also
-    // makes preview and local subscriptions open their matching deployment.
-    url: `/blog/${post.slug}`,
+    // Keep navigation on the origin that owns the service worker.
+    url: resolvePostPath(post),
   },
 });
 
@@ -69,30 +75,7 @@ const markFailure = async (subscription, permanent) => {
   );
 };
 
-export const getBlogPushPublicKey = () =>
-  hasVapidConfiguration ? config.WEB_PUSH_VAPID_PUBLIC_KEY : null;
-
-export async function notifyBlogSubscribers(post) {
-  if (!hasVapidConfiguration || !post?.slug) {
-    return { sent: 0, failed: 0, skipped: true };
-  }
-
-  // Atomically claim the article. Parallel admin/API/MCP requests therefore
-  // cannot send the same publication alert more than once.
-  const claimedPost = await PostModel.findOneAndUpdate(
-    {
-      _id: post._id,
-      status: "published",
-      pushNotificationSentAt: null,
-    },
-    { $set: { pushNotificationSentAt: new Date() } },
-    { new: true },
-  );
-
-  if (!claimedPost) {
-    return { sent: 0, failed: 0, skipped: true, reason: "already-notified" };
-  }
-
+const deliverToSubscriptions = async (payloadString) => {
   const subscriptions = await BlogPushSubscription.find({
     topic: "blog",
     isActive: true,
@@ -101,7 +84,6 @@ export async function notifyBlogSubscribers(post) {
     .select("+endpoint +keys.p256dh +keys.auth failureCount")
     .limit(5000);
 
-  const payload = JSON.stringify(buildPayload(claimedPost));
   let sent = 0;
   let failed = 0;
 
@@ -119,7 +101,7 @@ export async function notifyBlogSubscribers(post) {
                 auth: subscription.keys.auth,
               },
             },
-            payload,
+            payloadString,
             { TTL: 86400, urgency: "normal", timeout: 8000 },
           );
           sent += 1;
@@ -146,5 +128,90 @@ export async function notifyBlogSubscribers(post) {
     );
   }
 
-  return { sent, failed, skipped: false };
+  return { sent, failed, totalSubscribers: subscriptions.length, skipped: false };
+};
+
+export const getBlogPushPublicKey = () =>
+  hasVapidConfiguration ? config.WEB_PUSH_VAPID_PUBLIC_KEY : null;
+
+export async function getBlogPushStats() {
+  const [activeSubscribers, totalSubscriptions, recentNotifiedPosts] = await Promise.all([
+    BlogPushSubscription.countDocuments({
+      topic: "blog",
+      isActive: true,
+      $or: [{ expirationTime: null }, { expirationTime: { $gt: new Date() } }],
+    }),
+    BlogPushSubscription.countDocuments({ topic: "blog" }),
+    PostModel.find({ pushNotificationSentAt: { $ne: null } })
+      .select("title slug category.slug pushNotificationSentAt")
+      .sort({ pushNotificationSentAt: -1 })
+      .limit(5)
+      .lean(),
+  ]);
+
+  return {
+    vapidConfigured: hasVapidConfiguration,
+    activeSubscribers,
+    totalSubscriptions,
+    inactiveSubscriptions: Math.max(0, totalSubscriptions - activeSubscribers),
+    recentNotifiedPosts,
+  };
+}
+
+export async function notifyBlogSubscribers(post, { force = false } = {}) {
+  if (!hasVapidConfiguration || !post?.slug) {
+    return { sent: 0, failed: 0, totalSubscribers: 0, skipped: true, reason: "not-configured" };
+  }
+
+  let claimedPost = null;
+  if (force) {
+    claimedPost = await PostModel.findOneAndUpdate(
+      { _id: post._id, status: "published" },
+      { $set: { pushNotificationSentAt: new Date() } },
+      { new: true },
+    );
+  } else {
+    // Atomically claim the article so parallel requests cannot send twice.
+    claimedPost = await PostModel.findOneAndUpdate(
+      {
+        _id: post._id,
+        status: "published",
+        pushNotificationSentAt: null,
+      },
+      { $set: { pushNotificationSentAt: new Date() } },
+      { new: true },
+    );
+  }
+
+  if (!claimedPost) {
+    return { sent: 0, failed: 0, totalSubscribers: 0, skipped: true, reason: "already-notified" };
+  }
+
+  const payload = JSON.stringify(buildPayload(claimedPost));
+  return await deliverToSubscriptions(payload);
+}
+
+export async function sendTestBlogPush({
+  title = "Kraviona Blog Push Test",
+  body = "Web push notifications are live on Kraviona! New articles will arrive here.",
+  url = "/blog",
+} = {}) {
+  if (!hasVapidConfiguration) {
+    return { sent: 0, failed: 0, totalSubscribers: 0, skipped: true, reason: "not-configured" };
+  }
+
+  const payload = JSON.stringify({
+    title: plainText(title).slice(0, 80) || "Kraviona Blog Push Test",
+    body: plainText(body).slice(0, 180),
+    icon: "/icon-192.png",
+    badge: "/favicon-32x32.png",
+    tag: `kraviona-blog-test-${Date.now()}`,
+    renotify: true,
+    data: {
+      topic: "blog",
+      url: String(url || "/blog").startsWith("/") ? url : "/blog",
+    },
+  });
+
+  return await deliverToSubscriptions(payload);
 }
