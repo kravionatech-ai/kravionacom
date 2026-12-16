@@ -564,7 +564,7 @@ export default function MainLeadsPage() {
             method: "PATCH",
             body: JSON.stringify(payload),
           })
-        : await apiRequest("/leads", {
+        : await apiRequest("/admin/leads", {
             method: "POST",
             body: JSON.stringify(payload),
           });

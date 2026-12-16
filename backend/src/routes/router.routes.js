@@ -75,7 +75,7 @@ import {
   updateEvent,
 } from "../controllers/events/event.controller.js";
 import { generateCaptcha } from "../utils/captcha.js";
-import { requireCaptcha } from "../middleware/captcha.middleware.js";
+import { requireCaptcha, requirePublicCaptcha } from "../middleware/captcha.middleware.js";
 import searchRouter from "./search.routes.js";
 import {
   getAdminSearchAnalytics,
@@ -206,15 +206,17 @@ Router.post('/newslatter', createNewsLatter);
 Router.get('/newslatter', verifyToken, getAllSubscribers);
 Router.delete('/newslatter/:id', verifyToken, deleteSubscriber);
 
-// messages (Protected by spam/rate limiter and CAPTCHA on POST)
-Router.post('/messages', formRateLimiter, requireCaptcha, createMessage);
+// messages (Protected by spam/rate limiter and CAPTCHA only when unauthenticated)
+Router.post('/messages', formRateLimiter, requirePublicCaptcha, createMessage);
+Router.post('/admin/messages', verifyToken, createMessage);
 Router.get('/messages', verifyToken, getAllMessages);
 Router.get('/messages/:id', verifyToken, getMessageById);
 Router.patch('/messages/:id', verifyToken, updateMessage);
 Router.delete('/messages/:id', verifyToken, deleteMessage);
 
-// leads (Protected by spam/rate limiter and CAPTCHA on POST)
-Router.post('/leads', formRateLimiter, requireCaptcha, createLead);
+// leads (Protected by spam/rate limiter and CAPTCHA only when unauthenticated)
+Router.post('/leads', formRateLimiter, requirePublicCaptcha, createLead);
+Router.post('/admin/leads', verifyToken, createLead);
 Router.get('/leads', verifyToken, getAllLeads);
 Router.get('/leads/:id', verifyToken, getLeadById);
 Router.patch('/leads/:id', verifyToken, updateLead);

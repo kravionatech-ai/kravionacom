@@ -39,6 +39,12 @@ export const createLead = async (req, res) => {
       service,
       budget,
       company,
+      status,
+      source,
+      score,
+      dealValue,
+      expectedCloseDate,
+      notes,
     } = req.body;
 
     const requiredFields = { name, email, phone, subject, message };
@@ -52,6 +58,7 @@ export const createLead = async (req, res) => {
       }
     }
 
+    const isAdminCreator = canManageLeads(req.user);
     const createdLead = await Lead.create({
       name: cleanText(name),
       email: cleanText(email).toLowerCase(),
@@ -63,8 +70,12 @@ export const createLead = async (req, res) => {
       service: service ? cleanText(service) : "",
       budget: budget ? cleanText(budget) : "",
       company: company ? cleanText(company) : "",
-      source: "Website",
-      notes: cleanText(message),
+      source: isAdminCreator && source ? cleanText(source) : "Website",
+      ...(isAdminCreator && status ? { status: cleanText(status) } : {}),
+      ...(isAdminCreator && score !== undefined ? { score: Number(score) || 0 } : {}),
+      ...(isAdminCreator && dealValue !== undefined ? { dealValue: Number(dealValue) || 0 } : {}),
+      ...(isAdminCreator && expectedCloseDate ? { expectedCloseDate } : {}),
+      notes: isAdminCreator && notes ? cleanText(notes) : cleanText(message),
       tags: [service, leadType, budget].filter(Boolean).map((tag) => cleanText(tag).toLowerCase()),
     });
 

@@ -243,3 +243,113 @@ test("Blog Push subscribe rejects untrusted hosts and admin stats/trigger endpoi
   });
   assert.equal(draftPush.status, 400);
 });
+
+test("CAPTCHA is required only on unauthenticated (without-login) requests and skipped for authenticated sessions", async (t) => {
+  const baseUrl = await startServer(t);
+
+  const origLeadCreate = Lead.create;
+  t.after(() => {
+    Lead.create = origLeadCreate;
+  });
+
+  let createdPayloads = [];
+  Lead.create = async (payload) => {
+    createdPayloads.push(payload);
+    return { _id: "65f000000000000000000777", ...payload };
+  };
+
+  // 1. Unauthenticated /leads and /messages without CAPTCHA fail with 400 CAPTCHA_REQUIRED
+  const unauthLead = await fetch(`${baseUrl}/leads`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: "Visitor",
+      email: "visitor@example.com",
+      phone: "9999999999",
+      subject: "Need site",
+      message: "Interested in web dev",
+    }),
+  });
+  assert.equal(unauthLead.status, 400);
+  const unauthLeadJson = await unauthLead.json();
+  assert.equal(unauthLeadJson.code, "CAPTCHA_REQUIRED");
+
+  const unauthMsg = await fetch(`${baseUrl}/messages`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      firstName: "Visitor",
+      email: "visitor@example.com",
+      message: "Hello Kraviona team",
+    }),
+  });
+  assert.equal(unauthMsg.status, 400);
+  assert.equal((await unauthMsg.json()).code, "CAPTCHA_REQUIRED");
+
+  // 2. Unauthenticated /admin/leads rejects with 401
+  const unauthAdminLead = await fetch(`${baseUrl}/admin/leads`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({}),
+  });
+  assert.equal(unauthAdminLead.status, 401);
+
+  // 3. Authenticated super_admin via cookie or Bearer skips CAPTCHA on /admin/leads & /leads
+  const superToken = signTestToken({
+    _id: "65f000000000000000000011",
+    email: "super@kraviona.com",
+    role: "super_admin",
+  });
+
+  const adminLeadRes = await fetch(`${baseUrl}/admin/leads`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: `accessToken=${superToken}`,
+    },
+    body: JSON.stringify({
+      name: "Alok World",
+      email: "alokworld2018@gmail.com",
+      phone: "+91 9876543210",
+      subject: "Website Development",
+      message: "Website Development Phase completed.",
+      status: "Won",
+      notes: "Admin note saved",
+      budget: "6k to 12k",
+    }),
+  });
+  assert.equal(adminLeadRes.status, 201);
+  assert.equal(createdPayloads[0].status, "Won");
+  assert.equal(createdPayloads[0].notes, "Admin note saved");
+
+  const directAuthLead = await fetch(`${baseUrl}/leads`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${superToken}`,
+    },
+    body: JSON.stringify({
+      name: "Direct Admin Lead",
+      email: "lead2@example.com",
+      phone: "+91 9876543210",
+      subject: "SEO",
+      message: "Need SEO audit",
+    }),
+  });
+  assert.equal(directAuthLead.status, 201);
+
+  // 4. /login ALWAYS requires CAPTCHA even if a cookie happens to exist
+  const loginRes = await fetch(`${baseUrl}/login`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: `accessToken=${superToken}`,
+    },
+    body: JSON.stringify({
+      identifier: "super@kraviona.com",
+      password: "Password123!",
+    }),
+  });
+  assert.equal(loginRes.status, 400);
+  assert.equal((await loginRes.json()).code, "CAPTCHA_REQUIRED");
+});

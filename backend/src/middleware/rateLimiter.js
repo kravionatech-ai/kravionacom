@@ -1,3 +1,5 @@
+import { tryAttachAuthenticatedUser } from "./captcha.middleware.js";
+
 /**
  * Sliding window in-memory rate limiter for public forms.
  * Prevents spam flooding and denial-of-service abuse.
@@ -24,6 +26,11 @@ export const createFormRateLimiter = ({
   message = "Too many requests from this IP. Please wait a few minutes before trying again.",
 } = {}) => {
   return (req, res, next) => {
+    // Skip public form spam throttling for verified logged-in sessions
+    if (tryAttachAuthenticatedUser(req)) {
+      return next();
+    }
+
     // Honeypot spam detection
     if (req.body?._hp || req.body?.botField) {
       return res.status(200).json({
