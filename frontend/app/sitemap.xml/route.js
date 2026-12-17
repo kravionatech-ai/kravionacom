@@ -56,19 +56,17 @@ export async function GET() {
     if (smConfig.includePages) {
       sitemaps.push({
         url: `${BASE_URL}/sitemap/pages.xml`,
-        lastModified: new Date().toISOString(),
       });
     }
     if (smConfig.includeServices) {
       sitemaps.push({
         url: `${BASE_URL}/sitemap/services.xml`,
-        lastModified: new Date().toISOString(),
       });
     }
     if (smConfig.includeCategories) {
       sitemaps.push({
         url: `${BASE_URL}/sitemap/categories.xml`,
-        lastModified: categoriesLastmod || new Date().toISOString(),
+        lastModified: categoriesLastmod,
       });
     }
     if (smConfig.includeCareers && careers.length > 0) {
@@ -77,19 +75,19 @@ export async function GET() {
         lastModified:
           getNewestIsoDate(
             ...careers.map((c) => c.updatedAt || c.publishedAt || c.createdAt)
-          ) || new Date().toISOString(),
+          ),
       });
     }
     if (smConfig.includeNews) {
       sitemaps.push({
         url: `${BASE_URL}/sitemap/news.xml`,
-        lastModified: newsLastmod || new Date().toISOString(),
+        lastModified: newsLastmod,
       });
     }
     if (smConfig.includeBlog) {
       sitemaps.push({
         url: `${BASE_URL}/sitemap/blog.xml`,
-        lastModified: blogLastmod || new Date().toISOString(),
+        lastModified: blogLastmod,
       });
     }
 
@@ -100,7 +98,7 @@ export async function GET() {
         );
         sitemaps.push({
           url: `${BASE_URL}/sitemap/category-${catSlug}.xml`,
-          lastModified: latestPostMod || new Date().toISOString(),
+          lastModified: latestPostMod,
         });
       }
     }

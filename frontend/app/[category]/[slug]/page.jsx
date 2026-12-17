@@ -801,6 +801,20 @@ export default async function PostDetailPage({ params }) {
                   dangerouslySetInnerHTML={{ __html: post.content }}
                 />
 
+                {canonicalCategory === "ai-and-automation" &&
+                  ["10-benefits-of-artificial-intelligence-essay", "benefits-of-artificial-intelligence-in-business", "ai-automation-agency-india"].includes(post.slug) && (
+                    <aside className="mt-8 rounded-xl border border-[#E3E9E7] bg-white p-5">
+                      <h2 className="font-bold text-[#102629]">AI automation for your business</h2>
+                      <p className="mt-2 text-sm leading-relaxed text-[#42595B]">
+                        Planning to automate a workflow? Explore our{" "}
+                        <Link href="/services/ai-automation" className="font-semibold text-[#173F43] underline underline-offset-4">
+                          AI workflow automation services
+                        </Link>{" "}
+                        for process mapping, integrations, and custom AI agents.
+                      </p>
+                    </aside>
+                  )}
+
                 {/* Article Tags */}
                 {articleTags.length > 0 && (
                   <div className="mt-12 pt-6 border-t border-[#E3E9E7] flex flex-wrap gap-2 items-center">
