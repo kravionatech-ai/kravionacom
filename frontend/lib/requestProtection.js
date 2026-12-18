@@ -13,6 +13,9 @@ const TRUSTED_CRAWLERS = [
   "validator.nu",
 ];
 
+const READ_ONLY_CRAWLER_SIGNATURE =
+  /(?:^|[^a-z0-9_-])(?:mediapartners-google|google-display-ads-bot|oai-searchbot|claude-searchbot)(?=$|[^a-z0-9_-])/i;
+
 const TRUSTED_LINK_PREVIEWS = [
   "facebookexternalhit",
   "facebot",
@@ -118,7 +121,8 @@ export function classifyPublicRequest({
 }) {
   if (isInfrastructurePath(pathname)) return null;
 
-  if (!ALLOWED_METHODS.has(method.toUpperCase())) {
+  const normalizedMethod = method.toUpperCase();
+  if (!ALLOWED_METHODS.has(normalizedMethod)) {
     return { status: 405, message: "Method Not Allowed", reason: "method" };
   }
 
@@ -131,6 +135,12 @@ export function classifyPublicRequest({
   }
 
   const normalizedAgent = userAgent.trim().toLowerCase();
+  if (
+    (normalizedMethod === "GET" || normalizedMethod === "HEAD") &&
+    READ_ONLY_CRAWLER_SIGNATURE.test(normalizedAgent)
+  ) {
+    return null;
+  }
   const isTrustedCrawler = containsAny(normalizedAgent, TRUSTED_CRAWLERS);
   const isTrustedPreview = containsAny(normalizedAgent, TRUSTED_LINK_PREVIEWS);
   if (isTrustedCrawler || isTrustedPreview) return null;
