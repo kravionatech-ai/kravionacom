@@ -1,0 +1,12 @@
+**
+!package.json
+!package-lock.json
+!frontend/
+!frontend/**
+**/.next
+**/node_modules
+**/.env*
+**/.admin-session
+**/uploads
+**/*.tsbuildinfo
+**/*.log

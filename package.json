@@ -5,13 +5,22 @@
   "scripts": {
     "dev": "next dev frontend --webpack",
     "build": "next build frontend --webpack",
-    "start": "next start frontend",
+    "start": "node --env-file-if-exists=frontend/.env.local frontend/.next/standalone/frontend/server.cjs",
     "lint": "cd frontend && eslint .",
     "typecheck": "tsc -p frontend --noEmit",
-    "test": "node --test frontend/lib/mcp/test/*.test.js",
+    "test": "node --test test/*.test.js frontend/lib/mcp/test/*.test.js",
     "seo:check-orphans": "node frontend/scripts/check-orphans.js",
     "push:keys": "node frontend/lib/backend/scripts/generate-vapid-keys.js",
-    "seed:services": "node frontend/lib/backend/scripts/seed-all-services.mjs"
+    "seed:services": "node --env-file-if-exists=frontend/.env.local frontend/lib/backend/scripts/seed-all-services.mjs",
+    "mcp:login": "node --env-file-if-exists=frontend/.env.local frontend/lib/mcp/scripts/login.js",
+    "mcp:logout": "node --env-file-if-exists=frontend/.env.local frontend/lib/mcp/scripts/logout.js",
+    "mcp:whoami": "node --env-file-if-exists=frontend/.env.local frontend/lib/mcp/scripts/whoami.js",
+    "mcp:tools": "node --env-file-if-exists=frontend/.env.local frontend/lib/mcp/scripts/list-tools.js",
+    "mcp:check": "node --env-file-if-exists=frontend/.env.local frontend/lib/mcp/scripts/check.js",
+    "mcp:stdio": "node --env-file-if-exists=frontend/.env.local frontend/lib/mcp/src/index.js",
+    "mcp:smoke": "node --test frontend/lib/mcp/test/*.test.js",
+    "postbuild": "node frontend/scripts/standalone.mjs",
+    "test:standalone": "node test/standalone.mjs"
   },
   "type": "module",
   "dependencies": {

@@ -61,6 +61,7 @@ const nextConfig = {
   },
   experimental: {
     cpus: 2,
+    proxyClientMaxBodySize: "105mb",
     optimizePackageImports: ["lucide-react"],
   },
 

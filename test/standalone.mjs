@@ -1,0 +1,75 @@
+import { readdirSync } from "node:fs";
+import { MongoMemoryServer } from "mongodb-memory-server-core";
+import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
+import assert from "node:assert/strict";
+import { request } from "node:http";
+import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
+import { Auth } from "../frontend/lib/backend/src/models/auth/auth.models.js";
+
+const mongo = await MongoMemoryServer.create({ instance: { launchTimeout: 90000 } });
+const env = {
+  ...process.env, NODE_ENV: "production", PORT: "39471", HOSTNAME: "127.0.0.1",
+  DB_NAME: "integration", MONGO_URI: mongo.getUri(), JWT_SECRET: randomUUID(),
+  JWT_REFRESH_SECRET: randomUUID(), MCP_HTTP_API_KEY: randomUUID(),
+  RESEND_API_KEY: "", FRONTEND_REVALIDATE_URL: "", CLOUDINARY_CLOUD_NAME: "",
+};
+const child = spawn(process.execPath, ["frontend/.next/standalone/frontend/server.cjs"], {
+  env, windowsHide: true, stdio: "inherit",
+});
+const call = (path, headers = {}, body) => new Promise((resolve, reject) => {
+  const req = request({ hostname: "127.0.0.1", port: env.PORT, path, headers: { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36", ...headers },
+    method: body ? "POST" : "GET", timeout: 30000 }, res => {
+    let text = "";
+    res.on("data", chunk => text += chunk);
+    res.on("end", () => resolve({ status: res.statusCode, headers: res.headers, text }));
+  });
+  req.on("error", reject);
+  req.on("timeout", () => req.destroy(new Error("Timeout " + path)));
+  req.end(body);
+});
+
+try {
+  await mongoose.connect(env.MONGO_URI, { dbName: env.DB_NAME });
+  const user = await Auth.create({ name: "Test Admin", username: "testadmin", email: "admin@example.org",
+    phone: "9000000001", role: "admin", isVerified: true });
+  const cookie = "accessToken=" + jwt.sign({ id: String(user._id), role: "admin", isActive: true }, env.JWT_SECRET, { expiresIn: "2m" });
+  for (let i = 0; i < 120; i++) {
+    if (child.exitCode !== null) throw Error("Standalone exited");
+    if (await call("/admin/login").catch(() => null)) break;
+    await delay(500);
+  }
+  const errors = [];
+  const pages = readdirSync("frontend/app/(admin)/admin", { recursive: true })
+    .map(file => file.replaceAll("\\", "/"))
+    .filter(file => file.endsWith("/page.js") || file.endsWith("/page.jsx"))
+    .map(file => "/admin/" + file.replace(/\/page\.jsx?$/, "").replace(/\[\w+\]/, "65f000000000000000000001"));
+  assert.ok(pages.length >= 35);
+  for (const [path, status, headers, body] of [
+    ["/", 200], ["/admin/login", 200], ["/admin", 307], ["/admin/dashboard", 307, { cookie: "adminSession=1" }],
+    ...pages.map(page => [page, 200, { cookie }]),
+    ["/api/admin/me", 200, { cookie }], ["/api-docs", 200], ["/health", 200], ["/api/v1/users", 401], ["/api/v1/captcha", 200],
+    ["/dashboard", 307, { host: "admin.kraviona.com" }], ["/", 200, { host: "api.kraviona.com" }],
+    ["/", 200, { host: "mcp.kraviona.com" }], ["/api/email/health", 200],
+    ["/mcp", 401], ["/api/email/mcp", 401],
+    ...["/api/mcp", "/email/mcp", "/api/email/mcp"].map(path => [path, 200, {
+      "content-type": "application/json", accept: "application/json, text/event-stream", "x-api-key": env.MCP_HTTP_API_KEY,
+    }, JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" })]),
+  ]) {
+    const res = await call(path, headers, body);
+    const label = (headers?.host || "") + path + " " + res.status;
+    process.stdout.write(label + "\n");
+    if (path === "/admin" && !res.headers.location?.endsWith("/admin/login")) errors.push("Wrong login redirect");
+    if (res.status !== status || (body && !res.text.includes(path.includes("email") ? "send_email" : "list_blog_posts"))) errors.push(label + " " + res.text.slice(0, 180));
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  child.kill();
+  await mongoose.disconnect();
+  await mongo.stop();
+}
+
+
+

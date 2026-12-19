@@ -51,3 +51,5 @@ coverage/
 scratch/
 reports/
 
+frontend/uploads/
+uploads/
