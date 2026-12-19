@@ -67,7 +67,7 @@ export default async function CareersPage({ searchParams }) {
   };
 
   return (
-    <main className="bg-surface text-dark">
+    <div className="bg-surface text-dark">
       <JsonLd
         data={[
           collectionSchema,
@@ -154,6 +154,6 @@ export default async function CareersPage({ searchParams }) {
           <div className="rounded-3xl border border-dashed border-primary/25 bg-white px-6 py-16 text-center"><BriefcaseBusiness className="mx-auto h-10 w-10 text-primary" /><h2 className="mt-4 text-xl font-black text-dark">No matching roles right now</h2><p className="mx-auto mt-2 max-w-lg text-sm leading-7 text-slate-600">Try changing the filters or check back soon. You can also introduce yourself through our contact page.</p><Link href="/contact" className="mt-6 inline-flex rounded-xl bg-primary px-5 py-3 text-sm font-black text-white">Contact our team</Link></div>
         )}
       </section>
-    </main>
+    </div>
   );
 }

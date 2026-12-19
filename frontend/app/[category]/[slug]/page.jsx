@@ -47,6 +47,7 @@ import {
   getImageUrl,
 } from "@/utils/dataHelpers";
 import { getAuthorAvatar } from "@/lib/utils/imageUrl";
+import { prepareArticle } from "@/lib/articlePresentation.mjs";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -147,7 +148,7 @@ async function getPost(slug) {
     if (!response.ok) return null;
 
     const data = await response.json();
-    return normalizePublicContact(data.data);
+    return prepareArticle(normalizePublicContact(data.data));
   } catch (error) {
     console.error("[POST_FETCH_ERROR]", error?.message);
     return null;
@@ -234,7 +235,7 @@ export async function generateMetadata({ params }) {
       modifiedTime: post.updatedAt || post.publishedAt || post.createdAt,
       authors: ["https://www.kraviona.com/authors/amar-kumar"],
       section: post.category?.name || (post.contentType === "news" ? "News" : "Tech"),
-      tags: post.tags || [],
+      tags: post.focusKeywords?.length ? post.focusKeywords : post.tags || [],
       images: [
         {
           url: featuredImageUrl || canonicalUrl(DEFAULT_OG_IMAGE),
@@ -579,6 +580,7 @@ export default async function PostDetailPage({ params }) {
   const articleWords = articleText ? articleText.split(/\s+/).filter(Boolean) : [];
   const calculatedReadingMinutes = Math.max(1, Math.ceil(articleWords.length / 200));
   const articleTags = Array.isArray(post.tags) ? post.tags : [];
+  const articleKeywords = post.focusKeywords?.length ? post.focusKeywords : articleTags;
   const postCanonical = canonicalUrl(`/${canonicalCategory}/${canonicalSlug}`);
 
   // ── NEWS VIEW ───────────────────────────────────────────────────────────────
@@ -599,7 +601,7 @@ export default async function PostDetailPage({ params }) {
       datePublished: getDate(publishedSource),
       dateModified: getDate(updatedSource || publishedSource),
       articleSection: post.category?.name || "Tech News",
-      keywords: articleTags.join(", ") || post.category?.name,
+      keywords: articleKeywords.join(", ") || post.category?.name,
       wordCount: post.wordCount || articleWords.length || undefined,
       timeRequired: `PT${post.readingTimeMinutes || calculatedReadingMinutes}M`,
       isAccessibleForFree: post.isAccessibleForFree ?? true,
@@ -677,7 +679,7 @@ export default async function PostDetailPage({ params }) {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
               
               {/* ── Left Column: 8 Columns (Article Header + Hero Media + Body + Bio) ── */}
-              <main className="lg:col-span-8 min-w-0">
+              <div className="lg:col-span-8 min-w-0">
                 {/* Category & Timestamps */}
                 <div className="flex flex-wrap items-center gap-2.5 mb-4">
                   <Link
@@ -928,7 +930,7 @@ export default async function PostDetailPage({ params }) {
                 <div className="mt-10 pt-8 border-t border-[#E3E9E7]">
                   <BlogEngagement blog={post} />
                 </div>
-              </main>
+              </div>
 
               {/* ── Right Column: 4 Columns Sticky Sidebar (self-start ensures it stays sticky!) ── */}
               <aside className="lg:col-span-4 sticky top-24 space-y-6 self-start">
@@ -1132,7 +1134,7 @@ export default async function PostDetailPage({ params }) {
     datePublished: getDate(publishedSource),
     dateModified: getDate(updatedSource || publishedSource),
     articleSection: post.category?.name || "Web Development",
-    keywords: articleTags.join(", ") || post.category?.name,
+    keywords: articleKeywords.join(", ") || post.category?.name,
     wordCount: post.wordCount || articleWords.length || undefined,
     timeRequired: `PT${post.readingTimeMinutes || calculatedReadingMinutes}M`,
     isAccessibleForFree: post.isAccessibleForFree ?? true,
@@ -1181,7 +1183,7 @@ export default async function PostDetailPage({ params }) {
       {faqPageSchema && <JsonLd data={normalizeStructuredData(faqPageSchema)} />}
       <ReadingProgress />
 
-      <main className="min-h-screen bg-[#F7FAFA]">
+      <div className="min-h-screen bg-[#F7FAFA]">
         {/* Blog Hero Banner */}
         <section className="relative overflow-hidden bg-gradient-to-br from-[#1A2E33] via-[#243F45] to-[#0A2024] px-4 pb-16 pt-12 text-white sm:px-6 sm:pb-20 sm:pt-16 lg:px-8 shadow-md">
           {heroImageUrl && (
@@ -1375,7 +1377,7 @@ export default async function PostDetailPage({ params }) {
             </div>
           </section>
         )}
-      </main>
+      </div>
       <BlogPushSubscribe />
     </>
   );

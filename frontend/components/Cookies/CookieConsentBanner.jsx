@@ -4,12 +4,13 @@ import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Cookie, ShieldCheck, Check, X, Sliders, ChevronDown, ChevronUp, Lock } from "lucide-react";
 
-const STORAGE_KEY = "kraviona_cookie_consent_v1";
+import { STORAGE_KEY, googleConsent } from "@/lib/consent.mjs";
 
 const DEFAULT_PREFERENCES = {
   necessary: true,
-  analytics: true,
-  functional: true,
+  analytics: false,
+  functional: false,
+  advertising: false,
   timestamp: null,
 };
 
@@ -22,16 +23,12 @@ export default function CookieConsentBanner() {
   const applyConsent = useCallback((prefs) => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
-      document.cookie = `kraviona_cookie_consent=${prefs.analytics ? "all" : "essential"}; path=/; max-age=31536000; SameSite=Lax`;
+      const all = prefs.analytics && prefs.functional && prefs.advertising;
+      document.cookie = `kraviona_cookie_consent=${all ? "all" : "essential"}; path=/; max-age=31536000; SameSite=Lax; Secure`;
 
       // Update Google Analytics Consent Mode if present
       if (typeof window !== "undefined" && typeof window.gtag === "function") {
-        window.gtag("consent", "update", {
-          analytics_storage: prefs.analytics ? "granted" : "denied",
-          ad_storage: prefs.functional ? "granted" : "denied",
-          functionality_storage: prefs.functional ? "granted" : "denied",
-          security_storage: "granted",
-        });
+        window.gtag("consent", "update", googleConsent(prefs));
       }
 
       window.dispatchEvent(new CustomEvent("kraviona_consent_updated", { detail: prefs }));
@@ -47,8 +44,8 @@ export default function CookieConsentBanner() {
         const stored = localStorage.getItem(STORAGE_KEY);
         if (stored) {
           const parsed = JSON.parse(stored);
-          setPreferences(parsed);
-          setIsVisible(false);
+          setPreferences({ ...DEFAULT_PREFERENCES, ...parsed });
+          setIsVisible(typeof parsed?.advertising !== "boolean" && parsed?.analytics === true);
         } else {
           setIsVisible(true);
         }
@@ -74,6 +71,7 @@ export default function CookieConsentBanner() {
       necessary: true,
       analytics: true,
       functional: true,
+      advertising: true,
       timestamp: Date.now(),
     };
     setPreferences(updated);
@@ -87,6 +85,7 @@ export default function CookieConsentBanner() {
       necessary: true,
       analytics: false,
       functional: false,
+      advertising: false,
       timestamp: Date.now(),
     };
     setPreferences(updated);
@@ -113,6 +112,7 @@ export default function CookieConsentBanner() {
   return (
     <div
       role="dialog"
+      style={{ maxHeight: "calc(100dvh - 3rem)", overflowY: "auto" }}
       aria-live="polite"
       aria-label="Cookie Consent & Privacy Preferences"
       className="fixed bottom-4 left-4 right-4 z-[9999] max-w-2xl mx-auto sm:left-6 sm:bottom-6 sm:mx-0 shadow-2xl rounded-2xl border border-slate-200 bg-white/95 backdrop-blur-md p-5 text-slate-800 transition-all duration-300 animate-in fade-in slide-in-from-bottom-5"
@@ -141,7 +141,7 @@ export default function CookieConsentBanner() {
           </div>
 
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Kraviona uses essential cookies to safeguard authentication and anti-bot verification (CAPTCHA). With your consent, we also use analytics and functional cookies to measure performance and improve your browsing experience. Read our{" "}
+            Essential cookies help secure this site. You can also allow analytics, saved preferences and advertising. Google and its partners may use cookies for personalised ads and measurement. Read our{" "}
             <Link
               href="/privacy-policy#cookies"
               className="font-semibold text-[#0f5960] hover:text-[#e8622a] underline transition-colors"
@@ -191,6 +191,18 @@ export default function CookieConsentBanner() {
                 />
               </label>
 
+              <label className="flex items-center justify-between rounded-xl bg-slate-50 p-3 border border-slate-100 cursor-pointer">
+                <span className="pr-3 text-xs text-slate-700">
+                  <strong className="block text-slate-900">Advertising</strong>
+                  Allow ad partners to use cookies and data to personalise and measure ads.
+                </span>
+                <input
+                  type="checkbox"
+                  checked={preferences.advertising}
+                  onChange={(e) => setPreferences((prev) => ({ ...prev, advertising: e.target.checked }))}
+                  className="h-4 w-4 rounded text-[#0f5960]"
+                />
+              </label>
               {/* Functional */}
               <label className="flex items-center justify-between rounded-xl bg-slate-50 p-3 border border-slate-100 cursor-pointer hover:bg-slate-100/70 transition-colors">
                 <div className="pr-3">

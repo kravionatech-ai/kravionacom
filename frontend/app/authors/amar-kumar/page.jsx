@@ -92,7 +92,7 @@ export default async function AmarKumarAuthorPage() {
     <>
       <JsonLd data={[authorSchema, authorBreadcrumbSchema]} />
 
-      <main className="min-h-screen bg-[#FEFCF9] text-[#1A3840] pt-28 pb-20">
+      <div className="min-h-screen bg-[#FEFCF9] text-[#1A3840] pt-28 pb-20">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           
           {/* Author Header Card */}
@@ -256,7 +256,7 @@ export default async function AmarKumarAuthorPage() {
           </div>
 
         </div>
-      </main>
+      </div>
     </>
   );
 }

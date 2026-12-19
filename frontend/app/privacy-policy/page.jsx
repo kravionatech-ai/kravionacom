@@ -11,7 +11,7 @@ import {
 const canonical = canonicalUrl("/privacy-policy");
 const title = "Privacy Policy & Cookie Standards";
 const description =
-  "Official Privacy Policy of Kraviona Technologies: Learn how we collect, store, and protect your personal information, manage cookies, anti-bot CAPTCHA security, and comply with the India DPDP Act 2023 and GDPR.";
+  "Learn how Kraviona handles personal information, protects forms and lets you manage cookies for Google Analytics, advertising and site preferences.";
 
 export const dynamic = "force-static";
 
@@ -127,7 +127,7 @@ const sections = [
     hindiTitle: "Cookies Aur Tracking Ki Niti",
     body: [
       "Kraviona uses first-party and third-party cookies and local storage tokens to deliver a secure, responsive browsing experience and to understand aggregated website performance.",
-      "What are Cookies? Cookies are small data files placed on your device by your browser. Under the Digital Personal Data Protection Act (DPDP) 2023 and GDPR, we give you full control over non-essential tracking.",
+      "Cookies are small data files placed on your device by your browser. The site stores your preferences locally so it can apply your choices on future visits.",
       "Managing Your Preferences: You can update or withdraw your cookie consent at any time by clicking the 'Cookie Preferences' link in the footer of any page on kraviona.com, or by adjusting your browser settings.",
     ],
     items: [
@@ -137,7 +137,20 @@ const sections = [
       },
       {
         label: "Performance & Analytics (Optional)",
-        text: "Google Analytics 4 cookies (`_ga`, `_ga_*`) that collect anonymous, aggregated traffic statistics to help us measure page speed and content popularity. Only loaded with your consent.",
+        text: "Google Analytics 4 helps us understand visits and page usage. Analytics cookies are optional. When storage is denied, Google tags may still send cookieless measurement signals.",
+      },
+      {
+        label: "Advertising and Google AdSense (Optional)",
+        text: (
+          <>
+            If ads are enabled, Google and other ad partners may use cookies to serve
+            and measure ads based on visits to this and other websites. You can change
+            your advertising choice through Cookie Preferences. Manage personalised ads in
+            {" "}<a className="underline text-white" href="https://myadcenter.google.com/">Google My Ad Center</a>,
+            review <a className="underline text-white" href="https://policies.google.com/technologies/partner-sites">how Google uses data</a>
+            {" "}or check <a className="underline text-white" href="https://optout.aboutads.info/">participating vendors’ opt-out options</a>.
+          </>
+        ),
       },
       {
         label: "Functional & Preferences (Optional)",
@@ -212,7 +225,7 @@ const sections = [
       { label: "Grievance Redressal Officer", text: "Amar Kumar" },
       { label: "Designation", text: "Founder & Technical Director" },
       { label: "Company", text: "Kraviona Technologies" },
-      { label: "Official Grievance Email", text: "contact@kraviona.com / contact@kraviona.com" },
+      { label: "Official Grievance Email", text: "contact@kraviona.com" },
       { label: "Direct Telephone / WhatsApp", text: "+91 96085 53167" },
       { label: "Office Address", text: "East Delhi, Delhi - 110092, India" },
       { label: "Response Window", text: "Acknowledgment within 48 hours; resolution within 30 days" },
@@ -232,7 +245,7 @@ const structuredData = [
     isPartOf: { "@id": `${SITE_URL}/#website` },
     publisher: { "@id": `${SITE_URL}/#organization` },
     datePublished: "2025-06-01",
-    dateModified: "2026-11-22",
+    dateModified: "2026-12-18",
   },
   {
     "@context": "https://schema.org",
@@ -270,6 +283,7 @@ export default function PrivacyPolicyPage() {
   return (
     <LegalDocumentPage
       title={title}
+      updatedLabel="December 18, 2026"
       hindiTitle="Gopaneeyata Niti Aur Cookie Niyam"
       eyebrow="Legal Documents / Privacy & Data Governance"
       description={description}

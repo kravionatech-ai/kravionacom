@@ -6,6 +6,7 @@ import {
   getPublishedServices,
   getPublishedCareers,
   getPublishedDynamicPages,
+  fetchJson,
   buildPagesRoutes,
   buildServiceRoutes,
   buildCategoryArchiveRoutes,
@@ -50,10 +51,21 @@ export async function GET(request, context) {
 
     if (cleanId === "pages") {
       if (!smConfig.includePages) return new NextResponse("Sitemap disabled", { status: 404 });
-      const dynamicPages = await getPublishedDynamicPages();
+      const [dynamicPages, projects] = await Promise.all([
+        getPublishedDynamicPages(), fetchJson("/projects"),
+      ]);
+      const caseStudies = (Array.isArray(projects?.data) ? projects.data : [])
+        .filter((project) => project?.isActive && /^[a-z0-9-]+$/.test(project.slug || ""))
+        .map((project) => createRoute({
+          path: "/case-studies/" + project.slug,
+          lastModified: project.updatedAt || project.createdAt,
+          changeFrequency: "monthly",
+          priority: 0.8,
+        }));
       const routes = applySitemapExclusions(
         mergeRoutes([
           ...buildPagesRoutes(dynamicPages),
+          ...caseStudies,
           ...buildCustomUrlRoutes(smConfig.customUrls),
         ]),
         smConfig

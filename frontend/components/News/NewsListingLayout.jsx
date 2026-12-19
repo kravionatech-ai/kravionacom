@@ -261,7 +261,7 @@ export default function NewsListingLayout({ initialPosts = [], initialPagination
       </section>
 
       {/* ── 3. MAIN CONTENT AREA ────────────────────────────────────────────── */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 lg:py-14">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 lg:py-14">
         {loading ? (
           <div className="flex flex-col items-center justify-center py-28 text-center">
             <Loader2 size={40} className="animate-spin text-[#173F43] mb-4" />
@@ -404,7 +404,7 @@ export default function NewsListingLayout({ initialPosts = [], initialPagination
             </section>
           </>
         )}
-      </main>
+      </div>
     </div>
   );
 }

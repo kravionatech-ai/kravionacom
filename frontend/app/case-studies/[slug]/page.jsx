@@ -137,7 +137,7 @@ export default async function ProjectDetailsPage({ params }) {
   const canonical = `https://www.kraviona.com/case-studies/${slug}`;
 
   return (
-    <main className="min-h-screen bg-[#F7F5F1] pb-28 pt-8 sm:pt-12">
+    <div className="min-h-screen bg-[#F7F5F1] pb-28 pt-8 sm:pt-12">
       <JsonLd
         data={breadcrumbSchema([
           { name: "Home", url: "https://www.kraviona.com" },
@@ -540,6 +540,6 @@ export default async function ProjectDetailsPage({ params }) {
           </div>
         </div>
       </article>
-    </main>
+    </div>
   );
 }

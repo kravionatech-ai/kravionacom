@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { STORAGE_KEY, googleConsent } from "@/lib/consent.mjs";
 
 const DEFAULT_GTM_ID = "GTM-5LX2JWGD";
 const DEFAULT_ADSENSE_ACCOUNT = "ca-pub-2639855770462648";
 const DEFAULT_SWG_PRODUCT_ID = "CAow_su3DA:openaccess";
-const CONSENT_STORAGE_KEY = "kraviona_cookie_consent_v1";
 
 const loadScript = ({ id, src, crossOrigin, onLoad }) => {
   if (document.getElementById(id)) return;
@@ -20,6 +21,14 @@ const loadScript = ({ id, src, crossOrigin, onLoad }) => {
   document.body.appendChild(script);
 };
 
+function readPreferences() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
 function ensureGtagAndConsent(gaId) {
   window.dataLayer = window.dataLayer || [];
   if (typeof window.gtag !== "function") {
@@ -28,25 +37,7 @@ function ensureGtagAndConsent(gaId) {
     };
   }
 
-  let analyticsGranted = true;
-  let functionalGranted = true;
-  try {
-    const stored = localStorage.getItem(CONSENT_STORAGE_KEY);
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      analyticsGranted = parsed?.analytics !== false;
-      functionalGranted = parsed?.functional !== false;
-    }
-  } catch {
-    // Ignore storage errors in restricted browsing modes
-  }
-
-  window.gtag("consent", "default", {
-    analytics_storage: analyticsGranted ? "granted" : "denied",
-    ad_storage: functionalGranted ? "granted" : "denied",
-    functionality_storage: functionalGranted ? "granted" : "denied",
-    security_storage: "granted",
-  });
+  window.gtag("consent", "default", googleConsent(readPreferences()));
 
   if (gaId) {
     window.gtag("js", new Date());
@@ -164,6 +155,7 @@ function trackInitialPageView() {
 }
 
 export default function ThirdPartyScripts({ analyticsConfig = {} }) {
+  const pathname = usePathname();
   useEffect(() => {
     const gtmId = (
       typeof analyticsConfig?.googleTagManagerId === "string"
@@ -176,6 +168,16 @@ export default function ThirdPartyScripts({ analyticsConfig = {} }) {
         ? analyticsConfig.googleAnalyticsId
         : "G-WKDGR26N2Q"
     ).trim();
+    ensureGtagAndConsent(gaId);
+    if (gtmEnabled) {
+      loadGoogleTagManager(gtmId);
+    } else {
+      loadGoogleAnalyticsGtag(gaId, false);
+    }
+    trackInitialPageView();
+  }, [analyticsConfig]);
+
+  useEffect(() => {
     const adsenseEnabled = analyticsConfig?.googleAdsenseEnabled !== false;
     const adsenseAccount = adsenseEnabled
       ? (
@@ -195,23 +197,26 @@ export default function ThirdPartyScripts({ analyticsConfig = {} }) {
     const clarityId = (analyticsConfig?.microsoftClarityId || "").trim();
     const metaPixelId = (analyticsConfig?.metaPixelId || "").trim();
 
-    ensureGtagAndConsent(gaId);
-    if (gtmEnabled) {
-      loadGoogleTagManager(gtmId);
-    } else {
-      loadGoogleAnalyticsGtag(gaId, false);
-    }
-    trackInitialPageView();
-
-    let deferredLoaded = false;
     const loadOnInteraction = () => {
-      if (deferredLoaded) return;
-      deferredLoaded = true;
-      loadGoogleAdsense(adsenseAccount);
-      loadGoogleNewsSwg(swgProductId);
-      loadMicrosoftClarity(clarityId);
-      loadMetaPixel(metaPixelId);
+      const preferences = readPreferences();
+      if (preferences.advertising === true) {
+        loadGoogleAdsense(adsenseAccount);
+        loadMetaPixel(metaPixelId);
+      }
+      if (preferences.functional === true) loadGoogleNewsSwg(swgProductId);
+      if (preferences.analytics === true) loadMicrosoftClarity(clarityId);
       removeInteractionListeners();
+    };
+
+    const onConsentChange = ({ detail }) => {
+      // Reload on withdrawal to stop third-party scripts already running.
+      if ((!detail.advertising && (document.getElementById("google-adsense") || document.getElementById("meta-pixel-script"))) ||
+          (!detail.analytics && document.getElementById("ms-clarity-script")) ||
+          (!detail.functional && document.getElementById("google-news-swg"))) {
+        window.location.reload();
+        return;
+      }
+      loadOnInteraction();
     };
 
     const removeInteractionListeners = () => {
@@ -221,6 +226,7 @@ export default function ThirdPartyScripts({ analyticsConfig = {} }) {
       window.removeEventListener("scroll", loadOnInteraction);
     };
 
+    window.addEventListener("kraviona_consent_updated", onConsentChange);
     window.addEventListener("pointerdown", loadOnInteraction, {
       once: true,
       passive: true,
@@ -236,9 +242,10 @@ export default function ThirdPartyScripts({ analyticsConfig = {} }) {
     });
 
     return () => {
+      window.removeEventListener("kraviona_consent_updated", onConsentChange);
       removeInteractionListeners();
     };
-  }, [analyticsConfig]);
+  }, [analyticsConfig, pathname]);
 
   return null;
 }

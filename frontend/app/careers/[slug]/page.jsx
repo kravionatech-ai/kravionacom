@@ -111,7 +111,7 @@ export default async function CareerDetailsPage({ params }) {
   const location = formatCareerLocation(career);
 
   return (
-    <main className="bg-surface pb-20 text-dark">
+    <div className="bg-surface pb-20 text-dark">
       <JsonLd data={[
         buildJobSchema(career),
         breadcrumbSchema([
@@ -153,6 +153,6 @@ export default async function CareerDetailsPage({ params }) {
           <section className="rounded-3xl bg-primary p-6 text-white"><h2 className="text-xl font-black">Ready to apply?</h2><p className="mt-2 text-sm leading-7 text-primary-light">{career.application?.instructions || "Share your profile and tell us why this role is a strong fit for you."}</p><a href={applyHref} target={career.application?.url ? "_blank" : undefined} rel={career.application?.url ? "noreferrer" : undefined} className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-black text-primary">Apply for this role <ArrowUpRight className="h-4 w-4" /></a></section>
         </aside>
       </div>
-    </main>
+    </div>
   );
 }

@@ -11,7 +11,6 @@ import {
   Lightbulb,
   ArrowRight,
   Briefcase,
-  BookOpen,
   Calendar,
   User,
   ShieldCheck,
@@ -101,30 +100,8 @@ const BlogDetailPage = ({ blog }) => {
     ? blog.faqSchema.filter((faq) => faq?.question && faq?.answer)
     : [];
 
-  const plainText = stripHtml(blog.excerpt || blog.content || "");
-  const excerpt = plainText.substring(0, 240);
-
   return (
     <article className="font-sans">
-      {/* ── Executive Summary / In This Guide ─────────────────────────────────── */}
-      {excerpt && (
-        <div className="mb-10 rounded-2xl border border-[#DCE5E6] bg-gradient-to-br from-[#F5F8F8] via-white to-[#F0F5F6] p-6 sm:p-7 shadow-sm">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#E8622A]/15 text-[#E8622A]">
-              <BookOpen size={13} />
-            </span>
-            <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[#E8622A]">
-              Executive Summary
-            </p>
-          </div>
-          <p className="text-base sm:text-lg font-medium leading-relaxed text-[#1A2E33]">
-            {excerpt}
-            {plainText.length > 240 ? "…" : ""}
-          </p>
-        </div>
-      )}
-
-      {/* ── Quick Answer Card ───────────────────────────────────────────────── */}
       {quickAnswer && (
         <section className="mb-10 rounded-2xl border border-[#E8622A]/30 bg-gradient-to-br from-[#FFF8F5] via-[#FEF2EC] to-white p-6 sm:p-7 shadow-sm">
           <div className="mb-3.5 flex items-center justify-between">
@@ -136,9 +113,6 @@ const BlogDetailPage = ({ blog }) => {
                 Direct Answer
               </h2>
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#E8622A]/10 text-[#E8622A]">
-              Quick Summary
-            </span>
           </div>
           <p className="text-base sm:text-lg font-semibold leading-relaxed text-[#1A2E33]">
             {quickAnswer}
@@ -152,7 +126,7 @@ const BlogDetailPage = ({ blog }) => {
           <div className="mb-4 flex items-center gap-2 text-[#1A2E33]">
             <CheckCircle2 className="h-5 w-5 text-[#E8622A]" />
             <h2 className="text-xs font-black uppercase tracking-[0.2em]">
-              Key Strategic Takeaways
+              Key takeaways
             </h2>
           </div>
           <ul className="grid grid-cols-1 gap-3">

@@ -10,6 +10,7 @@ export default function LegalDocumentPage({
   structuredData,
   relatedHref,
   relatedLabel,
+  updatedLabel = "June 1, 2025",
 }) {
   return (
     <section className="min-h-screen bg-[#1A2E33] text-white">
@@ -96,7 +97,7 @@ export default function LegalDocumentPage({
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
               <dt className="text-[#6B8E96]">Last Updated</dt>
-              <dd className="mt-1 font-bold text-white">June 1, 2025</dd>
+              <dd className="mt-1 font-bold text-white">{updatedLabel}</dd>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
               <dt className="text-[#6B8E96]">Canonical</dt>

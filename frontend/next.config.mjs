@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import { legacyGuideLinks } from "./lib/articlePresentation.mjs";
 
 /** @type {import('next').NextConfig} */
 
@@ -230,6 +231,9 @@ const nextConfig = {
 
   async redirects() {
     return [
+      ...Object.entries(legacyGuideLinks).map(([source, destination]) => ({
+        source, destination, permanent: true,
+      })),
       {
         source: "/next-gen-web-development/website-development-company-in-delhi",
         destination: "/services/web-app-development",

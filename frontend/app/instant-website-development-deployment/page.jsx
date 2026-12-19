@@ -336,7 +336,7 @@ export default async function InstantWebsiteDeploymentPage() {
       </header>
 
       {/* Dynamic API Sections */}
-      <main className="mx-auto max-w-6xl space-y-14 px-6 py-14 md:px-12">
+      <div className="mx-auto max-w-6xl space-y-14 px-6 py-14 md:px-12">
         {sections.map((section, idx) => (
           <section
             key={section.sectionId || idx}
@@ -462,7 +462,7 @@ export default async function InstantWebsiteDeploymentPage() {
             <div><strong>Phone:</strong> +91 96085 53167</div>
           </div>
         </aside>
-      </main>
+      </div>
     </div>
   );
 }

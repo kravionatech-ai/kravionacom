@@ -271,7 +271,7 @@ const TeamPage = async () => {
                 </p>
                 {featured.bio && (
                   <p className="mt-3 text-sm leading-relaxed text-brand-muted">
-                    {featured.bio}
+                    {featured.bio.replace(/\*\*([^*]+)\*\*/g, "$1")}
                   </p>
                 )}
               </div>
@@ -352,7 +352,7 @@ const TeamPage = async () => {
 
                   {member.bio && (
                     <p className="mt-5 line-clamp-4 text-sm leading-relaxed text-brand-muted">
-                      {member.bio}
+                      {member.bio.replace(/\*\*([^*]+)\*\*/g, "$1")}
                     </p>
                   )}
 

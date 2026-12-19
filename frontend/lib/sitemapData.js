@@ -30,6 +30,7 @@ const DEFAULT_STATIC_LASTMOD = "2026-10-01T00:00:00.000Z";
 export const coreStaticPages = [
   { path: "/", changeFrequency: "weekly", priority: 1.0 },
   { path: "/about", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/authors/amar-kumar", changeFrequency: "weekly", priority: 0.7 },
   { path: "/services", changeFrequency: "weekly", priority: 0.95 },
   { path: "/solutions", changeFrequency: "monthly", priority: 0.9 },
   { path: "/blog", changeFrequency: "daily", priority: 0.85 },

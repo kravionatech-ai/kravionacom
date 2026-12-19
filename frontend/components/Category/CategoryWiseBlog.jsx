@@ -31,7 +31,7 @@ const CATEGORY_CONFIG = {
     subtitle: "Proven web performance best practices for Core Web Vitals, faster page loads, and caching.",
     serviceName: "Web Performance Optimization Services",
     serviceHref: "/services/web-performance-optimization",
-    serviceDesc: "Want guaranteed Core Web Vitals and sub-second page speed for your site?",
+    serviceDesc: "Need help diagnosing slow pages or delayed interactions?",
   },
   "ai-and-automation": {
     heading: "AI & Automation",
@@ -70,8 +70,9 @@ const CategoryWiseBlog = ({
   const [posts, setPosts] = useState(initialPosts);
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState(initialPagination);
-  const [isLoading, setIsLoading] = useState(initialPosts.length === 0);
-  const skipInitialFetchRef = useRef(initialPosts.length > 0);
+  const hasGuide = category === "web-performance";
+  const [isLoading, setIsLoading] = useState(!hasGuide && initialPosts.length === 0);
+  const skipInitialFetchRef = useRef(hasGuide || initialPosts.length > 0);
 
   // 1. Fetch Posts based on the category slug
   useEffect(() => {
@@ -185,6 +186,42 @@ const CategoryWiseBlog = ({
           </motion.div>
         </div>
 
+        {hasGuide && (
+          <article className="mx-auto mb-14 max-w-3xl space-y-6 rounded-2xl border border-gray-200 bg-white p-6 leading-7 text-[#23474D] sm:p-10">
+            <h2 className="text-2xl font-bold">Which speed problem should you fix first?</h2>
+            <p>
+              Pick a page that matters to visitors, such as a product page or booking form.
+              Check it in <a className="underline" href="https://pagespeed.web.dev/">PageSpeed Insights</a>.
+              Compare mobile and desktop separately. When field data is available, check whether
+              it describes this URL or the whole site. Use a lab trace to investigate the problem.
+            </p>
+            <h3 className="text-lg font-bold">The main image appears late</h3>
+            <p>
+              Check Largest Contentful Paint (LCP). If the hero image is the largest element,
+              inspect when its request starts. A late start can mean it is hidden behind a script
+              or lazy loading. If the download itself is slow, compare the file size with the
+              dimensions needed on a phone.
+            </p>
+            <h3 className="text-lg font-bold">A tap feels unresponsive</h3>
+            <p>
+              Check Interaction to Next Paint (INP). Record the slow action, for example opening
+              a filter on a long catalogue. If the browser rebuilds every product card before
+              it shows the selected filter, update the control first and split the rendering work.
+            </p>
+            <h3 className="text-lg font-bold">The page jumps while loading</h3>
+            <p>
+              Check Cumulative Layout Shift (CLS). Reload with a slow connection and watch the
+              area above the moving text. Reserve space for images, embeds and ad slots before
+              they load. Repeat the same test with empty and filled slots.
+            </p>
+            <p>
+              Keep a record of the URL, device, release date and metric you changed. Retest
+              under the same conditions, then check the next field data window. See
+              {" "}<a className="underline" href="https://web.dev/articles/vitals">Google’s Web Vitals guidance</a>
+              {" "}and our <Link className="underline" href="/next-gen-web-development/core-web-vitals-2026-guide">Core Web Vitals guide</Link>.
+            </p>
+          </article>
+        )}
         {/* Loading State */}
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-20 text-[#2A4A52]">
@@ -215,7 +252,7 @@ const CategoryWiseBlog = ({
                 );
               })}
           </motion.div>
-        ) : (
+        ) : hasGuide ? null : (
           /* Empty State */
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -248,7 +285,7 @@ const CategoryWiseBlog = ({
               category. Check back soon!
             </p>
             <Link
-              href="#blogs"
+              href="/blog"
               className="inline-block px-8 py-4 bg-[#E8622A] text-white rounded-xl font-bold text-xs uppercase tracking-[0.2em] hover:bg-[#B84A1A] transition-all shadow-brand-sm"
             >
               Back to All Articles
