@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { Cookie, ShieldCheck, Check, X, Sliders, ChevronDown, ChevronUp, Lock } from "lucide-react";
+import { Cookie, ShieldCheck, X, Sliders, ChevronDown, ChevronUp, Lock } from "lucide-react";
 
 import { STORAGE_KEY, googleConsent } from "@/lib/consent.mjs";
 

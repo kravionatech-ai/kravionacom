@@ -5,16 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import parse from "html-react-parser";
-import {
-  CheckCircle2,
-  HelpCircle,
-  Lightbulb,
-  ArrowRight,
-  Briefcase,
-  Calendar,
-  User,
-  ShieldCheck,
-} from "lucide-react";
+import { CheckCircle2, HelpCircle, Lightbulb, ArrowRight, Briefcase, ShieldCheck } from "lucide-react";
 import { API_URL } from "@/utils/api";
 import { formatDate } from "@/utils/dataHelpers";
 
@@ -93,7 +84,6 @@ const BlogDetailPage = ({ blog }) => {
   const authorRole = blog.author?.jobTitle || blog.author?.role || "Founder & Lead Engineer";
   const authorAvatar = blog.userID?.avatar || blog.author?.avatar || null;
   const contentHtml = normalizeContentImages(blog.content || "");
-  const publishedDate = formatDate(blog.publishedAt || blog.createdAt);
   const quickAnswer = stripHtml(blog.quickAnswer || "");
   const keyTakeaways = toStringArray(blog.keyTakeaways);
   const faqs = Array.isArray(blog.faqSchema)

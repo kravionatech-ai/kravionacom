@@ -2,21 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import parse from "html-react-parser";
-import {
-  ArrowLeft,
-  ExternalLink,
-  CheckCircle2,
-  Globe,
-  Calendar,
-  User,
-  Layers,
-  Sparkles,
-  Code2,
-  ShieldCheck,
-  ArrowRight,
-  Laptop,
-  Check,
-} from "lucide-react";
+import { ArrowLeft, ExternalLink, Globe, Layers, Sparkles, ShieldCheck, ArrowRight, Laptop, Check } from "lucide-react";
 
 import { API_URL } from "@/utils/api";
 import {

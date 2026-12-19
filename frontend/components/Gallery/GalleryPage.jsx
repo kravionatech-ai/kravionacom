@@ -4,15 +4,7 @@ import React, { useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  ExternalLink,
-  ArrowRight,
-  Award,
-  Search,
-  Layers,
-  CheckCircle2,
-  Globe,
-} from "lucide-react";
+import { ExternalLink, ArrowRight, Award, Search, Layers, Globe } from "lucide-react";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -30,7 +22,7 @@ const cardVariants = {
 
 const GalleryPage = ({ initialProjects = [], variant = "gallery" }) => {
   const isCaseStudies = variant === "case-studies";
-  const projects = Array.isArray(initialProjects) ? initialProjects : [];
+  const projects = useMemo(() => Array.isArray(initialProjects) ? initialProjects : [], [initialProjects]);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
 

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Linkedin, Mail, ExternalLink, Code2, Layers, Search, Award, CheckCircle2 } from "lucide-react";
+import { Linkedin, Mail, ExternalLink, Code2, Layers, Search, Award } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
 import { API_URL } from "@/utils/api";
 import { canonicalUrl, defaultRobots } from "@/app/seoConfig.js";

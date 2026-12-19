@@ -1,18 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
-import {
-  Clock,
-  Award,
-  X,
-  ArrowRight,
-  ExternalLink,
-  Tag,
-  CheckCircle2,
-} from "lucide-react";
+
+import { Clock, Award, X, ArrowRight } from "lucide-react";
 import { API_URL } from "@/utils/api";
 
 export default function SiteEventPopup() {

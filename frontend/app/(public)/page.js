@@ -6,13 +6,7 @@ import { normalizePublicContact } from "@/lib/publicContact";
 import HeroSection from "@/components/Home/HeroSection";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
-import {
-  SITE_URL,
-  SITE_NAME,
-  SITE_TWITTER,
-  DEFAULT_OG_IMAGE,
-  defaultRobots,
-} from "@/app/seoConfig.js";
+import { SITE_URL, SITE_TWITTER, DEFAULT_OG_IMAGE, defaultRobots } from "@/app/seoConfig.js";
 
 export const revalidate = 3600;
 
@@ -276,10 +270,7 @@ async function getLatestPosts() {
 }
 
 const Home = async () => {
-  const [latestPosts, dynamicPage] = await Promise.all([
-    getLatestPosts(),
-    getDynamicPage("home"),
-  ]);
+  const latestPosts = await getLatestPosts();
   const latestPostsSchema = latestPosts.length
     ? {
         "@context": "https://schema.org",

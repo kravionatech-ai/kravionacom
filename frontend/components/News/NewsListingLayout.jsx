@@ -108,7 +108,8 @@ export default function NewsListingLayout({ initialPosts = [], initialPagination
       const isLoadMore = opts.loadMore === true;
       const currentPage = isLoadMore ? page + 1 : 1;
 
-      isLoadMore ? setLoadingMore(true) : setLoading(true);
+      if (isLoadMore) setLoadingMore(true);
+      else setLoading(true);
       setError(null);
 
       try {

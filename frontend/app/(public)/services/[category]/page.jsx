@@ -29,16 +29,7 @@ import {
   faqSchema as buildFaqSchema,
   serviceSchema as buildServiceSchema,
 } from "@/lib/schema";
-import {
-  CATEGORY_DETAILS,
-  getServiceFaqs,
-  SERVICE_EXPERT,
-  SERVICE_LINKS,
-  SERVICE_PAGES,
-  SERVICE_CATEGORY_HUBS,
-  getRelatedServicesInCategory,
-  getCategoryHubSlug,
-} from "../serviceData.js";
+import { CATEGORY_DETAILS, getServiceFaqs, SERVICE_EXPERT, SERVICE_LINKS, SERVICE_PAGES, SERVICE_CATEGORY_HUBS, getCategoryHubSlug } from "../serviceData.js";
 import { API_URL } from "@/utils/api";
 
 export const revalidate = 3600;
@@ -391,7 +382,6 @@ export default async function ServicesDetails({ params }) {
   // ── Category Hub Page ──────────────────────────────────────────────────────
   const hub = SERVICE_CATEGORY_HUBS[slug];
   if (hub) {
-    const pageUrl = canonicalUrl(`/services/${slug}`);
 
     // Gather all child service cards for this hub (dynamic from database with fallback)
     let dynamicChildServices = [];

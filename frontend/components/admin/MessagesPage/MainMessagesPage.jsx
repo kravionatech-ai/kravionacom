@@ -1,39 +1,7 @@
 "use client";
 
 import { API_BASE_URL, apiRequest, formatDateTime } from "@/components/admin/api";
-import {
-  AlertCircle,
-  ArrowDownLeft,
-  ArrowUpRight,
-  Building,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  CloudDownload,
-  Download,
-  Eye,
-  FileEdit,
-  Filter,
-  Inbox,
-  Loader2,
-  Mail,
-  MessageSquare,
-  Paperclip,
-  PenSquare,
-  Phone,
-  RefreshCw,
-  Reply,
-  RotateCcw,
-  Save,
-  Search,
-  Send,
-  Settings2,
-  ShieldCheck,
-  Sparkles,
-  Trash2,
-  User,
-  X,
-} from "lucide-react";
+import { AlertCircle, ArrowDownLeft, ArrowUpRight, Building, Calendar, CheckCircle2, Clock, CloudDownload, Download, Eye, FileEdit, Inbox, Loader2, Mail, MessageSquare, Paperclip, PenSquare, Phone, RefreshCw, Reply, RotateCcw, Save, Search, Send, Settings2, ShieldCheck, Sparkles, Trash2, User, X } from "lucide-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import {
@@ -185,53 +153,6 @@ function DirectionBadge({ direction }) {
   );
 }
 
-function StatCard({ icon: Icon, label, value, highlight = false, alert = false }) {
-  return (
-    <div
-      className={`rounded-2xl border p-4 shadow-sm transition ${
-        alert && Number(value) > 0
-          ? "border-rose-200 bg-rose-50/50"
-          : highlight && Number(value) > 0
-          ? "border-orange-200 bg-orange-50/40"
-          : "border-slate-200 bg-white"
-      }`}
-    >
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            {label}
-          </p>
-          <p
-            className={`mt-1.5 text-2xl font-black ${
-              alert && Number(value) > 0
-                ? "text-rose-700"
-                : highlight && Number(value) > 0
-                ? "text-orange-700"
-                : "text-slate-900"
-            }`}
-          >
-            {value}
-          </p>
-        </div>
-        <div
-          className={`flex h-11 w-11 items-center justify-center rounded-xl ${
-            alert && Number(value) > 0
-              ? "bg-rose-100 text-rose-700"
-              : highlight && Number(value) > 0
-              ? "bg-orange-100 text-orange-700"
-              : "bg-[#0F5E63]/10 text-[#0F5E63]"
-          }`}
-        >
-          <Icon size={20} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/**
- * Modal to view full details of an individual EmailMessage (body, CC/BCC, attachments, delivery timeline)
- */
 function EmailDetailModal({
   emailId,
   onClose,

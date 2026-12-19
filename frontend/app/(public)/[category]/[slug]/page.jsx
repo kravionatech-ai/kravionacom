@@ -1,22 +1,7 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  CalendarDays,
-  Clock,
-  Eye,
-  Linkedin,
-  Mail,
-  ArrowLeft,
-  Newspaper,
-  Tag,
-  Compass,
-  ArrowRight,
-  ShieldCheck,
-  CheckCircle2,
-  Zap,
-  PhoneCall,
-} from "lucide-react";
+import { CalendarDays, Clock, Linkedin, Mail, ArrowLeft, Tag, Compass, ArrowRight, ShieldCheck, CheckCircle2, Zap, PhoneCall } from "lucide-react";
 import BlogEngagement from "@/components/Blog/BlogEngagement";
 import BlogDetailPage from "@/components/Blog/BlogDetails/BlogDetailPage";
 import BlogPushSubscribe from "@/components/Blog/BlogPushSubscribe";
@@ -28,16 +13,7 @@ import NewsCard from "@/components/News/NewsCard";
 import ReadingProgress from "@/components/Blog/ReadingProgress";
 import { JsonLd } from "@/components/JsonLd";
 import { getPublicSiteSeoSettings, resolveSiteRobots } from "@/lib/siteSettings";
-import {
-  canonicalUrl,
-  cleanExcerpt,
-  absoluteImageUrl,
-  defaultRobots,
-  DEFAULT_OG_IMAGE,
-  SITE_NAME,
-  SITE_TWITTER,
-  normalizeStructuredData,
-} from "@/app/seoConfig.js";
+import { canonicalUrl, cleanExcerpt, absoluteImageUrl, defaultRobots, DEFAULT_OG_IMAGE, SITE_TWITTER, normalizeStructuredData } from "@/app/seoConfig.js";
 import { API_URL } from "@/utils/api";
 import { PUBLIC_CONTACT_EMAIL, normalizePublicContact } from "@/lib/publicContact";
 import {
@@ -183,7 +159,7 @@ export async function generateMetadata({ params }) {
   const siteSettings = await getPublicSiteSeoSettings();
   const globalSeo = siteSettings?.seoSettings || {};
   const twitterHandle = globalSeo.twitterHandle || SITE_TWITTER;
-  const { category, slug } = await params;
+  const { slug } = await params;
   const post = await getPost(slug);
 
   if (!post) {

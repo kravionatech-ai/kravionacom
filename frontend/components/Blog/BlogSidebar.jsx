@@ -16,7 +16,7 @@ import {
   Search,
   UserCheck,
 } from "lucide-react";
-import { getImageUrl, formatDate } from "@/utils/dataHelpers";
+import { getImageUrl } from "@/utils/dataHelpers";
 
 const SERVICES_CATALOG = [
   {
@@ -113,7 +113,6 @@ export default function BlogSidebar({
 
   const headingText = dark ? "text-white" : "text-[#1A3840]";
   const subText = dark ? "text-white/60" : "text-[#5A7A82]";
-  const itemBorder = dark ? "border-white/10" : "border-[#E8E4DE]";
 
   // Trending & Related Stories Widget
   const trendingWidget = relatedPosts && relatedPosts.length > 0 && (

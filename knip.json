@@ -1,0 +1,27 @@
+{
+  "entry": [
+    "frontend/app/**/{page,layout,route,not-found,loading,opengraph-image}.{js,jsx,ts,tsx}",
+    "frontend/proxy.js",
+    "frontend/*.config.mjs",
+    "frontend/lib/mcp/{scripts,test}/**/*.js",
+    "frontend/lib/mcp/src/index.js",
+    "frontend/lib/backend/scripts/**/*.{js,mjs}",
+    "frontend/scripts/*.js",
+    "test/*.js",
+    "frontend/lib/backend/src/services/automation/scheduler.js"
+  ],
+  "project": [
+    "frontend/{app,components,utils,lib}/**/*.{js,jsx,mjs,ts,tsx}"
+  ],
+  "paths": {
+    "@/*": [
+      "./frontend/*"
+    ]
+  },
+  "ignoreDependencies": [
+    "tailwindcss",
+    "@tailwindcss/postcss",
+    "@tailwindcss/typography",
+    "postcss"
+  ]
+}
