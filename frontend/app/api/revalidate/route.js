@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_SECRET = process.env.REVALIDATION_SECRET || "kraviona_live_sync_secure_token_2026";
+const DEFAULT_SECRET = process.env.REVALIDATION_SECRET;
 
 export async function POST(request) {
   try {

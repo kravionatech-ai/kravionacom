@@ -34,6 +34,10 @@ export async function routeWorkspace(request: NextRequest) {
     url.pathname = path === "/auth" ? "/admin/login" : "/admin" + (path === "/" ? "" : path);
     return NextResponse.redirect(url);
   }
+  if (path === "/admin/posts") {
+    url.pathname = "/admin/blog";
+    return NextResponse.redirect(url);
+  }
   if (path === "/admin/login" || hasAdminAccess(request)) return NextResponse.next();
 
   if (request.cookies.has("refreshToken")) {
