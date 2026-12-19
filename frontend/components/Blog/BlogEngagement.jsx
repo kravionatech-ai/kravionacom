@@ -112,8 +112,11 @@ export default function BlogEngagement({
 
   useEffect(() => {
     const id = getVisitorId();
-    setVisitorId(id);
-    loadEngagement();
+    const frame = requestAnimationFrame(() => {
+      setVisitorId(id);
+      loadEngagement();
+    });
+    return () => cancelAnimationFrame(frame);
   }, [loadEngagement]);
 
   useEffect(() => {

@@ -12,7 +12,7 @@ import {
   SITE_TWITTER,
   DEFAULT_OG_IMAGE,
   defaultRobots,
-} from "./seoConfig.js";
+} from "@/app/seoConfig.js";
 
 export const revalidate = 3600;
 

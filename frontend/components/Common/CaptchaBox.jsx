@@ -40,7 +40,8 @@ export default function CaptchaBox({
   }, [onCaptchaChange]);
 
   useEffect(() => {
-    fetchCaptcha();
+    const frame = requestAnimationFrame(fetchCaptcha);
+    return () => cancelAnimationFrame(frame);
   }, [fetchCaptcha, refreshTrigger]);
 
   const handleInputChange = (e) => {

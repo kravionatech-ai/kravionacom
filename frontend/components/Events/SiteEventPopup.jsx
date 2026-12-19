@@ -113,7 +113,7 @@ export default function SiteEventPopup() {
       const dismissedKey = `kraviona_event_dismissed_${event._id}`;
       localStorage.setItem(dismissedKey, String(Date.now()));
     }
-  }, [event?._id]);
+  }, [event]);
 
   // Close on Escape key press
   useEffect(() => {

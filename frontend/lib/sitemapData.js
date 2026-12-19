@@ -1,6 +1,6 @@
 import { API_URL } from "@/utils/api";
 import { canonicalUrl } from "@/app/seoConfig.js";
-import { SERVICE_LINKS } from "@/app/services/serviceData.js";
+import { SERVICE_LINKS } from "@/app/(public)/services/serviceData.js";
 
 export const BASE_URL = "https://www.kraviona.com";
 
@@ -108,13 +108,10 @@ export const createRoute = ({ path, lastModified, changeFrequency, priority, ima
   return route;
 };
 
-const PRODUCTION_API_URL = "https://api.kraviona.com/api/v1";
 
 export async function fetchJson(path) {
   const urlsToTry = [`${API_URL}${path}`];
-  if (API_URL !== PRODUCTION_API_URL) {
-    urlsToTry.push(`${PRODUCTION_API_URL}${path}`);
-  }
+
 
   for (const url of urlsToTry) {
     try {

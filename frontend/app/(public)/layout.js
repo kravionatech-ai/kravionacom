@@ -37,7 +37,7 @@ import {
   DEFAULT_OG_IMAGE,
   DEFAULT_OG_IMAGE_ALT,
   defaultRobots,
-} from "./seoConfig.js";
+} from "@/app/seoConfig.js";
 
 export const viewport = {
   width: "device-width",

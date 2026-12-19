@@ -1,3 +1,4 @@
+import { routeWorkspace } from "./lib/workspace";
 import { NextResponse } from "next/server";
 import {
   classifyPublicRequest,
@@ -49,7 +50,7 @@ let lastFetchedAt = 0;
 const CACHE_TTL_MS = 60 * 1000;
 
 const API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL || "https://api.kraviona.com/api/v1"
+  process.env.NEXT_PUBLIC_API_URL || (typeof window === "undefined" ? "http://127.0.0.1:" + (process.env.PORT || "3000") + "/api/v1" : "/api/v1")
 ).replace(/\/+$/, "");
 
 async function getActiveRedirects() {
@@ -68,7 +69,7 @@ async function getActiveRedirects() {
       const data = await res.json();
       if (Array.isArray(data?.data)) {
         const map = new Map();
-        for (const item of data.data) {
+        for (const item of data.data.slice(0, 2000)) {
           if (item?.source && item?.destination && item.source !== item.destination) {
             const cleanSource = item.source.trim().toLowerCase();
             map.set(cleanSource, {
@@ -92,6 +93,9 @@ async function getActiveRedirects() {
 export async function proxy(request) {
   const url = request.nextUrl;
   const pathname = url.pathname;
+
+  const workspace = await routeWorkspace(request);
+  if (workspace) return workspace;
 
   // Do not interfere with Next.js assets or Vercel Analytics/Speed Insights.
   if (isInfrastructurePath(pathname)) return NextResponse.next();
@@ -154,6 +158,7 @@ export async function proxy(request) {
 
 export const config = {
   matcher: [
+    "/admin/:path*", "/uploads/:path*", "/api/:path*",
     "/((?!_next/static|_next/image|_vercel|favicon.ico|images/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|pdf|txt|xml|webmanifest|woff2?|ttf|eot)$).*)",
   ],
 };

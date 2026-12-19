@@ -36,7 +36,7 @@ const contentSecurityPolicy = [
   "frame-src 'self' https:",
 ].join("; ");
 
-const appRootDir = fileURLToPath(new URL("./", import.meta.url));
+const appRootDir = fileURLToPath(new URL("../", import.meta.url));
 
 const nextConfig = {
   ...(process.env.VERCEL
@@ -47,6 +47,8 @@ const nextConfig = {
           root: appRootDir,
         },
       }),
+  output: "standalone",
+  serverExternalPackages: ["express", "mongoose", "multer", "cloudinary", "web-push", "resend", "@modelcontextprotocol/sdk"],
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
@@ -58,6 +60,7 @@ const nextConfig = {
     removeConsole: process.env.NODE_ENV === "production",
   },
   experimental: {
+    cpus: 2,
     optimizePackageImports: ["lucide-react"],
   },
 

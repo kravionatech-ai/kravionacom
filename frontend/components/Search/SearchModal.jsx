@@ -70,20 +70,23 @@ export default function SearchModal({ isOpen, onClose, initialQuery = "" }) {
   const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
-    if (initialQuery) setQuery(initialQuery);
+    if (!initialQuery) return;
+    const frame = requestAnimationFrame(() => setQuery(initialQuery));
+    return () => cancelAnimationFrame(frame);
   }, [initialQuery]);
 
   // Manage body scroll, initial focus, and focus restoration
   useEffect(() => {
     if (!isOpen) return undefined;
     previousFocusRef.current = document.activeElement;
-    setRecent(getRecentSearches());
-    setActiveIndex(-1);
+
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     const raf = window.requestAnimationFrame(() => {
+      setRecent(getRecentSearches());
+      setActiveIndex(-1);
       inputRef.current?.focus();
     });
 
@@ -102,11 +105,13 @@ export default function SearchModal({ isOpen, onClose, initialQuery = "" }) {
     const trimmed = query.trim();
 
     const controller = new AbortController();
-    setErrorMsg("");
+    const frame = requestAnimationFrame(() => {
+      setErrorMsg("");
+      if (!trimmed) setSearchData(null);
+      setLoading(true);
+    });
 
     if (!trimmed) {
-      setSearchData(null);
-      setLoading(true);
       fetchSearchSuggestions({ q: "", limit: 6, signal: controller.signal })
         .then((res) => {
           setSuggestionsData({
@@ -120,10 +125,9 @@ export default function SearchModal({ isOpen, onClose, initialQuery = "" }) {
           }
         })
         .finally(() => setLoading(false));
-      return () => controller.abort();
+      return () => { cancelAnimationFrame(frame); controller.abort(); };
     }
 
-    setLoading(true);
     const timer = window.setTimeout(async () => {
       try {
         const [searchRes, sugRes] = await Promise.all([
@@ -146,6 +150,7 @@ export default function SearchModal({ isOpen, onClose, initialQuery = "" }) {
     }, 180);
 
     return () => {
+      cancelAnimationFrame(frame);
       window.clearTimeout(timer);
       controller.abort();
     };

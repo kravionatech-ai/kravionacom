@@ -2,7 +2,7 @@ const RAW_BASE_URL =
   process.env.NEXT_PUBLIC_BACKEND_URI ||
   process.env.PUBLIC_BACKEND_URI ||
   process.env.BACKEND_PROXY_URL ||
-  "https://api.kraviona.com/api/v1";
+  (typeof window === "undefined" ? "http://127.0.0.1:" + (process.env.PORT || "3000") + "/api/v1" : "/api/v1");
 
 export const normalizeBackendBaseUrl = (value = RAW_BASE_URL) => {
   const baseUrl = String(value || "").replace(/\/+$/, "");

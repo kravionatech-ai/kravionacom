@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useRef, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -139,13 +139,14 @@ export default function NewsListingLayout({ initialPosts = [], initialPagination
   );
 
   // Trigger load on filter/search update
-  const [mounted, setMounted] = useState(false);
+  const mounted = useRef(false);
   useEffect(() => {
-    if (!mounted) {
-      setMounted(true);
+    if (!mounted.current) {
+      mounted.current = true;
       return;
     }
-    loadPosts();
+    const frame = requestAnimationFrame(() => loadPosts());
+    return () => cancelAnimationFrame(frame);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedCategory, debouncedSearch]);
 

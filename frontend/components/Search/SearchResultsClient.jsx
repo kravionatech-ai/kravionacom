@@ -181,10 +181,8 @@ export default function SearchResultsClient({
   const [feedbackSent, setFeedbackSent] = useState(false);
 
   useEffect(() => {
-    setRecent(getRecentSearches());
-    if (initialQuery) {
-      setRecent(saveRecentSearch(initialQuery));
-    }
+    const frame = requestAnimationFrame(() => setRecent(initialQuery ? saveRecentSearch(initialQuery) : getRecentSearches()));
+    return () => cancelAnimationFrame(frame);
   }, [initialQuery]);
 
   // Close autocomplete dropdown on outside click
@@ -278,7 +276,8 @@ export default function SearchResultsClient({
   // Sync if URL props change via browser back/forward
   useEffect(() => {
     if (!initialData) {
-      executeSearch(initialQuery, initialType, 1, false);
+      const frame = requestAnimationFrame(() => executeSearch(initialQuery, initialType, 1, false));
+      return () => cancelAnimationFrame(frame);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

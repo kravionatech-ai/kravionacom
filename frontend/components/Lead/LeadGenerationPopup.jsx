@@ -126,10 +126,11 @@ const LeadGenerationPopup = () => {
   );
 
   useEffect(() => {
-    setForm((current) => ({
+    const frame = requestAnimationFrame(() => setForm((current) => ({
       ...current,
       service: current.service || getServiceFromPath(pathname),
-    }));
+    })));
+    return () => cancelAnimationFrame(frame);
   }, [pathname]);
 
   useEffect(() => {

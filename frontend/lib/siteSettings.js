@@ -1,6 +1,5 @@
 import { API_URL } from "@/utils/api";
 
-const PRODUCTION_API_URL = "https://api.kraviona.com/api/v1";
 
 export const DEFAULT_ROBOTS_TXT = `User-agent: *
 Allow: /
@@ -287,9 +286,7 @@ export function resolveSiteRobots(seoSettings = {}, baseRobots = {}, pageNoIndex
 
 export async function getPublicSiteSeoSettings() {
   const candidates = [API_URL];
-  if (API_URL !== PRODUCTION_API_URL) {
-    candidates.push(PRODUCTION_API_URL);
-  }
+
 
   for (const base of candidates) {
     try {

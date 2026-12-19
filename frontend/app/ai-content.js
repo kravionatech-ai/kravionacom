@@ -1,6 +1,6 @@
 import { API_URL } from "@/utils/api";
 import { SITE_NAME, SITE_URL, canonicalUrl } from "./seoConfig.js";
-import { SERVICE_LINKS } from "./services/serviceData.js";
+import { SERVICE_LINKS } from "./(public)/services/serviceData.js";
 
 export const AI_CONTENT_REVALIDATE = 3600;
 
@@ -307,3 +307,4 @@ export function textResponse(body) {
   });
 }
 import { PUBLIC_CONTACT_EMAIL } from "@/lib/publicContact";
+

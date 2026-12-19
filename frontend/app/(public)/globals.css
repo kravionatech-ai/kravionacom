@@ -1,4 +1,7 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@source "./";
+@source "../../components";
+@source not "../../components/admin";
 @plugin "@tailwindcss/typography";
 
 /*
