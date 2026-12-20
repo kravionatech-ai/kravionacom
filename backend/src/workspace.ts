@@ -17,8 +17,13 @@ export async function routeWorkspace(request: NextRequest) {
   const path = url.pathname;
   const host = request.headers.get("host")?.split(":")[0].toLowerCase();
   const rewrite = (prefix: string) => {
-    url.pathname = prefix + (path === "/" ? "" : path);
-    return NextResponse.rewrite(url);
+    const target = new URL(url.toString());
+    // Nginx terminates TLS and sends X-Forwarded-Proto: https; keep internal rewrites on HTTP loopback.
+    if (request.headers.get("x-forwarded-proto") === "https" && (target.hostname === "localhost" || target.hostname === "127.0.0.1")) {
+      target.protocol = "http:";
+    }
+    target.pathname = prefix + (path === "/" ? "" : path);
+    return NextResponse.rewrite(target);
   };
   if (path === "/api/mcp" || path === "/api/mcp/health") return NextResponse.next();
   if (host === "mcp.kraviona.com" || /^\/(mcp|email\/mcp|api\/email\/(health|mcp)|api\/mcp\/login|oauth|authorize|register|token|revoke|\.well-known\/oauth-(authorization-server|protected-resource))(\/|$)/.test(path)) {

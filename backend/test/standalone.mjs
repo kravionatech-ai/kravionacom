@@ -63,7 +63,10 @@ try {
     ["/api/search?q=website", 200], ["/api/search/suggestions?q=website", 200],
     ["/api/search/track", 400, { "content-type": "application/json" }, "{}"],
     ["/dashboard", 307, { host: "admin.kraviona.com" }], ["/", 200, { host: "api.kraviona.com" }],
-    ["/", 200, { host: "mcp.kraviona.com" }], ["/api/email/health", 200],
+    ["/", 200, { host: "api.kraviona.com", "x-forwarded-proto": "https" }],
+    ["/", 200, { host: "mcp.kraviona.com" }],
+    ["/", 200, { host: "mcp.kraviona.com", "x-forwarded-proto": "https" }],
+    ["/api/email/health", 200],
     ["/mcp", 401], ["/api/email/mcp", 401],
     ...["/api/mcp", "/email/mcp", "/api/email/mcp"].map(path => [path, 200, {
       "content-type": "application/json", accept: "application/json, text/event-stream", "x-api-key": env.MCP_HTTP_API_KEY,
