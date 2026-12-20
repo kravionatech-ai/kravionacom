@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -19,7 +23,12 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": [
+        "./*"
+      ],
+      "@backend/*": [
+        "../backend/*"
+      ]
     }
   },
   "include": [
@@ -28,7 +37,12 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "**/*.mts"
-, "app/(user)/blog/[slug]/page.jsx", "components/Blog/BlogDetails/BlogDetailPage.jsx", "app/(user)/services/[category]/page.jsx", "components/Services/ServicesBanner.jsx"  ],
-  "exclude": ["node_modules"]
+    "**/*.mts",
+    "components/Blog/BlogDetails/BlogDetailPage.jsx",
+    "components/Services/ServicesBanner.jsx",
+    "../backend/src/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }

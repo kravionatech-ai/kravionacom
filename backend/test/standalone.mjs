@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { request } from "node:http";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
-import { Auth } from "../frontend/lib/backend/src/models/auth/auth.models.js";
+import { Auth } from "../src/models/auth/auth.models.js";
 
 const mongo = await MongoMemoryServer.create({ instance: { launchTimeout: 90000 } });
 const env = {
@@ -55,6 +55,9 @@ try {
     ["/.well-known/ard.json", 200],
     ...pages.map(page => [page, 200, { cookie }]),
     ["/api/admin/me", 200, { cookie }], ["/api-docs", 200], ["/health", 200], ["/api/v1/users", 401], ["/api/v1/captcha", 200],
+    ["/api/assistant/chat", 200], ["/api/assistant/tts", 200], ["/api/revalidate", 401],
+    ["/api/search?q=website", 200], ["/api/search/suggestions?q=website", 200],
+    ["/api/search/track", 400, { "content-type": "application/json" }, "{}"],
     ["/dashboard", 307, { host: "admin.kraviona.com" }], ["/", 200, { host: "api.kraviona.com" }],
     ["/", 200, { host: "mcp.kraviona.com" }], ["/api/email/health", 200],
     ["/mcp", 401], ["/api/email/mcp", 401],
@@ -67,7 +70,7 @@ try {
     process.stdout.write(label + "\n");
     if (path === "/admin" && !res.headers.location?.endsWith("/admin/login")) errors.push("Wrong login redirect");
     if (path === "/admin/posts" && !res.headers.location?.endsWith(headers?.cookie ? "/admin/blog" : "/admin/login")) errors.push("Wrong posts redirect");
-    if (res.status !== status || (body && !res.text.includes(path.includes("email") ? "send_email" : "list_blog_posts"))) errors.push(label + " " + res.text.slice(0, 180));
+    if (res.status !== status || (body && path.endsWith("/mcp") && !res.text.includes(path.includes("email") ? "send_email" : "list_blog_posts"))) errors.push(label + " " + res.text.slice(0, 180));
   }
   assert.deepEqual(errors, []);
 } finally {

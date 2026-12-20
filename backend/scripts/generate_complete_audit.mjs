@@ -182,7 +182,7 @@ const evaluatedPosts = posts.map((p, index) => {
   };
 });
 
-fs.writeFileSync("frontend/lib/backend/scripts/complete_audit_master.json", JSON.stringify(evaluatedPosts, null, 2), "utf8");
+fs.writeFileSync("backend/scripts/complete_audit_master.json", JSON.stringify(evaluatedPosts, null, 2), "utf8");
 
 // Generate summary statistics
 const actionCounts = {};

@@ -1,5 +1,5 @@
 import express from 'express';
-import { uploadsPath } from '../config/storage.js';
+import { uploadsPath, backendDir } from '../config/storage.js';
 import path from 'path';
 
 import healthRouter from '../routes/health.routes.js';
@@ -63,11 +63,11 @@ app.use((req, _res, next) => {
 });
 
 app.get('/', (req, res) => {
-  res.sendFile('api-index.html', { root: path.resolve('public') });
+  res.sendFile('api-index.html', { root: path.join(backendDir, 'public') });
 });
 
 app.get('/api-docs', (req, res) => {
-  res.sendFile('docsapi.html', { root: path.resolve('public') });
+  res.sendFile('docsapi.html', { root: path.join(backendDir, 'public') });
 });
 
 app.get('/health', healthRouter);

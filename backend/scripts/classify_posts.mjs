@@ -1,6 +1,6 @@
 import fs from "fs";
 
-const posts = JSON.parse(fs.readFileSync("frontend/lib/backend/scripts/posts_inventory.json", "utf8"));
+const posts = JSON.parse(fs.readFileSync("backend/scripts/posts_inventory.json", "utf8"));
 
 const analysis = posts.map((p) => {
   const s = p.slug.toLowerCase();
@@ -118,5 +118,5 @@ Object.keys(groups).forEach(k => {
   console.log(`${k}: ${groups[k].length}`);
 });
 
-fs.writeFileSync("frontend/lib/backend/scripts/posts_classification.json", JSON.stringify(analysis, null, 2), "utf8");
+fs.writeFileSync("backend/scripts/posts_classification.json", JSON.stringify(analysis, null, 2), "utf8");
 console.log("Saved posts_classification.json");

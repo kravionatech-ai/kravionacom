@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { MongoMemoryServer } from "mongodb-memory-server-core";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
-import { dispatch } from "../frontend/lib/dispatch.js";
+import { dispatch } from "../src/dispatch.js";
 
 test("admin cookies, role enforcement, category and planner CRUD", async t => {
   const mongo = await MongoMemoryServer.create({ instance: { launchTimeout: 90000 } });
@@ -15,9 +15,9 @@ test("admin cookies, role enforcement, category and planner CRUD", async t => {
     RESEND_API_KEY: "", CLOUDINARY_CLOUD_NAME: "", FRONTEND_REVALIDATE_URL: "",
   });
   globalThis.fetch = async () => Response.json({ success: true });
-  const { default: app } = await import("../frontend/lib/backend/src/apps/app.js");
-  const { Auth } = await import("../frontend/lib/backend/src/models/auth/auth.models.js");
-  const { default: connect } = await import("../frontend/lib/backend/src/config/db.js");
+  const { default: app } = await import("../src/apps/app.js");
+  const { Auth } = await import("../src/models/auth/auth.models.js");
+  const { default: connect } = await import("../src/config/db.js");
   await connect();
   const password = "Ab1!" + randomUUID().replaceAll("-", "");
   const user = await Auth.create({ name: "Test Admin", username: "testadmin", email: "admin@example.org",
@@ -101,7 +101,7 @@ test("admin cookies, role enforcement, category and planner CRUD", async t => {
     await call("DELETE", "media/" + result.data[0]._id);
   });
   await t.test("message inbox", async () => {
-    const { MessageModel } = await import("../frontend/lib/backend/src/models/messages/message.model.js");
+    const { MessageModel } = await import("../src/models/messages/message.model.js");
     const message = { firstName: "Test", lastName: "User", email: "sender@example.org", subject: title, message: content, phone: "9000000003" };
     await call("POST", "admin/messages", message, 201);
     const record = await MessageModel.findOne({ email: message.email });
@@ -117,7 +117,7 @@ test("admin cookies, role enforcement, category and planner CRUD", async t => {
     const id = post.data._id;
     await call("GET", "private/post/" + id);
     await call("PATCH", "post/" + id, { title: "Updated integration test" });
-    const { CommentModel } = await import("../frontend/lib/backend/src/models/blog/comment.js");
+    const { CommentModel } = await import("../src/models/blog/comment.js");
     const comment = await CommentModel.create({ postID: id, postSlug: post.data.slug, authorName: "Test", email: "poster@example.org", comment: content });
     await call("GET", "comments");
     await call("PATCH", "comments/" + comment._id, { status: "pending" });

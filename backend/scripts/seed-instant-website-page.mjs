@@ -7,7 +7,7 @@ import { instantWebsitePageSeed } from "../src/data/seedInstantWebsitePage.js";
 import { revalidateFrontend } from "../src/utils/revalidateFrontend.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: path.resolve(__dirname, "../../../.env.local") });
+dotenv.config({ path: path.resolve(__dirname, "../.env") });
 
 async function run() {
   await connectDB();

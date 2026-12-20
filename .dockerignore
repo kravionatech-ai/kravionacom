@@ -3,11 +3,14 @@
 !package-lock.json
 !frontend/
 !frontend/**
+!backend/
+!backend/**
 **/.next
 **/node_modules
 **/.env*
+**/.vercel
 **/.admin-session
 **/uploads/**
-!frontend/uploads/images/file-1782538816356-488975369.png
+!backend/uploads/images/file-1782538816356-488975369.png
 **/*.tsbuildinfo
 **/*.log

@@ -1,10 +1,10 @@
 # Kraviona
 
-Next.js 16 App Router runs the website, admin, REST API and HTTP MCP transports in one Node process. Use Node 24 and run commands from the repository root.
+Next.js 16 App Router runs the website, admin, REST API and HTTP MCP transports in one Node process. Backend controllers, models, auth and server handlers live in `backend/src`. The HTTP and local stdio MCP implementations live in `backend/mcp`. The files under `frontend/app/api` only register Next.js routes. Use Node 24 and run commands from the repository root.
 
 ## Run locally
 
-1. Run `npm ci`. Copy `.env.example` to `frontend/.env.local` if no local configuration exists.
+1. Run `npm ci`. Copy `.env.example` to `backend/.env` if no local configuration exists.
 2. Configure `MONGO_URI`, `DB_NAME`, independent JWT signing secrets and `REVALIDATION_SECRET`. Set the mail, Cloudinary, web push and AI credentials for the integrations you use. Leave API URL overrides empty for same-origin requests. Set `PORT` in the shell if you need a port other than 3000.
 3. Run `npm run dev` or `npm run build` followed by `npm start`. The postbuild script packages static assets and names the CommonJS entry `server.cjs`.
 4. Visit `/admin/login` with an active, verified account whose role is exactly `admin`. Existing accounts are unchanged. An account with only the former super_admin or editor role cannot sign in.
@@ -17,7 +17,7 @@ Point the existing public, admin, superadmin, api and mcp Kraviona hostnames at 
 - `/api/admin/*` aliases `/api/v1/*`. API authorization verifies JWTs and checks active admin membership in MongoDB. Public routes remain under /api/v1. The App Router catch-all adapts requests to the existing Express middleware in-process.
 - Blog MCP accepts POST at /api/mcp and /mcp. Email MCP accepts POST at /api/email/mcp and /email/mcp. Configure MCP_PUBLIC_URL with the HTTPS MCP origin, MCP_OAUTH_SECRET and allowed OAuth redirects for remote login. Configure MCP_HTTP_API_KEY for trusted clients only. Use MCP_READ_ONLY and MCP_ALLOW_DELETES to control blog writes.
 - For local stdio clients use `npm run mcp:login`, then `npm run --silent mcp:stdio` with MCP_SCOPE set to blog or email. Set KRAVIONA_API_URL to the intended API before using the CLI. The CLI does not start with the web app.
-- Build the Docker image from the root. Inject secrets at runtime. Use Cloudinary or mount durable writable storage at `/app/frontend/uploads` for file uploads. Local standalone runs share `frontend/uploads` with the development server.
+- Build the Docker image from the root. Inject secrets at runtime. Use Cloudinary or mount durable writable storage at `/app/backend/uploads` for file uploads. Local standalone runs share `backend/uploads` with the development server.
 
 ## Checks
 

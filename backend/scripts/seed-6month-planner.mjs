@@ -6,10 +6,10 @@ import dotenv from "dotenv";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, "../../../..");
+const rootDir = path.resolve(__dirname, "../..");
 
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
-dotenv.config({ path: path.resolve(__dirname, "../../../.env.local") });
+dotenv.config({ path: path.resolve(__dirname, "../.env") });
 
 const mongoUri = process.env.MONGO_URI;
 const dbName = process.env.DB_NAME || "kraviona";

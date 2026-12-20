@@ -1,4 +1,4 @@
-import { routeWorkspace } from "./lib/workspace";
+import { routeWorkspace } from "@backend/src/workspace";
 import { NextResponse } from "next/server";
 import {
   classifyPublicRequest,

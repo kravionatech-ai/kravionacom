@@ -80,5 +80,5 @@ const auditItems = posts.map((p, index) => {
 });
 
 // Write to JSON for inspection
-fs.writeFileSync("frontend/lib/backend/scripts/posts_inventory.json", JSON.stringify(auditItems, null, 2), "utf8");
+fs.writeFileSync("backend/scripts/posts_inventory.json", JSON.stringify(auditItems, null, 2), "utf8");
 console.log("Saved posts_inventory.json with", auditItems.length, "items.");
