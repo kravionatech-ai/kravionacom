@@ -1,9 +1,8 @@
-import { cpSync, renameSync } from "node:fs";
+import { cpSync } from "node:fs";
 
-// Next emits a CommonJS entry for a nested project under our ESM root.
-const output = "frontend/.next/standalone/frontend";
-renameSync(output + "/server.js", output + "/server.cjs");
-cpSync("frontend/public", output + "/public", { recursive: true });
-cpSync("frontend/.next/static", output + "/.next/static", { recursive: true });
+// Next emits an ESM server.js alongside frontend/package.json ("type": "module").
+const output = ".next/standalone/frontend";
+cpSync("public", output + "/public", { recursive: true });
+cpSync(".next/static", output + "/.next/static", { recursive: true });
 
-cpSync("backend/public", "frontend/.next/standalone/backend/public", { recursive: true });
+cpSync("../backend/public", ".next/standalone/backend/public", { recursive: true });

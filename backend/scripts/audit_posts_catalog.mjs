@@ -1,6 +1,6 @@
 import fs from "fs";
 
-const rawData = fs.readFileSync("C:/Users/pc/Desktop/kraviona.posts.json", "utf8");
+const rawData = fs.readFileSync(process.argv[2] || "kraviona.posts.json", "utf8");
 const posts = JSON.parse(rawData);
 
 console.log(`Loaded ${posts.length} records from kraviona.posts.json`);
@@ -8,7 +8,7 @@ console.log(`Loaded ${posts.length} records from kraviona.posts.json`);
 // Backlink data from kraviona_backlinks.csv if available
 let knownBacklinks = {};
 try {
-  const blContent = fs.readFileSync("C:/Users/pc/Downloads/kraviona_backlinks.csv", "utf8");
+  const blContent = fs.readFileSync(process.argv[3] || "kraviona_backlinks.csv", "utf8");
   // CSV analysis
   const lines = blContent.split("\n").filter(Boolean);
   lines.slice(1).forEach(line => {
@@ -49,6 +49,7 @@ const auditItems = posts.map((p, index) => {
   const internalLinksCount = internalLinkMatches.length;
   const externalLinksCount = externalLinkMatches.length;
 
+  const { focusKeywords, secondaryKeywords, publishedAt, updatedAt, authorName } = p;
   const backlinksCount = knownBacklinks[url] || 0;
 
   return {
@@ -80,5 +81,5 @@ const auditItems = posts.map((p, index) => {
 });
 
 // Write to JSON for inspection
-fs.writeFileSync("backend/scripts/posts_inventory.json", JSON.stringify(auditItems, null, 2), "utf8");
+fs.writeFileSync("scripts/posts_inventory.json", JSON.stringify(auditItems, null, 2), "utf8");
 console.log("Saved posts_inventory.json with", auditItems.length, "items.");

@@ -286,15 +286,9 @@ export const buildKnowledgeIndex = async () => {
     // 5. Published Careers
     const careers = await CareerModel.find({
       status: "published",
-      $or: [
-        { publishedAt: null },
-        { publishedAt: { $exists: false } },
-        { publishedAt: { $lte: now } },
-      ],
-      $or: [
-        { "application.deadline": null },
-        { "application.deadline": { $exists: false } },
-        { "application.deadline": { $gte: now } },
+      $and: [
+        { $or: [{ publishedAt: null }, { publishedAt: { $lte: now } }] },
+        { $or: [{ "application.deadline": null }, { "application.deadline": { $gte: now } }] },
       ],
     })
       .select("jobTitle slug department employmentType workplaceType summary")

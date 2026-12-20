@@ -23,6 +23,7 @@
       }
     ],
     "paths": {
+      "next/*": ["./node_modules/next/*"],
       "@/*": [
         "./*"
       ],

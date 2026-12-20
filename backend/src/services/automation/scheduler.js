@@ -6,7 +6,7 @@ import { runAutonomousContentPipeline } from "./pipeline.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const LOCK_FILE = path.resolve(__dirname, "../../../../reports/.automation.lock");
+const LOCK_FILE = path.resolve(__dirname, "../../../reports/.automation.lock");
 
 function acquireLock() {
   const dir = path.dirname(LOCK_FILE);
@@ -29,7 +29,7 @@ function releaseLock() {
   if (fs.existsSync(LOCK_FILE)) {
     try {
       fs.unlinkSync(LOCK_FILE);
-    } catch {}
+    } catch (error) { if (error.code !== "ENOENT") console.warn(error.message); }
   }
 }
 

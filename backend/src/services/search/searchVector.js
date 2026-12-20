@@ -246,6 +246,7 @@ export function stripHtml(input = "") {
 
 export function sanitizeSearchQuery(raw = "") {
   return String(raw || "")
+    // eslint-disable-next-line no-control-regex -- Strip ASCII controls from search input.
     .replace(/[\u0000-\u001F\u007F<>`$\\{}[\]]/g, " ")
     .replace(/\s+/g, " ")
     .trim()

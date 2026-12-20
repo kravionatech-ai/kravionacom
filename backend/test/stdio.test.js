@@ -10,7 +10,7 @@ for (const [scope, count, name] of [
   test("optional local MCP CLI lists " + scope + " tools", async (t) => {
     const transport = new StdioClientTransport({
       command: process.execPath,
-      args: ["backend/mcp/src/index.js"],
+      args: ["mcp/src/index.js"],
       env: { MCP_SCOPE: scope, KRAVIONA_API_URL: "http://127.0.0.1:1/api/v1" },
     });
     const client = new Client({ name: "local-smoke", version: "1.0" });

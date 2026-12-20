@@ -1,0 +1,68 @@
+{
+  "name": "kraviona-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint . --max-warnings=0",
+    "test": "node --test test/*.test.js mcp/test/*.test.js",
+    "push:keys": "node scripts/generate-vapid-keys.js",
+    "seed:services": "node --env-file-if-exists=.env scripts/seed-all-services.mjs",
+    "mcp:login": "node --env-file-if-exists=.env mcp/scripts/login.js",
+    "mcp:logout": "node --env-file-if-exists=.env mcp/scripts/logout.js",
+    "mcp:whoami": "node --env-file-if-exists=.env mcp/scripts/whoami.js",
+    "mcp:tools": "node --env-file-if-exists=.env mcp/scripts/list-tools.js",
+    "mcp:check": "node --env-file-if-exists=.env mcp/scripts/check.js",
+    "mcp:stdio": "node --env-file-if-exists=.env mcp/src/index.js",
+    "mcp:smoke": "node --test mcp/test/*.test.js",
+    "test:standalone": "node test/standalone.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.10.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^8.0.0",
+    "multer": "^2.2.0",
+    "resend": "^6.34.1",
+    "slugify": "^1.6.9",
+    "svix": "^2.9.0",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.4",
+    "@types/jsonwebtoken": "^9",
+    "@types/node": "^20",
+    "eslint": "^9",
+    "globals": "^14.0.0",
+    "knip": "^5",
+    "mongodb-memory-server-core": "^10",
+    "typescript-eslint": "8.61.1"
+  },
+  "knip": {
+    "ignoreDependencies": ["next"],
+    "entry": [
+      "mcp/{scripts,test}/**/*.js",
+      "scripts/**/*.{js,mjs}",
+      "src/services/automation/scheduler.js",
+      "test/*.{js,mjs}",
+      "src/next/*",
+      "src/workspace.ts"
+    ],
+    "project": [
+      "**/*.{js,ts,mjs}"
+    ]
+  },
+  "peerDependencies": {
+    "next": "16.2.9"
+  },
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    }
+  }
+}

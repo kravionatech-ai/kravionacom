@@ -18,7 +18,7 @@ const env = {
   JWT_REFRESH_SECRET: randomUUID(), MCP_HTTP_API_KEY: randomUUID(),
   RESEND_API_KEY: "", FRONTEND_REVALIDATE_URL: "", CLOUDINARY_CLOUD_NAME: "",
 };
-const child = spawn(process.execPath, ["frontend/.next/standalone/frontend/server.cjs"], {
+const child = spawn(process.execPath, ["../frontend/.next/standalone/frontend/server.js"], {
   env, windowsHide: true, stdio: "inherit",
 });
 const call = (path, headers = {}, body) => new Promise((resolve, reject) => {
@@ -44,7 +44,7 @@ try {
     await delay(500);
   }
   const errors = [];
-  const pages = readdirSync("frontend/app/(admin)/admin", { recursive: true })
+  const pages = readdirSync("../frontend/app/(admin)/admin", { recursive: true })
     .map(file => file.replaceAll("\\", "/"))
     .filter(file => file.endsWith("/page.js") || file.endsWith("/page.jsx"))
     .map(file => "/admin/" + file.replace(/\/page\.jsx?$/, "").replace(/\[\w+\]/, "65f000000000000000000001"));

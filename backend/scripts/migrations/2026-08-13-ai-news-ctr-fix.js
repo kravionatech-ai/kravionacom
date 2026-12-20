@@ -71,7 +71,7 @@ async function run() {
     throw new Error(`Post not found: ${TARGET_SLUG}`);
   }
 
-  console.log(`Found: \"${post.title}\" -> ${post.slug}`);
+  console.log(`Found: "${post.title}" -> ${post.slug}`);
   console.log("Changes:", updates);
 
   if (DRY_RUN) {

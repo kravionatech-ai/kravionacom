@@ -1,13 +1,14 @@
 FROM node:24-bookworm-slim AS dependencies
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci --no-audit --no-fund
+COPY backend/package*.json ./backend/
+COPY frontend/package*.json ./frontend/
+RUN npm --prefix backend ci --no-audit --no-fund && npm --prefix frontend ci --no-audit --no-fund
 
 FROM dependencies AS build
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY frontend ./frontend
 COPY backend ./backend
-RUN npm run build
+RUN npm --prefix frontend run build
 
 FROM node:24-bookworm-slim AS runtime
 WORKDIR /app
@@ -16,4 +17,4 @@ COPY --from=build --chown=node:node /app/frontend/.next/standalone ./
 COPY --from=build --chown=node:node /app/backend/uploads ./backend/uploads
 USER node
 EXPOSE 3000
-CMD ["node", "frontend/server.cjs"]
+CMD ["node", "frontend/server.js"]

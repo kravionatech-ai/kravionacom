@@ -217,7 +217,7 @@ async function seedData() {
         const notesRaw = row[7] || "";
 
         const plannedDate = parseCalendarDate("Oct 2026", targetDateRaw || "Oct 7");
-        const title = `${issueType.replace(/^[🔴🟡🟢]\s*/, "SEO Fix: ")} — ${fixRequired.split(".")[0]}`.slice(0, 190);
+        const title = `${issueType.replace(/^[🔴🟡🟢]\s*/u, "SEO Fix: ")} — ${fixRequired.split(".")[0]}`.slice(0, 190);
         const assignee = getAssigneeId(assignedToRaw);
 
         const existing = await ContentPlanItem.findOne({ title });

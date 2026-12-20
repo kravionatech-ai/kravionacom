@@ -233,6 +233,6 @@ async function main() {
 
 main().catch(async (err) => {
   console.error("Migration error:", err?.message || err);
-  try { await mongoose.disconnect(); } catch {}
+  try { await mongoose.disconnect(); } catch (error) { console.error(error.message); }
   process.exit(1);
 });

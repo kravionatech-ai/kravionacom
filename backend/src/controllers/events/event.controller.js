@@ -217,7 +217,7 @@ export async function createEvent(req, res) {
       isActive: Boolean(isActive),
       priority: Number(priority) || 1,
       showDelaySeconds: Number(showDelaySeconds) || 3,
-      frequencyHours: Number(frequencyHours) ?? 24,
+      frequencyHours: Number(frequencyHours ?? 24),
       targetPages,
       createdBy: req.user?._id || null,
     });
@@ -261,7 +261,7 @@ export async function updateEvent(req, res) {
       updates.showDelaySeconds = Number(updates.showDelaySeconds) || 3;
     }
     if (updates.frequencyHours !== undefined) {
-      updates.frequencyHours = Number(updates.frequencyHours) ?? 24;
+      updates.frequencyHours = Number(updates.frequencyHours ?? 24);
     }
 
     const event = await Event.findByIdAndUpdate(id, updates, { new: true });

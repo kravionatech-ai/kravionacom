@@ -1,12 +1,12 @@
 import fs from "fs";
 
-const rawData = fs.readFileSync("C:/Users/pc/Desktop/kraviona.posts.json", "utf8");
+const rawData = fs.readFileSync(process.argv[2] || "kraviona.posts.json", "utf8");
 const posts = JSON.parse(rawData);
 
 // Read backlink CSV if present
 let knownBacklinks = {};
 try {
-  const blContent = fs.readFileSync("C:/Users/pc/Downloads/kraviona_backlinks.csv", "utf8");
+  const blContent = fs.readFileSync(process.argv[3] || "kraviona_backlinks.csv", "utf8");
   const lines = blContent.split("\n").filter(Boolean);
   lines.slice(1).forEach((line) => {
     const parts = line.split(",");
@@ -15,7 +15,7 @@ try {
       knownBacklinks[target] = (knownBacklinks[target] || 0) + 1;
     }
   });
-} catch {}
+} catch (error) { if (error.code !== "ENOENT") throw error; }
 
 // Evaluate every post individually
 const evaluatedPosts = posts.map((p, index) => {
@@ -182,7 +182,7 @@ const evaluatedPosts = posts.map((p, index) => {
   };
 });
 
-fs.writeFileSync("backend/scripts/complete_audit_master.json", JSON.stringify(evaluatedPosts, null, 2), "utf8");
+fs.writeFileSync("scripts/complete_audit_master.json", JSON.stringify(evaluatedPosts, null, 2), "utf8");
 
 // Generate summary statistics
 const actionCounts = {};

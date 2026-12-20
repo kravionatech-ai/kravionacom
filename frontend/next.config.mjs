@@ -42,6 +42,11 @@ const nextConfig = {
   outputFileTracingRoot: appRootDir,
   turbopack: { root: appRootDir },
   output: "standalone",
+  webpack(config, { isServer, nextRuntime }) {
+    // Let the MongoDB driver probe its optional AWS auth module at runtime.
+    if (isServer && nextRuntime === "nodejs") config.externals.push({ aws4: "commonjs aws4" });
+    return config;
+  },
   serverExternalPackages: ["express", "mongoose", "multer", "cloudinary", "web-push", "resend", "@modelcontextprotocol/sdk"],
   reactStrictMode: true,
   poweredByHeader: false,
