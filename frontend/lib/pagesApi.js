@@ -7,16 +7,17 @@ import { normalizePublicContact } from "@/lib/publicContact";
  * Falls back gracefully to null if API is unreachable or page is in draft.
  *
  * @param {string} slug - Page slug (e.g. 'home', 'about', 'contact', 'privacy-policy', 'terms')
+ * @param {number} revalidate - Seconds to cache the response, or zero for a fresh read.
  * @returns {Promise<any | null>}
  */
-export async function getDynamicPage(slug) {
+export async function getDynamicPage(slug, revalidate = 3600) {
   const cleanSlug = String(slug || "").toLowerCase().trim();
   if (!cleanSlug) return null;
 
   try {
     const res = await fetch(`${API_URL}/pages/${encodeURIComponent(cleanSlug)}`, {
       next: {
-        revalidate: 3600,
+        revalidate,
         tags: ["pages", `page-${cleanSlug}`],
       },
       headers: {

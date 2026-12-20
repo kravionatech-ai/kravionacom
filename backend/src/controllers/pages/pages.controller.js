@@ -2,6 +2,7 @@ import slugify from "slugify";
 import { Page } from "../../models/pages/page.model.js";
 import { recordActivity } from "../../utils/activityLogger.js";
 import { seedPagesData } from "../../data/seedPagesData.js";
+import { instantWebsitePageSeed } from "../../data/seedInstantWebsitePage.js";
 import { revalidateFrontend } from "../../utils/revalidateFrontend.js";
 import { parseBoolean } from "../../utils/requestValues.js";
 
@@ -169,8 +170,10 @@ const serializePage = (doc) => {
 export const getPublicPageBySlug = async (req, res) => {
   try {
     const slug = slugify(cleanText(req.params.slug), { lower: true, strict: true });
-    const page = await Page.findOne({ slug, status: "published" }).lean();
-    if (!page) {
+    const stored = await Page.findOne({ slug }).lean();
+    // Only a missing record uses the built-in service page. A draft stays private.
+    const page = stored ?? (slug === instantWebsitePageSeed.slug ? instantWebsitePageSeed : null);
+    if (page?.status !== "published") {
       return res.status(404).json({ success: false, message: "Page not found or is in draft status" });
     }
     return res.status(200).json({ success: true, data: serializePage(page) });

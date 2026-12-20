@@ -8,6 +8,8 @@ import { request } from "node:http";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import { Auth } from "../src/models/auth/auth.models.js";
+import { Page } from "../src/models/pages/page.model.js";
+import { instantWebsitePageSeed } from "../src/data/seedInstantWebsitePage.js";
 
 const mongo = await MongoMemoryServer.create({ instance: { launchTimeout: 90000 } });
 const env = {
@@ -76,6 +78,21 @@ try {
     if (res.status !== status || (body && path.endsWith("/mcp") && !res.text.includes(path.includes("email") ? "send_email" : "list_blog_posts"))) errors.push(label + " " + res.text.slice(0, 180));
   }
   assert.deepEqual(errors, []);
+  const { slug, canonical } = instantWebsitePageSeed;
+  const path = "/" + slug;
+  const initial = await call(path);
+  assert.equal(initial.status, 200);
+  assert.ok(initial.text.includes('rel="canonical" href="' + canonical + '"'));
+  assert.match(initial.text, /<h1[^>]*>Instant Website Development &amp; Deployment/);
+  const page = await Page.create({ slug, title: "Custom web service", status: "published" });
+  const published = await call(path);
+  assert.equal(published.status, 200);
+  assert.match(published.text, /<h1[^>]*>Custom web service<\/h1>/);
+  await Page.updateOne({ _id: page._id }, { status: "draft" });
+  assert.equal((await call("/api/v1/pages/" + slug)).status, 404);
+  const draft = await call(path);
+  assert.doesNotMatch(draft.text, /Custom web service/);
+  assert.ok(draft.status === 404 || draft.text.includes("NEXT_HTTP_ERROR_FALLBACK;404"));
 } finally {
   child.kill();
   await mongoose.disconnect();

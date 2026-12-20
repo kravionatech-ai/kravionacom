@@ -71,7 +71,8 @@ function removeUnverifiedContent(value) {
   return value;
 }
 
-export const revalidate = 3600;
+// The same-process pages API is only available once the server is running.
+export const dynamic = "force-dynamic";
 
 function resolveCanonical(page) {
   return page?.canonical || page?.seo?.canonicalUrl || canonicalUrl(`/${PAGE_SLUG}`);
@@ -179,7 +180,7 @@ function parsePageSchema(page) {
 
 export async function generateMetadata() {
   const [rawPage, siteSettings] = await Promise.all([
-    getDynamicPage(PAGE_SLUG),
+    getDynamicPage(PAGE_SLUG, 0),
     getPublicSiteSeoSettings(),
   ]);
   if (!rawPage || rawPage.status !== "published") {
@@ -230,7 +231,7 @@ export async function generateMetadata() {
 }
 
 export default async function InstantWebsiteDeploymentPage() {
-  const page = await getDynamicPage(PAGE_SLUG);
+  const page = await getDynamicPage(PAGE_SLUG, 0);
 
   if (!page || page.status !== "published") {
     notFound();
