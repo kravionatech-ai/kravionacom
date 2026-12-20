@@ -4,7 +4,7 @@ Next.js 16 App Router runs the website, admin, REST API and HTTP MCP transports 
 
 ## Run locally
 
-1. Run `npm ci`. Copy `.env.example` to `backend/.env` if no local configuration exists.
+1. Run `npm ci` at the repository root to install the shared dependencies for development, builds and tests. Copy `backend/.env.example` to `backend/.env` only if the latter is missing.
 2. Configure `MONGO_URI`, `DB_NAME`, independent JWT signing secrets and `REVALIDATION_SECRET`. Set the mail, Cloudinary, web push and AI credentials for the integrations you use. Leave API URL overrides empty for same-origin requests. Set `PORT` in the shell if you need a port other than 3000.
 3. Run `npm run dev` or `npm run build` followed by `npm start`. The postbuild script packages static assets and names the CommonJS entry `server.cjs`.
 4. Visit `/admin/login` with an active, verified account whose role is exactly `admin`. Existing accounts are unchanged. An account with only the former super_admin or editor role cannot sign in.
