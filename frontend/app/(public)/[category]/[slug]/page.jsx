@@ -1,3 +1,4 @@
+import { repairArticleLinks } from "@/lib/articleLinks.mjs";
 import { notFound, permanentRedirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -78,35 +79,32 @@ function getAuthorProfile(blog) {
         .includes(platform),
     )?.url || "";
 
+  const name = account.name || author.name;
+  const isFounder = name === "Amar Kumar";
+  const avatar = account.avatar || profile.avatar || author.avatar || author.image || author.profileImage;
   return {
-    name: account.name || author.name || "Amar Kumar",
+    name: name || "Kraviona Tech Solutions",
+    hasByline: Boolean(name),
     username: account.username || author.username || "",
     role:
       profile.jobTitle ||
       author.jobTitle ||
       author.role ||
       author.title ||
-      "Founder & Lead Technical Architect",
+      (isFounder ? "Founder & Lead Engineer" : ""),
     bio:
       profile.bio ||
       author.bio ||
       author.description ||
-      "Full-stack MERN & Next.js engineer, Technical SEO specialist, and founder of Kraviona Tech Solutions.",
-    avatar: getAuthorAvatar(
-      account.avatar ||
-        profile.avatar ||
-        author.avatar ||
-        author.image ||
-        author.profileImage ||
-        "/amar.jpeg",
-    ),
+      "",
+    avatar: typeof avatar === "string" && avatar && !avatar.includes("api.kraviona.com/avatar") ? getAuthorAvatar(avatar) : (isFounder ? "/amar.jpeg" : null),
     linkedin:
       author.linkedin ||
       author.linkedIn ||
       author.socialLinks?.linkedin ||
       profile.linkedin ||
       socialUrl("linkedin") ||
-      "https://www.linkedin.com/in/amarkumar96085/",
+      (isFounder ? "https://www.linkedin.com/in/amarkumar96085/" : ""),
     email: PUBLIC_CONTACT_EMAIL,
   };
 }
@@ -209,7 +207,7 @@ export async function generateMetadata({ params }) {
       type: "article",
       publishedTime: post.publishedAt || post.createdAt,
       modifiedTime: post.updatedAt || post.publishedAt || post.createdAt,
-      authors: ["https://www.kraviona.com/authors/amar-kumar"],
+      authors: getAuthorProfile(post).name === "Amar Kumar" ? ["https://www.kraviona.com/authors/amar-kumar"] : undefined,
       section: post.category?.name || (post.contentType === "news" ? "News" : "Tech"),
       tags: post.focusKeywords?.length ? post.focusKeywords : post.tags || [],
       images: [
@@ -491,9 +489,9 @@ const ArticleServiceBridge = ({ post }) => {
 
 export default async function PostDetailPage({ params }) {
   const { category, slug } = await params;
-  const post = await getPost(slug);
-
-  if (!post) notFound();
+  const record = await getPost(slug);
+  if (!record) notFound();
+  const post = { ...record, content: repairArticleLinks(record.content) };
 
   // Canonical Category & Slug Guard (301 Permanent Redirect)
   const canonicalCategory =
@@ -537,9 +535,17 @@ export default async function PostDetailPage({ params }) {
   const featuredImageUrl = getImageUrl(post);
   const featuredImageAlt = getImageAlt(post);
   const authorProfile = getAuthorProfile(post);
+  const articleAuthor = {
+    "@type": "Person",
+    name: authorProfile.name,
+    ...(authorProfile.name === "Amar Kumar" && {
+      "@id": "https://www.kraviona.com/authors/amar-kumar#person",
+      url: "https://www.kraviona.com/authors/amar-kumar",
+    }),
+  };
   const publishedSource = post.publishedAt || post.createdAt;
   const updatedSource = post.updatedAt;
-  const publishedDate = formatDate(publishedSource) || "Recently published";
+  const publishedDate = formatDate(publishedSource) || "";
   const updatedDate =
     getDate(updatedSource) && getDate(updatedSource) !== getDate(publishedSource)
       ? formatDate(updatedSource)
@@ -583,14 +589,7 @@ export default async function PostDetailPage({ params }) {
       isAccessibleForFree: post.isAccessibleForFree ?? true,
       inLanguage: "en-IN",
       isPartOf: { "@id": "https://www.kraviona.com/#website" },
-      author: {
-        "@type": "Person",
-        "@id": "https://www.kraviona.com/authors/amar-kumar#person",
-        name: "Amar Kumar",
-        url: "https://www.kraviona.com/authors/amar-kumar",
-        sameAs: ["https://www.linkedin.com/in/amarkumar96085/"],
-        jobTitle: authorProfile.role || "Founder & Lead Technical Architect",
-      },
+      author: authorProfile.hasByline ? articleAuthor : undefined,
       publisher: { "@id": "https://www.kraviona.com/#org" },
       mainEntityOfPage: {
         "@type": "WebPage",
@@ -733,7 +732,7 @@ export default async function PostDetailPage({ params }) {
                       className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#E3E9E7] px-3.5 py-1 text-xs text-[#102629] font-semibold hover:border-[#2D6E7A] hover:bg-[#EAF3F5] transition-colors"
                     >
                       <Linkedin size={13} className="text-[#0077b5]" />
-                      <span>Author Profile</span>
+                      <span>{authorProfile.hasByline ? "Author" : "Publisher"}</span>
                     </a>
                   )}
                 </div>
@@ -853,10 +852,10 @@ export default async function PostDetailPage({ params }) {
                   <ShieldCheck size={20} className="text-[#173F43] shrink-0 mt-0.5" />
                   <div>
                     <p className="font-bold text-[#102629] uppercase tracking-wider text-[11px] mb-0.5">
-                      Editorial Integrity & Verification Standards
+                      Corrections
                     </p>
                     <p className="leading-relaxed text-[#697A7B]">
-                      Dispatches on Kraviona Tech News undergo multi-tier editorial and engineering review to ensure factual correctness, technical accuracy, and source integrity.
+                      For a correction, send the article title, the disputed passage and the supporting source to contact@kraviona.com.
                     </p>
                   </div>
                 </div>
@@ -876,7 +875,7 @@ export default async function PostDetailPage({ params }) {
                     <div className="flex items-center gap-2 mb-1">
                       <h4 className="text-base font-bold text-[#102629]">{authorProfile.name}</h4>
                       <span className="text-[10px] font-bold bg-[#102629]/10 text-[#173F43] px-2 py-0.5 rounded-full">
-                        Author & Technical Architect
+                        {authorProfile.hasByline ? "Author" : "Publisher"}
                       </span>
                     </div>
                     <p className="text-xs text-[#697A7B] leading-relaxed mb-3">{authorProfile.bio}</p>
@@ -1062,6 +1061,8 @@ export default async function PostDetailPage({ params }) {
     cleanExcerpt(post.excerpt || post.content || "", 240) ||
     "In-depth technical guides, architectural blueprints, and search performance strategies from Kraviona.";
 
+  const Byline = authorProfile.name === "Amar Kumar" ? Link : "span";
+  const bylineProps = Byline === Link ? { href: "/authors/amar-kumar" } : {};
   const authorSocials = [
     {
       name: "LinkedIn",
@@ -1116,14 +1117,7 @@ export default async function PostDetailPage({ params }) {
     isAccessibleForFree: post.isAccessibleForFree ?? true,
     inLanguage: "en-IN",
     isPartOf: { "@id": "https://www.kraviona.com/#website" },
-    author: {
-      "@type": "Person",
-      "@id": "https://www.kraviona.com/authors/amar-kumar#person",
-      name: "Amar Kumar",
-      url: "https://www.kraviona.com/authors/amar-kumar",
-      sameAs: ["https://www.linkedin.com/in/amarkumar96085/"],
-      jobTitle: authorProfile.role || "Founder & Lead Technical Architect",
-    },
+    author: authorProfile.hasByline ? articleAuthor : undefined,
     publisher: { "@id": "https://www.kraviona.com/#org" },
   };
 
@@ -1161,7 +1155,7 @@ export default async function PostDetailPage({ params }) {
 
       <div className="min-h-screen bg-[#F7FAFA]">
         {/* Blog Hero Banner */}
-        <section className="relative overflow-hidden bg-gradient-to-br from-[#1A2E33] via-[#243F45] to-[#0A2024] px-4 pb-16 pt-12 text-white sm:px-6 sm:pb-20 sm:pt-16 lg:px-8 shadow-md">
+        <section className="relative overflow-hidden bg-gradient-to-br from-[#1A2E33] via-[#243F45] to-[#0A2024] px-4 pb-16 pt-28 text-white sm:px-6 sm:pb-20 sm:pt-32 lg:px-8 shadow-md">
           {heroImageUrl && (
             <div className="absolute inset-0 -z-0">
               <Image
@@ -1228,7 +1222,7 @@ export default async function PostDetailPage({ params }) {
             <div className="flex flex-wrap items-center gap-2 text-xs text-white/75 mb-6 font-medium">
               <span>Published: {publishedDate}</span>
               <span className="text-white/40">•</span>
-              <span>Last reviewed: {updatedDate || publishedDate} by <Link href="/authors/amar-kumar" className="text-[#FF8E5C] hover:underline font-bold">Amar Kumar</Link></span>
+              {updatedDate && <span>Last updated: {updatedDate}</span>}
             </div>
 
             <p className="text-base sm:text-lg lg:text-xl text-white/85 leading-relaxed max-w-3xl mb-8">
@@ -1238,7 +1232,7 @@ export default async function PostDetailPage({ params }) {
             {/* Author info bar */}
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-6 max-w-5xl">
               <div className="flex items-center gap-3.5">
-                <Link href="/authors/amar-kumar" className="w-12 h-12 rounded-full overflow-hidden bg-white/10 flex-shrink-0 relative border-2 border-[#E8622A]/60 block hover:opacity-90 transition-opacity">
+                <Byline {...bylineProps} className="w-12 h-12 rounded-full overflow-hidden bg-white/10 flex-shrink-0 relative border-2 border-[#E8622A]/60 block hover:opacity-90 transition-opacity">
                   {authorProfile.avatar ? (
                     <Image
                       src={authorProfile.avatar}
@@ -1251,16 +1245,13 @@ export default async function PostDetailPage({ params }) {
                       {authorProfile.name.charAt(0)}
                     </div>
                   )}
-                </Link>
+                </Byline>
                 <div>
                   <div className="flex items-center gap-2">
-                    <Link href="/authors/amar-kumar" className="text-sm sm:text-base font-bold text-white hover:text-[#FF8E5C] transition-colors">{authorProfile.name}</Link>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold">
-                      <ShieldCheck size={11} />
-                      Lead Engineer
-                    </span>
+                    <Byline {...bylineProps} className="text-sm sm:text-base font-bold text-white hover:text-[#FF8E5C] transition-colors">{authorProfile.name}</Byline>
+
                   </div>
-                  <p className="text-xs text-white/70">{authorProfile.role}</p>
+                  <p className="text-xs text-white/70">{authorProfile.hasByline ? authorProfile.role : "Publisher"}</p>
                 </div>
               </div>
 

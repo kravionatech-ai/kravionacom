@@ -1,3 +1,4 @@
+import ScopeGuide from "@/components/Services/ScopeGuide";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -482,6 +483,7 @@ export default async function ServicesDetails({ params }) {
             </div>
           </div>
         </section>
+        <ScopeGuide slug={slug} />
 
         {/* Service Card Grid */}
         <section className="py-16 px-4 sm:px-6 lg:px-8 bg-white">
@@ -525,7 +527,6 @@ export default async function ServicesDetails({ params }) {
           </div>
         </section>
 
-        <DeliveryLocationsSection categoryName={hub.categoryLabel} />
 
         {/* CTA Strip */}
         <section className="py-14 px-4 sm:px-6 lg:px-8 bg-primary">
@@ -634,7 +635,7 @@ export default async function ServicesDetails({ params }) {
         )}
       />
 
-      <section className="relative overflow-hidden bg-hero-gradient pt-32 pb-24 border-b border-gray-200/80">
+      <section className="relative overflow-hidden bg-hero-gradient pt-28 pb-12 md:pt-32 md:pb-16 border-b border-gray-200/80">
         <div className="absolute inset-0 opacity-[0.04] bg-[radial-gradient(#0f5960_1px,transparent_1px)] [background-size:28px_28px]" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl">
@@ -653,35 +654,35 @@ export default async function ServicesDetails({ params }) {
               <span className="text-dark font-bold">{service.name}</span>
             </nav>
 
-            <p className="mb-5 text-xs font-black uppercase tracking-[0.22em] text-[#E8622A]">
+            <p className="mb-5 text-xs font-black uppercase tracking-[0.22em] text-accent">
               {service.hero.eyebrow}
             </p>
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-dark leading-tight mb-6">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-dark leading-[1.1] mb-6">
               {service.hero.title}{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E8622A] to-[#F28C5E]">
+              <span className="text-primary">
                 {service.hero.highlight}
               </span>
             </h1>
-            <p className="text-brand-muted text-lg md:text-xl max-w-3xl leading-relaxed mb-10">
+            <p className="text-brand-muted text-base md:text-lg max-w-3xl leading-relaxed mb-8">
               {service.hero.description}
             </p>
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
               <Link
                 href={service.cta.href}
-                className="inline-flex items-center justify-center px-7 py-4 bg-[#E8622A] text-white font-bold rounded-xl hover:bg-[#B84A1A] shadow-brand-sm transition-all"
+                className="inline-flex items-center justify-center px-6 py-3.5 bg-accent text-white font-bold rounded-xl hover:bg-accent-hover shadow-brand-sm transition-all"
               >
                 {service.cta.label}
               </Link>
               <a
                 href={expert.phoneHref}
-                className="inline-flex items-center justify-center px-7 py-4 border border-primary/25 bg-white/90 text-primary font-bold rounded-xl hover:bg-primary hover:text-white shadow-brand-sm transition-all"
+                className="inline-flex items-center justify-center px-6 py-3.5 border border-primary/25 bg-white/90 text-primary font-bold rounded-xl hover:bg-primary hover:text-white shadow-brand-sm transition-all"
               >
                 <Phone className="mr-2 h-4 w-4" />
                 Call {expert.phone}
               </a>
               <a
                 href={expert.whatsapp}
-                className="inline-flex items-center justify-center px-7 py-4 border border-primary/25 bg-white/90 text-primary font-bold rounded-xl hover:bg-primary hover:text-white shadow-brand-sm transition-all"
+                className="inline-flex items-center justify-center px-6 py-3.5 border border-primary/25 bg-white/90 text-primary font-bold rounded-xl hover:bg-primary hover:text-white shadow-brand-sm transition-all"
                 target="_blank"
                 rel="noreferrer"
               >
@@ -692,15 +693,16 @@ export default async function ServicesDetails({ params }) {
           </div>
         </div>
       </section>
+      <ScopeGuide slug={slug} />
 
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-10 lg:gap-14 items-start">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-[#E8622A] mb-3">
+              <p className="text-xs font-black uppercase tracking-[0.2em] text-accent mb-3">
                 What You Get
               </p>
-              <h2 className="text-3xl md:text-4xl font-extrabold text-[#1A2E33] mb-4">
+              <h2 className="text-3xl md:text-4xl font-extrabold text-dark mb-4">
                 Practical delivery focused on outcomes
               </h2>
               <p className="mb-8 max-w-3xl text-gray-600 leading-relaxed">
@@ -712,22 +714,22 @@ export default async function ServicesDetails({ params }) {
                   <p className="font-bold mb-2 text-[#2D6E7A]">Explore Connected Engineering &amp; Architecture:</p>
                   <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
                     <li>
-                      • <Link href="/services/nextjs-development" className="text-[#2D6E7A] font-semibold underline hover:text-[#C85A3C]">Next.js development services</Link> for SSR &amp; SEO
+                      • <Link href="/services/nextjs-development" className="text-[#2D6E7A] font-semibold underline hover:text-accent">Next.js development services</Link> for SSR &amp; SEO
                     </li>
                     <li>
-                      • <Link href="/services/react-development" className="text-[#2D6E7A] font-semibold underline hover:text-[#C85A3C]">React.js development</Link> for interactive frontends
+                      • <Link href="/services/react-development" className="text-[#2D6E7A] font-semibold underline hover:text-accent">React.js development</Link> for interactive frontends
                     </li>
                     <li>
-                      • <Link href="/services/nodejs-development" className="text-[#2D6E7A] font-semibold underline hover:text-[#C85A3C]">Node.js backend development</Link> for resilient REST APIs
+                      • <Link href="/services/nodejs-development" className="text-[#2D6E7A] font-semibold underline hover:text-accent">Node.js backend development</Link> for resilient REST APIs
                     </li>
                     <li>
-                      • <Link href="/mern-stack/next-js-vs-react-differences" className="text-[#2D6E7A] font-semibold underline hover:text-[#C85A3C]">MERN vs Next.js comparison</Link> architectural guide
+                      • <Link href="/mern-stack/next-js-vs-react-differences" className="text-[#2D6E7A] font-semibold underline hover:text-accent">MERN vs Next.js comparison</Link> architectural guide
                     </li>
                     <li>
-                      • In-depth guide on <Link href="/mern-stack/what-is-mern-stack-2026" className="text-[#2D6E7A] font-semibold underline hover:text-[#C85A3C]">what is MERN stack</Link> in 2026
+                      • In-depth guide on <Link href="/mern-stack/what-is-mern-stack-2026" className="text-[#2D6E7A] font-semibold underline hover:text-accent">what is MERN stack</Link> in 2026
                     </li>
                     <li>
-                      • Real client proof: <Link href="/case-studies/alokworld-community-directory" className="text-[#2D6E7A] font-semibold underline hover:text-[#C85A3C]">Alokworld Community Directory Case Study</Link>
+                      • Real client proof: <Link href="/case-studies/alokworld-community-directory" className="text-[#2D6E7A] font-semibold underline hover:text-accent">Alokworld Community Directory Case Study</Link>
                     </li>
                   </ul>
                 </div>
@@ -736,12 +738,12 @@ export default async function ServicesDetails({ params }) {
                 {service.outcomes.map((outcome, index) => (
                   <div
                     key={`${outcome.title}-${index}`}
-                    className="p-6 rounded-xl border border-gray-200 bg-[#F5F7F8] transition-all duration-200 hover:border-[#E8622A]/40 hover:bg-white hover:shadow-sm"
+                    className="p-6 rounded-xl border border-gray-200 bg-surface transition-all duration-200 hover:border-accent/40 hover:bg-white hover:shadow-sm"
                   >
-                    <span className="mb-4 flex h-9 w-9 items-center justify-center rounded-full bg-[#E8622A]/10 text-[#E8622A]">
+                    <span className="mb-4 flex h-9 w-9 items-center justify-center rounded-full bg-accent/10 text-accent">
                       <CheckCircle2 className="h-5 w-5" />
                     </span>
-                    <h3 className="font-bold text-[#1A2E33] leading-snug">
+                    <h3 className="font-bold text-dark leading-snug">
                       {outcome.title}
                     </h3>
                     <p className="mt-3 text-sm leading-relaxed text-gray-600">
@@ -754,9 +756,9 @@ export default async function ServicesDetails({ params }) {
                 {service.trustPoints.map((item, index) => (
                   <div
                     key={item.title}
-                    className="rounded-xl border border-[#2A4A52]/15 bg-white p-5"
+                    className="rounded-xl border border-primary-hover/15 bg-white p-5"
                   >
-                    <span className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#2A4A52]/10 text-[#2A4A52]">
+                    <span className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-primary-hover/10 text-primary-hover">
                       {
                         [
                           <ShieldCheck key="shield" className="h-5 w-5" />,
@@ -765,7 +767,7 @@ export default async function ServicesDetails({ params }) {
                         ][index % 3]
                       }
                     </span>
-                    <h3 className="font-extrabold text-[#1A2E33]">
+                    <h3 className="font-extrabold text-dark">
                       {item.title}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-gray-600">
@@ -777,7 +779,7 @@ export default async function ServicesDetails({ params }) {
             </div>
 
             <aside className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-[#E8622A] mb-4">
+              <p className="text-xs font-black uppercase tracking-[0.2em] text-accent mb-4">
                 EEAT Expert Contact
               </p>
               <div className="flex items-center gap-4 mb-5">
@@ -791,10 +793,10 @@ export default async function ServicesDetails({ params }) {
                   className="h-16 w-16 rounded-2xl object-cover"
                 />
                 <div>
-                  <h2 className="font-extrabold text-[#1A2E33]">
+                  <h2 className="font-extrabold text-dark">
                     {expert.name}
                   </h2>
-                  <p className="text-sm font-semibold text-[#E8622A]">
+                  <p className="text-sm font-semibold text-accent">
                     {expert.jobTitle}
                   </p>
                 </div>
@@ -805,21 +807,21 @@ export default async function ServicesDetails({ params }) {
               <div className="grid grid-cols-2 gap-2 mb-5">
                 <a
                   href={`mailto:${PUBLIC_CONTACT_EMAIL}`}
-                  className="flex items-center gap-2 rounded-xl bg-[#F5F7F8] px-3 py-3 text-xs font-bold text-[#1A2E33] hover:text-[#E8622A]"
+                  className="flex items-center gap-2 rounded-xl bg-surface px-3 py-3 text-xs font-bold text-dark hover:text-accent"
                 >
                   <Mail className="h-4 w-4" />
                   Email
                 </a>
                 <a
                   href={expert.phoneHref}
-                  className="flex items-center gap-2 rounded-xl bg-[#F5F7F8] px-3 py-3 text-xs font-bold text-[#1A2E33] hover:text-[#E8622A]"
+                  className="flex items-center gap-2 rounded-xl bg-surface px-3 py-3 text-xs font-bold text-dark hover:text-accent"
                 >
                   <Phone className="h-4 w-4" />
                   Call
                 </a>
                 <a
                   href={expert.whatsapp}
-                  className="flex items-center gap-2 rounded-xl bg-[#F5F7F8] px-3 py-3 text-xs font-bold text-[#1A2E33] hover:text-[#E8622A]"
+                  className="flex items-center gap-2 rounded-xl bg-surface px-3 py-3 text-xs font-bold text-dark hover:text-accent"
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -828,13 +830,13 @@ export default async function ServicesDetails({ params }) {
                 </a>
                 <a
                   href={expert.website}
-                  className="flex items-center gap-2 rounded-xl bg-[#F5F7F8] px-3 py-3 text-xs font-bold text-[#1A2E33] hover:text-[#E8622A]"
+                  className="flex items-center gap-2 rounded-xl bg-surface px-3 py-3 text-xs font-bold text-dark hover:text-accent"
                 >
                   <Globe className="h-4 w-4" />
                   Website
                 </a>
               </div>
-              <div className="space-y-3 rounded-xl bg-[#F5F7F8] p-4 text-sm text-gray-600">
+              <div className="space-y-3 rounded-xl bg-surface p-4 text-sm text-gray-600">
                 <ContactLine
                   icon={<Mail className="h-4 w-4" />}
                   label="Email"
@@ -883,9 +885,9 @@ export default async function ServicesDetails({ params }) {
                   />
                 </div>
               </div>
-              <div className="mt-5 rounded-xl border border-[#E8622A]/20 bg-[#E8622A]/5 p-4">
-                <p className="flex items-center gap-2 text-sm font-bold text-[#1A2E33]">
-                  <BadgeCheck className="h-4 w-4 text-[#E8622A]" />
+              <div className="mt-5 rounded-xl border border-accent/20 bg-accent/5 p-4">
+                <p className="flex items-center gap-2 text-sm font-bold text-dark">
+                  <BadgeCheck className="h-4 w-4 text-accent" />
                   {expert.consultation}
                 </p>
                 <p className="mt-1 text-xs text-gray-500">
@@ -900,7 +902,7 @@ export default async function ServicesDetails({ params }) {
                   {expert.knowsAbout.map((item) => (
                     <span
                       key={item}
-                      className="rounded-full border border-[#2A4A52]/20 px-3 py-1 text-xs font-semibold text-[#2A4A52]"
+                      className="rounded-full border border-primary-hover/20 px-3 py-1 text-xs font-semibold text-primary-hover"
                     >
                       {item}
                     </span>
@@ -917,7 +919,7 @@ export default async function ServicesDetails({ params }) {
                       key={item}
                       className="flex items-start gap-2 text-xs font-semibold leading-relaxed text-gray-600"
                     >
-                      <ShieldCheck className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#E8622A]" />
+                      <ShieldCheck className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
                       {item}
                     </li>
                   ))}
@@ -928,7 +930,7 @@ export default async function ServicesDetails({ params }) {
         </div>
       </section>
 
-      <section className="py-16 bg-[#F5F7F8] border-y border-gray-100">
+      <section className="py-16 bg-surface border-y border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <DetailPanel
@@ -953,14 +955,14 @@ export default async function ServicesDetails({ params }) {
       {service.techStack.length > 0 && (
         <section className="border-b border-gray-100 bg-white py-12">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <p className="mb-5 text-center text-xs font-black uppercase tracking-[0.2em] text-[#E8622A]">
+            <p className="mb-5 text-center text-xs font-black uppercase tracking-[0.2em] text-accent">
               Technology & Tools
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               {service.techStack.map((technology) => (
                 <span
                   key={technology}
-                  className="rounded-xl border border-[#2A4A52]/15 bg-[#F5F7F8] px-5 py-3 text-sm font-bold text-[#1A2E33]"
+                  className="rounded-xl border border-primary-hover/15 bg-surface px-5 py-3 text-sm font-bold text-dark"
                 >
                   {technology}
                 </span>
@@ -973,10 +975,10 @@ export default async function ServicesDetails({ params }) {
       <section className="py-16 bg-white border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-10 max-w-2xl">
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-[#E8622A] mb-3">
+            <p className="text-xs font-black uppercase tracking-[0.2em] text-accent mb-3">
               Work Process
             </p>
-            <h2 className="text-3xl font-extrabold text-[#1A2E33]">
+            <h2 className="text-3xl font-extrabold text-dark">
               A clear path from first discussion to measurable improvement
             </h2>
           </div>
@@ -986,10 +988,10 @@ export default async function ServicesDetails({ params }) {
                 key={`${step.title}-${index}`}
                 className="rounded-xl bg-white p-6 border border-gray-200"
               >
-                <span className="mb-5 flex h-10 w-10 items-center justify-center rounded-full bg-[#1A2E33] text-sm font-black text-white">
+                <span className="mb-5 flex h-10 w-10 items-center justify-center rounded-full bg-dark text-sm font-black text-white">
                   {index + 1}
                 </span>
-                <h3 className="text-lg font-extrabold text-[#1A2E33] mb-3">
+                <h3 className="text-lg font-extrabold text-dark mb-3">
                   {step.title}
                 </h3>
                 <p className="text-sm leading-relaxed text-gray-600">
@@ -1001,10 +1003,9 @@ export default async function ServicesDetails({ params }) {
         </div>
       </section>
 
-      <DeliveryLocationsSection serviceName={service.name} categoryName={service.category} />
 
       <section className="bg-white px-4 py-16 sm:px-6 lg:px-8">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1A2E33] to-[#2A4A52] px-6 py-14 text-center text-white shadow-xl sm:px-10">
+        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-dark to-primary-hover px-6 py-14 text-center text-white shadow-xl sm:px-10">
           <div className="absolute inset-0 opacity-[0.08] bg-[radial-gradient(#F28C5E_1px,transparent_1px)] [background-size:24px_24px]" />
           <div className="relative mx-auto max-w-3xl">
             <h2 className="text-3xl font-extrabold text-white sm:text-4xl">
@@ -1015,7 +1016,7 @@ export default async function ServicesDetails({ params }) {
             </p>
             <Link
               href={service.cta.href}
-              className="mt-8 inline-flex items-center justify-center rounded-xl bg-[#E8622A] px-7 py-4 font-bold text-white transition-colors hover:bg-white hover:text-[#1A2E33]"
+              className="mt-8 inline-flex items-center justify-center rounded-xl bg-accent px-6 py-3.5 font-bold text-white transition-colors hover:bg-white hover:text-dark"
             >
               {service.cta.label}
             </Link>
@@ -1023,13 +1024,13 @@ export default async function ServicesDetails({ params }) {
         </div>
       </section>
 
-      <section className="py-16 bg-[#F5F7F8]">
+      <section className="py-16 bg-surface">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-10 text-center">
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-[#E8622A] mb-3">
+            <p className="text-xs font-black uppercase tracking-[0.2em] text-accent mb-3">
               Questions
             </p>
-            <h2 className="text-3xl font-extrabold text-[#1A2E33]">
+            <h2 className="text-3xl font-extrabold text-dark">
               Common questions about {service.name}
             </h2>
           </div>
@@ -1039,8 +1040,8 @@ export default async function ServicesDetails({ params }) {
                 key={faq.question}
                 className="rounded-xl border border-gray-200 bg-white p-6"
               >
-                <h3 className="mb-3 flex items-start gap-2 text-base font-extrabold text-[#1A2E33]">
-                  <Rocket className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#E8622A]" />
+                <h3 className="mb-3 flex items-start gap-2 text-base font-extrabold text-dark">
+                  <Rocket className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
                   {faq.question}
                 </h3>
                 <p className="text-sm leading-relaxed text-gray-600">
@@ -1055,7 +1056,7 @@ export default async function ServicesDetails({ params }) {
       {relatedServices.length > 0 && (
         <section className="py-12 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-lg font-bold text-[#1A2E33] mb-5">
+            <h2 className="text-lg font-bold text-dark mb-5">
               Related Services
             </h2>
             <div className="flex flex-wrap gap-3">
@@ -1063,7 +1064,7 @@ export default async function ServicesDetails({ params }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="px-5 py-2.5 border border-[#2A4A52]/30 text-[#2A4A52] rounded-full font-semibold text-sm hover:bg-[#2A4A52] hover:text-white transition-all"
+                  className="px-5 py-2.5 border border-primary-hover/30 text-primary-hover rounded-full font-semibold text-sm hover:bg-primary-hover hover:text-white transition-all"
                 >
                   {item.name}
                 </Link>
@@ -1088,164 +1089,14 @@ export default async function ServicesDetails({ params }) {
 }
 
 
-const DeliveryLocationsSection = ({ serviceName, categoryName }) => {
-  const displayName = serviceName || categoryName || "Engineering";
-  return (
-    <section className="py-16 bg-white border-b border-gray-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-12 max-w-3xl">
-          <p className="text-xs font-black uppercase tracking-[0.2em] text-[#E8622A] mb-3">
-            Geographic Reach &amp; Collaboration
-          </p>
-          <h2 className="text-3xl font-extrabold text-[#1A2E33] leading-tight">
-            Delivering {displayName} Across Delhi NCR, Pan-India &amp; Global Tech Hubs
-          </h2>
-          <p className="mt-4 text-brand-muted text-base leading-relaxed">
-            Whether you require on-site architecture workshops in Delhi NCR or dedicated remote engineering sprints for teams in Bengaluru, Mumbai, or international markets, Kraviona delivers with founder-led transparency and measurable velocity.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* 1. Local Presence: Delhi NCR */}
-          <div className="rounded-2xl border border-gray-200 bg-[#F5F7F8] p-7 transition-all duration-200 hover:border-[#E8622A]/40 hover:bg-white hover:shadow-brand-sm">
-            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#E8622A]/10 text-[#E8622A]">
-              <MapPin className="h-6 w-6" />
-            </div>
-            <div className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#E8622A]">
-              <span>Physical Core</span> • <span>On-Site Available</span>
-            </div>
-            <h3 className="text-xl font-extrabold text-[#1A2E33] mb-3">
-              Delhi NCR &amp; Northern India
-            </h3>
-            <p className="text-sm leading-relaxed text-gray-600 mb-5">
-              Headquartered in East Delhi and operating across Noida, Gurugram, Greater Noida, and Ghaziabad. We offer on-site sprint kickoffs, stakeholder workshops, and in-person architecture consultations.
-            </p>
-            <ul className="space-y-2.5 text-xs font-semibold text-[#1A2E33]">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[#E8622A] flex-shrink-0" />
-                <span>In-person technical discovery &amp; scope mapping</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[#E8622A] flex-shrink-0" />
-                <span>Hybrid weekly coordination &amp; sprint demos</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[#E8622A] flex-shrink-0" />
-                <span>Direct access to founder-led engineering lead</span>
-              </li>
-            </ul>
-          </div>
-
-          {/* 2. National Reach: Major Indian Metros */}
-          <div className="rounded-2xl border border-gray-200 bg-[#F5F7F8] p-7 transition-all duration-200 hover:border-[#E8622A]/40 hover:bg-white hover:shadow-brand-sm">
-            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#2A4A52]/10 text-[#2A4A52]">
-              <Globe className="h-6 w-6" />
-            </div>
-            <div className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2A4A52]">
-              <span>Pan-India</span> • <span>Remote Agile Sprints</span>
-            </div>
-            <h3 className="text-xl font-extrabold text-[#1A2E33] mb-3">
-              Bengaluru, Mumbai, Pune &amp; Metros
-            </h3>
-            <p className="text-sm leading-relaxed text-gray-600 mb-5">
-              Partnering with funded startups and enterprise teams in Bengaluru, Mumbai, Hyderabad, Pune, Chennai, and Kolkata via high-velocity async agile workflows.
-            </p>
-            <ul className="space-y-2.5 text-xs font-semibold text-[#1A2E33]">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[#2A4A52] flex-shrink-0" />
-                <span>Daily Slack, GitHub &amp; Loom milestone updates</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[#2A4A52] flex-shrink-0" />
-                <span>Bi-weekly sprint demos on live staging servers</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[#2A4A52] flex-shrink-0" />
-                <span>Predictable sprint velocity with no surprise delays</span>
-              </li>
-            </ul>
-          </div>
-
-          {/* 3. Global Reach: International Markets */}
-          <div className="rounded-2xl border border-gray-200 bg-[#F5F7F8] p-7 transition-all duration-200 hover:border-[#E8622A]/40 hover:bg-white hover:shadow-brand-sm">
-            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#1A2E33]/10 text-[#1A2E33]">
-              <Rocket className="h-6 w-6" />
-            </div>
-            <div className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1A2E33]">
-              <span>International</span> • <span>Timezone Aligned</span>
-            </div>
-            <h3 className="text-xl font-extrabold text-[#1A2E33] mb-3">
-              USA, UK, UAE &amp; Global Markets
-            </h3>
-            <p className="text-sm leading-relaxed text-gray-600 mb-5">
-              Engineering reliable digital software for clients across North America, Europe, the Middle East, and Australia with tailored timezone overlap and enterprise agreements.
-            </p>
-            <ul className="space-y-2.5 text-xs font-semibold text-[#1A2E33]">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[#1A2E33] flex-shrink-0" />
-                <span>Guaranteed overlap hours for live standups</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[#1A2E33] flex-shrink-0" />
-                <span>Comprehensive OpenAPI specs &amp; test coverage</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[#1A2E33] flex-shrink-0" />
-                <span>Clean NDA compliance &amp; full IP code transfer</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        {/* Cross-Link Badges Strip */}
-        <div className="mt-10 rounded-2xl border border-gray-200 bg-white p-6 shadow-brand-sm flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8622A]/10 text-[#E8622A] flex-shrink-0">
-              <BadgeCheck className="h-5 w-5" />
-            </span>
-            <div>
-              <h4 className="text-sm font-extrabold text-[#1A2E33]">
-                Explore Kraviona Proof &amp; Pricing
-              </h4>
-              <p className="text-xs text-gray-500">
-                Review real engineering case studies and transparent investment models.
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/case-studies"
-              className="rounded-xl border border-gray-200 bg-[#F5F7F8] px-4 py-2.5 text-xs font-bold text-[#1A2E33] hover:border-[#E8622A] hover:text-[#E8622A] transition-all"
-            >
-              Case Studies &rarr;
-            </Link>
-            <Link
-              href="/pricing"
-              className="rounded-xl border border-gray-200 bg-[#F5F7F8] px-4 py-2.5 text-xs font-bold text-[#1A2E33] hover:border-[#E8622A] hover:text-[#E8622A] transition-all"
-            >
-              View Pricing &rarr;
-            </Link>
-            <Link
-              href="/contact"
-              className="rounded-xl bg-[#E8622A] px-4 py-2.5 text-xs font-bold text-white shadow-brand-sm hover:brightness-95 transition-all"
-            >
-              Book Discovery Call &rarr;
-            </Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-};
-
 const ContactLine = ({ icon, label, value }) => (
   <div className="flex items-start gap-3">
-    <span className="mt-0.5 text-[#E8622A]">{icon}</span>
+    <span className="mt-0.5 text-accent">{icon}</span>
     <div>
       <p className="text-[10px] font-black uppercase tracking-wider text-gray-400">
         {label}
       </p>
-      <p className="font-semibold text-[#1A2E33]">{value}</p>
+      <p className="font-semibold text-dark">{value}</p>
     </div>
   </div>
 );
@@ -1256,7 +1107,7 @@ const SocialLink = ({ href, label, icon }) => (
     aria-label={label}
     target="_blank"
     rel="noreferrer"
-    className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-[#1A2E33] transition-colors hover:border-[#E8622A] hover:bg-[#E8622A] hover:text-white"
+    className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-dark transition-colors hover:border-accent hover:bg-accent hover:text-white"
   >
     {icon}
   </a>
@@ -1265,15 +1116,15 @@ const SocialLink = ({ href, label, icon }) => (
 const DetailPanel = ({ icon, title, items }) => (
   <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
     <div className="mb-5 flex items-center gap-3">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E8622A]/10 text-[#E8622A]">
+      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent">
         {icon}
       </span>
-      <h2 className="text-lg font-extrabold text-[#1A2E33]">{title}</h2>
+      <h2 className="text-lg font-extrabold text-dark">{title}</h2>
     </div>
     <ul className="space-y-3">
       {items.map((item) => (
         <li key={item} className="flex items-start gap-3 text-sm text-gray-600">
-          <ArrowUpRight className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#2A4A52]" />
+          <ArrowUpRight className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary-hover" />
           <span className="leading-relaxed">{item}</span>
         </li>
       ))}

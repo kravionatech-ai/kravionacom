@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Swal from "sweetalert2";
@@ -366,6 +367,10 @@ const ContactFormDetails = () => {
                   />
                 </div>
 
+                <p className="text-sm text-brand-muted">
+                  Describe the task using sample data. Leave out passwords, API keys and customer records.
+                  Phone is optional. See our <Link className="underline" href="/privacy-policy">privacy policy</Link> for data requests.
+                </p>
                 <CaptchaBox
                   onCaptchaChange={setCaptchaState}
                   refreshTrigger={captchaRefreshTrigger}

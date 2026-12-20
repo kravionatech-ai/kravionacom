@@ -6,10 +6,7 @@ import Image from "next/image";
 import {
   ArrowRight,
   Award,
-  PhoneCall,
-  Calendar,
   MessageSquare,
-  CheckCircle2,
   Clock,
   Compass,
   Code2,
@@ -268,71 +265,10 @@ export default function BlogSidebar({
     </div>
   );
 
-  // Free Architecture / Discovery Call Card
   const consultationWidget = (
-    <div className={`relative overflow-hidden rounded-2xl border p-5 md:p-6 transition-all duration-300 ${
-      dark
-        ? "border-[#2D6E7A]/40 bg-gradient-to-br from-[#1A2E33] via-[#243F45] to-[#0D1F23] text-white shadow-xl"
-        : "border-[#2D6E7A]/25 bg-gradient-to-br from-[#F7F5F1] via-[#FEFCF9] to-[#EAF3F5] text-[#1A3840] shadow-xs"
-    }`}>
-      <div className="relative z-10">
-        <div className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider mb-3 ${
-          dark
-            ? "bg-[#C85A3C]/20 border border-[#C85A3C]/40 text-[#FF8E5C]"
-            : "bg-[#2D6E7A]/10 border border-[#2D6E7A]/25 text-[#2D6E7A]"
-        }`}>
-          <Award size={11} />
-          Direct Engineer Access
-        </div>
-
-        <h3 className={`text-base font-black tracking-tight leading-snug mb-2 ${dark ? "text-white" : "text-[#1A3840]"}`}>
-          Have an Engineering or SEO Project?
-        </h3>
-
-        <p className={`text-xs leading-relaxed mb-4 ${dark ? "text-white/75" : "text-[#5A7A82]"}`}>
-          Speak directly with Kraviona lead engineers for an actionable technical architecture review.
-        </p>
-
-        <ul className={`space-y-1.5 mb-5 text-[11px] ${dark ? "text-white/80" : "text-[#2C3E50]"}`}>
-          <li className="flex items-center gap-2">
-            <CheckCircle2 size={13} className="text-[#2D6E7A] shrink-0" />
-            <span>Full-Stack Architecture & Tech Stack Assessment</span>
-          </li>
-          <li className="flex items-center gap-2">
-            <CheckCircle2 size={13} className="text-[#2D6E7A] shrink-0" />
-            <span>Technical SEO & Core Web Vitals Audit</span>
-          </li>
-          <li className="flex items-center gap-2">
-            <CheckCircle2 size={13} className="text-[#2D6E7A] shrink-0" />
-            <span>No sales pitches — direct engineer discussion</span>
-          </li>
-        </ul>
-
-        <div className="space-y-2">
-          <a
-            href="https://wa.me/919608553167?text=Hi%20Kraviona%20team%2C%20I%20am%20interested%20in%20discussing%20a%20project."
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-bold text-slate-900 shadow-xs transition-all hover:bg-[#20bd5a] hover:scale-[1.01]"
-          >
-            <PhoneCall size={14} />
-            Quick WhatsApp Chat
-          </a>
-
-          <Link
-            href="/contact"
-            className={`flex w-full items-center justify-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-semibold transition-all ${
-              dark
-                ? "border-white/20 bg-white/10 text-white hover:bg-white/20"
-                : "border-[#2D6E7A]/30 bg-white text-[#2D6E7A] hover:bg-[#EAF3F5]"
-            }`}
-          >
-            <Calendar size={13} />
-            Schedule Discovery Call
-          </Link>
-        </div>
-      </div>
-    </div>
+    <Link href="/contact" className={dark ? "block text-white underline" : "block text-primary underline"}>
+      Contact Kraviona about a correction or project
+    </Link>
   );
 
   return (

@@ -12,12 +12,13 @@
 @theme {
   --color-primary: #2D6E7A;
   --color-primary-hover: #245862;
-  --color-primary-light: #5A7A82;
+  --color-primary-light: #496970;
   --color-primary-tint: #EAF3F5;
-  --color-accent: #C85A3C;
-  --color-accent-hover: #B04D31;
+  --color-accent: #B54629;
+  --color-accent-hover: #96391F;
   --color-accent-tint: #FFF2ED;
-  --color-accent-dark: #C85A3C;
+  --color-accent-dark: #B54629;
+  --color-accent-light: #FFAE87;
   --color-gold: #D4A550;
   --color-gold-hover: #BA8E3E;
   --color-surface: #F7F5F1;
@@ -25,11 +26,11 @@
   --color-dark: #1A3840;
   --color-dark-hover: #12282E;
   --color-brand-text: #1A3840;
-  --color-brand-muted: #5A7A82;
+  --color-brand-muted: #496970;
   --color-off-white: #F7F5F1;
   --color-pure-white: #FEFCF9;
   --color-teal-wash: #EAF3F5;
-  --color-muted-teal: #5A7A82;
+  --color-muted-teal: #496970;
   --color-light-border: #E8E4DE;
   --color-deep-ocean: #1A3840;
   --color-success: #22805A;
@@ -42,11 +43,11 @@
   --shadow-card: 0 2px 8px rgba(26, 56, 64, 0.06);
   /* Hero is now light — teal tint to white, with primary/accent used only as accent colours */
   --background-image-hero-gradient: linear-gradient(135deg, #F7F5F1 0%, #EAF3F5 60%, #F7F5F1 100%);
-  --background-image-cta-gradient: linear-gradient(135deg, #C85A3C 0%, #B04D31 100%);
+  --background-image-cta-gradient: linear-gradient(135deg, #B54629 0%, #96391F 100%);
   /* Semantic surface roles */
   --hero-bg: #F7F5F1;
   --hero-text: #1A3840;
-  --hero-text-muted: #5A7A82;
+  --hero-text-muted: #496970;
   --section-alt-bg: #FEFCF9;
   --card-bg: #FEFCF9;
   --card-border: #E8E4DE;
@@ -57,20 +58,20 @@
     /* Kraviona exact brand palette */
     --color-primary: #2D6E7A;
     --color-primary-hover: #245862;
-    --color-primary-light: #5A7A82;
+    --color-primary-light: #496970;
     --color-primary-tint: #EAF3F5;
-    --color-accent: #C85A3C;
-    --color-accent-hover: #B04D31;
+    --color-accent: #B54629;
+    --color-accent-hover: #96391F;
     --color-accent-tint: #FFF2ED;
-    --color-accent-dark: #C85A3C;
+    --color-accent-dark: #B54629;
     --color-gold: #D4A550;
     --color-surface: #F7F5F1;
     --color-surface-2: #FEFCF9;
     --color-dark: #1A3840;
     --color-dark-hover: #12282E;
     --color-white: #FEFCF9;
-    --color-text-body: #5A7A82;
-    --color-text-muted: #5A7A82;
+    --color-text-body: #496970;
+    --color-text-muted: #496970;
     --color-text-light: #6B8E96;
     --color-border: #E8E4DE;
     --color-border-strong: #2D6E7A;
@@ -95,10 +96,10 @@
     --brand-ink: #1A3840;
     --primary-teal: #2D6E7A;
     --primary-teal-dark: #245862;
-    --primary-teal-light: #5A7A82;
-    --accent-coral: #C85A3C;
-    --accent-coral-deep: #B04D31;
-    --accent-coral-hover: #B04D31;
+    --primary-teal-light: #496970;
+    --accent-coral: #B54629;
+    --accent-coral-deep: #96391F;
+    --accent-coral-hover: #96391F;
     --accent-peach: #D4A550;
     --surface: #F7F5F1;
     --surface-teal: #EAF3F5;
@@ -106,21 +107,34 @@
     --surface-sand: #F7F5F1;
     --border: #E8E4DE;
     --text: #1A3840;
-    --text-muted: #5A7A82;
+    --text-muted: #496970;
     --text-subtle: #8FA8B0;
     --bg-dark: #1A3840;
     --bg-light: #F7F5F1;
   }
 
   [data-theme="dark"] {
-    --color-primary: #5A7A82;
-    --color-accent: #C85A3C;
+    --color-primary: #496970;
+    --color-accent: #B54629;
     --color-surface: #1A3840;
     --color-dark: #F7F5F1;
     --color-white: #FEFCF9;
     --color-text-body: #EAF3F5;
     --color-text-muted: #8FA8B0;
     --color-border: rgba(45, 110, 122, 0.2);
+  }
+
+  html { scroll-padding-top: 6rem; }
+
+  :where(a, button, summary, input, textarea, select):focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px white;
+  }
+
+  h1, h2 {
+    text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -132,7 +146,7 @@
 body {
   font-family: var(--font-body);
   background: #F7F5F1;
-  color: #5A7A82;
+  color: var(--color-brand-muted);
   font-size: 16px;
 }
 

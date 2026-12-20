@@ -209,12 +209,6 @@ function renderHeadInjection(headerCode = "") {
 export default async function RootLayout({ children }) {
   const settings = await getPublicSiteSeoSettings();
   const integrations = settings?.analyticsIntegrations || {};
-  const gtmId = (
-    typeof integrations.googleTagManagerId === "string"
-      ? integrations.googleTagManagerId
-      : "GTM-5LX2JWGD"
-  ).trim();
-  const gtmEnabled = integrations.googleTagManagerEnabled !== false && Boolean(gtmId);
   const gaMeasurementId = (
     typeof integrations.googleAnalyticsId === "string"
       ? integrations.googleAnalyticsId
@@ -234,11 +228,6 @@ export default async function RootLayout({ children }) {
       <head>
         <link rel="dns-prefetch" href="https://api.kraviona.com" />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
-        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
-        <link
-          rel="dns-prefetch"
-          href="https://pagead2.googlesyndication.com"
-        />
         {headInjectedNodes}
       </head>
 
@@ -253,20 +242,6 @@ export default async function RootLayout({ children }) {
           Skip to main content
         </a>
         <JsonLd data={rootGraphSchema} />
-
-        {gtmEnabled && (
-          <noscript>
-            <iframe
-              src={`https://www.googletagmanager.com/ns.html?id=${encodeURIComponent(gtmId)}`}
-              height="0"
-              width="0"
-              style={{
-                display: "none",
-                visibility: "hidden",
-              }}
-            />
-          </noscript>
-        )}
 
         {bodyCode.trim() ? (
           <div

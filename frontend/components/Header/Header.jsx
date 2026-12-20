@@ -279,7 +279,7 @@ export default function Header() {
   return (
     <>
       <header
-        className={`hidden lg:flex fixed top-0 left-0 z-50 isolate w-full items-center justify-between border-b
+        className={`hidden xl:flex fixed top-0 left-0 z-50 isolate w-full items-center justify-between border-b
           px-8 xl:px-12 transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]
           ${
             scrolled
@@ -312,7 +312,7 @@ export default function Header() {
                       }`}
                     >
                       Services
-                      <ChevronDown size={15} strokeWidth={2.2} className={`transition-transform duration-300 ${megaOpen ? "rotate-180 text-[#2D6E7A]" : "text-[#5A7A82] group-hover:text-[#2D6E7A]"}`} />
+                      <ChevronDown size={15} strokeWidth={2.2} className={`transition-transform duration-300 ${megaOpen ? "rotate-180 text-[#2D6E7A]" : "text-brand-muted group-hover:text-[#2D6E7A]"}`} />
                     </button>
 
                     <div
@@ -333,7 +333,7 @@ export default function Header() {
                               {TOTAL_SERVICES} specialized services
                             </span>
                           </div>
-                          <Link href="/services" onClick={closeMenus} className="group/all flex items-center gap-1.5 text-[12px] font-bold text-[#2D6E7A] hover:text-[#C85A3C] transition-colors">
+                          <Link href="/services" onClick={closeMenus} className="group/all flex items-center gap-1.5 text-[12px] font-bold text-[#2D6E7A] hover:text-accent transition-colors">
                             View All Services <ArrowRight size={13} strokeWidth={2.2} className="transition-transform group-hover/all:translate-x-1" />
                           </Link>
                         </div>
@@ -370,7 +370,7 @@ export default function Header() {
                                 </ul>
                               </div>
                               <div className="pt-2.5 mt-3 border-t border-[#E8E4DE]/60">
-                                <Link href={cat.hubHref || "/services"} onClick={closeMenus} className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2D6E7A] hover:text-[#C85A3C] transition-colors">
+                                <Link href={cat.hubHref || "/services"} onClick={closeMenus} className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2D6E7A] hover:text-accent transition-colors">
                                   Explore {cat.label} →
                                 </Link>
                               </div>
@@ -381,11 +381,11 @@ export default function Header() {
                         <div className="flex items-center justify-between border-t border-[#E8E4DE] bg-[#F7F5F1] px-6 py-2.5">
                           <div className="flex items-center gap-2.5">
                             <span className="h-2 w-2 rounded-full bg-[#2D6E7A]" />
-                            <p className="text-[11.5px] text-[#5A7A82]">Founder-led software engineering, technical SEO, and practical delivery.</p>
+                            <p className="text-[11.5px] text-brand-muted">Founder-led software engineering, technical SEO, and practical delivery.</p>
                           </div>
                           <div className="flex items-center gap-3">
-                            <Link href="/pricing" onClick={closeMenus} className="text-[12px] font-semibold text-[#5A7A82] hover:text-[#2D6E7A] transition-colors">Pricing Plans</Link>
-                            <Link href="/contact" onClick={closeMenus} className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#C85A3C] hover:bg-[#B04D31] px-3.5 py-1.5 text-[12px] font-bold text-white shadow-xs transition-all">
+                            <Link href="/pricing" onClick={closeMenus} className="text-[12px] font-semibold text-brand-muted hover:text-[#2D6E7A] transition-colors">Pricing Plans</Link>
+                            <Link href="/contact" onClick={closeMenus} className="inline-flex items-center gap-1.5 rounded-xl bg-accent hover:bg-accent-hover px-3.5 py-1.5 text-[12px] font-bold text-white shadow-xs transition-all">
                               Start a Project <ArrowRight size={12} strokeWidth={2.2} />
                             </Link>
                           </div>
@@ -412,7 +412,7 @@ export default function Header() {
                       }`}
                     >
                       {item.name}
-                      <ChevronDown size={15} strokeWidth={2.2} className={`transition-transform duration-300 ${openDropdown === idx ? "rotate-180 text-[#2D6E7A]" : "text-[#5A7A82] group-hover:text-[#2D6E7A]"}`} />
+                      <ChevronDown size={15} strokeWidth={2.2} className={`transition-transform duration-300 ${openDropdown === idx ? "rotate-180 text-[#2D6E7A]" : "text-brand-muted group-hover:text-[#2D6E7A]"}`} />
                     </button>
 
                     <div
@@ -440,7 +440,7 @@ export default function Header() {
                               )}
                               <span className="min-w-0">
                                 <span className="block text-[13px] font-semibold leading-tight">{sub.name}</span>
-                                {sub.desc && <span className="mt-0.5 block text-[11px] font-normal text-[#5A7A82]">{sub.desc}</span>}
+                                {sub.desc && <span className="mt-0.5 block text-[11px] font-normal text-brand-muted">{sub.desc}</span>}
                               </span>
                             </Link>
                           );
@@ -473,23 +473,23 @@ export default function Header() {
             type="button"
             onClick={() => openSearch("")}
             aria-label="Search Kraviona (Ctrl+K)"
-            className="flex h-10 items-center gap-2 rounded-[6px] border border-[#E8E4DE] bg-[#F7F5F1] px-3 text-[13px] font-medium text-[#5A7A82] transition-colors hover:border-[#2D6E7A] hover:bg-[#EAF3F5] hover:text-[#1A3840] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40"
+            className="flex h-10 items-center gap-2 rounded-[6px] border border-[#E8E4DE] bg-[#F7F5F1] px-3 text-[13px] font-medium text-brand-muted transition-colors hover:border-[#2D6E7A] hover:bg-[#EAF3F5] hover:text-[#1A3840] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40"
           >
             <Search size={15} strokeWidth={2.1} className="text-[#2D6E7A]" aria-hidden="true" />
             <span className="hidden xl:inline">Search...</span>
-            <kbd className="hidden xl:inline-flex items-center rounded border border-[#E8E4DE] bg-[#FEFCF9] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-[#5A7A82]">
+            <kbd className="hidden xl:inline-flex items-center rounded border border-[#E8E4DE] bg-[#FEFCF9] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-brand-muted">
               Ctrl K
             </kbd>
           </button>
 
-          <Link href="/contact" className="flex items-center gap-2 rounded-[6px] bg-[#B54629] hover:bg-[#9C3B21] px-4 xl:px-5 py-2.5 text-[13.5px] font-bold text-white shadow-sm transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40" aria-label="Start a project">
+          <Link href="/contact" className="flex items-center gap-2 rounded-xl bg-accent hover:bg-accent-hover px-4 xl:px-5 py-2.5 text-[13.5px] font-bold text-white shadow-sm transition-all duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40" aria-label="Start a project">
             Start Project
             <ArrowRight size={15} strokeWidth={2.2} />
           </Link>
         </div>
       </header>
       <header
-        className={`lg:hidden fixed top-0 left-0 w-full z-50 flex items-center justify-between px-4 transition-all duration-300 ${
+        className={`xl:hidden fixed top-0 left-0 w-full z-50 flex items-center justify-between px-4 transition-all duration-300 ${
           scrolled ? "h-[62px] border-b border-[#E8E4DE] bg-[#FEFCF9]/98 backdrop-blur-xl shadow-xs" : "h-[68px] border-b border-[#E8E4DE]/80 bg-[#FEFCF9]/95 backdrop-blur-md"
         }`}
       >
@@ -500,18 +500,18 @@ export default function Header() {
           <button
             type="button"
             onClick={() => openSearch("")}
-            className="flex h-10 w-10 items-center justify-center rounded-[6px] bg-[#F7F5F1] text-[#1A3840] border border-[#E8E4DE] transition-colors hover:bg-[#EAF3F5] hover:text-[#2D6E7A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F7F5F1] text-[#1A3840] border border-[#E8E4DE] transition-colors hover:bg-[#EAF3F5] hover:text-[#2D6E7A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40"
             aria-label="Open search"
           >
             <Search size={18} strokeWidth={2.1} />
           </button>
-          <button type="button" onClick={() => setMobileOpen(true)} className="flex h-10 w-10 items-center justify-center rounded-[6px] bg-[#EAF3F5] text-[#1A3840] border border-[#E8E4DE] transition-colors hover:bg-[#2D6E7A] hover:text-white focus-visible:outline-none" aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls="mobile-nav">
+          <button type="button" onClick={() => setMobileOpen(true)} className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF3F5] text-[#1A3840] border border-[#E8E4DE] transition-colors hover:bg-[#2D6E7A] hover:text-white focus-visible:outline-none" aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls="mobile-nav">
             <Menu size={20} strokeWidth={2.2} />
           </button>
         </div>
       </header>
 
-      <div onClick={closeMobile} aria-hidden="true" className={`fixed inset-0 bg-[#1A3840]/40 backdrop-blur-[2px] z-[60] lg:hidden transition-opacity duration-300 ${mobileOpen ? "opacity-100" : "opacity-0 pointer-events-none"}`} />
+      <div onClick={closeMobile} aria-hidden="true" className={`fixed inset-0 bg-[#1A3840]/40 backdrop-blur-[2px] z-[60] xl:hidden transition-opacity duration-300 ${mobileOpen ? "opacity-100" : "opacity-0 pointer-events-none"}`} />
 
       <div
         id="mobile-nav"
@@ -521,7 +521,7 @@ export default function Header() {
         aria-label="Navigation"
         aria-hidden={!mobileOpen}
         inert={!mobileOpen}
-        className={`fixed top-0 right-0 h-full w-[88%] max-w-[370px] bg-[#FEFCF9] text-[#1A3840] z-[70] lg:hidden flex flex-col shadow-[-16px_0_48px_rgba(26,56,64,0.18)] border-l border-[#E8E4DE] transition-transform duration-350 ease-[cubic-bezier(0.4,0,0.2,1)] ${mobileOpen ? "translate-x-0" : "translate-x-full"}`}
+        className={`fixed top-0 right-0 h-full w-[88%] max-w-[370px] bg-[#FEFCF9] text-[#1A3840] z-[70] xl:hidden flex flex-col shadow-[-16px_0_48px_rgba(26,56,64,0.18)] border-l border-[#E8E4DE] transition-transform duration-350 ease-[cubic-bezier(0.4,0,0.2,1)] ${mobileOpen ? "translate-x-0" : "translate-x-full"}`}
       >
         <div className="flex h-[70px] items-center justify-between border-b border-[#E8E4DE] bg-[#F7F5F1] px-5">
           <Link href="/" onClick={closeMobile} className="flex items-center">
@@ -539,7 +539,7 @@ export default function Header() {
               closeMobile();
               openSearch("");
             }}
-            className="mb-3 flex w-full items-center gap-2.5 rounded-[6px] border border-[#E8E4DE] bg-[#F7F5F1] px-3.5 py-2.5 text-left text-[13.5px] font-medium text-[#5A7A82] transition-colors hover:border-[#2D6E7A] hover:bg-[#EAF3F5] hover:text-[#1A3840]"
+            className="mb-3 flex w-full items-center gap-2.5 rounded-[6px] border border-[#E8E4DE] bg-[#F7F5F1] px-3.5 py-2.5 text-left text-[13.5px] font-medium text-brand-muted transition-colors hover:border-[#2D6E7A] hover:bg-[#EAF3F5] hover:text-[#1A3840]"
           >
             <Search size={16} strokeWidth={2} className="text-[#2D6E7A]" aria-hidden="true" />
             <span className="flex-1">Search services, SEO, AI...</span>
@@ -554,7 +554,7 @@ export default function Header() {
               </Link>
               {SERVICE_CATEGORIES.map((cat) => (
                 <div key={cat.label} className="border-b border-[#E8E4DE] last:border-0">
-                  <Link href={cat.hubHref || "/services"} onClick={closeMobile} className="block px-4 pt-3.5 pb-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-[#5A7A82] hover:text-[#2D6E7A]">
+                  <Link href={cat.hubHref || "/services"} onClick={closeMobile} className="block px-4 pt-3.5 pb-1.5 text-[10px] font-black uppercase tracking-[0.18em] text-brand-muted hover:text-[#2D6E7A]">
                     {cat.label}
                   </Link>
                   {cat.services.map((svc) => {
@@ -603,7 +603,7 @@ export default function Header() {
         </nav>
 
         <div className="flex-shrink-0 space-y-2.5 border-t border-[#E8E4DE] bg-[#F7F5F1] p-4">
-          <Link href="/contact" onClick={closeMobile} className="flex w-full items-center justify-center gap-2 rounded-[6px] bg-[#C85A3C] hover:bg-[#B04D31] py-3.5 text-[13.5px] font-bold text-white shadow-sm transition-all">
+          <Link href="/contact" onClick={closeMobile} className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent hover:bg-accent-hover py-3.5 text-[13.5px] font-bold text-white shadow-sm transition-all">
             Start Project <ArrowRight size={15} strokeWidth={2.2} />
           </Link>
           <a href="tel:+919608553167" onClick={closeMobile} className="flex w-full items-center justify-center gap-2 rounded-[6px] border border-[#2D6E7A] bg-white py-3 text-[13.5px] font-semibold text-[#2D6E7A] transition-colors hover:bg-[#EAF3F5]">
@@ -632,7 +632,7 @@ function MobileAccordion({ label, open, onToggle, children }) {
     <li className="overflow-hidden rounded-[6px]">
       <button type="button" onClick={onToggle} className="flex w-full items-center justify-between px-4 py-3 text-[14px] font-semibold text-[#1A3840] transition-colors hover:bg-[#EAF3F5] hover:text-[#2D6E7A]" aria-expanded={open} aria-controls={panelId}>
         {label}
-        <ChevronDown size={16} strokeWidth={2.2} className={`transition-transform duration-200 text-[#5A7A82] ${open ? "rotate-180 text-[#2D6E7A]" : ""}`} />
+        <ChevronDown size={16} strokeWidth={2.2} className={`transition-transform duration-200 text-brand-muted ${open ? "rotate-180 text-[#2D6E7A]" : ""}`} />
       </button>
       <div id={panelId} aria-hidden={!open} inert={!open} className={`grid transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
         <div className="overflow-hidden">

@@ -4,26 +4,10 @@ import React from "react";
 import { motion } from "framer-motion";
 
 const stats = [
-  {
-    value: "50+",
-    label: "Projects Shipped",
-    detail: "Web platforms, SaaS MVPs & automations",
-  },
-  {
-    value: "5+ Yrs",
-    label: "Engineering Practice",
-    detail: "Production MERN, Next.js & cloud systems",
-  },
-  {
-    value: "< 1s",
-    label: "Speed Standard",
-    detail: "Core Web Vitals & SSR built in from day one",
-  },
-  {
-    value: "30 Days",
-    label: "Launch Support",
-    detail: "Post-release fixes & monitoring included",
-  },
+  { value: "Delhi", label: "Location", detail: "East Delhi, India" },
+  { value: "MERN", label: "Application stack", detail: "MongoDB, Express, React and Node.js" },
+  { value: "SEO", label: "Technical reviews", detail: "Rendering, internal links and canonical URLs" },
+  { value: "API", label: "Integration", detail: "Connecting applications and workflows" },
 ];
 
 const OurStory = () => {

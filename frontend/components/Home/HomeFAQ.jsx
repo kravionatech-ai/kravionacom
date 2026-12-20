@@ -5,48 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Minus, HelpCircle } from "lucide-react";
 
-const faqs = [
-  {
-    question: "What does it mean that Kraviona is an AI-first technology company?",
-    answer:
-      "It means artificial intelligence isn't an afterthought or a marketing gimmick for us. From day one, we design our software architectures, web platforms, and operational tools with AI integration in mind—whether that is embedding autonomous agents, automating multi-step data pipelines, or connecting private company knowledge to LLMs.",
-  },
-  {
-    question: "What AI and automation solutions does Kraviona develop?",
-    answer:
-      "We develop custom AI agents, enterprise chatbots, workflow automation pipelines (using LangChain, LlamaIndex, n8n), RAG-based knowledge retrieval systems, intelligent document processing, and predictive business intelligence tools.",
-  },
-  {
-    question: "Can Kraviona integrate AI into our existing web applications or CRM?",
-    answer:
-      "Yes. We specialize in enterprise AI integration. We embed LLM capabilities, vector search, automated data pipelines, and intelligent assistant interfaces directly into existing codebases and cloud infrastructure.",
-  },
-  {
-    question: "What is Generative Engine Optimization (GEO) and Answer Engine Optimization (AEO)?",
-    answer:
-      "AEO and GEO optimize your digital brand to appear as cited answers and authoritative recommendations inside AI search engines such as Perplexity, ChatGPT, Google Gemini, and Claude, backed by technical SEO and structured Schema graphs.",
-  },
-  {
-    question: "Can you build AI-powered SaaS MVPs for startups?",
-    answer:
-      "Yes. We build full-lifecycle SaaS MVPs in 4 to 8 weeks, complete with secure authentication, multi-tenancy, Stripe billing, LLM model integration, and scalable database architecture.",
-  },
-  {
-    question: "How do you protect business data privacy when implementing AI solutions?",
-    answer:
-      "We implement private enterprise AI models and secure vector databases with strict access boundaries, ensuring your proprietary customer data is never leaked or used to train public foundation models.",
-  },
-  {
-    question: "How does Kraviona's founder-led engineering approach benefit clients?",
-    answer:
-      "Clients work directly with lead engineers without junior layers or account manager telephone games. You get transparent communication, production-grade code, weekly milestone demos, and reliable post-launch support.",
-  },
-  {
-    question: "What is your pricing model for AI and software projects?",
-    answer:
-      "We offer flexible pricing: fixed-price for scoped milestones, dedicated sprint retainers for evolving AI & SaaS products, and enterprise SLAs. Every project starts with a free 30-minute discovery call to map technical feasibility and provide an accurate scope.",
-  },
-];
+import { buyerFaqs as faqs } from "@/lib/buyerFaqs";
 
 const HomeFAQ = () => {
   const [openIndex, setOpenIndex] = useState(null);
@@ -57,8 +16,6 @@ const HomeFAQ = () => {
     <section
       className="py-20 md:py-28 bg-[#FEFCF9] relative overflow-hidden"
       aria-labelledby="faq-heading"
-      itemScope
-      itemType="https://schema.org/FAQPage"
     >
       {/* Background */}
       <div
@@ -111,7 +68,7 @@ const HomeFAQ = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.18 }}
-            className="text-[#5A7A82] text-base md:text-lg max-w-xl mx-auto leading-relaxed"
+            className="text-brand-muted text-base md:text-lg max-w-xl mx-auto leading-relaxed"
           >
             Everything you need to know about MERN Stack development, Technical
             SEO, and how Kraviona can grow your business.
@@ -132,9 +89,6 @@ const HomeFAQ = () => {
                   ? "border-[#2D6E7A]/40 shadow-sm"
                   : "border-[#E8E4DE] hover:border-[#2D6E7A]/30"
               }`}
-              itemScope
-              itemProp="mainEntity"
-              itemType="https://schema.org/Question"
             >
               <button
                 onClick={() => toggle(index)}
@@ -144,7 +98,6 @@ const HomeFAQ = () => {
                 className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left bg-[#FEFCF9] transition-colors duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40"
               >
                 <span
-                  itemProp="name"
                   className={`font-semibold text-base md:text-[17px] leading-snug transition-colors duration-200 pr-2 ${
                     openIndex === index
                       ? "text-[#2D6E7A]"
@@ -180,14 +133,10 @@ const HomeFAQ = () => {
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
                     className="overflow-hidden"
-                    itemScope
-                    itemProp="acceptedAnswer"
-                    itemType="https://schema.org/Answer"
                   >
                     <div className="px-6 pb-6 pt-3 border-t border-[#E8E4DE]">
                       <p
-                        itemProp="text"
-                        className="text-[#5A7A82] leading-relaxed text-sm md:text-base"
+                        className="text-brand-muted leading-relaxed text-sm md:text-base"
                       >
                         {faq.answer}
                       </p>
@@ -207,14 +156,14 @@ const HomeFAQ = () => {
         >
           <div className="inline-flex items-center gap-3 px-5 py-3 bg-[#EAF3F5] rounded-[20px] border border-[#E8E4DE] mb-6">
             <HelpCircle className="w-5 h-5 text-[#2D6E7A]" aria-hidden="true" />
-            <p className="text-[#5A7A82] text-sm font-medium">
+            <p className="text-brand-muted text-sm font-medium">
               Still have questions? We&apos;re happy to help.
             </p>
           </div>
           <div>
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2.5 px-8 py-4 bg-[#C85A3C] hover:bg-[#B04D31] text-white font-semibold rounded-[6px] transition-all duration-200 shadow-brand-sm hover:-translate-y-0.5 text-sm"
+              className="inline-flex items-center gap-2.5 px-8 py-4 bg-accent hover:bg-accent-hover text-white font-semibold rounded-[6px] transition-all duration-200 shadow-brand-sm hover:-translate-y-0.5 text-sm"
             >
               Contact Our Team
               <svg

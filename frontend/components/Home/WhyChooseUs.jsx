@@ -24,8 +24,8 @@ const features = [
 ];
 
 const stats = [
-  { value: "5+", label: "Years Experience", color: "text-[#E8622A]" },
-  { value: "50+", label: "Projects Delivered", color: "text-[#F28C5E]" },
+  { value: "MERN", label: "Application stack", color: "text-[#E8622A]" },
+  { value: "SEO", label: "Technical audits", color: "text-[#F28C5E]" },
 ];
 
 const WhyChooseUs = () => {

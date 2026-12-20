@@ -8,78 +8,18 @@ import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE_URL, SITE_TWITTER, DEFAULT_OG_IMAGE, defaultRobots } from "@/app/seoConfig.js";
 
+import { buyerFaqs } from "@/lib/buyerFaqs";
+
 export const revalidate = 3600;
 
-// JSON-LD: FAQ Schema (AEO/GEO Optimisation)
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: [
-    {
-      "@type": "Question",
-      name: "What does it mean that Kraviona is an AI-first technology company?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "It means artificial intelligence isn't an afterthought or a marketing gimmick for us. From day one, we design our software architectures, web platforms, and operational tools with AI integration in mind—whether that is embedding autonomous agents, automating multi-step data pipelines, or connecting private company knowledge to LLMs.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "What AI and automation solutions does Kraviona develop?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "We develop custom AI agents, enterprise chatbots, workflow automation pipelines (using LangChain, LlamaIndex, n8n), RAG-based knowledge retrieval systems, intelligent document processing, and predictive business intelligence tools.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Can Kraviona integrate AI into our existing web applications or CRM?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Yes. We specialize in enterprise AI integration. We embed LLM capabilities, vector search, automated data pipelines, and intelligent assistant interfaces directly into existing codebases and cloud infrastructure.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "What is Generative Engine Optimization (GEO) and Answer Engine Optimization (AEO)?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "AEO and GEO optimize your digital brand to appear as cited answers and authoritative recommendations inside AI search engines such as Perplexity, ChatGPT, Google Gemini, and Claude, backed by technical SEO and structured Schema graphs.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Can you build AI-powered SaaS MVPs for startups?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Yes. We build full-lifecycle SaaS MVPs in 4 to 8 weeks, complete with secure authentication, multi-tenancy, Stripe billing, LLM model integration, and scalable database architecture.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "How do you protect business data privacy when implementing AI solutions?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "We implement private enterprise AI models and secure vector databases with strict access boundaries, ensuring your proprietary customer data is never leaked or used to train public foundation models.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "How does Kraviona's founder-led engineering approach benefit clients?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Clients work directly with lead engineers without junior layers or account manager telephone games. You get transparent communication, production-grade code, weekly milestone demos, and reliable post-launch support.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "What technologies and frameworks do you use?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Our stack spans Next.js, React, Node.js, Python, PyTorch, MongoDB, PostgreSQL, AWS, Docker, LangChain, OpenAI, and Anthropic APIs.",
-      },
-    },
-  ],
+  mainEntity: buyerFaqs.map(({ question, answer }) => ({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: { "@type": "Answer", text: answer },
+  })),
 };
 
 // JSON-LD: WebPage Schema
@@ -170,33 +110,6 @@ const serviceListSchema = {
   ],
 };
 
-const testimonials = [
-  {
-    name: "Rahul Sharma",
-    company: "E-Commerce Startup, Noida",
-    role: "Founder",
-    text: "Kraviona built our full marketplace platform in just 6 weeks. The MERN stack implementation was clean, scalable, and the team was always available on WhatsApp. Highly recommended for any startup.",
-    rating: 5,
-    initials: "RS",
-  },
-  {
-    name: "Priya Mehta",
-    company: "D2C Brand, Delhi",
-    role: "Marketing Head",
-    text: "Our organic traffic increased by 3x in 4 months after Kraviona's Technical SEO audit. They identified Core Web Vitals issues we didn't even know existed and fixed everything within 2 weeks.",
-    rating: 5,
-    initials: "PM",
-  },
-  {
-    name: "Vikash Gupta",
-    company: "SaaS Company, Gurugram",
-    role: "CTO",
-    text: "The Node.js API they built handles 10,000+ daily requests without any issues. Code quality is excellent - properly documented, tested, and handed over with a detailed technical guide.",
-    rating: 5,
-    initials: "VG",
-  },
-];
-
 // ─── Homepage Metadata ────────────────────────────────────────────────────────
 export async function generateMetadata() {
   const [dynamicPage, siteSettings] = await Promise.all([
@@ -213,7 +126,7 @@ export async function generateMetadata() {
   const description =
     seo.metaDescription ||
     globalSeo.metaDescription ||
-    "Building Intelligent Businesses Through AI, Technology & Automation. Kraviona is an AI software development company in Delhi NCR & Noida building custom software, AI agents, and SaaS solutions in India.";
+    "Compare MERN development, Next.js, technical SEO and workflow automation from Kraviona Tech Solutions in East Delhi. See delivery steps and scope questions.";
   const canonical = seo.canonicalUrl || SITE_URL;
   const ogImage = seo.ogImage || globalSeo.ogImage || DEFAULT_OG_IMAGE;
   const siteBrandName = globalSeo.siteName || "Kraviona";
@@ -310,75 +223,28 @@ const Home = async () => {
                 </span>
               </div>
               <h2 className="font-heading text-3xl md:text-4xl font-bold text-[#1A3840] leading-tight mb-5">
-                Engineering Intelligent Businesses Through{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#2D6E7A] to-[#C85A3C]">
-                  AI, Software &amp; Automation
-                </span>
+                Kraviona Tech Solutions at a glance
               </h2>
-              <p className="text-[#5A7A82] leading-relaxed mb-5 text-base md:text-lg">
-                Kraviona is an <strong className="text-[#1A3840]">AI-first technology company</strong> helping ambitious businesses build intelligent software, develop AI-powered solutions, and automate complex workflows. We combine modern artificial intelligence with full-stack software engineering and data-driven growth.
+              <p className="mb-6 text-lg leading-relaxed text-brand-muted">
+                We are a MERN stack development and technical SEO agency based in East Delhi, India.
+                We work with founders building a first product and teams fixing slow websites,
+                manual handoffs or pages that search engines struggle to find.
               </p>
-              <p className="text-[#5A7A82] leading-relaxed mb-6 text-base md:text-lg">
-                From <strong className="text-[#1A3840]">autonomous AI agents and conversational assistants</strong> to <strong className="text-[#1A3840]">AI-ready web applications, cloud SaaS engineering, and Generative Engine Optimization (GEO)</strong>, we build digital solutions that work smarter, rank higher, and drive measurable ROI.
+              <h3 className="mb-3 text-xl font-bold">From a brief to a working release</h3>
+              <ol className="mb-6 list-decimal space-y-3 pl-5 leading-relaxed">
+                <li><strong>Define the task.</strong> For a customer portal, identify who can see each record and what a customer should be able to change.</li>
+                <li><strong>Build a complete workflow.</strong> Connect a React screen to a Node.js and Express API backed by MongoDB. Test what happens when a record is missing or access is denied.</li>
+                <li><strong>Check the release.</strong> For public pages, compare the rendered title, canonical URL and sitemap entry. For private screens, verify permissions with separate test accounts.</li>
+              </ol>
+              <p className="mb-6 leading-relaxed">
+                This site uses Next.js for public pages. Its sitemap and page metadata share URL
+                helpers so the same article can be checked in both places. A useful handover
+                includes a way to repeat checks like these after a change.
               </p>
-              <div className="grid grid-cols-2 gap-4 mb-8">
-                {[
-                  { value: "AI-First", label: "Engineering Focus" },
-                  { value: "50+", label: "Systems Delivered" },
-                  { value: "AEO & SEO", label: "Built Into Delivery" },
-                  { value: "100%", label: "Founder-Led Delivery" },
-                ].map((stat) => (
-                  <div
-                    key={stat.label}
-                    className="bg-[#FEFCF9] border border-[#E8E4DE] rounded-[12px] p-4 shadow-sm text-center"
-                  >
-                    <p className="text-2xl font-black text-[#C85A3C]">
-                      {stat.value}
-                    </p>
-                    <p className="text-xs text-[#5A7A82] font-semibold uppercase tracking-wide mt-1">
-                      {stat.label}
-                    </p>
-                  </div>
-                ))}
-              </div>
-              <section className="mb-8" aria-label="Client testimonials">
-                <div className="mb-5">
-                  <span className="text-[#B54629] font-bold uppercase tracking-[0.18em] text-xs">
-                    Client Results
-                  </span>
-                  <h3 className="font-heading mt-2 text-2xl font-bold text-[#1A3840]">
-                    Built for founders and growth teams
-                  </h3>
-                </div>
-                <div className="grid grid-cols-1 gap-4">
-                  {testimonials.map((testimonial) => (
-                    <article
-                      key={testimonial.name}
-                      className="rounded-[12px] border border-[#E8E4DE] bg-[#FEFCF9] p-5 shadow-sm"
-                    >
-                      <div className="mb-3 text-sm tracking-[0.15em] text-[#D4A550]">
-                        {"★".repeat(testimonial.rating)}
-                      </div>
-                      <p className="text-sm leading-relaxed text-[#48666E]">
-                        “{testimonial.text}”
-                      </p>
-                      <div className="mt-4 flex items-center gap-3">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EAF3F5] text-sm font-black text-[#2D6E7A]">
-                          {testimonial.initials}
-                        </span>
-                        <div>
-                          <h4 className="font-bold text-[#1A3840]">
-                            {testimonial.name}
-                          </h4>
-                          <p className="text-xs font-semibold text-[#48666E]">
-                            {testimonial.role}, {testimonial.company}
-                          </p>
-                        </div>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </section>
+              <p className="mb-6 leading-relaxed">
+                Choose a service to see its deliverables. Confirm the agreed scope, third-party costs,
+                migration and post-launch support in writing before scheduling a release.
+              </p>
               <Link
                 href="/about"
                 className="inline-flex items-center gap-2 px-6 py-3 bg-[#B54629] text-white font-bold rounded-[6px] hover:bg-[#9C3B21] transition-all duration-300 text-sm shadow-sm"
@@ -404,32 +270,32 @@ const Home = async () => {
               <div className="flex items-center gap-3 mb-5">
                 <span className="w-10 h-[2px] bg-[#2D6E7A]" />
                 <span className="text-[#2D6E7A] font-bold uppercase tracking-[0.18em] text-xs">
-                  Core Business Pillars
+                  Choose a service
                 </span>
               </div>
               {[
                 {
-                  title: "01. IT & Technology Services",
+                  title: "IT & Technology Services",
                   desc: "AI-ready web development, custom software engineering, mobile apps, enterprise applications, and cloud backend systems.",
                   href: "/services/web-development",
                 },
                 {
-                  title: "02. AI & Automation Solutions",
+                  title: "AI & Automation Solutions",
                   desc: "Autonomous AI agents, conversational chatbots, generative AI integrations, workflow automation, and RAG knowledge assistants.",
                   href: "/services/ai-automation",
                 },
                 {
-                  title: "03. SaaS & Software Products",
+                  title: "SaaS & Software Products",
                   desc: "Full-lifecycle SaaS development, AI SaaS MVPs, cloud-based software architectures, multi-tenant systems, and subscription platforms.",
                   href: "/services/saas-development",
                 },
                 {
-                  title: "04. E-commerce Solutions",
+                  title: "E-commerce Solutions",
                   desc: "AI-powered e-commerce development, intelligent product recommendations, store automation, payment integrations, and marketplace growth.",
                   href: "/services/ecommerce-development-marketing",
                 },
                 {
-                  title: "05. Digital Marketing Services",
+                  title: "Digital Marketing Services",
                   desc: "Answer Engine Optimization (AEO), Generative Engine Optimization (GEO), technical SEO, schema graphs, and data-driven performance growth.",
                   href: "/services/technical-seo",
                 },

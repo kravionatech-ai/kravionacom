@@ -9,6 +9,30 @@ import { API_URL } from "@/utils/api";
 import PostCard from "@/components/Card/PostCard";
 
 const CATEGORY_CONFIG = {
+  "devops-and-cloud": {
+    heading: "DevOps and cloud",
+    highlight: "Release planning",
+    subtitle: "Start with a release you can reverse. Record which version is running, which environment variables it needs and how to restore the previous build. Test a failed health check before sending traffic to the new version. Separate database changes that cannot be undone by rolling back application code.",
+    serviceName: "Backend development",
+    serviceHref: "/services/backend-development",
+    serviceDesc: "Discuss deployment checks and API dependencies.",
+  },
+  "technology-and-programming": {
+    heading: "Technology and programming",
+    highlight: "Implementation choices",
+    subtitle: "Compare tools against the same small feature. For a contact form, test an invalid email, a repeated submission and a slow response. Note which checks run in the browser and which must be repeated on the server. Use the results to identify missing tests before choosing a library.",
+    serviceName: "Full-stack development",
+    serviceHref: "/services/full-stack-development",
+    serviceDesc: "Review how frontend and backend decisions fit together.",
+  },
+  blockchain: {
+    heading: "Blockchain",
+    highlight: "Architecture decisions",
+    subtitle: "Before choosing a ledger, list the organisations that need to write records and who can resolve a dispute. Compare that arrangement with an ordinary database and an audit log. Try correcting a mistaken entry on paper first. The correction process often reveals who actually controls the record.",
+    serviceName: "Database architecture",
+    serviceHref: "/services/database-architecture",
+    serviceDesc: "Compare storage and audit requirements.",
+  },
   "mern-stack": {
     heading: "MERN Stack",
     highlight: "Tutorials & Guides",

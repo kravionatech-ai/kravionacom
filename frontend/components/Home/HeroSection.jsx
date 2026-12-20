@@ -16,20 +16,19 @@ const HeroSection = () => {
       <div className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-hidden">
         <Image
           src="/images/office/home-hero.webp"
-          alt="AI-first technology and custom software engineering at Kraviona"
+          alt=""
           fill
           priority
           fetchPriority="high"
           sizes="100vw"
-          className="object-cover object-right md:object-center opacity-55"
+          className="object-cover object-[76%_center] opacity-20 lg:object-[58%_center] lg:opacity-100"
         />
-        {/* Clean overlay: solid off-white on the left for maximum text contrast, transitioning to transparent on the right so office background image is vibrant and clear */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#F7F5F1] via-[#F7F5F1]/80 to-[#F7F5F1]/20" />
+        <div className="absolute inset-0 bg-linear-to-r from-[#F7F5F1] via-[#F7F5F1]/90 to-transparent lg:via-55% lg:to-85%" />
         <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#F7F5F1] to-transparent" />
       </div>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-grow flex-col justify-center px-6 pb-16 pt-32 md:px-12 lg:pb-24 lg:pt-28">
-        <div className="max-w-3xl">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-grow flex-col justify-center px-6 pb-16 pt-32 md:px-12 lg:pb-24 lg:pt-36">
+        <div className="max-w-3xl lg:w-[58%]">
           <div className="mb-5 flex items-center gap-3 md:mb-7 md:gap-4">
             <div className="h-[2px] w-8 bg-[#2D6E7A] md:w-12" />
             <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#2D6E7A] md:text-sm">
@@ -51,13 +50,13 @@ const HeroSection = () => {
 
           <h1
             id="home-hero-heading"
-            className="mb-5 text-4xl font-bold leading-[1.08] tracking-tight text-[#1A3840] sm:text-5xl md:mb-7 md:text-6xl lg:text-[4.2rem]"
+            className="mb-5 text-4xl font-bold leading-[1.08] tracking-tight text-[#1A3840] sm:text-5xl md:mb-7 md:text-6xl lg:text-[clamp(3rem,4.5vw,4rem)]"
           >
             Web Development &amp; AI Automation{" "}
             <span className="text-[#2D6E7A]">in Noida and Delhi NCR</span>
           </h1>
 
-          <p className="mb-9 max-w-2xl border-l-2 border-[#2D6E7A]/40 pl-4 text-base leading-relaxed text-[#5A7A82] md:mb-11 md:text-lg lg:text-xl">
+          <p className="mb-9 max-w-2xl border-l-2 border-[#2D6E7A]/40 pl-4 text-base leading-relaxed text-brand-muted md:mb-11 md:text-lg lg:text-xl">
             Kraviona builds custom web apps, SaaS products and AI workflows for businesses in Noida, Delhi NCR and remote teams. Talk with the engineers who will scope and build your project.
           </p>
 
@@ -66,7 +65,7 @@ const HeroSection = () => {
               href="https://calendly.com/kravionatech"
               target="_blank"
               rel="noopener noreferrer"
-              className="group relative inline-flex w-full items-center justify-center gap-2.5 rounded-[6px] bg-[#B54629] hover:bg-[#9C3B21] px-7 py-4 text-sm font-semibold text-white shadow-brand-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40 sm:w-auto md:px-9 md:py-4.5 md:text-base"
+              className="group relative inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-accent hover:bg-accent-hover px-7 py-4 text-sm font-semibold text-white shadow-brand-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40 sm:w-auto md:px-9 md:py-4.5 md:text-base"
             >
               Book a Strategy Call
               <svg
@@ -87,7 +86,7 @@ const HeroSection = () => {
 
             <Link
               href="/services"
-              className="inline-flex w-full items-center justify-center rounded-[6px] border-[1.5px] border-[#2D6E7A] bg-transparent hover:bg-[#EAF3F5] px-7 py-4 text-sm font-semibold text-[#2D6E7A] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40 sm:w-auto md:px-9 md:py-4.5 md:text-base"
+              className="inline-flex w-full items-center justify-center rounded-xl border-[1.5px] border-[#2D6E7A] bg-transparent hover:bg-[#EAF3F5] px-7 py-4 text-sm font-semibold text-[#2D6E7A] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6E7A]/40 sm:w-auto md:px-9 md:py-4.5 md:text-base"
             >
               Explore Our Solutions
             </Link>
@@ -98,7 +97,7 @@ const HeroSection = () => {
       <div className="relative z-20 mt-auto flex w-full flex-col items-stretch justify-between lg:flex-row lg:items-end">
         <div className="hidden w-full items-center gap-5 border-t border-r border-[#E8E4DE] bg-[#FEFCF9] px-7 py-5 shadow-sm sm:flex lg:w-auto lg:rounded-tr-[12px] md:px-9">
           <div
-            className="rounded-[6px] bg-[#EAF3F5] p-3 text-[#2D6E7A]"
+            className="rounded-xl bg-[#EAF3F5] p-3 text-[#2D6E7A]"
             aria-hidden="true"
           >
             <svg
@@ -116,7 +115,7 @@ const HeroSection = () => {
             </svg>
           </div>
           <div>
-            <p className="mb-0.5 text-[10px] uppercase tracking-widest text-[#5A7A82] md:text-xs">
+            <p className="mb-0.5 text-[10px] uppercase tracking-widest text-brand-muted md:text-xs">
               Direct Consultation
             </p>
             <a
@@ -152,7 +151,7 @@ const HeroSection = () => {
 
           <div className="flex flex-1 cursor-default flex-col justify-center border-t border-[#E8E4DE] bg-[#FEFCF9] p-6 text-[#1A3840] sm:border-l sm:border-t-0 md:p-8 lg:w-[260px] lg:border-l-0 lg:border-t">
             <svg
-              className="mb-3 h-7 w-7 text-[#C85A3C]"
+              className="mb-3 h-7 w-7 text-accent"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -166,7 +165,7 @@ const HeroSection = () => {
               />
             </svg>
             <p className="mb-1 text-3xl font-black md:text-4xl">Automation</p>
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-[#5A7A82] md:text-xs">
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-brand-muted md:text-xs">
               Workflow &amp; Growth
             </p>
           </div>

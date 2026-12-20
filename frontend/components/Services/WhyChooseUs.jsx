@@ -8,30 +8,30 @@ import { Zap, CodeXml, Target, Users } from "lucide-react";
 const reasons = [
   {
     id: "performance",
-    icon: <Zap className="w-6 h-6 text-[#F28C5E]" />,
+    icon: <Zap className="w-6 h-6 text-primary" />,
     title: "Zero Bloatware",
     description:
       "We don't rely on slow, heavy drag-and-drop builders. Every line of code is optimized for raw speed, giving you perfect Core Web Vitals and lightning-fast load times.",
     borderHover: "hover:border-[#F28C5E]/50",
-    glowColor: "bg-[#F28C5E]",
+    glowColor: "bg-primary",
   },
   {
     id: "architecture",
-    icon: <CodeXml className="w-6 h-6 text-[#E8622A]" />,
+    icon: <CodeXml className="w-6 h-6 text-accent" />,
     title: "Scalable by Design",
     description:
       "Built on robust architectures like the MERN stack and Next.js, our solutions are engineered to handle your business's traffic spikes without breaking a sweat.",
-    borderHover: "hover:border-[#E8622A]/50",
-    glowColor: "bg-[#E8622A]",
+    borderHover: "hover:border-accent/50",
+    glowColor: "bg-accent",
   },
   {
     id: "roi",
-    icon: <Target className="w-6 h-6 text-[#2A4A52]" />,
+    icon: <Target className="w-6 h-6 text-primary" />,
     title: "Conversion Obsessed",
     description:
       "A pretty website is useless if it doesn't sell. We bake technical SEO and high-converting UX into the core DNA of your project to turn passive traffic into revenue.",
-    borderHover: "hover:border-[#2A4A52]/50",
-    glowColor: "bg-[#2A4A52]",
+    borderHover: "hover:border-primary/50",
+    glowColor: "bg-primary",
   },
   {
     id: "communication",
@@ -85,10 +85,10 @@ const WhyChooseUs = () => {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#E8622A]/10 border border-[#E8622A]/20 mb-6 backdrop-blur-md"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/10 border border-accent/20 mb-6 backdrop-blur-md"
           >
-            <span className="w-2 h-2 rounded-full bg-[#E8622A] animate-pulse"></span>
-            <span className="text-[#E8622A] font-bold tracking-widest text-xs uppercase">
+            <span className="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+            <span className="text-accent font-bold tracking-widest text-xs uppercase">
               The Kraviona Edge
             </span>
           </motion.div>
@@ -101,7 +101,7 @@ const WhyChooseUs = () => {
             className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-dark tracking-tight leading-[1.1] mb-6"
           >
             We Engineer Results, <br className="hidden md:block" />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E8622A] to-[#F28C5E]">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-[#F28C5E]">
               Not Just Websites.
             </span>
           </motion.h2>

@@ -285,7 +285,7 @@ const Pricing = () => {
         ]}
       />
 
-      <section className="border-b border-primary/10 bg-hero-gradient px-6 py-12 md:py-14 lg:px-8">
+      <section className="border-b border-primary/10 bg-hero-gradient px-6 pt-28 pb-12 md:pt-32 md:pb-14 lg:px-8">
         <div className="mx-auto max-w-4xl text-center">
           <nav
             aria-label="Breadcrumb"

@@ -78,7 +78,7 @@ const sections = [
     hindiTitle: "Hum Kya Jankari Ikattha Karte Hain",
     body: [
       "We collect information necessary to deliver software engineering consultations, manage client projects, defend our infrastructure from malicious automated bots, and respond to commercial inquiries.",
-      "Direct Inquiries & Project Briefs: When you complete our contact forms, request a strategy consultation, or submit a project requirement via lead popups, we collect your full name, business email, phone number, company name, requirement brief, and estimated budget.",
+      "Project enquiries: The main contact form asks for your name, email, project topic and message. A phone number is optional. Other enquiry forms may ask for a company name or budget. Please use sample data and do not send credentials.",
       "Anti-Bot Security & CAPTCHA Verification: To protect our forms and infrastructure from spam, DDOS, and automated scraping, we collect and process cryptographic HMAC challenge tokens (`captchaToken`) and solver timestamps. We do not store biometric data or sensitive identifiers.",
       "Technical & Automated Analytics: When you navigate kraviona.com, our servers log standard technical information including your IP address, browser user-agent, device characteristics, operating system, pages visited, dwell time, and referring domain.",
     ],
@@ -133,11 +133,11 @@ const sections = [
     items: [
       {
         label: "Strictly Necessary / Security (Always Active)",
-        text: "Required for core security, session state, CSRF prevention, and anti-bot CAPTCHA challenge validation (`kraviona_cookie_consent`, `captchaToken`). These cannot be disabled.",
+        text: "The preference record is saved in this browser under kraviona_cookie_consent_v1. Clearing site data removes that record. The contact form uses a CAPTCHA to check submissions.",
       },
       {
         label: "Performance & Analytics (Optional)",
-        text: "Google Analytics 4 helps us understand visits and page usage. Analytics cookies are optional. When storage is denied, Google tags may still send cookieless measurement signals.",
+        text: "Google Analytics 4 helps us understand visits and page usage. Analytics cookies are optional. The site’s built-in analytics loader waits for your analytics choice. You can change it using Cookie Preferences in the footer.",
       },
       {
         label: "Advertising and Google AdSense (Optional)",
@@ -193,7 +193,7 @@ const sections = [
       "• Right to Correction & Erasure: Request the correction of inaccurate data or the deletion of data when it is no longer required for legitimate business purposes.",
       "• Right to Grievance Redressal: Access a dedicated Grievance Officer for prompt resolution of privacy concerns.",
       "• Right to Withdraw Consent: Withdraw your consent for non-essential cookies or marketing communications at any time.",
-      "To exercise any of these rights, email our Grievance Officer at contact@kraviona.com. We acknowledge requests within 48 hours and resolve them within 30 days.",
+      "To request access, correction or deletion, email contact@kraviona.com from the address used for the enquiry. Identify the form and approximate date. Do not send passwords or identification documents with the initial request.",
     ],
     items: [
       { label: "Right to Access", text: "Receive a transparent summary of your personal information held by Kraviona." },

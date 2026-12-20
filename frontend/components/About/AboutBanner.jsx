@@ -2,7 +2,6 @@
 
 import React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { ArrowRight, ChevronRight } from "lucide-react";
 
 
@@ -16,7 +15,7 @@ function renderHighlightedTitle(title, highlight) {
     return (
       <>
         {before}
-        <span className="bg-gradient-to-r from-[#E8622A] to-[#C85A3C] bg-clip-text text-transparent">
+        <span className="text-primary">
           {matched}
         </span>
         {after}
@@ -26,7 +25,7 @@ function renderHighlightedTitle(title, highlight) {
   return (
     <>
       {title}{" "}
-      <span className="bg-gradient-to-r from-[#E8622A] to-[#C85A3C] bg-clip-text text-transparent">
+      <span className="text-primary">
         {highlight}
       </span>
     </>
@@ -42,16 +41,12 @@ const AboutBanner = ({ dynamicHero }) => {
     "Kraviona is an AI-first software engineering studio in Delhi NCR. We partner with founders and growing teams to ship resilient web platforms, practical automation workflows, and search-ready digital products.";
 
   return (
-    <section className="relative overflow-hidden border-b border-primary/10 bg-hero-gradient py-12 md:py-16 font-sans">
+    <section className="relative overflow-hidden border-b border-primary/10 bg-hero-gradient pt-28 pb-12 md:pt-32 md:pb-16 font-sans">
       <div className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-primary/10 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 left-10 h-80 w-80 rounded-full bg-accent/10 blur-3xl" />
 
       <div className="relative z-10 mx-auto max-w-5xl px-6 text-center lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: "easeOut" }}
-        >
+        <div>
           <nav
             aria-label="Breadcrumb"
             className="mb-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand-muted"
@@ -96,7 +91,7 @@ const AboutBanner = ({ dynamicHero }) => {
               Meet the Team
             </Link>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import parse from "html-react-parser";
-import { CheckCircle2, HelpCircle, Lightbulb, ArrowRight, Briefcase, ShieldCheck } from "lucide-react";
+import { CheckCircle2, HelpCircle, Lightbulb, ArrowRight, Briefcase } from "lucide-react";
 import { API_URL } from "@/utils/api";
 
 
@@ -77,12 +77,43 @@ const renderArticleContent = (html = "") =>
     },
   });
 
+const fieldNotes = {
+  "10-benefits-of-artificial-intelligence-essay": [
+    "How can you explain a benefit without exaggerating it?",
+    "Start with a task, describe the decision the system helps with and name one limit. For example, a support tool can suggest an answer from a manual. If the manual is outdated, the suggestion may be wrong. A person still needs to check the source before replying.",
+  ],
+  "benefits-of-artificial-intelligence-in-business": [
+    "How can a team tell whether automation saves work?",
+    "Compare the same anonymised requests with and without automated routing. Record the time spent checking suggestions, correcting mistakes and handling exceptions. Subtract those costs from the manual work avoided. If the busiest queue simply moves to another team, investigate that handoff before expanding the pilot.",
+  ],
+  "ai-automation-agency-india": [
+    "What should an agency demonstrate before you sign?",
+    "Ask for a demonstration using a fictional enquiry. Submit it twice, then remove a required field. Watch where the duplicate goes, who owns the incomplete record and what appears in the log. Ask the agency to show how an operator can safely retry a failed step.",
+  ],
+  "mern-stack-interview-questions-2026": [
+    "How would you test a consent helper in JavaScript?",
+    "Start with an empty preference object and check the returned storage flags. Then enable analytics alone and verify that advertising stays off. The example uses the same strict boolean check as Kraviona’s consent helper. A string containing the word true should never count as an affirmative choice.",
+    'const state = value => value === true ? "granted" : "denied";\nconsole.assert(state("true") === "denied");\nconsole.assert(state(true) === "granted");',
+  ],
+  "technical-seo-checklist-2026": [
+    "How do you check a canonical URL after publishing?",
+    "Open the published page, inspect its canonical link and compare the result with its entry in the sitemap. Kraviona’s canonical helper keeps the pathname and discards tracking parameters. Check that an internal link points directly to the same destination and that the page returns a successful response.",
+    `const canonical = document.querySelector('link[rel="canonical"]');\nconsole.log(location.pathname, canonical?.href);`,
+  ],
+  "google-adsense-approval-in-india-2026": [
+    "How can a publisher check whether a page adds value?",
+    "Hide the navigation, footer, sales prompts and related articles. Read what remains aloud. Can a reader complete the task promised by the title using a specific example? Compare the answer with the nearest competing page on your own site and mark passages that could be exchanged without changing their meaning.",
+  ],
+  "machine-learning-the-technology-that-is-changing-the-future": [
+    "How do you spot a misleading demonstration?",
+    "Ask which examples were kept out of training. In a fictional support queue, copies of the same email can appear in both training and evaluation. Group related messages before splitting the data, then inspect the mistakes on genuinely new conversations to see which requests still need human review.",
+  ],
+};
+
 const BlogDetailPage = ({ blog }) => {
   if (!blog) return null;
 
-  const authorName = blog.userID?.name || blog.author?.name || "Amar Kumar";
-  const authorRole = blog.author?.jobTitle || blog.author?.role || "Founder & Lead Engineer";
-  const authorAvatar = blog.userID?.avatar || blog.author?.avatar || null;
+  const note = fieldNotes[blog.slug];
   const contentHtml = normalizeContentImages(blog.content || "");
   const quickAnswer = stripHtml(blog.quickAnswer || "");
   const keyTakeaways = toStringArray(blog.keyTakeaways);
@@ -92,6 +123,18 @@ const BlogDetailPage = ({ blog }) => {
 
   return (
     <article className="font-sans">
+      {note && (
+        <section className="mb-8 rounded-xl border border-primary/20 bg-primary-tint p-6">
+          <h2 className="text-xl font-bold">{note[0]}</h2>
+          <p className="mt-3 leading-relaxed text-dark">{note[1]}</p>
+          {note[2] && <p className="mt-3 text-sm text-primary">
+            {blog.slug === "mern-stack-interview-questions-2026"
+              ? "Source: the storage choice helper in Kraviona’s lib/consent.mjs."
+              : "Source: Kraviona’s canonicalUrl helper in app/seoConfig.js. Run this check in the browser console on the page you are reviewing."}
+          </p>}
+          {note[2] && <pre className="mt-4 overflow-auto rounded-lg bg-dark p-4 text-white"><code>{note[2]}</code></pre>}
+        </section>
+      )}
       {quickAnswer && (
         <section className="mb-10 rounded-2xl border border-[#E8622A]/30 bg-gradient-to-br from-[#FFF8F5] via-[#FEF2EC] to-white p-6 sm:p-7 shadow-sm">
           <div className="mb-3.5 flex items-center justify-between">
@@ -233,43 +276,6 @@ const BlogDetailPage = ({ blog }) => {
           </div>
         </section>
       )}
-
-      {/* ── Author Bio Box ──────────────────────────────────────────────────── */}
-      <div className="mt-14 rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 shadow-sm">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
-          <div className="relative h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-2xl overflow-hidden bg-[#2A4A52] text-white flex items-center justify-center font-black text-2xl shadow-md border-2 border-[#E8622A]/40">
-            {authorAvatar ? (
-              <Image
-                src={authorAvatar}
-                alt={authorName}
-                fill
-                className="object-cover"
-              />
-            ) : (
-              <span>{authorName.charAt(0)}</span>
-            )}
-          </div>
-
-          <div className="flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 mb-1">
-              <h4 className="text-lg font-black text-[#1A2E33]">
-                {authorName}
-              </h4>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 px-2 py-0.5 text-[10px] font-bold">
-                <ShieldCheck size={11} />
-                Verified Author
-              </span>
-            </div>
-            <p className="text-xs font-semibold text-[#E8622A] mb-2">
-              {authorRole} at Kraviona Tech Solutions
-            </p>
-            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-              {blog.author?.bio ||
-                "Specializing in MERN stack web applications, Next.js architecture, technical SEO, and AI automation. Building fast, scalable, and revenue-generating digital products."}
-            </p>
-          </div>
-        </div>
-      </div>
 
       {/* ── Inline Contact Form ─────────────────────────────────────────────── */}
       <div className="mt-14 mx-auto max-w-2xl">

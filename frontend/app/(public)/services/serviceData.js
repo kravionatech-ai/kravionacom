@@ -87,7 +87,7 @@ export const CATEGORY_DETAILS = {
       "SaaS founders launching B2B software products and rapid MVPs",
       "Enterprises replacing manual operational workflows with cloud platforms",
       "Mobile and web teams requiring high-throughput, low-latency APIs",
-      "Platforms demanding enterprise security, data isolation, and 99.9% uptime SLA",
+      "Platforms demanding enterprise security, data isolation, and a documented availability target",
     ],
     faqs: [
       {
@@ -211,7 +211,7 @@ export const SERVICE_PAGES = {
     "name": "MERN Stack Development",
     "shortName": "MERN Stack",
     "category": "Web Development",
-    "description": "Enterprise-grade MongoDB, Express.js, React.js, and Node.js web applications engineered for sub-second speeds, AI-ready data layers, and modular cloud scale.",
+    "description": "Enterprise-grade MongoDB, Express.js, React.js, and Node.js web applications engineered for responsive page loads, AI-ready data layers, and modular cloud scale.",
     "seo": {
           "metaTitle": "MERN Stack Development Services Delhi NCR | Kraviona",
           "metaDescription": "MERN stack development services in Delhi NCR. Hire MERN stack developers for scalable React, Node.js, Express, and MongoDB applications.",
@@ -226,7 +226,7 @@ export const SERVICE_PAGES = {
       "eyebrow": "AI-Ready Full-Stack Web Engineering",
       "title": "MERN Stack Development",
       "highlight": "Services",
-      "description": "Enterprise-grade MongoDB, Express.js, React.js, and Node.js applications engineered for sub-second performance, AI agent connectivity, and robust cloud deployment."
+      "description": "Enterprise-grade MongoDB, Express.js, React.js, and Node.js applications engineered for performance testing, AI agent connectivity, and robust cloud deployment."
     },
     "intro": "At Kraviona, our MERN stack development services unify MongoDB, Express.js, React.js, and Node.js into a cohesive, high-performance software ecosystem. We architect modern web applications with component-driven frontends, resilient RESTful and GraphQL APIs, and document-oriented databases ready for AI agent integration, real-time telemetry, and enterprise scale.",
     "outcomes": [
@@ -239,7 +239,7 @@ export const SERVICE_PAGES = {
         "description": "JWT tokens, HTTP-only cookies, OAuth2, and granular role-based access control (RBAC) that protect proprietary business data and customer operations."
       },
       {
-        "title": "Sub-second React & Next.js user experience",
+        "title": "React and Next.js performance tuning",
         "description": "Optimized component rendering, server-side caching, and code splitting that achieve 90+ Lighthouse scores and pass Core Web Vitals."
       },
       {
@@ -357,7 +357,7 @@ export const SERVICE_PAGES = {
       },
       {
         "title": "Performance & search crawlability foundations",
-        "description": "Engineered from the ground up for sub-second speeds, mobile responsiveness, semantic schema markup, and optimal AI search crawlability."
+        "description": "Engineered from the ground up for responsive page loads, mobile responsiveness, semantic schema markup, and optimal AI search crawlability."
       }
     ],
     "deliverables": [
@@ -423,7 +423,7 @@ export const SERVICE_PAGES = {
       },
       {
         "question": "Will we own 100% of the code and intellectual property?",
-        "answer": "Yes. You receive full ownership of all source code, design assets, database schemas, and deployment credentials upon project completion."
+        "answer": "The terms describe assignment of custom deliverables after full payment. Check the agreement for the precise files included, the licences that apply to third-party software and who controls hosting accounts. Ask for a handover checklist before approving the final milestone."
       }
     ],
     "shortName": "Full-Stack"
@@ -515,7 +515,7 @@ export const SERVICE_PAGES = {
       },
       {
         "question": "How do you handle SEO with React.js?",
-        "answer": "We use Next.js alongside React to enable server-side rendering (SSR) and static generation (SSG). This guarantees that Googlebot receives fully rendered HTML with complete metadata on initial request."
+        "answer": "We use Next.js alongside React to enable server-side rendering (SSR) and static generation (SSG). Inspect the initial HTML for the page title, canonical link and main content, then compare it with the browser view. Check routes that depend on client-side data separately."
       },
       {
         "question": "Can Kraviona refactor an existing slow React app?",
@@ -1102,7 +1102,7 @@ export const SERVICE_PAGES = {
       "Comprehensive technical SEO audit report with prioritized fixes",
       "Direct code-level implementation of canonical tags and redirects in Next.js/Nginx",
       "Complete Schema.org JSON-LD structured data implementation",
-      "XML sitemap and robots.txt overhaul ensuring 100% crawl efficiency",
+      "XML sitemap and robots.txt overhaul with checks for conflicting crawler directives",
       "Core Web Vitals performance remediation (LCP, INP, CLS)",
       "Google Search Console error resolution and re-indexing validation"
     ],
@@ -1179,10 +1179,10 @@ export const SERVICE_PAGES = {
   "web-performance-optimization": {
     "name": "Web Performance Optimization",
     "category": "Performance & AI",
-    "description": "Sub-second load times, Core Web Vitals (LCP, INP, CLS) optimization, asset streaming, Edge caching, and AI-search crawler accessibility.",
+    "description": "Page load diagnostics, Core Web Vitals (LCP, INP, CLS) optimization, asset streaming, Edge caching, and AI-search crawler accessibility.",
     "seo": {
           "metaTitle": "Web Performance Optimization Services | Kraviona",
-          "metaDescription": "Web performance optimization services and website speed optimization. Dedicated Core Web Vitals fix service for sub-second LCP and 90+ PageSpeed.",
+          "metaDescription": "Web performance optimization services and website speed optimization. Review LCP, layout shifts and interaction delays on key templates.",
           "keywords": [
                 "web performance optimization services",
                 "website speed optimization",
@@ -1190,10 +1190,10 @@ export const SERVICE_PAGES = {
           ]
     },
     "hero": {
-      "eyebrow": "Sub-Second Speed & Low Latency",
+      "eyebrow": "Page speed and interaction delays",
       "title": "Web Performance",
       "highlight": "Optimization",
-      "description": "Sub-second page speeds, Core Web Vitals mastery, and edge caching engineered to slash bounce rates, improve conversion funnels, and maximize AI crawler accessibility."
+      "description": "Identify which resource delays the main content, which elements shift during loading and which interactions keep visitors waiting. Compare results before and after changes."
     },
     "intro": "Every millisecond of latency drains revenue and search visibility. Kraviona conducts granular profiling of network requests, JavaScript execution, DOM complexity, and server response times, implementing code-level optimizations that make your web applications feel instantaneous.",
     "outcomes": [
@@ -1226,7 +1226,7 @@ export const SERVICE_PAGES = {
       "Websites failing Google Core Web Vitals benchmarks",
       "E-commerce stores losing sales due to slow mobile loading speeds",
       "SaaS dashboards suffering from sluggish user interactions and input delay",
-      "Brands wanting sub-second page loads to outrank slower competitors"
+      "Brands investigating slow product pages on mobile connections"
     ],
     "process": [
       {
@@ -1895,7 +1895,7 @@ export const SERVICE_PAGES = {
       },
       {
         "question": "Do we receive the original editable vector source files?",
-        "answer": "Yes. You receive 100% intellectual property ownership and full vector source files (AI, EPS, SVG, PDF, and high-res PNG/JPG)."
+        "answer": "Check the signed agreement for the deliverables assigned after full payment. Ask for a list of source files, third-party dependencies and licence conditions. For each item, confirm whether your team can edit it, redistribute it and transfer it to another supplier."
       },
       {
         "question": "What is a brand style guide and why do we need one?",
@@ -1927,11 +1927,11 @@ export const SERVICE_PAGES = {
       "highlight": "Development",
       "description": "Fast, modern e-commerce storefronts paired with AI product recommendations and multi-channel synchronization. Engineered for maximum checkout completion and higher average order value."
     },
-    "intro": "Modern e-commerce demands both sub-second storefront speed and personalized shopping journeys. Kraviona combines headless e-commerce engineering (Next.js, Shopify, WooCommerce) with AI-powered recommendation algorithms and automated logistics integrations that drive conversions and increase customer lifetime value.",
+    "intro": "Modern e-commerce demands both responsive storefronts and personalized shopping journeys. Kraviona combines headless e-commerce engineering (Next.js, Shopify, WooCommerce) with AI-powered recommendation algorithms and automated logistics integrations that drive conversions and increase customer lifetime value.",
     "outcomes": [
       {
         "title": "Fast, custom storefront development",
-        "description": "Mobile-first e-commerce platforms engineered for sub-second page loads and zero layout shifts."
+        "description": "Mobile-first e-commerce platforms engineered for faster page loads and fewer layout shifts."
       },
       {
         "title": "Frictionless checkout & payment flows",
@@ -2722,7 +2722,7 @@ export const SERVICE_PAGES = {
       },
       {
         "question": "Will we own the software code after project delivery?",
-        "answer": "Yes. You receive 100% intellectual property ownership of all source code, database structures, and assets upon project completion."
+        "answer": "Check the signed agreement for the deliverables assigned after full payment. Ask for a list of source files, third-party dependencies and licence conditions. For each item, confirm whether your team can edit it, redistribute it and transfer it to another supplier."
       },
       {
         "question": "What ongoing maintenance does a custom web application require?",
@@ -2749,12 +2749,12 @@ export const SERVICE_PAGES = {
       "eyebrow": "Next.js AI-Native Engineering",
       "title": "Next.js AI-Native",
       "highlight": "Development",
-      "description": "High-velocity Next.js web applications engineered for sub-second speeds, App Router architecture, streaming AI responses, SSR, and top search visibility."
+      "description": "High-velocity Next.js web applications engineered for responsive page loads, App Router architecture, streaming AI responses, SSR, and top search visibility."
     },
     "intro": "At Kraviona, our Next.js development services combine React Server Components, hybrid SSR/SSG rendering, streaming AI responses, and edge computing to engineer websites and web applications that achieve 90+ PageSpeed scores and top visibility across Google and AI answer engines.",
     "outcomes": [
       {
-        "title": "Sub-second PageSpeed & Core Web Vitals",
+        "title": "Page speed and Core Web Vitals",
         "description": "We leverage streaming SSR, automatic image optimization, and bundle trimming to ensure your website passes Google Core Web Vitals on mobile and desktop."
       },
       {
@@ -2877,9 +2877,9 @@ export const SERVICE_CATEGORY_HUBS = {
     h1: "Web Performance & Intelligent AI Automation Services",
     metaTitle: "Web Performance & AI Automation Services | Kraviona",
     metaDescription:
-      "Web performance and AI automation services combining sub-second speed optimization, SEO readiness, and intelligent automation services by Kraviona.",
+      "Web performance and AI automation services combining page speed testing, SEO readiness, and intelligent automation services by Kraviona.",
     intro: [
-      "Modern digital growth depends on two multipliers: sub-second site speed and intelligent workflow automation. Kraviona connects both under one engineering practice.",
+      "Modern digital growth depends on two multipliers: responsive pages and intelligent workflow automation. Kraviona connects both under one engineering practice.",
       "Whether you need Core Web Vitals speed optimization or autonomous AI agents and chatbots orchestrated with LangChain and n8n, we build measurable systems with strict data privacy.",
       "Explore each specialized practice below—from AI workflow automation and custom chatbots to dedicated Web Performance Optimization.",
     ],

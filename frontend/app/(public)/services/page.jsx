@@ -98,32 +98,33 @@ const MainServices = async () => {
       <ServicesBanner />
 
       {/* Service Category Hubs */}
-      <section className="py-12 bg-[#F5F7F8] border-b border-gray-100">
+      <section className="py-12 bg-surface border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-6">
-            <p className="text-xs font-black uppercase tracking-widest text-[#E8622A] mb-1">
+            <p className="text-xs font-black uppercase tracking-widest text-accent mb-1">
               Core Technical Domains
             </p>
             <h2 className="text-2xl font-black text-dark">
-              Explore Our Service Hubs
+              Choose a service by the problem you need to solve
             </h2>
+            <p className="mt-3 max-w-3xl leading-relaxed">Start with the task that fails today. If visitors cannot find a page, review technical SEO. If they can reach it but cannot complete a purchase, trace the checkout. For manual work after the order, compare integration and workflow automation options.</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
             {Object.values(SERVICE_CATEGORY_HUBS).map((hub) => (
               <Link
                 key={hub.slug}
                 href={`/services/${hub.slug}`}
-                className="group flex flex-col justify-between rounded-xl border border-gray-200 bg-white p-5 transition-all duration-200 hover:border-[#E8622A]/40 hover:shadow-brand-sm"
+                className="group flex flex-col justify-between rounded-2xl border border-primary/15 bg-white p-5 shadow-brand-sm transition duration-200 hover:border-primary/50 hover:shadow-brand-md motion-safe:hover:-translate-y-1"
               >
                 <div>
-                  <h3 className="font-extrabold text-[#1A2E33] group-hover:text-[#E8622A] transition-colors text-base mb-2">
+                  <h3 className="font-extrabold text-dark group-hover:text-accent transition-colors text-base mb-2">
                     {hub.categoryLabel}
                   </h3>
-                  <p className="text-xs text-brand-muted line-clamp-3 leading-relaxed">
+                  <p className="text-sm text-brand-muted line-clamp-4 leading-relaxed">
                     {hub.metaDescription}
                   </p>
                 </div>
-                <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-primary group-hover:text-[#E8622A]">
+                <span className="mt-5 inline-flex items-center gap-1 border-t border-primary/10 pt-4 text-sm font-bold text-primary group-hover:text-accent">
                   View Hub &rarr;
                 </span>
               </Link>
@@ -143,7 +144,7 @@ const MainServices = async () => {
               <Link
                 key={s.href}
                 href={s.href}
-                className="px-4 py-2 text-sm font-semibold text-[#2A4A52] border border-[#2A4A52]/30 rounded-full hover:bg-[#2A4A52] hover:text-white transition-all duration-200"
+                className="inline-flex min-h-11 items-center px-4 py-2 text-sm font-semibold text-primary-hover border border-primary-hover/30 rounded-full hover:bg-primary-hover hover:text-white transition-all duration-200"
               >
                 {s.name}
               </Link>

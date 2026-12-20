@@ -85,6 +85,7 @@ const sections = [
     title: "Services Offered",
     hindiTitle: "Di Jaane Wali Sewaen",
     body: [
+      "Before accepting a proposal, check the deliverables, acceptance criteria, payment milestones, applicable taxes and who pays third-party charges. Send questions about a disputed charge or cancellation to contact@kraviona.com with the project reference and the relevant milestone. Do not include card details.",
       "Kraviona provides IT and technology services. Specific deliverables, timelines, and scope are defined in the project agreement, proposal, quotation, or service order between Kraviona and the Client.",
       "Kraviona may modify, suspend, discontinue, or add services with reasonable notice where applicable.",
     ],
