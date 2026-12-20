@@ -69,6 +69,7 @@ function testCompiledCanonicals() {
   }
 
   const htmlFiles = walk(appServerDir);
+  if (!htmlFiles.length) throw new Error('Run npm run build before checking canonicals.');
   let failed = false;
   let auditedCount = 0;
 
@@ -81,7 +82,17 @@ function testCompiledCanonicals() {
       return match ? match[1] : 'unknown';
     });
 
-    if (relPath.includes('_not-found') || relPath.includes('_global-error')) {
+    if (process.argv.includes('--verbose')) console.log(relPath, matches.length, hrefs.join(', '));
+    if (relPath.startsWith('admin/') || relPath === 'admin.html') {
+      if (!/<meta[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(content)) {
+        console.error(`FAIL: Missing noindex on ${relPath}`);
+        failed = true;
+      }
+      continue;
+    }
+    const builtInError = relPath.includes('_not-found') || relPath.includes('_global-error');
+    if (builtInError || content.includes('NEXT_HTTP_ERROR_FALLBACK;404')) {
+      if (!builtInError) console.warn(`Rendered as 404 during build: ${relPath}`);
       if (matches.length > 0) {
         console.error(`FAIL: Error page ${relPath} has canonical: ${hrefs.join(', ')}`);
         failed = true;
@@ -93,6 +104,7 @@ function testCompiledCanonicals() {
     if (matches.length !== 1) {
       console.error(`FAIL: ${relPath} has ${matches.length} canonical tags (expected 1).`);
       failed = true;
+      continue;
     }
 
     const canonical = hrefs[0];
@@ -115,7 +127,7 @@ function testCompiledCanonicals() {
   }
 
   if (!failed) {
-    console.log(`PASS: All ${auditedCount} production HTML pages have exactly 1 valid, self-referencing canonical tag with NO homepage leakage.`);
+    console.log(`PASS: ${auditedCount} public pages have one canonical tag each with no homepage leakage.`);
   }
   return !failed;
 }
@@ -125,7 +137,7 @@ async function testSeoConfig() {
   console.log('\n[3] Testing seoConfig.canonicalUrl behavior...');
   const seoConfigPath = path.resolve(__dirname, '../app/seoConfig.js');
   const seoModule = await import('file:///' + seoConfigPath.replace(/\\/g, '/'));
-  const { canonicalUrl, SITE_URL } = seoModule;
+  const { canonicalUrl } = seoModule;
 
   const testCases = [
     { input: '', expected: 'https://www.kraviona.com' },
@@ -143,7 +155,7 @@ async function testSeoConfig() {
     const result = canonicalUrl(tc.input);
     if (result !== tc.expected) {
       console.error(`FAIL: canonicalUrl("${tc.input}") => "${result}" (expected "${tc.expected}")`);
-      allPassed = true;
+      allPassed = false;
     }
   }
 

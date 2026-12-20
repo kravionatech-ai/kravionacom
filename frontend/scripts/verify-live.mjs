@@ -1,6 +1,3 @@
-import https from 'node:https';
-import http from 'node:http';
-
 const tests = [
   { url: 'http://kraviona.com/about', expectedStatus: [301, 308], checkLocation: 'https://www.kraviona.com' },
   { url: 'http://www.kraviona.com/about', expectedStatus: [301, 308], checkLocation: 'https://www.kraviona.com' },
