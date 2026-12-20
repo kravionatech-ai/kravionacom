@@ -6,7 +6,6 @@ const USER_ROLES = ["super_admin", "admin", "editor", "viewer", "user"];
 const MANAGER_ROLES = ["admin"];
 
 const canManageUsers = (user) => user && MANAGER_ROLES.includes(user.role);
-const isSuperAdmin = (user) => user?.role === "admin";
 
 const cleanText = (value) => String(value || "").trim();
 
@@ -159,12 +158,6 @@ export const createUser = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid role" });
     }
 
-    if (role === "admin" && !isSuperAdmin(user)) {
-      return res.status(403).json({
-        success: false,
-        message: "Only admin can create a super admin",
-      });
-    }
 
     const passwordError = validatePassword(password);
     if (passwordError) {
@@ -223,12 +216,6 @@ export const updateUser = async (req, res) => {
       return res.status(404).json({ success: false, message: "User not found" });
     }
 
-    if (targetUser.role === "admin" && !isSuperAdmin(user)) {
-      return res.status(403).json({
-        success: false,
-        message: "Only admin can update a super admin",
-      });
-    }
 
     const allowedFields = ["name", "email", "username", "phone", "avatar"];
     for (const field of allowedFields) {
@@ -243,12 +230,6 @@ export const updateUser = async (req, res) => {
         return res.status(400).json({ success: false, message: "Invalid role" });
       }
 
-      if (req.body.role === "admin" && !isSuperAdmin(user)) {
-        return res.status(403).json({
-          success: false,
-          message: "Only admin can assign super admin role",
-        });
-      }
 
       targetUser.role = req.body.role;
     }
@@ -327,12 +308,6 @@ export const deleteUser = async (req, res) => {
       return res.status(404).json({ success: false, message: "User not found" });
     }
 
-    if (targetUser.role === "admin" && !isSuperAdmin(user)) {
-      return res.status(403).json({
-        success: false,
-        message: "Only admin can delete a super admin",
-      });
-    }
 
     await targetUser.deleteOne();
 

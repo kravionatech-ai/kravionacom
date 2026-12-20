@@ -39,14 +39,8 @@ const contentSecurityPolicy = [
 const appRootDir = fileURLToPath(new URL("../", import.meta.url));
 
 const nextConfig = {
-  ...(process.env.VERCEL
-    ? {}
-    : {
-        outputFileTracingRoot: appRootDir,
-        turbopack: {
-          root: appRootDir,
-        },
-      }),
+  outputFileTracingRoot: appRootDir,
+  turbopack: { root: appRootDir },
   output: "standalone",
   serverExternalPackages: ["express", "mongoose", "multer", "cloudinary", "web-push", "resend", "@modelcontextprotocol/sdk"],
   reactStrictMode: true,

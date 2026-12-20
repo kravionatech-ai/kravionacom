@@ -187,12 +187,10 @@ export const getPublicSeoSettings = async (req, res) => {
       .lean();
 
     const { merged } = mergeSeoBundleWithDefaults(docs);
-    const {
-      googleSearchConsoleAccountEmail,
-      googleAnalyticsAccountEmail,
-      accountNotes,
-      ...publicAnalytics
-    } = merged.analyticsIntegrations;
+    const publicAnalytics = { ...merged.analyticsIntegrations };
+    delete publicAnalytics.googleSearchConsoleAccountEmail;
+    delete publicAnalytics.googleAnalyticsAccountEmail;
+    delete publicAnalytics.accountNotes;
 
     return res.status(200).json({
       success: true,

@@ -21,7 +21,7 @@ export async function routeWorkspace(request: NextRequest) {
     return NextResponse.rewrite(url);
   };
   if (path === "/api/mcp" || path === "/api/mcp/health") return NextResponse.next();
-  if (host === "mcp.kraviona.com" || /^\/(mcp|email\/mcp|api\/email\/(health|mcp)|api\/mcp\/login|oauth|authorize|register|token|revoke|\.well-known)(\/|$)/.test(path)) {
+  if (host === "mcp.kraviona.com" || /^\/(mcp|email\/mcp|api\/email\/(health|mcp)|api\/mcp\/login|oauth|authorize|register|token|revoke|\.well-known\/oauth-(authorization-server|protected-resource))(\/|$)/.test(path)) {
     return rewrite("/api/bridge/mcp");
   }
   if (host === "api.kraviona.com" || /^\/(health|api-docs|uploads)(\/|$)/.test(path)) {
@@ -34,7 +34,7 @@ export async function routeWorkspace(request: NextRequest) {
     url.pathname = path === "/auth" ? "/admin/login" : "/admin" + (path === "/" ? "" : path);
     return NextResponse.redirect(url);
   }
-  if (path === "/admin/posts") {
+  if (path === "/admin/posts" && hasAdminAccess(request)) {
     url.pathname = "/admin/blog";
     return NextResponse.redirect(url);
   }

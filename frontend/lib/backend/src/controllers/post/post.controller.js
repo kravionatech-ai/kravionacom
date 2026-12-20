@@ -265,8 +265,6 @@ export const createPost = async (req, res) => {
     }
 
     const existingUser = await Auth.findById(user.id);
-    // FIX: removed leftover `console.log(existingUser)` — it was dumping a
-    // full user record (including email) into the server logs on every request.
 
     if (!existingUser) {
       return res.status(404).json({ message: "User not found", success: false });

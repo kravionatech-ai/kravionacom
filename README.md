@@ -17,7 +17,7 @@ Point the existing public, admin, superadmin, api and mcp Kraviona hostnames at 
 - `/api/admin/*` aliases `/api/v1/*`. API authorization verifies JWTs and checks active admin membership in MongoDB. Public routes remain under /api/v1. The App Router catch-all adapts requests to the existing Express middleware in-process.
 - Blog MCP accepts POST at /api/mcp and /mcp. Email MCP accepts POST at /api/email/mcp and /email/mcp. Configure MCP_PUBLIC_URL with the HTTPS MCP origin, MCP_OAUTH_SECRET and allowed OAuth redirects for remote login. Configure MCP_HTTP_API_KEY for trusted clients only. Use MCP_READ_ONLY and MCP_ALLOW_DELETES to control blog writes.
 - For local stdio clients use `npm run mcp:login`, then `npm run --silent mcp:stdio` with MCP_SCOPE set to blog or email. Set KRAVIONA_API_URL to the intended API before using the CLI. The CLI does not start with the web app.
-- Build the Docker image from the root. Inject secrets at runtime. Use Cloudinary or mount durable writable storage at `/app/frontend/uploads` for file uploads. The local standalone directory is replaced on rebuild. Back up local uploads outside build output before rebuilding.
+- Build the Docker image from the root. Inject secrets at runtime. Use Cloudinary or mount durable writable storage at `/app/frontend/uploads` for file uploads. Local standalone runs share `frontend/uploads` with the development server.
 
 ## Checks
 

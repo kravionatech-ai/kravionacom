@@ -64,7 +64,7 @@ export const getSuggestions = async (_req, res) => {
       success: true,
       data: suggestions,
     });
-  } catch (error) {
+  } catch {
     return res.status(500).json({
       success: false,
       message: "Unable to load suggestions",

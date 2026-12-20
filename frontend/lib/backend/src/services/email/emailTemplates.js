@@ -13,8 +13,7 @@ export function escapeHtml(str) {
     .replace(/'/g, "&#039;");
 }
 
-function baseLayout({ title, previewText, contentHtml, footerCta = "" }) {
-  const adminUrl = config.ADMIN_BASE_URL || "https://admin.kraviona.com";
+function baseLayout({ title, previewText, contentHtml }) {
   const currentYear = new Date().getFullYear();
 
   return `<!DOCTYPE html>

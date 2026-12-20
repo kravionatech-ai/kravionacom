@@ -507,7 +507,7 @@ STRICT RULES:
         return rawAnswer;
       }
     }
-  } catch (err) {
+  } catch {
     // Local Ollama not running or timed out - graceful fallback
   } finally {
     clearTimeout(timeoutId);

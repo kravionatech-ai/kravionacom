@@ -49,6 +49,10 @@ try {
   assert.ok(pages.length >= 35);
   for (const [path, status, headers, body] of [
     ["/", 200], ["/admin/login", 200], ["/admin", 307], ["/admin/dashboard", 307, { cookie: "adminSession=1" }],
+    ["/admin/posts", 307, { cookie }], ["/admin/posts", 307],
+    ["/uploads/images/file-1782538816356-488975369.png", 200],
+    ["/api/v1/uploads/images/file-1782538816356-488975369.png", 200],
+    ["/.well-known/ard.json", 200],
     ...pages.map(page => [page, 200, { cookie }]),
     ["/api/admin/me", 200, { cookie }], ["/api-docs", 200], ["/health", 200], ["/api/v1/users", 401], ["/api/v1/captcha", 200],
     ["/dashboard", 307, { host: "admin.kraviona.com" }], ["/", 200, { host: "api.kraviona.com" }],
@@ -62,6 +66,7 @@ try {
     const label = (headers?.host || "") + path + " " + res.status;
     process.stdout.write(label + "\n");
     if (path === "/admin" && !res.headers.location?.endsWith("/admin/login")) errors.push("Wrong login redirect");
+    if (path === "/admin/posts" && !res.headers.location?.endsWith(headers?.cookie ? "/admin/blog" : "/admin/login")) errors.push("Wrong posts redirect");
     if (res.status !== status || (body && !res.text.includes(path.includes("email") ? "send_email" : "list_blog_posts"))) errors.push(label + " " + res.text.slice(0, 180));
   }
   assert.deepEqual(errors, []);

@@ -15,7 +15,7 @@ try {
       knownBacklinks[target] = (knownBacklinks[target] || 0) + 1;
     }
   });
-} catch (e) {}
+} catch {}
 
 // Evaluate every post individually
 const evaluatedPosts = posts.map((p, index) => {

@@ -7,6 +7,7 @@
 **/node_modules
 **/.env*
 **/.admin-session
-**/uploads
+**/uploads/**
+!frontend/uploads/images/file-1782538816356-488975369.png
 **/*.tsbuildinfo
 **/*.log

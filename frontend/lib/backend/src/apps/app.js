@@ -1,7 +1,6 @@
 import express from 'express';
 import { uploadsPath } from '../config/storage.js';
 import path from 'path';
-import fs from 'fs';
 
 import healthRouter from '../routes/health.routes.js';
 import Router from '../routes/router.routes.js';
@@ -26,15 +25,6 @@ app.use(
 );
 
 
-
-// Ensure local uploads directories exist (use /tmp in serverless environments)
-
-try {
-  fs.mkdirSync(path.join(uploadsPath, "images"), { recursive: true });
-  fs.mkdirSync(path.join(uploadsPath, "media"), { recursive: true });
-} catch (dirErr) {
-  console.error("Failed to initialize uploads directory:", dirErr.message);
-}
 
 const staticUploadsMiddleware = express.static(uploadsPath, {
   maxAge: "30d",

@@ -46,7 +46,6 @@ export async function executeScheduledPublication({ force = false } = {}) {
   const isPublishingDay = (dayOfWeek === 2 || dayOfWeek === 5);
 
   if (!isPublishingDay && !force) {
-    console.log(`[SCHEDULER] Today is not Tuesday or Friday (IST). Skipping automatic publish run.`);
     return { skipped: true, reason: "NOT_SCHEDULED_DAY" };
   }
 

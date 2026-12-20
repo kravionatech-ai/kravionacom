@@ -126,7 +126,7 @@ export async function fetchJson(path) {
       if (response.ok) {
         return await response.json();
       }
-    } catch (error) {
+    } catch {
       // Try next candidate or fail gracefully
     }
   }
