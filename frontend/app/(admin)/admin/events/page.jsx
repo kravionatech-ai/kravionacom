@@ -14,7 +14,6 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import Frame from "@/components/admin/Frame/Frame";
 import { apiRequest, formatDate } from "@/components/admin/api";
 import {
   Button,
@@ -233,7 +232,7 @@ export default function EventsPage() {
   );
 
   return (
-    <Frame>
+    <>
       <PageHeader
         title="Events & Offers"
         description="Manage website popups, banners, webinars, and promotional offers."
@@ -419,6 +418,6 @@ export default function EventsPage() {
         onConfirm={confirmDelete}
         onCancel={() => setDeleteTarget(null)}
       />
-    </Frame>
+    </>
   );
 }

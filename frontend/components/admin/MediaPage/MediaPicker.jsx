@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, ImagePlus, Loader2, Search, UploadCloud, X } from "lucide-react";
 import { apiRequest, apiUrl } from "@/components/admin/api";
@@ -159,7 +160,7 @@ export default function MediaPicker({ open, onClose, onSelect, title = "Select i
                   }}
                   className="group relative overflow-hidden rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7] text-left transition-colors hover:border-[#0F5E63]"
                 >
-                  <img
+                  <NextImage width={320} height={180} unoptimized
                     src={item.fileUrl}
                     alt={item.altText || item.originalName}
                     className="aspect-video w-full object-cover"

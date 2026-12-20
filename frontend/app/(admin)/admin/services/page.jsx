@@ -15,7 +15,6 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "react-toastify";
-import Frame from "@/components/admin/Frame/Frame";
 import { apiRequest } from "@/components/admin/api";
 import {
   Button,
@@ -874,7 +873,7 @@ export default function ServicesPage() {
   );
 
   return (
-    <Frame>
+    <>
       <PageHeader
         title="Services"
         description="Manage service cards, full detail pages, process steps, FAQs, SEO metadata, and expert profiles."
@@ -969,6 +968,6 @@ export default function ServicesPage() {
           onCancel={() => setDeleteTarget(null)}
         />
       </div>
-    </Frame>
+    </>
   );
 }

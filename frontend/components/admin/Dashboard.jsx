@@ -40,7 +40,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import Frame from "@/components/admin/Frame/Frame";
 import { apiRequest, formatCurrency, formatDate } from "@/components/admin/api";
 import {
   Button,
@@ -817,7 +816,7 @@ export default function DashboardPage() {
     inquiryTab === "leads" ||
     (inquiryTab === "auto" && (recentLeads.length > 0 || Number(summary.leadsTotal || 0) > 0));
   return (
-    <Frame>
+    <>
       <PageHeader
         title="Dashboard"
         description={
@@ -2033,6 +2032,6 @@ export default function DashboardPage() {
           </>
         )}
       </div>
-    </Frame>
+    </>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { toast } from "react-toastify";
@@ -260,7 +261,7 @@ export default function BlogPage() {
         render: (post) => (
           <div className="flex min-w-0 items-center gap-3">
             {post.featuredImage?.url ? (
-              <img
+              <NextImage width={56} height={36} unoptimized
                 src={post.featuredImage.url}
                 alt=""
                 className="h-9 w-14 shrink-0 rounded-[4px] border border-[#E4E7E5] object-cover"

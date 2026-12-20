@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Edit3, Plus, RefreshCw, Search, Trash2, Users, X } from "lucide-react";
 import { toast } from "react-toastify";
-import Frame from "@/components/admin/Frame/Frame";
 import { apiRequest, formatDate } from "@/components/admin/api";
 import AvatarPicker from "@/components/admin/AvatarPicker";
 import DepartmentSelect from "@/components/admin/DepartmentSelect";
@@ -532,7 +531,7 @@ export default function UsersPage() {
   );
 
   return (
-    <Frame>
+    <>
       <PageHeader
         title="Users & Admins"
         description="Manage admin panel accounts, roles, verification, and access status."
@@ -702,6 +701,6 @@ export default function UsersPage() {
           onCancel={() => setDeleteTarget(null)}
         />
       </div>
-    </Frame>
+    </>
   );
 }

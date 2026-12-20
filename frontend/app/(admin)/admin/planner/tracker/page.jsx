@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Plus } from "lucide-react";
 import { toast } from "react-toastify";
-import Frame from "@/components/admin/Frame/Frame";
 import PlannerNav from "@/components/admin/planner/PlannerNav";
 import TrackerTable from "@/components/admin/planner/TrackerTable";
 import ContentPlanForm from "@/components/admin/planner/ContentPlanForm";
@@ -123,7 +122,7 @@ export default function ContentTrackerPage() {
   };
 
   return (
-    <Frame>
+    <>
       <PageHeader
         title="Content Status Tracker"
         description="Monitor indexing status, active drafts, and 90-day content decay."
@@ -171,6 +170,6 @@ export default function ContentTrackerPage() {
           onCancel={() => setDeleteTarget(null)}
         />
       </div>
-    </Frame>
+    </>
   );
 }

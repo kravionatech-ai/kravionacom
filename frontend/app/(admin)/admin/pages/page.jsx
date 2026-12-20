@@ -12,7 +12,6 @@ import {
   Search,
   Trash2,
 } from "lucide-react";
-import Frame from "@/components/admin/Frame/Frame";
 import { apiRequest } from "@/components/admin/api";
 import WebsitePageModal, {
   PAGE_TYPES,
@@ -267,7 +266,7 @@ export default function WebsitePagesCMS() {
   );
 
   return (
-    <Frame>
+    <>
       <PageHeader
         title="Website Pages"
         description="Manage public page content, structured sections, SEO metadata, and live cache sync."
@@ -408,6 +407,6 @@ export default function WebsitePagesCMS() {
         onConfirm={confirmDelete}
         onCancel={() => setDeleteTarget(null)}
       />
-    </Frame>
+    </>
   );
 }

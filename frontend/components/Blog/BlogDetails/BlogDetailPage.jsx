@@ -7,7 +7,7 @@ import dynamic from "next/dynamic";
 import parse from "html-react-parser";
 import { CheckCircle2, HelpCircle, Lightbulb, ArrowRight, Briefcase, ShieldCheck } from "lucide-react";
 import { API_URL } from "@/utils/api";
-import { formatDate } from "@/utils/dataHelpers";
+
 
 const BlogContactForm = dynamic(
   () => import("@/components/Contact/BlogContactForm"),

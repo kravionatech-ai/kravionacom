@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -28,7 +29,7 @@ function FileRow({ item, onRemove }) {
     <div className="flex items-center gap-3 rounded-[6px] border border-[#E4E7E5] bg-white p-3">
       <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7]">
         {isImage && item.previewUrl ? (
-          <img
+          <NextImage width={96} height={96} unoptimized
             src={item.previewUrl}
             alt={item.file.name}
             className="h-full w-full object-cover"

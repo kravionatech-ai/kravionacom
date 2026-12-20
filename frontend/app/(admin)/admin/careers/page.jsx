@@ -14,7 +14,6 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "react-toastify";
-import Frame from "@/components/admin/Frame/Frame";
 import { apiRequest, formatDate } from "@/components/admin/api";
 import {
   Button,
@@ -852,7 +851,7 @@ export default function CareersAdminPage() {
   );
 
   return (
-    <Frame>
+    <>
       <PageHeader
         title="Career Openings"
         description="Create, publish, pause, and archive open roles shown on the public careers page."
@@ -991,6 +990,6 @@ export default function CareersAdminPage() {
           onCancel={() => setDeleteTarget(null)}
         />
       </div>
-    </Frame>
+    </>
   );
 }

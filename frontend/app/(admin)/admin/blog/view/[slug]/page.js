@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -12,7 +13,6 @@ import {
   FileText,
   Pencil,
 } from "lucide-react";
-import Frame from "@/components/admin/Frame/Frame";
 import { EmptyState, PageHeader, Panel, SkeletonBlock, StatusBadge } from "@/components/admin/ui";
 
 const ProgressBar = () => {
@@ -45,7 +45,7 @@ const AuthorAvatar = ({ author }) => {
 
   if (author?.avatar && !imageFailed) {
     return (
-      <img
+      <NextImage width={32} height={32} unoptimized
         src={author.avatar}
         alt={author.name || "Post author"}
         className="h-8 w-8 rounded-[6px] border border-[#E4E7E5] object-cover"
@@ -126,19 +126,19 @@ export default function SingleBlogView() {
 
   if (loading) {
     return (
-      <Frame>
+      <>
         <div className="mx-auto max-w-4xl space-y-4 px-4 py-6 sm:px-6">
           <SkeletonBlock className="h-10 w-full" />
           <SkeletonBlock className="h-72 w-full" />
           <SkeletonBlock className="h-48 w-full" />
         </div>
-      </Frame>
+      </>
     );
   }
 
   if (!blog) {
     return (
-      <Frame>
+      <>
         <div className="mx-auto max-w-xl px-4 py-12">
           <div className="rounded-[8px] border border-[#E4E7E5] bg-white">
             <EmptyState
@@ -157,14 +157,14 @@ export default function SingleBlogView() {
             />
           </div>
         </div>
-      </Frame>
+      </>
     );
   }
 
   const postDate = formatDate(blog.publishedAt || blog.createdAt);
 
   return (
-    <Frame>
+    <>
       <PageHeader
         title={blog.title || "Post preview"}
         meta={
@@ -204,7 +204,7 @@ export default function SingleBlogView() {
         <header className="overflow-hidden rounded-[8px] border border-[#E4E7E5] bg-white">
           {blog.featuredImage?.url && (
             <div className="h-[clamp(220px,38vw,400px)] w-full overflow-hidden border-b border-[#E4E7E5] bg-[#F7F8F7]">
-              <img
+              <NextImage width={1280} height={720} unoptimized
                 src={blog.featuredImage.url}
                 alt={blog.featuredImage.altText || blog.title}
                 className="h-full w-full object-cover"
@@ -314,7 +314,7 @@ export default function SingleBlogView() {
                   key={image._id || image.url}
                   className="overflow-hidden rounded-[6px] border border-[#E4E7E5] bg-white"
                 >
-                  <img
+                  <NextImage width={640} height={384} unoptimized
                     src={image.url}
                     alt={image.altText || ""}
                     className="h-48 w-full object-cover"
@@ -354,6 +354,6 @@ export default function SingleBlogView() {
           </div>
         )}
       </div>
-    </Frame>
+    </>
   );
 }

@@ -16,7 +16,6 @@ import {
   FolderKanban,
 } from "lucide-react";
 import { toast } from "react-toastify";
-import Frame from "@/components/admin/Frame/Frame";
 import { apiRequest } from "@/components/admin/api";
 import TiptapEditor from "@/components/admin/Blogs/AddBlog/TiptapEditor";
 import {
@@ -696,7 +695,7 @@ export default function PortfolioPage() {
   );
 
   return (
-    <Frame>
+    <>
       <PageHeader
         title="Portfolio & Case Studies"
         description="Publish engineered case studies with rich storytelling, tech stacks, live links, and measurable outcomes."
@@ -763,6 +762,6 @@ export default function PortfolioPage() {
           onCancel={() => setDeleteTarget(null)}
         />
       </div>
-    </Frame>
+    </>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
@@ -68,7 +69,7 @@ export default function AuthPage() {
     <div className="flex min-h-dvh w-full items-center justify-center bg-[#F7F8F7] p-4 sm:p-6">
       <div className="w-full max-w-[420px] rounded-[8px] border border-[#E4E7E5] bg-white p-6 sm:p-8">
         <div className="mb-6 border-b border-[#E4E7E5] pb-5">
-          <img
+          <NextImage width={659} height={226}
             src="/admin-assets/full-logo.webp"
             alt="Kraviona"
             className="h-7 w-auto object-contain"

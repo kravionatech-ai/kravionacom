@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Edit3, Eye, RefreshCw, Search, TrendingDown } from "lucide-react";
-import Frame from "@/components/admin/Frame/Frame";
 import { apiRequest, formatDate } from "@/components/admin/api";
 import {
   Button,
@@ -268,7 +267,7 @@ export default function ContentDecayPage() {
   );
 
   return (
-    <Frame>
+    <>
       <PageHeader
         title="Content Decay"
         description="Identify stale or underperforming posts that need an update or internal links."
@@ -385,6 +384,6 @@ export default function ContentDecayPage() {
           }}
         />
       </div>
-    </Frame>
+    </>
   );
 }

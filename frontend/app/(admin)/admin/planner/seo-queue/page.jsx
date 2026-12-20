@@ -10,7 +10,6 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "react-toastify";
-import Frame from "@/components/admin/Frame/Frame";
 import PlannerNav from "@/components/admin/planner/PlannerNav";
 import StatusBadge, { PriorityBadge } from "@/components/admin/planner/StatusBadge";
 import ContentPlanForm from "@/components/admin/planner/ContentPlanForm";
@@ -297,7 +296,7 @@ export default function SeoQueuePage() {
   );
 
   return (
-    <Frame>
+    <>
       <PageHeader
         title="Technical SEO Fix Queue"
         description="Track broken links, missing metadata, canonical tags, and schema fixes."
@@ -418,6 +417,6 @@ export default function SeoQueuePage() {
           onCancel={() => setDeleteTarget(null)}
         />
       </div>
-    </Frame>
+    </>
   );
 }

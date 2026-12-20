@@ -14,7 +14,6 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { toast } from "react-toastify";
-import Frame from "@/components/admin/Frame/Frame";
 import { API_BASE_URL, apiRequest, formatDate } from "@/components/admin/api";
 import {
   Button,
@@ -153,7 +152,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <Frame>
+    <>
       <PageHeader
         title="Settings"
         description="Admin workspace preferences, backend connection health, and quick navigation."
@@ -349,6 +348,6 @@ export default function SettingsPage() {
           </>
         )}
       </div>
-    </Frame>
+    </>
   );
 }

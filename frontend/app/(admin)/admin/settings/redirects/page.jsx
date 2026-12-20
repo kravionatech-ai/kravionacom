@@ -11,7 +11,6 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "react-toastify";
-import Frame from "@/components/admin/Frame/Frame";
 import { apiRequest, formatDate } from "@/components/admin/api";
 import {
   Button,
@@ -280,7 +279,7 @@ export default function RedirectsPage() {
   );
 
   return (
-    <Frame>
+    <>
       <PageHeader
         title="URL Redirects"
         description="Manage 301 permanent and 302 temporary redirect rules across the public site."
@@ -475,6 +474,6 @@ export default function RedirectsPage() {
           onCancel={() => setDeleteTarget(null)}
         />
       </div>
-    </Frame>
+    </>
   );
 }

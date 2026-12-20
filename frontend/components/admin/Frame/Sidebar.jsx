@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -176,13 +177,13 @@ export default function Sidebar({
             title="Kraviona Admin"
           >
             {collapsed ? (
-              <img
+              <NextImage width={28} height={28}
                 src="/admin-assets/brand-logo.png"
                 alt="Kraviona"
                 className="h-7 w-7 shrink-0 rounded-[6px] object-contain"
               />
             ) : (
-              <img
+              <NextImage width={659} height={226}
                 src="/admin-assets/full-logo.webp"
                 alt="Kraviona"
                 className="h-7 w-auto object-contain"

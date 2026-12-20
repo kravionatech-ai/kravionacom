@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { RefreshCw, ShieldCheck } from "lucide-react";
-import Frame from "@/components/admin/Frame/Frame";
 import { apiRequest, formatDate } from "@/components/admin/api";
 import { Button, DataTable, PageHeader, StatusBadge } from "@/components/admin/ui";
 
@@ -87,7 +86,7 @@ export default function LoginHistoryPage() {
   );
 
   return (
-    <Frame>
+    <>
       <PageHeader
         title="Login History"
         description="Super admins see all activity; other roles see only their own sign-ins."
@@ -121,6 +120,6 @@ export default function LoginHistoryPage() {
           }}
         />
       </div>
-    </Frame>
+    </>
   );
 }

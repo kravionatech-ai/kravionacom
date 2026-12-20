@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import Frame from "@/components/admin/Frame/Frame";
 import PlannerNav from "@/components/admin/planner/PlannerNav";
 import KeywordTable from "@/components/admin/planner/KeywordTable";
 import { apiRequest } from "@/components/admin/api";
@@ -71,7 +70,7 @@ export default function KeywordPlannerPage() {
   }, [fetchKeywords]);
 
   return (
-    <Frame>
+    <>
       <PageHeader
         title="Keywords & Topic Clusters"
         description="Research keywords, organize topical clusters, and schedule editorial tasks."
@@ -90,6 +89,6 @@ export default function KeywordPlannerPage() {
           currentUserRole={currentUser?.role}
         />
       </div>
-    </Frame>
+    </>
   );
 }

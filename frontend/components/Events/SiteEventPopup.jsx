@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import React, { useState, useEffect, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -62,7 +63,7 @@ export default function SiteEventPopup() {
         }, Math.max(800, delayMs));
 
         return () => clearTimeout(timer);
-      } catch (err) {
+      } catch {
         // Non-blocking catch
       }
     }
@@ -253,7 +254,7 @@ export default function SiteEventPopup() {
         {/* Banner Image (if provided) */}
         {event.bannerImage && (
           <div className="mb-4 overflow-hidden rounded-2xl border border-white/10 max-h-48 relative">
-            <img
+            <NextImage width={960} height={540} unoptimized
               src={event.bannerImage}
               alt={event.title}
               className="h-full w-full object-cover"

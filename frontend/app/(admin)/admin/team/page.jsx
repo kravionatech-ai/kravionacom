@@ -12,7 +12,6 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "react-toastify";
-import Frame from "@/components/admin/Frame/Frame";
 import { apiRequest, formatDate } from "@/components/admin/api";
 import AvatarPicker from "@/components/admin/AvatarPicker";
 import DepartmentSelect from "@/components/admin/DepartmentSelect";
@@ -544,7 +543,7 @@ export default function TeamPage() {
   );
 
   return (
-    <Frame>
+    <>
       <PageHeader
         title="Team Members"
         description="Manage public team profiles, departments, ordering, and featured members."
@@ -693,6 +692,6 @@ export default function TeamPage() {
           onCancel={() => setDeleteTarget(null)}
         />
       </div>
-    </Frame>
+    </>
   );
 }

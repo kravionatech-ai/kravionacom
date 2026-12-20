@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import { useCallback, useRef, useState } from "react";
 import { AlertCircle, FolderOpen, Link2, Loader2, RotateCcw, UploadCloud, X } from "lucide-react";
 import { apiUrl } from "@/components/admin/api";
@@ -72,7 +73,7 @@ export default function ImageUploader({ value = "", onChange, imageLabel = "Imag
   if (value) {
     return (
       <div className="relative overflow-hidden rounded-[6px] border border-[#E4E7E5] bg-[#F7F8F7]">
-        <img src={value} alt={`${imageLabel} preview`} className="aspect-video w-full object-cover" />
+        <NextImage width={800} height={450} unoptimized src={value} alt={`${imageLabel} preview`} className="aspect-video w-full object-cover" />
         <button
           type="button"
           onClick={() => onChange("")}

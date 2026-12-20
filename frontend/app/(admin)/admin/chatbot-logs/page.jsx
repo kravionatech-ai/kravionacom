@@ -1,4 +1,3 @@
-import Frame from "@/components/admin/Frame/Frame";
 import ChatbotLogsPage from "@/components/admin/ChatbotLogs/ChatbotLogsPage";
 import React from "react";
 
@@ -9,8 +8,8 @@ export const metadata = {
 
 export default function ChatbotLogs() {
   return (
-    <Frame>
+    <>
       <ChatbotLogsPage />
-    </Frame>
+    </>
   );
 }

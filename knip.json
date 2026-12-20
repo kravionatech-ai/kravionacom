@@ -4,7 +4,6 @@
     "frontend/proxy.js",
     "frontend/*.config.mjs",
     "frontend/lib/mcp/{scripts,test}/**/*.js",
-    "frontend/lib/mcp/src/index.js",
     "frontend/lib/backend/scripts/**/*.{js,mjs}",
     "frontend/scripts/*.js",
     "test/*.js",

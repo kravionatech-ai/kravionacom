@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -629,7 +630,7 @@ export default function AppShell({ children }) {
                 className="inline-flex h-8 items-center gap-2 rounded-[6px] border border-[#E4E7E5] bg-white pl-1.5 pr-2 text-left transition-colors hover:bg-[#F7F8F7]"
               >
                 {currentUser?.avatar ? (
-                  <img
+                  <NextImage width={20} height={20} unoptimized
                     src={currentUser.avatar}
                     alt=""
                     className="h-5 w-5 shrink-0 rounded-[4px] object-cover"

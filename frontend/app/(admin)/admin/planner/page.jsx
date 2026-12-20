@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Plus } from "lucide-react";
 import { toast } from "react-toastify";
-import Frame from "@/components/admin/Frame/Frame";
 import PlannerNav from "@/components/admin/planner/PlannerNav";
 import ContentCalendar from "@/components/admin/planner/ContentCalendar";
 import DayDetailPanel from "@/components/admin/planner/DayDetailPanel";
@@ -144,7 +143,7 @@ export default function PlannerPage() {
   const activeDayData = selectedDate ? calendarData[selectedDate] : null;
 
   return (
-    <Frame>
+    <>
       <PageHeader
         title="Content Planner"
         description="Plan, assign, and track publishing schedules across content channels."
@@ -218,6 +217,6 @@ export default function PlannerPage() {
           onCancel={() => setDeleteTarget(null)}
         />
       </div>
-    </Frame>
+    </>
   );
 }

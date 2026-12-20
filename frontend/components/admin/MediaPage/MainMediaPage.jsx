@@ -1,5 +1,6 @@
 "use client";
 
+import NextImage from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { toast } from "react-toastify";
@@ -250,7 +251,7 @@ export default function MainMediaPage() {
                   >
                     <div className="relative h-28 w-full overflow-hidden border-b border-[#E4E7E5] bg-[#F7F8F7]">
                       {item.mediaType === "image" && item.fileUrl ? (
-                        <img
+                        <NextImage width={320} height={180} unoptimized
                           src={item.fileUrl}
                           alt={item.altText || name}
                           className="h-full w-full object-cover"

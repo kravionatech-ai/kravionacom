@@ -9,7 +9,6 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { toast } from "react-toastify";
-import Frame from "@/components/admin/Frame/Frame";
 import { apiRequest } from "@/components/admin/api";
 import {
   Button,
@@ -261,7 +260,7 @@ export default function SeoSettingsPage() {
   };
 
   return (
-    <Frame>
+    <>
       <PageHeader
         title="SEO, Crawlers & Analytics"
         description="Manage live robots.txt, llms.txt, ai.txt, XML sitemaps, webmaster verification, and tracking accounts."
@@ -990,6 +989,6 @@ export default function SeoSettingsPage() {
           </>
         ) : null}
       </div>
-    </Frame>
+    </>
   );
 }

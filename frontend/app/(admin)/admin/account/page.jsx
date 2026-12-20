@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Contact, Mail, Pencil, ShieldCheck, X } from "lucide-react";
 import { toast } from "react-toastify";
-import Frame from "@/components/admin/Frame/Frame";
 import { apiRequest, formatDate } from "@/components/admin/api";
 import AvatarPicker from "@/components/admin/AvatarPicker";
 import CompanyIdCard from "@/components/admin/CompanyIdCard";
@@ -121,7 +120,7 @@ export default function AccountPage() {
   };
 
   return (
-    <Frame>
+    <>
       <PageHeader
         title="My Account"
         description="Manage your personal profile, sign-in details, and company ID card."
@@ -332,6 +331,6 @@ export default function AccountPage() {
           user={user}
         />
       </div>
-    </Frame>
+    </>
   );
 }

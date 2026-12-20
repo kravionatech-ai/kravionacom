@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MessageSquare, RefreshCw, Search, Trash2 } from "lucide-react";
 import { toast } from "react-toastify";
-import Frame from "@/components/admin/Frame/Frame";
 import { apiRequest, formatDate } from "@/components/admin/api";
 import {
   Button,
@@ -200,7 +199,7 @@ export default function CommentsPage() {
   );
 
   return (
-    <Frame>
+    <>
       <PageHeader
         title="Comments"
         description="Review reader comments, change moderation status, and remove spam."
@@ -320,6 +319,6 @@ export default function CommentsPage() {
           onCancel={() => setDeleteTarget(null)}
         />
       </div>
-    </Frame>
+    </>
   );
 }
