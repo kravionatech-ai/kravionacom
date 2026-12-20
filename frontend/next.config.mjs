@@ -196,6 +196,13 @@ const nextConfig = {
 
   async rewrites() {
     return [
+      // Keep existing image URLs usable after consolidating identical assets.
+      { source: "/admin-assets/brand-logo.png", destination: "/icon.png" },
+      { source: "/admin-assets/full-logo.webp", destination: "/full-logo.webp" },
+      { source: "/admin-assets/full-logo-light.webp", destination: "/full-logo-light.webp" },
+      { source: "/admin-assets/full-logo.png", destination: "/full-logo.png" },
+      { source: "/logo.png", destination: "/icon.png" },
+      { source: "/images/blog-default.jpg", destination: "/og-image.jpg" },
       {
         source: "/sitemap_index.xml",
         destination: "/sitemap.xml",

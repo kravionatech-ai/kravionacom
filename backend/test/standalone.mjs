@@ -53,6 +53,8 @@ try {
     ["/uploads/images/file-1782538816356-488975369.png", 200],
     ["/api/v1/uploads/images/file-1782538816356-488975369.png", 200],
     ["/.well-known/ard.json", 200],
+    ...["/admin-assets/brand-logo.png", "/admin-assets/full-logo.webp", "/admin-assets/full-logo-light.webp",
+      "/admin-assets/full-logo.png", "/logo.png", "/images/blog-default.jpg"].map(path => [path, 200]),
     ...pages.map(page => [page, 200, { cookie }]),
     ["/api/admin/me", 200, { cookie }], ["/api-docs", 200], ["/health", 200], ["/api/v1/users", 401], ["/api/v1/captcha", 200],
     ["/api/assistant/chat", 200], ["/api/assistant/tts", 200], ["/api/revalidate", 401],
@@ -67,6 +69,7 @@ try {
   ]) {
     const res = await call(path, headers, body);
     const label = (headers?.host || "") + path + " " + res.status;
+    if (/\.(png|webp|jpg)$/.test(path) && !res.headers["content-type"]?.startsWith("image/")) errors.push(label + " missing image");
     process.stdout.write(label + "\n");
     if (path === "/admin" && !res.headers.location?.endsWith("/admin/login")) errors.push("Wrong login redirect");
     if (path === "/admin/posts" && !res.headers.location?.endsWith(headers?.cookie ? "/admin/blog" : "/admin/login")) errors.push("Wrong posts redirect");

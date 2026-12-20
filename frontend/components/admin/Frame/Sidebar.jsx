@@ -178,13 +178,13 @@ export default function Sidebar({
           >
             {collapsed ? (
               <NextImage width={28} height={28}
-                src="/admin-assets/brand-logo.png"
+                src="/icon.png"
                 alt="Kraviona"
                 className="h-7 w-7 shrink-0 rounded-[6px] object-contain"
               />
             ) : (
               <NextImage width={659} height={226}
-                src="/admin-assets/full-logo.webp"
+                src="/full-logo.webp"
                 alt="Kraviona"
                 className="h-7 w-auto object-contain"
               />

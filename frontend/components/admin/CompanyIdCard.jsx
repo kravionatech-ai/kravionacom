@@ -106,7 +106,7 @@ export default function CompanyIdCard({
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] border border-[#E4E7E5] bg-[#FFFFFF] p-1.5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/admin-assets/brand-logo.png"
+                    src="/icon.png"
                     alt="Kraviona logo"
                     className="h-full w-full object-contain"
                   />
