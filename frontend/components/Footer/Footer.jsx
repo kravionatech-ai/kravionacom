@@ -37,7 +37,7 @@ const IT_SERVICES = [
 ];
 
 const AI_SERVICES = [
-  { name: "Autonomous AI Agents", path: "/services/ai-automation", isTag: "Moat" },
+  { name: "Autonomous AI Agents", path: "/services/ai-automation" },
   { name: "AI Chatbots & RAG Systems", path: "/services/ai-chatbot-development" },
   { name: "AI Workflow Automation", path: "/services/ai-automation" },
   { name: "Core Web Vitals & Speed", path: "/services/web-performance-optimization" },
@@ -56,7 +56,7 @@ const SAAS_ECOMMERCE = [
 ];
 
 const GROWTH_COMPANY = [
-  { name: "Technical SEO, AEO & GEO", path: "/services/technical-seo", isTag: "AEO" },
+  { name: "Technical SEO, AEO & GEO", path: "/services/technical-seo" },
   { name: "Digital Marketing & Growth", path: "/services/digital-marketing" },
   { name: "About Kraviona", path: "/about" },
   { name: "Leadership & Engineers", path: "/team" },
@@ -302,9 +302,6 @@ export default function Footer() {
               <p className="text-sm font-semibold tracking-wide text-white">
                 AI &amp; Automation
               </p>
-              <span className="rounded-full bg-[#D4A550]/20 px-1.5 py-0.2 text-[9px] font-bold text-[#D4A550]">
-                CORE
-              </span>
             </div>
             <ul className="space-y-2">
               {AI_SERVICES.map((item) => (
@@ -314,11 +311,6 @@ export default function Footer() {
                     className="group inline-flex items-center gap-1.5 py-0.5 text-[13px] text-white/75 transition-colors hover:text-[#D4A550] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
                   >
                     <span>{item.name}</span>
-                    {item.isTag && (
-                      <span className="rounded-[4px] bg-[#C85A3C]/20 px-1 py-0.2 text-[9px] font-semibold text-[#C85A3C]">
-                        {item.isTag}
-                      </span>
-                    )}
                     <ArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100 text-[#D4A550]" />
                   </Link>
                 </li>
@@ -379,11 +371,6 @@ export default function Footer() {
                     className="group inline-flex items-center gap-1.5 py-0.5 text-[13px] text-white/75 transition-colors hover:text-[#D4A550] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
                   >
                     <span>{item.name}</span>
-                    {item.isTag && (
-                      <span className="rounded-[4px] bg-[#2D6E7A]/40 px-1 py-0.2 text-[9px] font-semibold text-white/90">
-                        {item.isTag}
-                      </span>
-                    )}
                     <ArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100 text-[#D4A550]" />
                   </Link>
                 </li>

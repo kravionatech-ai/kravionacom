@@ -1,3 +1,5 @@
+import { normalizeExcerpt } from "./articleExcerpt.mjs";
+
 // Shared by cards, feeds, page metadata and social previews. Keep article
 // slugs, publication dates and unrelated CMS fields intact.
 const previews = {
@@ -81,11 +83,13 @@ const imageSubjects = {
 };
 
 export function reviewArticlePreview(post) {
-  if (!post?.slug) return post;
+  if (!post) return post;
+  const normalized = post.excerpt ? { ...post, excerpt: normalizeExcerpt(post.excerpt) } : post;
+  if (!post.slug) return normalized;
   const subject = Object.hasOwn(imageSubjects, post.slug) && imageSubjects[post.slug];
   const preview = Object.hasOwn(previews, post.slug) && previews[post.slug];
-  if (!subject && !preview) return post;
-  const result = { ...post };
+  if (!subject && !preview) return normalized;
+  const result = { ...normalized };
   if (subject) {
     const reviewImage = (image) => {
       if (!image || typeof image !== "object") return image;

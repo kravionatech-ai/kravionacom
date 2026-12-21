@@ -1,3 +1,4 @@
+import { articleExcerpt } from "@/lib/articleExcerpt.mjs";
 import { reviewArticlePreview } from "@/lib/articlePreviews.mjs";
 import { repairArticleLinks } from "@/lib/articleLinks.mjs";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -15,7 +16,7 @@ import NewsCard from "@/components/News/NewsCard";
 import ReadingProgress from "@/components/Blog/ReadingProgress";
 import { JsonLd } from "@/components/JsonLd";
 import { getPublicSiteSeoSettings, resolveSiteRobots } from "@/lib/siteSettings";
-import { canonicalUrl, cleanExcerpt, absoluteImageUrl, defaultRobots, DEFAULT_OG_IMAGE, SITE_TWITTER, normalizeStructuredData } from "@/app/seoConfig.js";
+import { canonicalUrl, absoluteImageUrl, defaultRobots, DEFAULT_OG_IMAGE, SITE_TWITTER, normalizeStructuredData } from "@/app/seoConfig.js";
 import { API_URL } from "@/utils/api";
 import { PUBLIC_CONTACT_EMAIL, normalizePublicContact } from "@/lib/publicContact";
 import {
@@ -1030,9 +1031,7 @@ export default async function PostDetailPage({ params }) {
     ? uploadedBannerImageAlt
     : featuredImageAlt;
 
-  const bannerExcerpt =
-    cleanExcerpt(post.excerpt || post.content || "", 240) ||
-    "In-depth technical guides, architectural blueprints, and search performance strategies from Kraviona.";
+  const bannerExcerpt = articleExcerpt(post, 240);
 
   const Byline = authorProfile.name === "Amar Kumar" ? Link : "span";
   const bylineProps = Byline === Link ? { href: "/authors/amar-kumar" } : {};
@@ -1198,9 +1197,11 @@ export default async function PostDetailPage({ params }) {
               {updatedDate && <span>Last updated: {updatedDate}</span>}
             </div>
 
-            <p className="text-base sm:text-lg lg:text-xl text-white/85 leading-relaxed max-w-3xl mb-8">
-              {bannerExcerpt}
-            </p>
+            {bannerExcerpt && (
+              <p className="text-base sm:text-lg lg:text-xl text-white/85 leading-relaxed max-w-3xl mb-8">
+                {bannerExcerpt}
+              </p>
+            )}
 
             {/* Author info bar */}
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-6 max-w-5xl">

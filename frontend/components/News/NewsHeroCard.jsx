@@ -46,7 +46,7 @@ export default function NewsHeroCard({ post }) {
 
           {/* Excerpt */}
           {excerpt && (
-            <p className="text-[#697A7B] text-sm sm:text-base leading-relaxed mt-3.5 line-clamp-3 sm:line-clamp-4">
+            <p className="text-[#697A7B] text-sm sm:text-base leading-relaxed mt-3.5">
               {excerpt}
             </p>
           )}

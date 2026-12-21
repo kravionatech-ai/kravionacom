@@ -1,5 +1,6 @@
 "use client";
 
+import { articleExcerpt } from "@/lib/articleExcerpt.mjs";
 import StudioArt from "@/components/Common/StudioArt";
 import { reviewArticlePreview } from "@/lib/articlePreviews.mjs";
 import React, { useEffect, useState } from "react";
@@ -322,8 +323,7 @@ export default function NotFoundClient({ suggestedPosts = [] }) {
                         </span>
                         {post.excerpt && (
                           <span className="mt-2 block text-sm leading-relaxed text-gray-600">
-                            {post.excerpt.replace(/<[^>]*>/g, "").slice(0, 110)}
-                            {post.excerpt.length > 110 ? "…" : ""}
+                            {articleExcerpt(post, 110)}
                           </span>
                         )}
                       </Link>

@@ -50,10 +50,33 @@ test("image descriptions drop stale figures while retaining the original asset",
   assert.equal(featuredImage.altText, "Claim of $250 billion");
 });
 
-test("card previews omit partial dates and fragments", () => {
-  assert.equal(articleExcerpt({ excerpt: "As of 9 December . Then movi" }), "");
-  assert.equal(articleExcerpt({ excerpt: "A full sentence. Next frag" }), "A full sentence.");
+test("card and serialized excerpts normalize punctuation without inventing dates or words", () => {
+  const post = { slug: "google-december-2026-core-update-an-ai-search-prep-plan",
+    excerpt: "As of 9 December . Then movi" };
+  assert.equal(articleExcerpt(post), "As of 9 December.");
+  assert.equal(reviewArticlePreview(post).excerpt, "As of 9 December.");
+  assert.equal(post.excerpt, "As of 9 December . Then movi");
+  assert.equal(articleExcerpt({ excerpt: "<b>Alpha</b>&nbsp;, beta \n: 3.5 % ; ready ?" }),
+    "Alpha, beta: 3.5 %; ready?");
+  assert.equal(articleExcerpt({ excerpt: "Next.js 15.2 works ! More text." }), "Next.js 15.2 works!");
   assert.equal(articleExcerpt({ excerpt: "Truncated", description: "Other text." }), "Other text.");
+  assert.equal(articleExcerpt({ excerpt: "Complete. Next frag" }), "Complete.");
+});
+
+test("blog, related and news cards truncate long leads only at word boundaries", () => {
+  const excerpt = "Article previews ".repeat(20).trim() + ".";
+  for (const limit of [110, 140, 220, 240, 260]) {
+    const preview = articleExcerpt({ excerpt }, limit);
+    assert.ok(preview.length <= limit);
+    assert.ok(preview.endsWith("…"));
+    assert.ok(excerpt.startsWith(preview.slice(0, -1) + " "));
+  }
+  assert.equal(articleExcerpt({ excerpt: "One two three." }, 8), "One two…");
+  assert.equal(articleExcerpt({ excerpt: "One two three." }, 14), "One two three.");
+  assert.equal(articleExcerpt({ excerpt: "One two thi..." }), "One two…");
+  assert.equal(articleExcerpt({ excerpt: "One two thi…" }), "One two…");
+  assert.equal(articleExcerpt({ excerpt: "Unbreakable." }, 5), "");
+  assert.equal(articleExcerpt({ excerpt: "A title without punctuation" }), "A title without punctuation");
 });
 
 test("interview exercise fills empty markup and preserves subsequent edits", () => {

@@ -85,7 +85,7 @@ export default function NewsCard({ post }) {
 
           {/* Excerpt */}
           {excerpt && (
-            <p className="text-xs sm:text-sm text-[#697A7B] leading-relaxed line-clamp-3 mb-4">
+            <p className="text-xs sm:text-sm text-[#697A7B] leading-relaxed mb-4">
               {excerpt}
             </p>
           )}
