@@ -1,3 +1,4 @@
+import { publicProject } from "@/lib/publicProject.mjs";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -24,7 +25,7 @@ async function getProject(slug) {
     );
     if (!response.ok) return null;
     const payload = await response.json();
-    return payload?.data || null;
+    return publicProject(payload?.data) || null;
   } catch {
     return null;
   }
@@ -114,8 +115,7 @@ export default async function ProjectDetailsPage({ params }) {
     project.image || "/images/office/case-study-product.webp";
   const liveUrl = project.projectUrl || project.liveUrl || null;
   const category = project.category || "Web Application";
-  const clientName = project.client || "Client Project";
-  const timeline = project.duration || "2026";
+
   const techList = Array.isArray(project.techStack) ? project.techStack : [];
   const resultsList = Array.isArray(project.results) ? project.results : [];
   const galleryImages = Array.isArray(project.gallery) ? project.gallery : [];
@@ -187,24 +187,7 @@ export default async function ProjectDetailsPage({ params }) {
             </p>
 
             {/* Quick Specs Grid */}
-            <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-slate-100 pt-6">
-              <div>
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Client / Org
-                </span>
-                <span className="mt-1 block text-sm font-bold text-slate-800 truncate">
-                  {clientName}
-                </span>
-              </div>
-
-              <div>
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Timeline
-                </span>
-                <span className="mt-1 block text-sm font-bold text-slate-800">
-                  {timeline}
-                </span>
-              </div>
+            <div className="mt-8 grid grid-cols-1 gap-4 border-t border-slate-100 pt-6">
 
               <div>
                 <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
@@ -215,25 +198,7 @@ export default async function ProjectDetailsPage({ params }) {
                 </span>
               </div>
 
-              <div>
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Deployment
-                </span>
-                {liveUrl ? (
-                  <a
-                    href={liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-[#e8622a] hover:underline"
-                  >
-                    Live Website <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                ) : (
-                  <span className="mt-1 block text-sm font-semibold text-slate-500">
-                    Proprietary / Client
-                  </span>
-                )}
-              </div>
+
             </div>
           </div>
         </div>
@@ -275,7 +240,7 @@ export default async function ProjectDetailsPage({ params }) {
           <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full bg-slate-100 overflow-hidden">
             <Image
               src={projectImage}
-              alt={project.imageAlt || project.title}
+              alt={project.image ? (project.imageAlt || project.title) : ""}
               fill
               priority
               sizes="(max-width: 1280px) 100vw, 1280px"
@@ -284,13 +249,13 @@ export default async function ProjectDetailsPage({ params }) {
           </div>
         </div>
 
-        {/* Verified Results Highlight Grid */}
+        {/* Deliverables */}
         {resultsList.length > 0 && (
           <div className="mt-10 rounded-2xl border border-emerald-200/70 bg-gradient-to-r from-emerald-50/60 via-teal-50/40 to-white p-6 sm:p-8 shadow-xs">
             <div className="flex items-center gap-2 mb-4">
               <ShieldCheck className="w-5 h-5 text-emerald-600" />
               <h2 className="text-sm font-bold uppercase tracking-wider text-emerald-900">
-                Key Deliverables &amp; Verified Results
+                Project deliverables
               </h2>
             </div>
 
@@ -433,23 +398,7 @@ export default async function ProjectDetailsPage({ params }) {
                     </span>
                   </div>
 
-                  <div>
-                    <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      Client
-                    </span>
-                    <span className="mt-1 block font-semibold text-slate-800">
-                      {clientName}
-                    </span>
-                  </div>
 
-                  <div>
-                    <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      Timeline
-                    </span>
-                    <span className="mt-1 block font-semibold text-slate-800">
-                      {timeline}
-                    </span>
-                  </div>
 
                   {/* Tech Stack Pills */}
                   {techList.length > 0 && (

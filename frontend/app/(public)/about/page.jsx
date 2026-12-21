@@ -1,7 +1,6 @@
 import AboutBanner from "@/components/About/AboutBanner";
 import OurStory from "@/components/About/OurStory";
 import CoreValues from "@/components/About/CoreValues";
-import TeamSection from "@/components/About/TeamSection";
 import BlogCTA from "@/components/Blog/BlogCTA";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema } from "@/lib/schema";
@@ -19,12 +18,13 @@ export async function generateMetadata() {
   const seo = dynamicPage?.seo || {};
   const globalSeo = siteSettings?.seoSettings || {};
 
-  const title = seo.metaTitle || "About Kraviona | AI-First Technology Company";
+  const title = seo.metaTitle || "About Kraviona | Technology Company";
   const description =
     seo.metaDescription ||
-    "Meet Kraviona, an AI-first technology company helping businesses build intelligent software, develop AI-powered solutions, and automate complex workflows.";
+    "Meet Kraviona, a technology company helping businesses build web applications, develop AI-powered solutions, and automate complex workflows.";
   const canonical = seo.canonicalUrl || canonicalUrl("/about");
-  const ogImage = seo.ogImage || globalSeo.ogImage || "/og-image.jpg";
+  const image = seo.ogImage || globalSeo.ogImage;
+  const ogImage = image && !image.endsWith("/amar.jpeg") ? image : "/og-image.jpg";
   const siteBrandName = globalSeo.siteName || "Kraviona";
   const twitterHandle = globalSeo.twitterHandle || "@KravionaTech";
 
@@ -46,7 +46,7 @@ export async function generateMetadata() {
           url: ogImage,
           width: 1200,
           height: 630,
-          alt: "About Kraviona – AI-First Technology & Digital Solutions",
+          alt: "About Kraviona – Technology & Digital Solutions",
         },
       ],
     },
@@ -70,10 +70,10 @@ export default async function AboutPage() {
     "@type": dynamicPage?.seo?.schemaType || "AboutPage",
     "@id": "https://www.kraviona.com/about#webpage",
     url: dynamicPage?.seo?.canonicalUrl || "https://www.kraviona.com/about",
-    name: dynamicPage?.seo?.metaTitle || "About Kraviona – AI-First Technology & Digital Solutions Company",
+    name: dynamicPage?.seo?.metaTitle || "About Kraviona – Technology & Digital Solutions Company",
     description:
       dynamicPage?.seo?.metaDescription ||
-      "Learn about Kraviona, an AI-first technology company building intelligent software, autonomous AI agents, SaaS products, and automated digital systems.",
+      "Learn about Kraviona, a technology company building web applications, autonomous AI agents, SaaS products, and automated digital systems.",
     isPartOf: { "@id": "https://www.kraviona.com/#website" },
     breadcrumb: {
       "@type": "BreadcrumbList",
@@ -108,7 +108,6 @@ export default async function AboutPage() {
       <AboutBanner dynamicHero={dynamicPage?.hero} />
       <OurStory dynamicSections={dynamicPage?.sections} />
       <CoreValues />
-      <TeamSection />
       <BlogCTA variant="about" />
     </div>
   );

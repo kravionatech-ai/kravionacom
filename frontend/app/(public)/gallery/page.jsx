@@ -1,3 +1,4 @@
+import { publicProject } from "@/lib/publicProject.mjs";
 import GalleryPage from "@/components/Gallery/GalleryPage";
 import {
   absoluteImageUrl,
@@ -85,7 +86,7 @@ async function getPublicProjects() {
 }
 
 const Gallery = async () => {
-  const projects = await getPublicProjects();
+  const projects = (await getPublicProjects()).map(publicProject);
   const galleryImages = projects
     .map((project) => {
       const url = extractProjectImage(project);

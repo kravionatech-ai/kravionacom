@@ -38,7 +38,7 @@ const AboutBanner = ({ dynamicHero }) => {
   const highlight = dynamicHero?.highlight || "built to scale with AI.";
   const subtitle =
     dynamicHero?.subtitle ||
-    "Kraviona is an AI-first software engineering studio in Delhi NCR. We partner with founders and growing teams to ship resilient web platforms, practical automation workflows, and search-ready digital products.";
+    "Kraviona is a software engineering studio in Delhi NCR. We partner with founders and growing teams to ship resilient web platforms, practical automation workflows, and search-ready digital products.";
 
   return (
     <section className="relative overflow-hidden border-b border-primary/10 bg-hero-gradient pt-28 pb-12 md:pt-32 md:pb-16 font-sans">

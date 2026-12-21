@@ -123,8 +123,7 @@ export const getImageAlt = (post) => {
  * @param {object} post
  * @returns {string}
  */
-export const getExcerpt = (post) =>
-  (post?.excerpt || post?.description || "").replace(/<[^>]*>?/gm, "");
+export { articleExcerpt as getExcerpt } from "../lib/articleExcerpt.mjs";
 
 /**
  * Formats a date for display.

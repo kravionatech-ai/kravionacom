@@ -12,7 +12,7 @@ export const rootGraphSchema = {
       url: "https://www.kraviona.com",
       logo: "https://www.kraviona.com/full-logo.webp",
       description:
-        "Kraviona is an AI-first technology and digital solutions company engineering intelligent software, autonomous AI agents, SaaS products, and automated digital systems for ambitious businesses globally.",
+        "Kraviona is a technology and digital solutions company engineering web applications, autonomous AI agents, SaaS products, and automated digital systems for ambitious businesses globally.",
       telephone: "+91 96085 53167",
       email: PUBLIC_CONTACT_EMAIL,
       address: {
@@ -23,7 +23,6 @@ export const rootGraphSchema = {
         postalCode: "110092",
         addressCountry: "IN",
       },
-      founder: { "@id": "https://www.kraviona.com/authors/amar-kumar#person" },
       sameAs: [
         "https://www.linkedin.com/company/kravionai",
         "https://www.facebook.com/profile.php?id=61570716181916",
@@ -42,7 +41,6 @@ export const rootGraphSchema = {
       "@id": "https://www.kraviona.com/authors/amar-kumar#person",
       name: "Amar Kumar",
       url: "https://www.kraviona.com/authors/amar-kumar",
-      sameAs: ["https://www.linkedin.com/in/amarkumar96085/"],
     },
   ],
 };
@@ -61,12 +59,7 @@ export const organizationSchema = {
   },
   image: "https://www.kraviona.com/opengraph-image",
   description:
-    "Kraviona is an AI-first technology and digital solutions company engineering intelligent software, autonomous AI agents, SaaS products, and automated digital systems for ambitious businesses globally.",
-  foundingDate: "2022",
-  numberOfEmployees: {
-    "@type": "QuantitativeValue",
-    value: 10,
-  },
+    "Kraviona is a technology and digital solutions company engineering web applications, autonomous AI agents, SaaS products, and automated digital systems for ambitious businesses globally.",
   address: {
     "@type": "PostalAddress",
     streetAddress: "East Delhi",
@@ -81,19 +74,6 @@ export const organizationSchema = {
       telephone: "+91-96085-53167",
       contactType: "customer service",
       availableLanguage: ["English", "Hindi"],
-      hoursAvailable: {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: [
-          "Monday",
-          "Tuesday",
-          "Wednesday",
-          "Thursday",
-          "Friday",
-          "Saturday",
-        ],
-        opens: "09:00",
-        closes: "19:00",
-      },
     },
   ],
   email: PUBLIC_CONTACT_EMAIL,
@@ -140,21 +120,6 @@ export const localBusinessSchema = {
     latitude: 28.6139,
     longitude: 77.209,
   },
-  openingHoursSpecification: [
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: [
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday",
-      ],
-      opens: "09:00",
-      closes: "19:00",
-    },
-  ],
   areaServed: [
     "Delhi NCR",
     "Delhi",
@@ -172,7 +137,7 @@ export const websiteSchema = {
   "@id": "https://www.kraviona.com/#website",
   url: "https://www.kraviona.com",
   name: "Kraviona Tech Solutions",
-  description: "AI-First Technology & Digital Solutions Company — Custom Software, Autonomous AI Agents, SaaS MVPs, and Technical SEO.",
+  description: "Technology & Digital Solutions Company — Custom Software, Autonomous AI Agents, SaaS MVPs, and Technical SEO.",
   inLanguage: "en-IN",
   publisher: {
     "@id": "https://www.kraviona.com/#org",
@@ -182,23 +147,13 @@ export const websiteSchema = {
 export const personSchema = {
   "@context": "https://schema.org",
   "@type": "Person",
-  "@id": "https://www.kraviona.com/about#founder",
+  "@id": "https://www.kraviona.com/authors/amar-kumar#person",
   name: "Amar Kumar",
-  jobTitle: "Founder & Lead Systems Engineer",
   worksFor: {
     "@id": "https://www.kraviona.com/#org",
   },
   url: "https://www.kraviona.com/authors/amar-kumar",
-  sameAs: [
-    "https://www.linkedin.com/in/amarkumar96085/",
-  ],
-  knowsAbout: [
-    "AI Systems Architecture",
-    "Autonomous AI Agents",
-    "Next.js & React Engineering",
-    "Generative Engine Optimization (GEO)",
-    "Full-Stack Software Development",
-  ],
+
 };
 
 export const contactFaqSchema = {

@@ -25,24 +25,7 @@ import { API_URL } from "@/utils/api";
 
 export const revalidate = 3600;
 
-const fallbackMembers = [
-  {
-    name: "Amar Kumar",
-    slug: "amar-kumar",
-    designation: "Founder & Lead Engineer",
-    department: "Engineering",
-    bio: "Amar leads Kraviona's technical architecture across AI workflow automation, custom MERN stack applications, high-speed Next.js platforms, and Generative Engine Optimization (GEO).",
-    avatar: "/amar.jpeg",
-    skills: ["AI Systems Architecture", "Next.js & React", "Node.js & Python", "AEO & Technical SEO"],
-    socialLinks: [
-      {
-        name: "LinkedIn",
-        url: "https://www.linkedin.com/in/amarkumar96085/",
-      },
-    ],
-    isFeatured: true,
-  },
-];
+const fallbackMembers = [{ name: "Amar Kumar", slug: "amar-kumar", avatar: "/amar.jpeg" }];
 
 const pillars = [
   {
@@ -54,13 +37,13 @@ const pillars = [
   {
     title: "Technical SEO & Performance",
     description:
-      "Every build prioritizes clean schema markup, sub-second Core Web Vitals, crawl efficiency, and AI search visibility.",
+      "Every build prioritizes clean schema markup, Core Web Vitals, crawl efficiency, and AI search visibility.",
     icon: Search,
   },
   {
-    title: "Founder-Led Accountability",
+    title: "Project planning",
     description:
-      "Work directly with the engineers building your product—transparent roadmaps, weekly demos, and dependable launch support.",
+      "Agree on the scope, dependencies and acceptance checks before scheduling work.",
     icon: ShieldCheck,
   },
 ];
@@ -81,7 +64,7 @@ export const metadata = buildMetadata({
     "Meet the Kraviona team building AI-ready software, Next.js platforms, cloud backends, and Generative Engine Optimization for ambitious businesses.",
   path: "/team",
   image: DEFAULT_OG_IMAGE,
-  imageAlt: "Kraviona team and founder",
+  imageAlt: "Kraviona team",
   keywords: [
     "Kraviona team",
     "Kraviona Tech Solutions team",
@@ -157,8 +140,10 @@ function teamSchema(members) {
 }
 
 const TeamPage = async () => {
-  const members = await getTeamMembers();
-  const featured = members.find((member) => member.isFeatured) || members[0];
+  const members = (await getTeamMembers()).filter(member => member.name === "Amar Kumar")
+    .map(({ name, avatar, slug }) => ({ name, avatar, slug }));
+  if (!members.length) members.push(...fallbackMembers);
+  const featured = members[0];
   const departments = [
     ...new Set(members.map((m) => m.department).filter(Boolean)),
   ];
@@ -200,7 +185,7 @@ const TeamPage = async () => {
             </h1>
 
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-brand-muted sm:text-lg">
-              Kraviona is a founder-led technology studio in Delhi NCR specializing in MERN stack engineering, Next.js platforms, backend APIs, workflow automation, and technical SEO for teams that value reliable delivery.
+              Kraviona is a technology studio in East Delhi specializing in MERN stack engineering, Next.js platforms, backend APIs, workflow automation, and technical SEO for teams that value reliable delivery.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3.5">
@@ -222,10 +207,10 @@ const TeamPage = async () => {
             <dl className="mt-10 grid max-w-xl grid-cols-3 gap-4 border-t border-primary/10 pt-6">
               <div>
                 <dt className="text-xl font-black text-accent-dark sm:text-2xl">
-                  Founder-Led
+                  Planning
                 </dt>
                 <dd className="mt-1 text-xs font-semibold text-brand-muted">
-                  Direct senior access
+                  Project scope
                 </dd>
               </div>
               <div>
@@ -252,7 +237,7 @@ const TeamPage = async () => {
               <div className="relative aspect-[4/4.2] bg-primary-tint">
                 <Image
                   src={getImageSrc(featured)}
-                  alt={`Portrait of ${featured.name}, ${featured.designation} at Kraviona Tech Solutions`}
+                  alt={`Portrait of ${featured.name} at Kraviona Tech Solutions`}
                   fill
                   sizes="(min-width: 768px) 380px, 100vw"
                   priority
@@ -329,7 +314,7 @@ const TeamPage = async () => {
                     <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-primary-tint">
                       <Image
                         src={getImageSrc(member)}
-                        alt={`Portrait of ${member.name}, ${member.designation} at Kraviona Tech Solutions`}
+                        alt={`Portrait of ${member.name} at Kraviona Tech Solutions`}
                         fill
                         sizes="80px"
                         className="object-cover"

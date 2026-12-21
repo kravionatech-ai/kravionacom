@@ -6,17 +6,17 @@ export const revalidate = 3600;
 
 export const metadata = {
   title: {
-    absolute: "Kraviona — Digital Business Card | Amar Kumar, Founder & CEO",
+    absolute: "Kraviona — Digital Business Card | Amar Kumar",
   },
   description:
-    "Official digital e-visiting card for Kraviona — AI-First Technology & Digital Solutions based in East Delhi, Delhi 110092, India. Connect with Founder & CEO Amar Kumar for AI agents, SaaS, web apps, and digital growth.",
+    "Official digital e-visiting card for Kraviona — Software Technology & Digital Solutions based in East Delhi, Delhi 110092, India. Connect with Amar Kumar for AI agents, SaaS, web apps, and digital growth.",
   alternates: {
     canonical: canonicalUrl("/card"),
   },
   openGraph: {
-    title: "Kraviona — Digital Business Card | Amar Kumar, Founder & CEO",
+    title: "Kraviona — Digital Business Card | Amar Kumar",
     description:
-      "Official digital e-visiting card for Kraviona — AI-First Technology & Digital Solutions. Connect with Founder & CEO Amar Kumar.",
+      "Official digital e-visiting card for Kraviona — Software Technology & Digital Solutions. Connect with Amar Kumar.",
     url: canonicalUrl("/card"),
     siteName: "Kraviona Tech Solutions",
     locale: "en_IN",
@@ -36,7 +36,7 @@ export const metadata = {
     creator: "@KravionaTech",
     title: "Kraviona — Digital Business Card | Amar Kumar",
     description:
-      "Official digital e-visiting card for Kraviona — AI-First Technology & Digital Solutions.",
+      "Official digital e-visiting card for Kraviona — Software Technology & Digital Solutions.",
     images: ["https://www.kraviona.com/og-image.jpg"],
   },
   robots: defaultRobots,
@@ -49,7 +49,7 @@ const vcardSchema = {
       "@type": "Person",
       "@id": "https://www.kraviona.com/authors/amar-kumar#person",
       name: "Amar Kumar",
-      jobTitle: "Founder & Lead Technical Architect",
+
       worksFor: {
         "@type": "Organization",
         "@id": "https://www.kraviona.com/#org",
@@ -69,7 +69,7 @@ const vcardSchema = {
       url: "https://www.kraviona.com/card",
       sameAs: [
         "https://www.linkedin.com/company/kravionai",
-        "https://www.linkedin.com/in/amarkumar96085/",
+
         "https://x.com/KravionaTech",
       ],
     },

@@ -72,13 +72,13 @@ const GalleryPage = ({ initialProjects = [], variant = "gallery" }) => {
 
         <div className="relative z-10 max-w-4xl mx-auto">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8622a]/10 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.2em] text-[#e8622a] mb-5">
-            <Award className="w-3.5 h-3.5" /> {isCaseStudies ? "Client Case Studies & Outcomes" : "Kraviona Work Gallery"}
+            <Award className="w-3.5 h-3.5" /> {isCaseStudies ? "Project notes" : "Kraviona Work Gallery"}
           </span>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 leading-[1.15]">
             {isCaseStudies ? (<>Software Development <span className="text-[#e8622a]">Case Studies</span></>) : (<>Kraviona <span className="text-[#e8622a]">Work Gallery</span></>) }
           </h1>
           <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto font-normal">
-            {isCaseStudies ? "Deep-dive engineering case studies showing how Kraviona delivers measurable outcomes across custom software, AI automation, and technical SEO." : "Visual showcase and project gallery of shipped web applications, UI systems, and client platforms built by Kraviona."}
+            {isCaseStudies ? "See how a project brief translates into navigation, content management and features for visitors." : "Visual showcase and project gallery of shipped web applications, UI systems, and client platforms built by Kraviona."}
           </p>
 
           {/* Search & Filter Bar */}
@@ -219,7 +219,7 @@ const GalleryPage = ({ initialProjects = [], variant = "gallery" }) => {
                     >
                       <Image
                         src={imageUrl}
-                        alt={projectAlt}
+                        alt={project.image || project.thumbnail || project.coverImage ? projectAlt : ""}
                         fill
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                         className="object-cover object-top transition-transform duration-700 group-hover:scale-105"

@@ -86,7 +86,7 @@ export default function DigitalVisitingCard() {
   const handleShare = () => {
     const shareData = {
       title: "Kraviona — Digital Business Card | Amar Kumar",
-      text: "Kraviona: AI-First Technology & Digital Solutions. Scan QR or connect with Founder Amar Kumar.",
+      text: "Kraviona: Software Technology & Digital Solutions. Scan QR or connect with Amar Kumar.",
       url: "https://www.kraviona.com",
     };
 
@@ -109,14 +109,14 @@ export default function DigitalVisitingCard() {
       "N:Kumar;Amar;;;",
       "FN:Amar Kumar",
       "ORG:Kraviona Tech Solutions",
-      "TITLE:Founder & CEO / Lead Technical Architect",
+
       "TEL;TYPE=CELL,VOICE,PREF:+919608553167",
       "EMAIL;TYPE=WORK,INTERNET:contact@kraviona.com",
       "URL:https://www.kraviona.com",
       "ADR;TYPE=WORK:;;East Delhi;Delhi;110092;India",
       "X-SOCIALPROFILE;type=linkedin:https://www.linkedin.com/company/kravionai",
       "X-SOCIALPROFILE;type=twitter:https://x.com/KravionaTech",
-      "NOTE:Kraviona — AI-First Technology & Digital Solutions. Builds AI agents, SaaS, web apps & digital marketing. Tagline: Intelligence Meets Innovation.",
+      "NOTE:Kraviona — Software Technology & Digital Solutions. Builds AI agents, SaaS, web apps & digital marketing. Tagline: Intelligence Meets Innovation.",
       "END:VCARD",
     ].join("\r\n");
 
@@ -235,7 +235,7 @@ export default function DigitalVisitingCard() {
                   isDark ? "bg-[#da724d]/15 border-[#da724d]/40 text-[#fca782]" : "bg-[#da724d]/10 border-[#da724d]/30 text-[#b94f26]"
                 }`}>
                   <span className="w-1.5 h-1.5 rounded-full bg-[#da724d] animate-pulse" />
-                  AI-First
+                  Software
                 </span>
               </div>
 
@@ -247,12 +247,12 @@ export default function DigitalVisitingCard() {
                   Amar Kumar
                 </h2>
                 <div className="flex flex-wrap items-center gap-2 mt-1">
-                  <span className="text-sm sm:text-base font-bold text-[#da724d]">Founder & CEO</span>
+                  <span className="text-sm sm:text-base font-bold text-[#da724d]">Kraviona</span>
                   <span className="text-[#da724d]/40">•</span>
                   <span className={`text-xs px-2.5 py-0.5 rounded-md border font-bold ${
                     isDark ? "bg-[#11434a]/80 border-[#4b878f]/40 text-slate-200" : "bg-[#11434a]/08 border-[#11434a]/20 text-[#11434a]"
                   }`}>
-                    Lead AI Architect
+                    Contact
                   </span>
                 </div>
 
@@ -503,13 +503,13 @@ export default function DigitalVisitingCard() {
                 <Image src="/kraviona-logo.png" alt="Kraviona Logo" width={160} height={48} className="h-10 w-auto object-contain" />
                 <span className={`text-[10px] uppercase tracking-widest font-bold px-3 py-1 rounded-full border ${
                   isDark ? "bg-[#da724d]/15 border-[#da724d]/40 text-[#fca782]" : "bg-[#da724d]/10 border-[#da724d]/30 text-[#b94f26]"
-                }`}>AI-First</span>
+                }`}>Software</span>
               </div>
               <div className="my-auto py-2">
                 <h2 className={`text-2xl font-extrabold font-['Space_Grotesk'] ${isDark ? "text-white" : "text-[#11434a]"}`}>Amar Kumar</h2>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="text-sm font-bold text-[#da724d]">Founder & CEO</span>
-                  <span className="text-xs px-2.5 py-0.5 rounded-md border font-semibold">Lead AI Architect</span>
+                  <span className="text-sm font-bold text-[#da724d]">Kraviona</span>
+                  <span className="text-xs px-2.5 py-0.5 rounded-md border font-semibold">Contact</span>
                 </div>
                 <p className="italic text-xs mt-2 text-slate-500">“Intelligence Meets Innovation.”</p>
                 <div className="flex flex-wrap gap-1.5 mt-3">

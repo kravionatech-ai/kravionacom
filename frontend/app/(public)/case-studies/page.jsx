@@ -1,3 +1,4 @@
+import { publicProject } from "@/lib/publicProject.mjs";
 import React from "react";
 import GalleryPage from "@/components/Gallery/GalleryPage";
 import { JsonLd } from "@/components/JsonLd";
@@ -12,14 +13,14 @@ export const metadata = {
     absolute: "Software Development Case Studies | Kraviona",
   },
   description:
-    "Explore Kraviona case studies showing how AI-ready software, Next.js architecture, intelligent automation, and technical SEO / GEO deliver measurable business results.",
+    "Explore project requirements, design decisions and the features delivered for a community directory.",
   authors: [{ name: "Kraviona Tech", url: "https://www.kraviona.com" }],
   creator: "Kraviona Tech Solutions",
   alternates: { canonical: "https://www.kraviona.com/case-studies" },
   openGraph: {
     title: "Software Development Case Studies | Kraviona",
     description:
-      "Discover how Kraviona delivers measurable business results. Read case studies on AI-ready software, Next.js architecture, intelligent automation, and technical SEO.",
+    "Explore project requirements, design decisions and the features delivered for a community directory.",
     url: "https://www.kraviona.com/case-studies",
     siteName: "Kraviona Tech Solutions",
     type: "website",
@@ -40,7 +41,7 @@ export const metadata = {
     creator: "@KravionaTech",
     title: "Software Development Case Studies | Kraviona",
     description:
-      "Real case studies showcasing measurable results from Kraviona's AI and software engineering projects.",
+    "Explore project requirements, design decisions and the features delivered for a community directory.",
     images: [DEFAULT_OG_IMAGE],
   },
   robots: defaultRobots,
@@ -66,7 +67,7 @@ async function getPublicProjects() {
 }
 
 export default async function CaseStudiesPage() {
-  const projects = await getPublicProjects();
+  const projects = (await getPublicProjects()).map(publicProject);
 
   return (
     <>
@@ -81,7 +82,7 @@ export default async function CaseStudiesPage() {
           name: "Software Development Case Studies | Kraviona",
           url: "https://www.kraviona.com/case-studies",
           description:
-            "Explore Kraviona case studies showing how AI-ready software, intelligent automation, and technical SEO deliver measurable business results.",
+    "Explore project requirements, design decisions and the features delivered for a community directory.",
         })}
       />
       <GalleryPage initialProjects={projects} variant="case-studies" />
