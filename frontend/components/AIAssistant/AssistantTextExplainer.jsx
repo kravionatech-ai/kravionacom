@@ -135,7 +135,7 @@ const TECH_EXPLANATIONS = {
 
   // Kraviona & Leadership
   "kraviona": "AI-First Technology & Digital Solutions Company based in East Delhi, India ('Intelligence Meets Innovation').",
-  "amar kumar": "Founder & Lead Systems Engineer at Kraviona, specializing in AI-first architectures, full-stack Next.js systems, and GEO/AEO.",
+  "amar kumar": "See the author page and check the byline on each article.",
   "east delhi": "Headquarters location of Kraviona (Delhi NCR 110092, India), serving domestic and international clients via modern agile workflows.",
   "discovery call": "Free 30-minute technical consultation with Kraviona's engineering leads to evaluate requirements, scope, and timeline.",
   "case studies": "Real-world portfolio breakdowns detailing client challenges, technical architectures, and measurable ROI results.",
@@ -251,7 +251,7 @@ const CANONICAL_TITLES = {
   "social media marketing": "Social Media Marketing",
   "email marketing": "Email Marketing Automation",
   "kraviona": "Kraviona (AI-First Technology)",
-  "amar kumar": "Amar Kumar (Founder & Lead Engineer)",
+  "amar kumar": "Amar Kumar",
   "east delhi": "East Delhi Headquarters",
   "discovery call": "Technical Discovery Call",
   "web development": "Web Development",

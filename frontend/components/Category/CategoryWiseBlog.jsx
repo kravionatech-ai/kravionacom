@@ -9,6 +9,30 @@ import { API_URL } from "@/utils/api";
 import PostCard from "@/components/Card/PostCard";
 
 const CATEGORY_CONFIG = {
+  "ai-news": {
+    heading: "AI news",
+    highlight: "Announcements and availability",
+    subtitle: "When a model launches, check who can actually use it. Look for the release date, eligible plans, regional restrictions and a link to the provider’s announcement. A demonstration can show a feature before customers have access.",
+    serviceName: "AI automation",
+    serviceHref: "/services/ai-automation",
+    serviceDesc: "Evaluate a model against a workflow.",
+  },
+  "web-3-development": {
+    heading: "Web3 development",
+    highlight: "Ownership and access",
+    subtitle: "Follow an asset from creation to transfer. Check where its details live, who controls the account and what happens if a user loses access. Separate the actions the ledger records from the permissions managed by the application.",
+    serviceName: "API development",
+    serviceHref: "/services/api-development",
+    serviceDesc: "Plan how applications exchange records.",
+  },
+  "next-gen-web-development": {
+    heading: "Web development",
+    highlight: "Rendering and delivery",
+    subtitle: "Choose a page that changes frequently. Compare what a visitor receives in the initial HTML with what appears after scripts run. Then publish an edit and check when it reaches the browser. These observations help narrow down rendering and caching issues.",
+    serviceName: "Next.js development",
+    serviceHref: "/services/nextjs-development",
+    serviceDesc: "Discuss rendering and caching decisions.",
+  },
   "devops-and-cloud": {
     heading: "DevOps and cloud",
     highlight: "Release planning",
@@ -36,7 +60,7 @@ const CATEGORY_CONFIG = {
   "mern-stack": {
     heading: "MERN Stack",
     highlight: "Tutorials & Guides",
-    subtitle: "Step-by-step MERN stack tutorials, architecture guides, and full-stack developer insights.",
+    subtitle: "Trace one form submission from React to an Express route and then to MongoDB. Look for where the request is validated, what happens on a duplicate submission and how the interface handles an unsuccessful save.",
     serviceName: "MERN Stack Development Services",
     serviceHref: "/services/mern-stack-development",
     serviceDesc: "Looking to build a production MERN application? Explore our Delhi NCR engineering services.",
@@ -44,15 +68,15 @@ const CATEGORY_CONFIG = {
   "technical-seo": {
     heading: "Technical SEO",
     highlight: "Guide & Best Practices",
-    subtitle: "Practical technical SEO tips, crawl budget fixes, schema guides, and search optimization checklists.",
+    subtitle: "If a page disappears from search, start with its HTTP response and canonical link. Compare internal links with the sitemap, then inspect the rendered content. Separate discovery problems from changes in ranking for a particular query.",
     serviceName: "Technical SEO Services",
     serviceHref: "/services/technical-seo",
-    serviceDesc: "Need an engineering-led technical SEO, AEO, or GEO audit for your website?",
+    serviceDesc: "Investigate crawling, indexing and structured data.",
   },
   "web-performance": {
     heading: "Web Performance",
     highlight: "Optimization Guide",
-    subtitle: "Proven web performance best practices for Core Web Vitals, faster page loads, and caching.",
+    subtitle: "Start with what the visitor noticed. Did the main image arrive late, did a tap appear to do nothing, or did the layout move? Each symptom points to a different measurement. Reproduce the problem before comparing fixes.",
     serviceName: "Web Performance Optimization Services",
     serviceHref: "/services/web-performance-optimization",
     serviceDesc: "Need help diagnosing slow pages or delayed interactions?",
@@ -60,7 +84,7 @@ const CATEGORY_CONFIG = {
   "ai-and-automation": {
     heading: "AI & Automation",
     highlight: "Articles & Guides",
-    subtitle: "In-depth AI automation guides, autonomous agent blueprints, and practical business workflows.",
+    subtitle: "Pick a repeated task and write down the exceptions. A system that drafts a reply needs different controls from one that can issue a refund. Compare these workflows by checking what the software can read, change and send.",
     serviceName: "AI Workflow Automation Services",
     serviceHref: "/services/ai-automation",
     serviceDesc: "Ready to automate workflows or deploy custom AI chatbots in production?",

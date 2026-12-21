@@ -355,7 +355,7 @@ export default function NotFoundClient({ suggestedPosts = [] }) {
                   East Delhi, India
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-gray-600">
-                  Founder-led engineering team specialized in MERN stack, Next.js, Technical SEO, and AI automation.
+                  Engineering team specialized in MERN stack, Next.js, Technical SEO, and AI automation.
                 </p>
               </div>
             </aside>

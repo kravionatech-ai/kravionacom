@@ -108,7 +108,6 @@ function buildFallbackSchema(page) {
         postalCode: "110092",
         addressCountry: "IN",
       },
-      founder: { "@type": "Person", "@id": `${SITE_URL}/authors/amar-kumar#person`, name: "Amar Kumar" },
     },
     {
       "@type": "LocalBusiness",

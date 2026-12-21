@@ -81,7 +81,7 @@ export function getRouteAnnouncement(pathname = "/") {
     return "Welcome to Kraviona's Services hub. Explore our web development, cloud architectures, and SEO solutions, or ask me for a recommendation.";
   }
   if (path.startsWith("/about")) {
-    return "You're on the About Kraviona page. Learn about our founder-led engineering culture, agency roots in Delhi NCR, and client commitment.";
+    return "You're on the About Kraviona page. Learn about our engineering work, agency roots in Delhi NCR, and client commitment.";
   }
   if (path.startsWith("/contact")) {
     return "You're on the Contact page. You can fill out the inquiry form or book a free 30-minute discovery consultation. I'm happy to help you fill it out!";

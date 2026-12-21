@@ -98,8 +98,8 @@ export const getFallbackChatResponse = (query = "", pageContext = null) => {
   if (/\b(founder|ceo|amar kumar|amar|lead engineer|owner|who founded|kiski company)\b/i.test(q)) {
     return {
       reply: hinglish
-        ? `**Amar Kumar** Kraviona ke Founder aur Lead Systems Engineer hain.\n\n• **Focus**: MERN Stack, Next.js App Router, AI automation pipelines aur Technical SEO/GEO.\n• **Delivery Style**: Har project mein founder-led architecture review aur direct technical ownership.\n• **Connect**: [Amar Kumar Profile](/authors/amar-kumar) ya call [+91 96085 53167](tel:+919608553167).`
-        : `**Amar Kumar** is the Founder & Lead Systems Engineer at Kraviona.\n\n• **Expertise**: MERN stack, Next.js, backend architecture, AI automation, and Technical SEO / GEO.\n• **Approach**: Clients work directly with senior engineering leadership from scoping to production launch.\n• **Profile**: [Amar Kumar](/authors/amar-kumar) | [Book a Discovery Call](/contact).`,
+        ? "Team aur author ki jaankari ke liye niche diye gaye links dekhein."
+        : "See the team and author pages for published information. Contact Kraviona for questions about project responsibilities.",
       sources: [
         { title: "Amar Kumar Profile", url: "/authors/amar-kumar", category: "Team" },
         { title: "Meet the Team", url: "/team", category: "Team" },
