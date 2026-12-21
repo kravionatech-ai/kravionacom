@@ -1,3 +1,4 @@
+import { reviewArticlePreview } from "@/lib/articlePreviews.mjs";
 import { getExcerpt } from "@/utils/dataHelpers";
 import Link from "next/link";
 
@@ -76,7 +77,7 @@ async function getAuthorPosts() {
     });
     if (!res.ok) return [];
     const data = await res.json();
-    return Array.isArray(data?.data) ? data.data : [];
+    return Array.isArray(data?.data) ? data.data.map(reviewArticlePreview) : [];
   } catch (err) {
     console.error("[AUTHOR_POSTS_FETCH_ERROR]", err?.message);
     return [];

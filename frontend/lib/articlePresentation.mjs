@@ -1,3 +1,6 @@
+import { applyClaimReview, reviewedFaqs } from "./reviewedClaims.mjs";
+import { reviewArticlePreview } from "./articlePreviews.mjs";
+
 // Older imports appended plain Markdown sales copy after the HTML body.
 // Only drop the known trailing lines, preserving real tips and code samples.
 const importedPromo = /\r?\n+(?:---\s*\r?\n)?>(?: \[!(?:TIP|NOTE)\]| ### 💡 Engineering & Implementation Note)\r?\n> [^<\r\n]*\]\(\/services\/[a-z0-9-]+\)[^<\r\n]*\s*$/i;
@@ -24,7 +27,12 @@ export function prepareArticleHtml(html = "") {
 
 export function prepareArticle(post) {
   if (!post) return post;
-  const article = { ...post, content: contextualBody(post.slug, prepareArticleHtml(post.content)) };
+  const content = applyClaimReview(post.slug, post.content || "");
+  const article = {
+    ...reviewArticlePreview(post),
+    content: contextualBody(post.slug, prepareArticleHtml(content)),
+  };
+  if (Array.isArray(post.faqSchema)) article.faqSchema = reviewedFaqs(post.slug, post.faqSchema);
   // These refreshed articles still carry social overrides for their old editions.
   if (["ai-automation-agency-india", "10-benefits-of-artificial-intelligence-essay",
     "benefits-of-artificial-intelligence-in-business"].includes(article.slug)) {

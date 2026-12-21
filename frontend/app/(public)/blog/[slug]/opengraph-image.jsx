@@ -1,3 +1,4 @@
+import { reviewArticlePreview } from "@/lib/articlePreviews.mjs";
 import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
 import { API_URL } from "@/utils/api";
@@ -30,7 +31,7 @@ function cardText(value, fallback, maxLength) {
 }
 
 function getPostDetails(payload) {
-  const post = payload?.data || payload?.post || payload?.blog || payload;
+  const post = reviewArticlePreview(payload?.data || payload?.post || payload?.blog || payload);
   const category =
     post?.category?.name ||
     post?.category?.title ||

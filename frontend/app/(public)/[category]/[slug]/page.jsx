@@ -1,3 +1,4 @@
+import { reviewArticlePreview } from "@/lib/articlePreviews.mjs";
 import { repairArticleLinks } from "@/lib/articleLinks.mjs";
 import { notFound, permanentRedirect } from "next/navigation";
 import Image from "next/image";
@@ -117,7 +118,7 @@ async function getRecommendedPosts(contentType = "blog") {
       : Array.isArray(data.data)
         ? data.data
         : [];
-    return normalizePublicContact(posts);
+    return normalizePublicContact(posts.map(reviewArticlePreview));
   } catch {
     return [];
   }

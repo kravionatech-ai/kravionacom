@@ -1,3 +1,4 @@
+import { reviewArticlePreview } from "@/lib/articlePreviews.mjs";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, webPageSchema } from "@/lib/schema";
 import { defaultRobots, canonicalUrl } from "@/app/seoConfig.js";
@@ -75,7 +76,7 @@ async function getInitialNewsPosts() {
     );
     if (!res.ok) return { posts: [], pagination: {} };
     const json = await res.json();
-    return { posts: normalizePublicContact(parsePosts(json)), pagination: json?.pagination || {} };
+    return { posts: normalizePublicContact(parsePosts(json).map(reviewArticlePreview)), pagination: json?.pagination || {} };
   } catch {
     return { posts: [], pagination: {} };
   }

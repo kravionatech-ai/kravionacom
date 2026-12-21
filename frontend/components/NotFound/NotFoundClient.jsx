@@ -1,5 +1,6 @@
 "use client";
 
+import { reviewArticlePreview } from "@/lib/articlePreviews.mjs";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -98,7 +99,7 @@ export default function NotFoundClient({ suggestedPosts = [] }) {
       .then((json) => {
         if (!active || !Array.isArray(json?.data)) return;
         setRecommendedPosts(
-          json.data
+          json.data.map(reviewArticlePreview)
             .filter((post) => post?.slug && post?.title)
             .map((post) => ({
               slug: post.slug,

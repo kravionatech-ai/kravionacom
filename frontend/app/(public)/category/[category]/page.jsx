@@ -1,3 +1,4 @@
+import { reviewArticlePreview } from "@/lib/articlePreviews.mjs";
 import CategoryWiseBlog from "@/components/Category/CategoryWiseBlog";
 import BlogPushSubscribe from "@/components/Blog/BlogPushSubscribe";
 import { JsonLd } from "@/components/JsonLd";
@@ -40,7 +41,7 @@ async function getCategoryData(slug) {
 
     return {
       category: categoryJson?.data || null,
-      posts: normalizePublicContact(categoryPosts),
+      posts: normalizePublicContact(categoryPosts.map(reviewArticlePreview)),
       pagination: postsJson?.pagination || null,
     };
   } catch {

@@ -1,5 +1,6 @@
 "use client";
 
+import { reviewArticlePreview } from "@/lib/articlePreviews.mjs";
 import React, { useCallback, useRef, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -119,7 +120,7 @@ export default function NewsListingLayout({ initialPosts = [], initialPagination
           category: selectedCategory,
           search: debouncedSearch,
         });
-        const newPosts = parsePosts(json);
+        const newPosts = parsePosts(json).map(reviewArticlePreview);
 
         if (isLoadMore) {
           setPosts((prev) => [...prev, ...newPosts]);

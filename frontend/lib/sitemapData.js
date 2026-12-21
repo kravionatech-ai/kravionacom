@@ -1,3 +1,4 @@
+import { reviewArticlePreview } from "@/lib/articlePreviews.mjs";
 import { API_URL } from "@/utils/api";
 import { canonicalUrl } from "@/app/seoConfig.js";
 import { SERVICE_LINKS } from "@/app/(public)/services/serviceData.js";
@@ -159,7 +160,7 @@ export async function getPublishedPosts(contentType, customExcludedSlugs) {
   }
 
   const excluded = Array.isArray(customExcludedSlugs) ? customExcludedSlugs : EXCLUDED_SLUGS;
-  return posts.filter(
+  return posts.map(reviewArticlePreview).filter(
     (post) => post?.slug && !post?.isNoIndex && !excluded.includes(post.slug)
   );
 }

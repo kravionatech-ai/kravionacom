@@ -1,5 +1,6 @@
 "use client";
 
+import { reviewArticlePreview } from "@/lib/articlePreviews.mjs";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -50,7 +51,7 @@ const LatestBlog = ({ initialPosts = [] }) => {
         }
 
         const result = await response.json();
-        const allPosts = parsePosts(result);
+        const allPosts = parsePosts(result).map(reviewArticlePreview);
         const finalPosts = allPosts.filter((p) => p?.slug).slice(0, 3);
         setPosts(finalPosts);
       } catch (err) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { reviewArticlePreview } from "@/lib/articlePreviews.mjs";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -700,7 +701,7 @@ export default function EwayBlogLayout({
         if (!response.ok) throw new Error("Unable to load articles");
 
         const json = await response.json();
-        const posts = normalizePublicContact(parsePosts(json).filter((post) => post?.slug));
+        const posts = normalizePublicContact(parsePosts(json).map(reviewArticlePreview).filter((post) => post?.slug));
         setArchivePosts(posts);
         setArchivePagination(json.pagination || null);
         if (isUnfilteredFirstPage) {

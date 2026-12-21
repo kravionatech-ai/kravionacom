@@ -1,3 +1,4 @@
+import { reviewArticlePreview } from "@/lib/articlePreviews.mjs";
 import EwayBlogLayout from "@/components/Blog/EwayBlogLayout";
 import { canonicalUrl, defaultRobots, SITE_NAME } from "@/app/seoConfig.js";
 import { JsonLd } from "@/components/JsonLd";
@@ -60,7 +61,7 @@ async function getInitialPosts() {
     if (!response.ok) return { posts: [], pagination: null };
 
     const json = await response.json();
-    const posts = normalizePublicContact(parsePosts(json).filter((post) => post?.slug));
+    const posts = normalizePublicContact(parsePosts(json).map(reviewArticlePreview).filter((post) => post?.slug));
     return { posts, pagination: json.pagination || null };
   } catch {
     return { posts: [], pagination: null };

@@ -1,3 +1,4 @@
+import { reviewArticlePreview } from "@/lib/articlePreviews.mjs";
 import { API_URL } from "@/utils/api";
 import { SITE_NAME, SITE_URL, canonicalUrl } from "./seoConfig.js";
 import { SERVICE_LINKS } from "./(public)/services/serviceData.js";
@@ -161,7 +162,7 @@ export async function getPublishedPosts() {
     console.error("[AI_CONTENT_POSTS_ERROR]", error?.message);
   }
 
-  return posts.filter((post) => post?.slug && !post?.isNoIndex);
+  return posts.map(reviewArticlePreview).filter((post) => post?.slug && !post?.isNoIndex);
 }
 
 export async function getPublishedCategories() {

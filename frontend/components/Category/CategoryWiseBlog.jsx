@@ -1,5 +1,6 @@
 "use client";
 
+import { reviewArticlePreview } from "@/lib/articlePreviews.mjs";
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -154,7 +155,7 @@ const CategoryWiseBlog = ({
               ? result
               : [];
         setPosts(
-          allPosts.filter((post) => {
+          allPosts.map(reviewArticlePreview).filter((post) => {
             const slug = post?.category?.slug;
             const nameSlug = post?.category?.name
               ?.toLowerCase()

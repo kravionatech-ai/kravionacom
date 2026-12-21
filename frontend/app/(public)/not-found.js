@@ -1,3 +1,4 @@
+import { reviewArticlePreview } from "@/lib/articlePreviews.mjs";
 import NotFoundClient from "@/components/NotFound/NotFoundClient";
 import { API_URL } from "@/utils/api";
 
@@ -23,7 +24,7 @@ async function getSuggestedPosts() {
 
     const json = await response.json();
     const posts = Array.isArray(json?.data) ? json.data : [];
-    return posts
+    return posts.map(reviewArticlePreview)
       .filter((post) => post?.slug && post?.title)
       .map((post) => ({
         slug: post.slug,

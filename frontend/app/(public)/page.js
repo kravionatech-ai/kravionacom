@@ -1,3 +1,4 @@
+import { reviewArticlePreview } from "@/lib/articlePreviews.mjs";
 import DeferredHomeSections from "@/components/Home/DeferredHomeSections";
 import { API_URL } from "@/utils/api";
 import { getDynamicPage } from "@/lib/pagesApi";
@@ -176,7 +177,7 @@ async function getLatestPosts() {
     if (!response.ok) return [];
     const json = await response.json();
     const posts = Array.isArray(json?.data) ? json.data : [];
-    return normalizePublicContact(posts.filter((post) => post?.slug).slice(0, 3));
+    return normalizePublicContact(posts.map(reviewArticlePreview).filter((post) => post?.slug).slice(0, 3));
   } catch {
     return [];
   }
