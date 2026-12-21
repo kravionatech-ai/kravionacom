@@ -12,8 +12,8 @@ export const SERVICE_EXPERT = {
   facebook: SOCIAL_LINKS.facebook,
   website: "https://www.kraviona.com",
   address: "East Delhi, Delhi 110092, India",
-  availability: "Monday to Saturday, 9:00 AM - 7:00 PM IST",
-  responseTime: "Usually replies within 1 business day",
+  availability: "Ask about availability",
+  responseTime: "Ask about response times",
   consultation: "Free 30-minute discovery call",
   image: "/amar.jpeg",
   bio: "Full-stack engineer and founder of Kraviona, focused on AI-first systems engineering, custom software development, SaaS architectures, and Generative Engine Optimization.",
@@ -2314,7 +2314,7 @@ export const SERVICE_PAGES = {
       },
       {
         "question": "How does e-commerce GST reconciliation work?",
-        "answer": "We match your marketplace GSTR-8 (TCS report) against your GSTR-1 and GSTR-3B filings, ensuring accurate tax credit claims and zero tax notices from authorities."
+        "answer": "We match your marketplace GSTR-8 (TCS report) against your GSTR-1 and GSTR-3B filings, to identify tax credit discrepancies."
       }
     ],
     "shortName": "Reconciliation"

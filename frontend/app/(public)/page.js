@@ -32,7 +32,7 @@ const homePageSchema = {
   isPartOf: { "@id": "https://www.kraviona.com/#website" },
   about: { "@id": "https://www.kraviona.com/#org" },
   description:
-    "Kraviona builds intelligent software, custom AI agents, SaaS products, and automated digital systems that help businesses innovate and scale.",
+    "Kraviona builds web applications, custom AI agents, SaaS products, and automated digital systems that help businesses innovate and scale.",
   breadcrumb: {
     "@type": "BreadcrumbList",
     itemListElement: [
@@ -50,7 +50,7 @@ const homePageSchema = {
 const serviceListSchema = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "Kraviona AI-First Technology & Software Services",
+  name: "Kraviona Technology & Software Services",
   description:
     "AI agents, workflow automation, custom software, SaaS development, and technical SEO by Kraviona.",
   url: "https://www.kraviona.com/services",
@@ -151,7 +151,7 @@ export async function generateMetadata() {
           url: ogImage,
           width: 1200,
           height: 630,
-          alt: `${siteBrandName} — AI-First Technology & Digital Solutions Company`,
+          alt: `${siteBrandName} — Technology & Digital Solutions Company`,
         },
       ],
     },
@@ -274,36 +274,9 @@ const Home = async () => {
                 </span>
               </div>
               {[
-                {
-                  title: "IT & Technology Services",
-                  desc: "AI-ready web development, custom software engineering, mobile apps, enterprise applications, and cloud backend systems.",
-                  href: "/services/web-development",
-                },
-                {
-                  title: "AI & Automation Solutions",
-                  desc: "Autonomous AI agents, conversational chatbots, generative AI integrations, workflow automation, and RAG knowledge assistants.",
-                  href: "/services/ai-automation",
-                },
-                {
-                  title: "SaaS & Software Products",
-                  desc: "Full-lifecycle SaaS development, AI SaaS MVPs, cloud-based software architectures, multi-tenant systems, and subscription platforms.",
-                  href: "/services/saas-development",
-                },
-                {
-                  title: "E-commerce Solutions",
-                  desc: "AI-powered e-commerce development, intelligent product recommendations, store automation, payment integrations, and marketplace growth.",
-                  href: "/services/ecommerce-development-marketing",
-                },
-                {
-                  title: "Digital Marketing Services",
-                  desc: "Answer Engine Optimization (AEO), Generative Engine Optimization (GEO), technical SEO, schema graphs, and data-driven performance growth.",
-                  href: "/services/technical-seo",
-                },
-                {
-                  title: "Enterprise API & System Integration",
-                  desc: "RESTful and GraphQL APIs, cognitive AI model endpoints, secure cloud infrastructure, and microservices connecting enterprise workflows.",
-                  href: "/services/api-development",
-                },
+                { title: "Web development", desc: "Plan a customer portal or replace manual data entry.", href: "/services/web-development" },
+                { title: "Technical SEO", desc: "Investigate missing pages, crawling and indexing.", href: "/services/technical-seo" },
+                { title: "Marketplace operations", desc: "Trace a listing problem or reconcile a payout.", href: "/services/marketplace-seller" },
               ].map((service, i) => (
                 <Link
                   key={i}

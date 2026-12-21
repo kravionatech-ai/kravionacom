@@ -21,7 +21,7 @@ const ContactMap = () => {
                 <span>East Delhi, Delhi 110092, India</span>
                 <span className="inline-flex items-center gap-1.5">
                   <Clock className="h-3.5 w-3.5 text-accent-dark" />
-                  Mon–Sat · 10:00 AM – 7:00 PM IST (Remote Worldwide)
+                  Contact us to arrange a call
                 </span>
               </p>
             </div>

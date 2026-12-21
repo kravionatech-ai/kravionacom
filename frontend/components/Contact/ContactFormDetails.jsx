@@ -134,7 +134,7 @@ const ContactFormDetails = () => {
           title: "Inquiry Received",
           text:
             responseData.message ||
-            "Thanks for reaching out. Our engineering team will reply within 1 business day.",
+            "Thanks for reaching out. Your inquiry has been sent.",
           confirmButtonColor: "#C85A3C",
         });
         setFormData({
@@ -212,7 +212,7 @@ const ContactFormDetails = () => {
                   label="Phone"
                   value="+91 96085 53167"
                   href="tel:+919608553167"
-                  hint="Mon–Sat, 10 AM – 7 PM IST"
+                  hint="Ask about availability"
                 />
                 <ContactChannelCard
                   icon={MessageCircle}
@@ -277,7 +277,7 @@ const ContactFormDetails = () => {
                     Request a Technical Consultation
                   </h3>
                   <p className="mt-0.5 text-xs text-brand-muted sm:text-sm">
-                    Select a topic or describe your project—replies guaranteed within 24 hours.
+                    Select a topic or describe the problem you need to solve.
                   </p>
                 </div>
                 <span className="inline-flex items-center gap-1 rounded-full border border-[#E8622A]/25 bg-[#FFF2ED] px-3 py-1 text-[11px] font-bold text-[#C85A3C]">
@@ -369,7 +369,7 @@ const ContactFormDetails = () => {
 
                 <p className="text-sm text-brand-muted">
                   Describe the task using sample data. Leave out passwords, API keys and customer records.
-                  Phone is optional. See our <Link className="underline" href="/privacy-policy">privacy policy</Link> for data requests.
+                  By submitting, you agree we may use your details to respond. Phone is optional. See our <Link className="underline" href="/privacy-policy">privacy policy</Link> for data requests.
                 </p>
                 <CaptchaBox
                   onCaptchaChange={setCaptchaState}

@@ -1,26 +1,7 @@
-import ScopeGuide from "@/components/Services/ScopeGuide";
+import ScopeGuide, { scopeQuestions } from "@/components/Services/ScopeGuide";
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
-import {
-  ArrowUpRight,
-  BadgeCheck,
-  BarChart3,
-  CalendarDays,
-  CheckCircle2,
-  ClipboardCheck,
-  Facebook,
-  Globe,
-  Linkedin,
-  Mail,
-  MapPin,
-  MessageCircle,
-  Phone,
-  Rocket,
-  ShieldCheck,
-  Twitter,
-  Users,
-} from "lucide-react";
+import { ArrowUpRight, CheckCircle2, MessageCircle, Phone, Rocket } from "lucide-react";
 import ContactFormDetails from "@/components/Contact/ContactFormDetails";
 import { JsonLd } from "@/components/JsonLd";
 import { canonicalUrl, defaultRobots, SITE_URL } from "@/app/seoConfig.js";
@@ -30,34 +11,12 @@ import {
   faqSchema as buildFaqSchema,
   serviceSchema as buildServiceSchema,
 } from "@/lib/schema";
-import { CATEGORY_DETAILS, getServiceFaqs, SERVICE_EXPERT, SERVICE_LINKS, SERVICE_PAGES, SERVICE_CATEGORY_HUBS, getCategoryHubSlug } from "../serviceData.js";
+import { CATEGORY_DETAILS, SERVICE_EXPERT, SERVICE_LINKS, SERVICE_PAGES, SERVICE_CATEGORY_HUBS, getCategoryHubSlug } from "../serviceData.js";
 import { API_URL } from "@/utils/api";
 
 export const revalidate = 3600;
 
-const DEFAULT_TRUST_POINTS = [
-  {
-    title: "Clear ownership",
-    description:
-      "You know what Kraviona is handling, what is needed from your side, and what gets delivered at each step.",
-  },
-  {
-    title: "No vague handover",
-    description:
-      "The work is explained in plain language with setup notes, next actions, and practical guidance after launch.",
-  },
-  {
-    title: "Built for progress",
-    description:
-      "Every task connects back to a real business goal such as leads, speed, ranking, sales, automation, or cleaner operations.",
-  },
-];
-const DEFAULT_SUCCESS_METRICS = [
-  "Clear scope and accountable milestones",
-  "Visible before-and-after improvements",
-  "Lead, sales, ranking, speed, or workflow metrics",
-  "Actionable reporting after implementation",
-];
+
 const DEFAULT_PROCESS_DESCRIPTIONS = [
   "We identify the highest-impact gaps before making implementation decisions.",
   "You get a practical scope with priorities, timeline, and next actions.",
@@ -78,6 +37,18 @@ const mergeExpert = (overrides = {}) => {
     expert.phoneHref || `tel:${String(expert.phone || "").replace(/\s+/g, "")}`;
   return expert;
 };
+
+// Apply the same editorial corrections to the local catalogue and older CMS copies.
+function scopeText(text) {
+  return text
+    ?.replace("that achieve 90+ Lighthouse scores and pass Core Web Vitals", "to improve rendering speed")
+    .replace("Achieve green scores (90+) on", "Compare mobile and desktop results in")
+    .replace("verify 90+ Lighthouse scores", "compare Lighthouse reports")
+    .replace("that achieve 90+ PageSpeed scores and top visibility across Google and AI answer engines", "with attention to loading speed and crawlability")
+    .replace("A structured monthly calendar planned 30 days in advance so your brand never goes silent.", "Plan a content calendar around campaigns and approval dates.")
+    .replace("We produce 30 days of graphics, copy, and video concepts", "Prepare graphics, copy and video concepts")
+    .replace("We deliver written SOP checklists and provide 30 days of direct Q&A assistance for emerging challenges.", "Use a written checklist to identify which seller tasks still need practice.");
+}
 
 const normalizeService = (record, slug) => {
   if (!record) return null;
@@ -127,22 +98,11 @@ const normalizeService = (record, slug) => {
       eyebrow: record.hero?.eyebrow || category,
       title: record.hero?.title || name,
       highlight: record.hero?.highlight || "Services",
-      description: record.hero?.description || record.description,
+      description: scopeText(record.hero?.description || record.description),
+
     },
-    intro: record.intro || defaults.intro || record.description,
+    intro: scopeText(record.intro || defaults.intro || record.description),
     outcomes,
-    trustPoints: record.trustPoints?.length
-      ? record.trustPoints
-      : DEFAULT_TRUST_POINTS,
-    deliverables: record.deliverables?.length
-      ? record.deliverables
-      : defaults.deliverables || [],
-    idealFor: record.idealFor?.length
-      ? record.idealFor
-      : defaults.idealFor || [],
-    successMetrics: record.successMetrics?.length
-      ? record.successMetrics
-      : DEFAULT_SUCCESS_METRICS,
     process,
     techStack: record.techStack || [],
     faqs: record.faqs || [],
@@ -209,12 +169,7 @@ const getService = async (slug) => {
             faqs: apiData.faqs?.length
               ? apiData.faqs
               : (legacy.faqs?.length ? legacy.faqs : []),
-            trustPoints: apiData.trustPoints?.length
-              ? apiData.trustPoints
-              : (legacy.trustPoints?.length ? legacy.trustPoints : []),
-            successMetrics: apiData.successMetrics?.length
-              ? apiData.successMetrics
-              : (legacy.successMetrics?.length ? legacy.successMetrics : []),
+
             cta: {
               ...legacy.cta,
               ...(apiData.cta?.title ? apiData.cta : {}),
@@ -307,13 +262,14 @@ export async function generateMetadata({ params }) {
         url: pageUrl,
         type: "website",
         locale: "en_IN",
-        images: [{ url: "/og-web-development.jpg", width: 1200, height: 630 }],
+        images: [slug === "web-development" ? "/og-web-development.jpg" : "/og-image.jpg"],
       },
       twitter: {
         card: "summary_large_image",
         site: twitterHandle,
         title: hub.metaTitle,
         description: hub.metaDescription,
+        images: [slug === "web-development" ? "/og-web-development.jpg" : "/og-image.jpg"],
       },
       robots: resolveSiteRobots(globalSeo, defaultRobots, false),
     };
@@ -326,7 +282,9 @@ export async function generateMetadata({ params }) {
     notFound();
   }
 
-  const pageUrl = canonicalUrl(`/services/${slug}`);
+  const pageUrl = canonicalUrl("/services/" + slug);
+  const image = service.seo?.ogImage;
+  const shareImage = typeof image === "string" && image && !image.endsWith("/og-web-development.jpg") ? image : "/og-image.jpg";
   const metaDescription = (
     service.seo?.metaDescription ||
     `Expert ${service.name} services in Delhi NCR from Kraviona. ${service.description}`
@@ -346,8 +304,6 @@ export async function generateMetadata({ params }) {
           service.category,
           "Kraviona Tech Solutions",
         ],
-    authors: [{ name: service.expert.name, url: SITE_URL }],
-    creator: service.expert.name,
     alternates: { canonical: pageUrl },
     openGraph: {
       title: service.seo?.metaTitle || `${service.name} Services | Kraviona`,
@@ -357,7 +313,7 @@ export async function generateMetadata({ params }) {
       locale: "en_IN",
       images: [
         {
-          url: service.seo?.ogImage || "/og-web-development.jpg",
+          url: shareImage,
           width: 1200,
           height: 630,
           alt: `${service.name} by Kraviona`,
@@ -370,7 +326,7 @@ export async function generateMetadata({ params }) {
       creator: twitterHandle,
       title: service.seo?.metaTitle || `${service.name} Services | Kraviona`,
       description: metaDescription,
-      images: [service.seo?.ogImage || "/og-web-development.jpg"],
+      images: [shareImage],
     },
     robots: resolveSiteRobots(globalSeo, defaultRobots, Boolean(service.seo?.noIndex)),
   };
@@ -483,7 +439,7 @@ export default async function ServicesDetails({ params }) {
             </div>
           </div>
         </section>
-        <ScopeGuide slug={slug} />
+        <ScopeGuide slug={slug} hub />
 
         {/* Service Card Grid */}
         <section className="py-16 px-4 sm:px-6 lg:px-8 bg-white">
@@ -538,7 +494,7 @@ export default async function ServicesDetails({ params }) {
               Talk to us about your {hub.categoryLabel} project
             </h2>
             <p className="text-base text-white/80 mb-8 max-w-xl mx-auto">
-              Founder-led delivery, clear scope, practical execution. No unnecessary handoffs.
+              Describe the problem and the result you need to check.
             </p>
             <Link
               href="/contact"
@@ -563,12 +519,7 @@ export default async function ServicesDetails({ params }) {
   }
 
   const pageUrl = canonicalUrl(`/services/${slug}`);
-  const serviceFaqs = service.faqs.length
-    ? service.faqs
-    : getServiceFaqs({
-        ...service,
-        outcomes: service.outcomes.map((item) => item.title),
-      });
+  const serviceFaqs = scopeQuestions(slug, service.faqs);
   const expert = service.expert;
   const relatedServices = serviceLinks
     .filter(
@@ -583,34 +534,6 @@ export default async function ServicesDetails({ params }) {
     url: pageUrl,
   });
 
-  const personSchema = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "@id": `${SITE_URL}/about#amar-kumar`,
-    name: expert.name,
-    jobTitle: expert.jobTitle,
-    image: expert.image,
-    email: PUBLIC_CONTACT_EMAIL,
-    telephone: expert.phone,
-    url: `${SITE_URL}/about`,
-    sameAs: [
-      expert.linkedin,
-      expert.companyLinkedin,
-      expert.twitter,
-      expert.facebook,
-      expert.website,
-    ].filter(Boolean),
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: expert.address,
-      addressLocality: "Delhi",
-      addressRegion: "Delhi",
-      postalCode: "110092",
-      addressCountry: "IN",
-    },
-    worksFor: { "@id": "https://www.kraviona.com/#org" },
-    knowsAbout: expert.knowsAbout,
-  };
 
   const hubSlug = getCategoryHubSlug(service.category);
   const breadcrumbItems = [
@@ -630,7 +553,7 @@ export default async function ServicesDetails({ params }) {
   return (
     <>
       <JsonLd
-        data={[serviceJsonLd, personSchema, breadcrumbJsonLd, faqJsonLd].filter(
+        data={[serviceJsonLd, breadcrumbJsonLd, faqJsonLd].filter(
           Boolean,
         )}
       />
@@ -697,13 +620,13 @@ export default async function ServicesDetails({ params }) {
 
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-10 lg:gap-14 items-start">
+          <div className="max-w-5xl mx-auto">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.2em] text-accent mb-3">
-                What You Get
+                Planning a project
               </p>
               <h2 className="text-3xl md:text-4xl font-extrabold text-dark mb-4">
-                Practical delivery focused on outcomes
+                What should the brief cover?
               </h2>
               <p className="mb-8 max-w-3xl text-gray-600 leading-relaxed">
                 {service.intro}
@@ -729,7 +652,7 @@ export default async function ServicesDetails({ params }) {
                       • In-depth guide on <Link href="/mern-stack/what-is-mern-stack-2026" className="text-[#2D6E7A] font-semibold underline hover:text-accent">what is MERN stack</Link> in 2026
                     </li>
                     <li>
-                      • Real client proof: <Link href="/case-studies/alokworld-community-directory" className="text-[#2D6E7A] font-semibold underline hover:text-accent">Alokworld Community Directory Case Study</Link>
+                      • Project example: <Link href="/case-studies/alokworld-community-directory" className="text-[#2D6E7A] font-semibold underline hover:text-accent">Community directory case study</Link>
                     </li>
                   </ul>
                 </div>
@@ -747,210 +670,19 @@ export default async function ServicesDetails({ params }) {
                       {outcome.title}
                     </h3>
                     <p className="mt-3 text-sm leading-relaxed text-gray-600">
-                      {outcome.description}
+                      {scopeText(outcome.description)}
                     </p>
                   </div>
                 ))}
               </div>
-              <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
-                {service.trustPoints.map((item, index) => (
-                  <div
-                    key={item.title}
-                    className="rounded-xl border border-primary-hover/15 bg-white p-5"
-                  >
-                    <span className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-primary-hover/10 text-primary-hover">
-                      {
-                        [
-                          <ShieldCheck key="shield" className="h-5 w-5" />,
-                          <ClipboardCheck key="check" className="h-5 w-5" />,
-                          <Rocket key="rocket" className="h-5 w-5" />,
-                        ][index % 3]
-                      }
-                    </span>
-                    <h3 className="font-extrabold text-dark">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-gray-600">
-                      {item.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
+
             </div>
 
-            <aside className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-accent mb-4">
-                EEAT Expert Contact
-              </p>
-              <div className="flex items-center gap-4 mb-5">
-                <Image
-                  src={expert.image}
-                  alt={`${expert.name}, ${expert.jobTitle}`}
-                  width={64}
-                  height={64}
-                  sizes="64px"
-                  unoptimized={expert.image?.startsWith("http")}
-                  className="h-16 w-16 rounded-2xl object-cover"
-                />
-                <div>
-                  <h2 className="font-extrabold text-dark">
-                    {expert.name}
-                  </h2>
-                  <p className="text-sm font-semibold text-accent">
-                    {expert.jobTitle}
-                  </p>
-                </div>
-              </div>
-              <p className="text-sm leading-relaxed text-gray-600 mb-5">
-                {expert.bio}
-              </p>
-              <div className="grid grid-cols-2 gap-2 mb-5">
-                <a
-                  href={`mailto:${PUBLIC_CONTACT_EMAIL}`}
-                  className="flex items-center gap-2 rounded-xl bg-surface px-3 py-3 text-xs font-bold text-dark hover:text-accent"
-                >
-                  <Mail className="h-4 w-4" />
-                  Email
-                </a>
-                <a
-                  href={expert.phoneHref}
-                  className="flex items-center gap-2 rounded-xl bg-surface px-3 py-3 text-xs font-bold text-dark hover:text-accent"
-                >
-                  <Phone className="h-4 w-4" />
-                  Call
-                </a>
-                <a
-                  href={expert.whatsapp}
-                  className="flex items-center gap-2 rounded-xl bg-surface px-3 py-3 text-xs font-bold text-dark hover:text-accent"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  WhatsApp
-                </a>
-                <a
-                  href={expert.website}
-                  className="flex items-center gap-2 rounded-xl bg-surface px-3 py-3 text-xs font-bold text-dark hover:text-accent"
-                >
-                  <Globe className="h-4 w-4" />
-                  Website
-                </a>
-              </div>
-              <div className="space-y-3 rounded-xl bg-surface p-4 text-sm text-gray-600">
-                <ContactLine
-                  icon={<Mail className="h-4 w-4" />}
-                  label="Email"
-                  value={PUBLIC_CONTACT_EMAIL}
-                />
-                <ContactLine
-                  icon={<Phone className="h-4 w-4" />}
-                  label="Phone"
-                  value={expert.phone}
-                />
-                <ContactLine
-                  icon={<MapPin className="h-4 w-4" />}
-                  label="Location"
-                  value={expert.address}
-                />
-                <ContactLine
-                  icon={<CalendarDays className="h-4 w-4" />}
-                  label="Availability"
-                  value={expert.availability}
-                />
-              </div>
-              <div className="mt-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">
-                  Social Links
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <SocialLink
-                    href={expert.linkedin}
-                    label="Amar LinkedIn"
-                    icon={<Linkedin className="h-4 w-4" />}
-                  />
-                  <SocialLink
-                    href={expert.companyLinkedin}
-                    label="Kraviona LinkedIn"
-                    icon={<Linkedin className="h-4 w-4" />}
-                  />
-                  <SocialLink
-                    href={expert.twitter}
-                    label="Twitter"
-                    icon={<Twitter className="h-4 w-4" />}
-                  />
-                  <SocialLink
-                    href={expert.facebook}
-                    label="Facebook"
-                    icon={<Facebook className="h-4 w-4" />}
-                  />
-                </div>
-              </div>
-              <div className="mt-5 rounded-xl border border-accent/20 bg-accent/5 p-4">
-                <p className="flex items-center gap-2 text-sm font-bold text-dark">
-                  <BadgeCheck className="h-4 w-4 text-accent" />
-                  {expert.consultation}
-                </p>
-                <p className="mt-1 text-xs text-gray-500">
-                  {expert.responseTime}
-                </p>
-              </div>
-              <div className="mt-5 border-t border-gray-100 pt-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">
-                  Expertise
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {expert.knowsAbout.map((item) => (
-                    <span
-                      key={item}
-                      className="rounded-full border border-primary-hover/20 px-3 py-1 text-xs font-semibold text-primary-hover"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div className="mt-5 border-t border-gray-100 pt-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">
-                  Trust Signals
-                </p>
-                <ul className="space-y-2">
-                  {expert.credentials.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-2 text-xs font-semibold leading-relaxed text-gray-600"
-                    >
-                      <ShieldCheck className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </aside>
+
           </div>
         </div>
       </section>
 
-      <section className="py-16 bg-surface border-y border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <DetailPanel
-              icon={<ClipboardCheck className="h-5 w-5" />}
-              title="Detailed Deliverables"
-              items={service.deliverables}
-            />
-            <DetailPanel
-              icon={<Users className="h-5 w-5" />}
-              title="Best Fit For"
-              items={service.idealFor}
-            />
-            <DetailPanel
-              icon={<BarChart3 className="h-5 w-5" />}
-              title="How Success Is Measured"
-              items={service.successMetrics}
-            />
-          </div>
-        </div>
-      </section>
 
       {service.techStack.length > 0 && (
         <section className="border-b border-gray-100 bg-white py-12">
@@ -979,7 +711,7 @@ export default async function ServicesDetails({ params }) {
               Work Process
             </p>
             <h2 className="text-3xl font-extrabold text-dark">
-              A clear path from first discussion to measurable improvement
+              Steps to discuss before work starts
             </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -995,7 +727,7 @@ export default async function ServicesDetails({ params }) {
                   {step.title}
                 </h3>
                 <p className="text-sm leading-relaxed text-gray-600">
-                  {step.description}
+                  {scopeText(step.description)}
                 </p>
               </div>
             ))}
@@ -1004,25 +736,7 @@ export default async function ServicesDetails({ params }) {
       </section>
 
 
-      <section className="bg-white px-4 py-16 sm:px-6 lg:px-8">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-dark to-primary-hover px-6 py-14 text-center text-white shadow-xl sm:px-10">
-          <div className="absolute inset-0 opacity-[0.08] bg-[radial-gradient(#F28C5E_1px,transparent_1px)] [background-size:24px_24px]" />
-          <div className="relative mx-auto max-w-3xl">
-            <h2 className="text-3xl font-extrabold text-white sm:text-4xl">
-              {service.cta.title}
-            </h2>
-            <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-gray-200">
-              {service.cta.description}
-            </p>
-            <Link
-              href={service.cta.href}
-              className="mt-8 inline-flex items-center justify-center rounded-xl bg-accent px-6 py-3.5 font-bold text-white transition-colors hover:bg-white hover:text-dark"
-            >
-              {service.cta.label}
-            </Link>
-          </div>
-        </div>
-      </section>
+
 
       <section className="py-16 bg-surface">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1089,48 +803,6 @@ export default async function ServicesDetails({ params }) {
 }
 
 
-const ContactLine = ({ icon, label, value }) => (
-  <div className="flex items-start gap-3">
-    <span className="mt-0.5 text-accent">{icon}</span>
-    <div>
-      <p className="text-[10px] font-black uppercase tracking-wider text-gray-400">
-        {label}
-      </p>
-      <p className="font-semibold text-dark">{value}</p>
-    </div>
-  </div>
-);
-
-const SocialLink = ({ href, label, icon }) => (
-  <a
-    href={href}
-    aria-label={label}
-    target="_blank"
-    rel="noreferrer"
-    className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-dark transition-colors hover:border-accent hover:bg-accent hover:text-white"
-  >
-    {icon}
-  </a>
-);
-
-const DetailPanel = ({ icon, title, items }) => (
-  <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-    <div className="mb-5 flex items-center gap-3">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent">
-        {icon}
-      </span>
-      <h2 className="text-lg font-extrabold text-dark">{title}</h2>
-    </div>
-    <ul className="space-y-3">
-      {items.map((item) => (
-        <li key={item} className="flex items-start gap-3 text-sm text-gray-600">
-          <ArrowUpRight className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary-hover" />
-          <span className="leading-relaxed">{item}</span>
-        </li>
-      ))}
-    </ul>
-  </div>
-);
 
 function getOutcomeNote(outcome, service, index) {
   const categoryNotes = {
@@ -1171,4 +843,3 @@ function getOutcomeNote(outcome, service, index) {
     `This part of ${service.name.toLowerCase()} is handled with clear planning, practical execution, and simple communication.`
   );
 }
-import { PUBLIC_CONTACT_EMAIL } from "@/lib/publicContact";

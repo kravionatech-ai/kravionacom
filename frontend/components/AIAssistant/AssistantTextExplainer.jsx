@@ -9,10 +9,10 @@ import { MessageCircle, Bot, X } from "lucide-react";
  */
 const TECH_EXPLANATIONS = {
   // Web Engineering & Modern Frameworks
-  "next.js": "High-performance React framework featuring Server Components, App Router, static generation, and edge routing engineered for sub-second page loads and 90+ PageSpeed.",
-  "nextjs": "High-performance React framework featuring Server Components, App Router, static generation, and edge routing engineered for sub-second page loads and 90+ PageSpeed.",
+  "next.js": "High-performance React framework featuring Server Components, App Router, static generation, and edge routing engineered for faster page loads.",
+  "nextjs": "High-performance React framework featuring Server Components, App Router, static generation, and edge routing engineered for faster page loads.",
   "next.js 15": "The latest Next.js release featuring React 19 support, Turbopack for lightning builds, async request APIs, and optimized server-side caching.",
-  "nextjs development": "Engineering AI-native, high-velocity web applications using Next.js App Router, Server Actions, and sub-second Core Web Vitals.",
+  "nextjs development": "Engineering AI-native, high-velocity web applications using Next.js App Router, Server Actions, and Core Web Vitals.",
   "react": "Modern declarative JavaScript UI library developed by Meta, widely used for reactive component hierarchies and fast single-page/multi-page web applications.",
   "react.js": "Modern declarative JavaScript UI library developed by Meta, widely used for reactive component hierarchies and fast single-page/multi-page web applications.",
   "react 19": "The cutting-edge React iteration featuring Server Actions, useActionState, native document metadata, and asset preloading.",
@@ -83,7 +83,7 @@ const TECH_EXPLANATIONS = {
   "cls": "Cumulative Layout Shift: Core Web Vital measuring unexpected visual shifts during loading (target < 0.1).",
   "inp": "Interaction to Next Paint: Core Web Vital assessing overall page responsiveness to user clicks and taps (target < 200ms).",
   "pagespeed": "Google's official performance score evaluating mobile/desktop speed, asset compression, and runtime efficiency.",
-  "web performance": "Asset minification, Brotli compression, image optimization (AVIF/WebP), and edge caching to achieve sub-second page loads.",
+  "web performance": "Asset minification, Brotli compression, image optimization (AVIF/WebP), and edge caching to achieve improved page loads.",
   "web performance optimization": "Deep-tier latency reduction, script tree-shaking, font preloading, and CDN edge distribution.",
   "aeo": "Answer Engine Optimization: Structuring content and schemas so AI answer engines like Perplexity, ChatGPT Search, and Gemini quote your brand directly.",
   "answer engine optimization": "Structuring content and schemas so AI answer engines like Perplexity, ChatGPT Search, and Gemini quote your brand directly.",

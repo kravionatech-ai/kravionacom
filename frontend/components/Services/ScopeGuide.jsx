@@ -44,7 +44,7 @@ const guides = {
   "technical-seo": {
     fit: "Site owners whose important pages are missing from search",
     check: "Compare one affected URL with its rendered canonical, internal links and sitemap entry. Document where they disagree.",
-    extra: "article production or guaranteed rankings",
+    extra: "writing new articles",
   },
   "web-performance-optimization": {
     fit: "Teams investigating slow pages or shifting layouts",
@@ -153,7 +153,22 @@ const guides = {
   },
 };
 
-export default function ScopeGuide({ slug }) {
+export function scopeQuestions(slug, faqs = []) {
+  const guide = guides[slug];
+  const specific = faqs.filter(({ question, answer }) =>
+    question && answer && !/100%|guarantee/i.test(question) && !/\d|%|₹|guarantee|zero |always|daily|monthly|weekly|within|unlimited|we (?:will|provide|deliver|include|offer)/i.test(answer)
+  );
+  if (!guide) return specific.slice(0, 6);
+  const questions = [
+    { question: "What should I agree before setting a deadline?", answer: "Identify who can provide access and who can approve the result. Record those dependencies alongside the proposed delivery date." },
+    { question: "How should I compare two proposals?", answer: "Check whether both include " + guide.extra + ". Compare one-off work and recurring costs separately." },
+    { question: "What can I share without exposing customer information?", answer: "Use fictional records or a redacted screenshot. Preserve the sequence of events and remove contact details, credentials and private identifiers." },
+    { question: "What makes a useful acceptance test?", answer: guide.check + " Write down what should happen, who checks it and how to report a mismatch." },
+  ];
+  return [...specific.slice(0, 4), ...questions].slice(0, Math.max(4, Math.min(6, specific.length + 2)));
+}
+
+export default function ScopeGuide({ slug, hub = false }) {
   const guide = guides[slug];
   if (!guide) return null;
   return (
@@ -165,6 +180,9 @@ export default function ScopeGuide({ slug }) {
           <div><dt className="font-bold text-primary">Example acceptance check</dt><dd className="mt-2">{guide.check}</dd></div>
           <div><dt className="font-bold text-primary">Scope to confirm</dt><dd className="mt-2">Do not assume the quote covers {guide.extra}. Ask for a separate line in the proposal if you need it.</dd></div>
         </dl>
+        {hub && scopeQuestions(slug).map(({ question, answer }) => (
+          <details key={question} className="mt-4"><summary className="cursor-pointer font-bold">{question}</summary><p>{answer}</p></details>
+        ))}
         <p className="mt-6 text-sm">Based in East Delhi, India. Compare <Link className="underline text-primary" href="/pricing">pricing options</Link> or <Link className="underline text-primary" href="/contact">discuss the scope and timeline</Link>.</p>
       </div>
     </section>

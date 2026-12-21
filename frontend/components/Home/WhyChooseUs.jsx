@@ -6,21 +6,9 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 
 const features = [
-  {
-    title: "AI-Native & Systems Engineering",
-    description:
-      "Every application is architected with modern AI integrations, clean APIs, resilient databases, and automated workflows from day one.",
-  },
-  {
-    title: "Practical Business Impact",
-    description:
-      "We prioritize operational efficiency, lead conversion, automated customer support, and measurable business growth over vanity buzzwords.",
-  },
-  {
-    title: "Founder-Led Direct Delivery",
-    description:
-      "You work directly with senior engineers and strategists with transparent milestones, rapid execution, and production-grade reliability.",
-  },
+  { title: "Map the handoff", description: "Follow a request from the form to the staff member who handles it. Identify where data gets typed twice." },
+  { title: "Test the exception", description: "Try a duplicate submission and a failed save. Check what the customer sees and what the team can recover." },
+  { title: "Agree on acceptance", description: "List the steps a user must complete and the records that should change. Use the same list at handover." },
 ];
 
 const stats = [

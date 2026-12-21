@@ -19,7 +19,7 @@ export const metadata = {
     absolute: "Web Development and SEO Pricing India | Kraviona",
   },
   description:
-    "Compare transparent Kraviona pricing for AI-ready software, custom web applications, SaaS MVPs, autonomous AI automation, and technical SEO / GEO packages.",
+    "Compare project scopes for web development, automation and technical SEO. See which costs to separate when requesting a quote.",
   keywords: [
     "Kraviona Pricing",
     "AI Software Pricing",
@@ -36,7 +36,7 @@ export const metadata = {
   openGraph: {
     title: "Web Development and SEO Pricing India | Kraviona",
     description:
-      "Transparent pricing for AI-ready software, custom platforms, intelligent automation, and technical SEO services.",
+    "Compare project scopes for web development, automation and technical SEO. See which costs to separate when requesting a quote.",
     url: "https://www.kraviona.com/pricing",
     siteName: "Kraviona Tech Solutions",
     type: "website",
@@ -56,7 +56,7 @@ export const metadata = {
     creator: "@KravionaTech",
     title: "Web Development and SEO Pricing India | Kraviona",
     description:
-      "Transparent pricing for AI-ready software, custom platforms, intelligent automation, and technical SEO services.",
+    "Compare project scopes for web development, automation and technical SEO. See which costs to separate when requesting a quote.",
     images: ["/og-image.jpg"],
   },
   robots: defaultRobots,
@@ -67,9 +67,6 @@ const pricingTiers = [
     slug: "starter",
     name: "Starter",
     tagline: "For early-stage startups & focused business launches",
-    priceFrom: "₹25,000",
-    priceSuffix: "onwards",
-    timeline: "2–3 weeks",
     features: [
       "Conversion-focused web app or SaaS MVP",
       "Fast Next.js / React responsive frontend",
@@ -78,7 +75,6 @@ const pricingTiers = [
       "Mobile-first UI/UX polish",
       "Technical SEO & schema.org foundation",
       "Core Web Vitals performance tuning",
-      "14 days post-launch warranty & support",
     ],
     cta: "Choose Starter",
     ctaLink: "/contact?plan=starter",
@@ -88,9 +84,6 @@ const pricingTiers = [
     slug: "growth",
     name: "Growth",
     tagline: "For scaling businesses, MERN platforms & AI integration",
-    priceFrom: "₹75,000",
-    priceSuffix: "onwards",
-    timeline: "4–8 weeks",
     features: [
       "Full MERN or Next.js + Node.js web platform",
       "Custom admin dashboard & operational analytics",
@@ -98,8 +91,7 @@ const pricingTiers = [
       "Practical AI workflow or LLM assistant integration",
       "Redis caching & optimized database indexing",
       "Technical SEO, AEO & GEO implementation",
-      "Sub-second LCP & Core Web Vitals optimization",
-      "30 days priority post-launch engineering support",
+      "Core Web Vitals optimization",
     ],
     cta: "Start Growth Project",
     ctaLink: "/contact?plan=growth",
@@ -109,9 +101,6 @@ const pricingTiers = [
     slug: "enterprise",
     name: "Enterprise",
     tagline: "For multi-tenant SaaS products & custom AI systems",
-    priceFrom: "Custom",
-    priceSuffix: "milestone scope",
-    timeline: "8–16 weeks",
     features: [
       "Multi-tenant SaaS & distributed cloud architecture",
       "Custom AI agents, RAG pipelines & n8n workflows",
@@ -119,35 +108,34 @@ const pricingTiers = [
       "PostgreSQL / MongoDB partitioning & vector search",
       "Security hardening & access-control review",
       "End-to-end Technical SEO & search migration plan",
-      "Dedicated lead engineer & weekly sprint demos",
-      "60 days post-launch SLA & monitoring support",
+
     ],
-    cta: "Talk to Lead Engineer",
+    cta: "Discuss the project",
     ctaLink: "/contact?plan=enterprise",
     highlight: false,
   },
 ];
 
-const includedAlways = [
+const quoteChecks = [
   {
     icon: Code2,
-    title: "100% Code Ownership",
-    text: "Full Git repository and IP transfer from day one.",
+    title: "Source code rights",
+    text: "Specify repository access and ownership in writing.",
   },
   {
     icon: ShieldCheck,
     title: "NDA & Data Security",
-    text: "Confidentiality guaranteed before discovery.",
+    text: "Discuss confidentiality before sharing project details.",
   },
   {
     icon: Clock,
-    title: "Weekly Sprint Demos",
-    text: "Track working milestones every Friday.",
+    title: "Progress checks",
+    text: "Set the demonstration schedule before work starts.",
   },
   {
     icon: FileCheck2,
     title: "Written Fixed Quotes",
-    text: "No surprise add-ons or hidden fees.",
+    text: "Check what costs extra and how changes are approved.",
   },
 ];
 
@@ -155,129 +143,36 @@ const seoPricing = [
   {
     service: "Technical SEO & AEO Audit",
     scope: "Crawl budget, canonicals, indexing, schema & Core Web Vitals action plan",
-    price: "₹8,000 – ₹15,000",
-    delivery: "5–7 days",
   },
   {
     service: "Monthly SEO & GEO Retainer",
     scope: "Ongoing technical fixes, content architecture, internal linking & reporting",
-    price: "₹15,000 – ₹35,000 / mo",
-    delivery: "Ongoing",
   },
   {
     service: "Core Web Vitals & Speed Remediation",
     scope: "Bundle trimming, SSR/ISR caching, LCP, INP & CLS engineering fixes",
-    price: "₹10,000 – ₹20,000",
-    delivery: "1–2 weeks",
   },
   {
     service: "Schema.org Knowledge Graph Setup",
     scope: "JSON-LD structured data for Organization, Services, Articles & FAQs",
-    price: "₹6,000 – ₹10,000",
-    delivery: "2–3 days",
   },
   {
     service: "Generative Engine Optimization (GEO)",
     scope: "Entity clarity, answer-engine formatting & citation readiness",
-    price: "₹12,000 – ₹25,000",
-    delivery: "1–2 weeks",
   },
   {
     service: "Custom AI Chatbot & RAG Setup",
     scope: "Trained on your docs & services with web/WhatsApp integration",
-    price: "₹20,000 – ₹45,000",
-    delivery: "1–3 weeks",
   },
 ];
 
-const PRICING_URL = "https://www.kraviona.com/pricing";
-
-const getDisplayedStartingPrice = (priceFrom) => {
-  const numericPrice = String(priceFrom).replace(/[^\d]/g, "");
-  return numericPrice || null;
-};
-
-const pricedTierOffers = pricingTiers.flatMap((tier) => {
-  const price = getDisplayedStartingPrice(tier.priceFrom);
-
-  if (!price) return [];
-
-  return [
-    {
-      "@type": "Offer",
-      name: `${tier.name} Plan`,
-      url: PRICING_URL,
-      price,
-      priceCurrency: "INR",
-      availability: "https://schema.org/InStock",
-      description: `Starting at ${tier.priceFrom} ${tier.priceSuffix}.`,
-      itemOffered: {
-        "@type": "Service",
-        name: `${tier.name} Plan`,
-        description: `${tier.tagline}. Delivery timeline: ${tier.timeline}.`,
-      },
-    },
-  ];
-});
-
-const pricingItemListSchema = {
-  "@context": "https://schema.org",
-  "@type": "ItemList",
-  "@id": `${PRICING_URL}#pricing-plans`,
-  name: "Kraviona web development pricing plans",
-  itemListElement: pricingTiers.map((tier, index) => {
-    const price = getDisplayedStartingPrice(tier.priceFrom);
-
-    return {
-      "@type": "ListItem",
-      position: index + 1,
-      item: {
-        "@type": "Service",
-        name: `${tier.name} Plan`,
-        serviceType: `${tier.name} Plan`,
-        description: `${tier.tagline}. Delivery timeline: ${tier.timeline}. ${tier.priceFrom} ${tier.priceSuffix}.`,
-        url: PRICING_URL,
-        provider: { "@id": "https://www.kraviona.com/#org" },
-        ...(price && {
-          offers: {
-            "@type": "Offer",
-            price,
-            priceCurrency: "INR",
-            availability: "https://schema.org/InStock",
-          },
-        }),
-      },
-    };
-  }),
-};
-
-const pricingOfferSchema = {
-  "@context": "https://schema.org",
-  "@type": "AggregateOffer",
-  name: "Kraviona starting-price web development plans",
-  url: PRICING_URL,
-  priceCurrency: "INR",
-  lowPrice: String(
-    Math.min(...pricedTierOffers.map((offer) => Number(offer.price))),
-  ),
-  highPrice: String(
-    Math.max(...pricedTierOffers.map((offer) => Number(offer.price))),
-  ),
-  offerCount: pricedTierOffers.length,
-  availability: "https://schema.org/InStock",
-  description:
-    "Published starting prices for Starter and Growth plans. Enterprise pricing is custom.",
-  seller: { "@id": "https://www.kraviona.com/#org" },
-  offers: pricedTierOffers,
-};
 
 const Pricing = () => {
   return (
     <div className="min-h-screen bg-surface font-sans">
       <JsonLd
         data={[
-          pricingOfferSchema,
-          pricingItemListSchema,
+
           breadcrumbSchema([
             { name: "Home", url: "https://www.kraviona.com" },
             { name: "Pricing", url: "https://www.kraviona.com/pricing" },
@@ -301,7 +196,7 @@ const Pricing = () => {
           </nav>
 
           <span className="mx-auto block w-fit rounded-full border border-accent-dark/20 bg-accent-tint px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-accent-dark">
-            Transparent Project Pricing
+            How to compare proposals
           </span>
 
           <h1 className="mt-5 text-4xl font-black tracking-tight text-dark sm:text-5xl lg:text-6xl leading-[1.1]">
@@ -309,7 +204,7 @@ const Pricing = () => {
           </h1>
 
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-brand-muted sm:text-lg">
-            Clear starting investment tiers for custom web platforms, MERN apps, AI workflow automation, and technical SEO. Exact scope and fixed milestones are finalized on our discovery call.
+            Compare the work involved in a launch, a platform upgrade or a migration. Ask for a quote that separates the build from hosting, maintenance and third-party subscriptions.
           </p>
         </div>
       </section>
@@ -327,7 +222,7 @@ const Pricing = () => {
             >
               {tier.highlight && (
                 <span className="absolute right-6 top-6 rounded-full bg-accent-dark px-3.5 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-white">
-                  Most Popular
+                  Platform build
                 </span>
               )}
 
@@ -347,33 +242,7 @@ const Pricing = () => {
                   {tier.tagline}
                 </p>
 
-                <div className="mt-6 flex items-baseline gap-2">
-                  <span
-                    className={`text-4xl font-black tracking-tight ${
-                      tier.highlight ? "text-white" : "text-accent-dark"
-                    }`}
-                  >
-                    {tier.priceFrom}
-                  </span>
-                  <span
-                    className={`text-sm font-semibold ${
-                      tier.highlight ? "text-white/75" : "text-brand-muted"
-                    }`}
-                  >
-                    {tier.priceSuffix}
-                  </span>
-                </div>
-
-                <p
-                  className={`mt-2.5 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold ${
-                    tier.highlight
-                      ? "bg-white/10 text-white"
-                      : "bg-primary-tint text-primary"
-                  }`}
-                >
-                  <Clock className="h-3.5 w-3.5" />
-                  Typical delivery: {tier.timeline}
-                </p>
+                <p className="mt-5 font-bold">Request an itemised quote</p>
               </div>
 
               <ul className="mt-8 flex-1 space-y-3.5 border-t border-current/10 pt-6">
@@ -410,7 +279,7 @@ const Pricing = () => {
         </div>
 
         <section className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {includedAlways.map(({ icon: Icon, title, text }) => (
+          {quoteChecks.map(({ icon: Icon, title, text }) => (
             <div
               key={title}
               className="flex items-start gap-3.5 rounded-2xl border border-primary/15 bg-white p-5 shadow-xs"
@@ -466,12 +335,12 @@ const Pricing = () => {
                 </div>
                 <div className="sm:col-span-3">
                   <span className="text-sm font-extrabold text-accent-dark">
-                    {item.price}
+                  Confirm scope
                   </span>
                 </div>
                 <div className="sm:col-span-3 sm:text-right">
                   <span className="inline-flex items-center rounded-full bg-surface px-3 py-1 text-xs font-semibold text-primary">
-                    {item.delivery}
+                  Request estimate
                   </span>
                 </div>
               </div>
@@ -481,9 +350,9 @@ const Pricing = () => {
 
         <div className="mx-auto mt-10 max-w-3xl text-center">
           <p className="text-xs leading-relaxed text-brand-muted sm:text-sm">
-            All listed prices are exclusive of applicable GST. Fixed-scope builds typically follow a 50% kickoff / 50% delivery schedule (or milestone-based tranches for Enterprise projects).{" "}
+            Ask for separate amounts for implementation, recurring charges and applicable taxes. Agree when each payment is due.{" "}
             <Link href="/contact" className="font-bold text-primary underline hover:text-accent-dark">
-              Book a free 30-minute discovery call
+              Describe your project
             </Link>{" "}
             for an itemized proposal.
           </p>

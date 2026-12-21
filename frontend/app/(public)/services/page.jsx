@@ -63,7 +63,7 @@ export const metadata = {
   openGraph: {
     title: "AI and Software Development Services | Kraviona",
     description:
-      "Explore Kraviona's AI-first technology services: AI agents, intelligent automation, custom software, SaaS products, and technical SEO.",
+      "Explore Kraviona's technology services: AI agents, intelligent automation, custom software, SaaS products, and technical SEO.",
     url: "https://www.kraviona.com/services",
     siteName: "Kraviona",
     type: "website",

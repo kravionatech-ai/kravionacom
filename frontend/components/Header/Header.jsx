@@ -63,7 +63,7 @@ const SERVICE_CATEGORIES = [
     services: [
       { name: "AI Workflow Automation", path: "/services/ai-automation", desc: "Intelligent business workflows", Icon: Workflow },
       { name: "AI Chatbot Development", path: "/services/ai-chatbot-development", desc: "Human-grade support & RAG assistants", Icon: Headphones },
-      { name: "Web Speed Optimization", path: "/services/web-performance-optimization", desc: "Core Web Vitals & sub-second speed", Icon: Gauge },
+      { name: "Web Speed Optimization", path: "/services/web-performance-optimization", desc: "Core Web Vitals & improved speed", Icon: Gauge },
       { name: "Industry Solutions", path: "/solutions", desc: "Domain-tailored software systems", Icon: Building2 },
     ],
   },
@@ -381,7 +381,7 @@ export default function Header() {
                         <div className="flex items-center justify-between border-t border-[#E8E4DE] bg-[#F7F5F1] px-6 py-2.5">
                           <div className="flex items-center gap-2.5">
                             <span className="h-2 w-2 rounded-full bg-[#2D6E7A]" />
-                            <p className="text-[11.5px] text-brand-muted">Founder-led software engineering, technical SEO, and practical delivery.</p>
+                            <p className="text-[11.5px] text-brand-muted">Software engineering, technical SEO, and practical delivery.</p>
                           </div>
                           <div className="flex items-center gap-3">
                             <Link href="/pricing" onClick={closeMenus} className="text-[12px] font-semibold text-brand-muted hover:text-[#2D6E7A] transition-colors">Pricing Plans</Link>

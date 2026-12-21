@@ -126,7 +126,7 @@ export const getFallbackChatResponse = (query = "", pageContext = null) => {
     return {
       reply: hinglish
         ? `Kraviona **MERN Stack (MongoDB, Express.js, React, Node.js)** par scalable web apps build karta hai:\n\n• **Clean Architecture**: Modular APIs, JWT/RBAC security, aur MongoDB schema optimization.\n• **Speed & SEO**: React/Next.js SSR ke saath 90+ Lighthouse performance.\n• **Explore**: [MERN Stack Services](/services/mern-stack-development) | [What is MERN Stack Guide](/mern-stack/what-is-mern-stack-2026).`
-        : `Kraviona delivers production **MERN Stack** (MongoDB, Express.js, React, Node.js) applications built for scale:\n\n• **Full-Stack Delivery**: Modular Express/Node APIs, secure RBAC auth, and indexed MongoDB schemas.\n• **Performance**: Optimized React & Next.js frontends engineered for sub-second loads.\n• **Details**: [MERN Stack Services](/services/mern-stack-development) | [Hire Guide](/mern-stack/hire-mern-stack-developer-india).`,
+        : `Kraviona delivers production **MERN Stack** (MongoDB, Express.js, React, Node.js) applications built for scale:\n\n• **Full-Stack Delivery**: Modular Express/Node APIs, secure RBAC auth, and indexed MongoDB schemas.\n• **Performance**: Optimized React & Next.js frontends engineered for improved loads.\n• **Details**: [MERN Stack Services](/services/mern-stack-development) | [Hire Guide](/mern-stack/hire-mern-stack-developer-india).`,
       sources: [
         { title: "MERN Stack Services", url: "/services/mern-stack-development", category: "Services" },
         { title: "MERN Guide", url: "/mern-stack/what-is-mern-stack-2026", category: "Blog" },
@@ -146,7 +146,7 @@ export const getFallbackChatResponse = (query = "", pageContext = null) => {
     return {
       reply: hinglish
         ? `Haan, Kraviona **${primaryTitle}** mein specialized engineering provide karta hai:\n\n• **Modern Stack**: Next.js App Router, React 19, TypeScript, Node.js, aur Python APIs.\n• **Quality**: Core Web Vitals (< 1.8s LCP), responsive UI, aur clean maintainable code.\n• **Next Step**: [${primaryTitle}](/services) ya seedha call karein [+91 96085 53167](tel:+919608553167).`
-        : `Yes — Kraviona specializes in **${primaryTitle}** with production-grade architecture:\n\n• **Core Engineering**: Next.js App Router, React, TypeScript, Node.js, and scalable cloud backends.\n• **Standards**: Sub-second Core Web Vitals, clean component/API boundaries, and full code ownership.\n• **Explore**: [${primaryTitle}](${primaryUrl}) or [Request a Quote](/contact).`,
+        : `Yes — Kraviona specializes in **${primaryTitle}** with production-grade architecture:\n\n• **Core Engineering**: Next.js App Router, React, TypeScript, Node.js, and scalable cloud backends.\n• **Standards**: Core Web Vitals, clean component/API boundaries, and full code ownership.\n• **Explore**: [${primaryTitle}](${primaryUrl}) or [Request a Quote](/contact).`,
       sources: [
         { title: primaryTitle, url: primaryUrl, category: "Services" },
         { title: "Request Quote", url: "/contact", category: "Contact" },
@@ -201,7 +201,7 @@ export const getFallbackChatResponse = (query = "", pageContext = null) => {
   if (/\b(core web vitals|page speed|speed optimization|web performance|lcp|inp|cls|slow website|lighthouse)\b/i.test(q)) {
     return {
       reply: hinglish
-        ? `Kraviona slow websites ko sub-second speed par optimize karta hai:\n\n• **Core Web Vitals Fix**: LCP (< 1.8s), INP (< 200ms) aur CLS (< 0.05) pass karwana.\n• **Code & Asset Tuning**: JS bundle reduction, image AVIF/WebP optimization, aur caching headers.\n• **Explore**: [Web Performance Optimization Services](/services/web-performance-optimization).`
+        ? `Kraviona slow websites ko improved speed par optimize karta hai:\n\n• **Core Web Vitals Fix**: LCP (< 1.8s), INP (< 200ms) aur CLS (< 0.05) pass karwana.\n• **Code & Asset Tuning**: JS bundle reduction, image AVIF/WebP optimization, aur caching headers.\n• **Explore**: [Web Performance Optimization Services](/services/web-performance-optimization).`
         : `Kraviona fixes slow sites and failing **Core Web Vitals**:\n\n• **Metrics Targeted**: Sub-1.8s LCP, under-200ms INP, and near-zero CLS on mobile & desktop.\n• **Engineering Fixes**: JS bundle splitting, critical CSS, AVIF/WebP media, font loading, and edge caching.\n• **Explore**: [Web Performance Optimization](/services/web-performance-optimization) | [Technical SEO](/services/technical-seo).`,
       sources: [
         { title: "Web Performance Optimization", url: "/services/web-performance-optimization", category: "Services" },

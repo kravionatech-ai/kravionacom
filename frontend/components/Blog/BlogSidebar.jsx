@@ -22,7 +22,7 @@ const SERVICES_CATALOG = [
     category: "Web Frameworks",
     badge: "Fastest Speed",
     icon: Code2,
-    description: "Server-side rendered, SEO-engineered Next.js web applications with sub-second performance.",
+    description: "Server-side rendered, SEO-engineered Next.js web applications with improved performance.",
     tags: ["Next.js 15 and App Router", "Server Components", "Headless CMS"],
     matchKeys: ["nextjs", "next.js", "ssr", "ssg", "server components", "turbopack"],
   },
@@ -43,7 +43,7 @@ const SERVICES_CATALOG = [
     badge: "High Impact",
     icon: Search,
     description: "Core Web Vitals, rich schema markup, crawl budget fixes, and indexation optimization.",
-    tags: ["Sub-second LCP", "Schema Markup", "Crawl Optimization"],
+    tags: ["improved LCP", "Schema Markup", "Crawl Optimization"],
     matchKeys: ["seo", "technical-seo", "performance", "crawl", "audit", "google"],
   },
   {

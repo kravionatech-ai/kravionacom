@@ -26,7 +26,7 @@ const FEATURED_SERVICES = [
     deliverables: [
       "Next.js Turbopack & SSR architecture",
       "Secure REST & GraphQL APIs",
-      "Sub-second client rendering",
+      "improved client rendering",
       "Production deployment & CI/CD",
     ],
   },

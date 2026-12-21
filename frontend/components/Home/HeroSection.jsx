@@ -2,9 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 
 const trustBadges = [
-  { icon: "01", label: "AI-Ready Engineering" },
-  { icon: "02", label: "Intelligent Automation" },
-  { icon: "03", label: "Founder-Led Delivery" },
+  { icon: "01", label: "MERN development" },
+  { icon: "02", label: "Workflow automation" },
+  { icon: "03", label: "Technical SEO" },
 ];
 
 const HeroSection = () => {
@@ -32,7 +32,7 @@ const HeroSection = () => {
           <div className="mb-5 flex items-center gap-3 md:mb-7 md:gap-4">
             <div className="h-[2px] w-8 bg-[#2D6E7A] md:w-12" />
             <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#2D6E7A] md:text-sm">
-              Kraviona — AI-First Technology &amp; Digital Solutions
+              Kraviona — East Delhi, India
             </span>
           </div>
 
@@ -145,7 +145,7 @@ const HeroSection = () => {
             </svg>
             <p className="mb-1 text-3xl font-black md:text-4xl">AI &amp; SaaS</p>
             <p className="text-[10px] font-semibold uppercase tracking-widest text-white md:text-xs">
-              Intelligent Software
+              Software development
             </p>
           </div>
 

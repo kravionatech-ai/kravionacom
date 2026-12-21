@@ -242,7 +242,7 @@ export default function Footer() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
               </span>
-              <span>Mon – Sat, 9 AM – 7 PM IST • Discovery Calls Open</span>
+              <span>Request a discovery call</span>
             </div>
 
             {/* Social Icons Strip */}
