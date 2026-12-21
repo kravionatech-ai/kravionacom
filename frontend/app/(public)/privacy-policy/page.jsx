@@ -138,6 +138,10 @@ const sections = [
         text: "Google Analytics 4 helps us understand visits and page usage. Analytics cookies are optional. The site’s built-in analytics loader waits for your analytics choice. You can change it using Cookie Preferences in the footer.",
       },
       {
+        label: "Google Tag Manager and Google Analytics 4 (GA4)",
+        text: "Google Tag Manager uses events such as page views to decide when to run analytics tags. Our site makes page addresses, page titles, newsletter sign-ups and enquiry events available to these tags. Enquiry events include the form used and the subject you entered. GA4 can collect page views and use first-party cookies to distinguish visitors and visits. Google processes this usage data and can derive your approximate location, such as your city or region, from your IP address. These reports help us understand how visitors use the site.",
+      },
+      {
         label: "Advertising and Google AdSense (Optional)",
         text: (
           <>
@@ -241,7 +245,7 @@ const structuredData = [
     isPartOf: { "@id": `${SITE_URL}/#website` },
     publisher: { "@id": `${SITE_URL}/#organization` },
     datePublished: "2025-06-01",
-    dateModified: "2026-12-18",
+    dateModified: "2026-12-21",
   },
   {
     "@context": "https://schema.org",
@@ -279,7 +283,7 @@ export default function PrivacyPolicyPage() {
   return (
     <LegalDocumentPage
       title={title}
-      updatedLabel="December 18, 2026"
+      updatedLabel="December 21, 2026"
       hindiTitle="Gopaneeyata Niti Aur Cookie Niyam"
       eyebrow="Legal Documents / Privacy & Data Governance"
       description={description}
