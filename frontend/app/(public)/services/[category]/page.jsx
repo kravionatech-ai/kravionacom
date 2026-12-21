@@ -500,7 +500,7 @@ export default async function ServicesDetails({ params }) {
               href="/contact"
               className="inline-flex items-center gap-2 rounded-xl bg-accent-dark px-7 py-3.5 text-sm font-bold text-white shadow-brand-md hover:brightness-90 transition-all"
             >
-              Get a Free Consultation <ArrowUpRight className="h-4 w-4" />
+              Discuss your project <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
         </section>

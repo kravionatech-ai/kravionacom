@@ -1,32 +1,32 @@
 export const CONTACT_FAQS = [
   {
-    question: "How long does a project typically take?",
+    question: "What do you need to estimate a delivery date?",
     answer:
-      "Project timelines depend on scope. A simple website takes 2-3 weeks, a custom web application 4-8 weeks, and a large-scale platform 3-6 months. We provide a detailed timeline in our project proposal after the discovery call.",
+      "Describe the main task, the people who use it and the systems it depends on. Identify any deadline and who can approve each step. A useful estimate distinguishes implementation time from waiting for content, access or feedback.",
   },
   {
-    question: "Do you sign NDAs?",
+    question: "How should I share a confidential brief?",
     answer:
-      "Yes, absolutely. We sign Non-Disclosure Agreements before starting any project. Your business idea, data, and code are treated as confidential. Contact us to request our standard NDA template before sharing project details.",
+      "Start with a description that leaves out customer records and private credentials. If you need a confidentiality agreement, mention that in your enquiry and agree the terms before sharing sensitive project material.",
   },
   {
-    question: "What is your payment structure?",
+    question: "What should a payment proposal cover?",
     answer:
-      "We typically work on a 50/50 payment model: 50% upfront to begin the project and 50% on final delivery. For larger projects, we offer milestone-based payment schedules. We accept bank transfer and UPI.",
+      "Ask for the deliverable attached to each payment, how acceptance is recorded and what happens if the scope changes. Check whether hosting, taxes and recurring subscriptions are included or billed separately.",
   },
   {
-    question: "Do you offer post-launch support?",
+    question: "How can I check what support is included?",
     answer:
-      "Yes. Every project includes 30 days of free post-launch support covering bug fixes and minor changes. After that, we offer affordable monthly maintenance retainer plans for ongoing improvements, monitoring, and technical help.",
+      "Ask for written terms covering the support period, contact channel, response expectations and extra charges. Use a concrete example, such as a broken login compared with a request to add a new sign-in option.",
   },
   {
-    question: "Can I book a free consultation?",
+    question: "How do I request a call?",
     answer:
-      "Yes. We offer a free 30-minute discovery call where we understand your requirements and suggest the best approach. You can call us, message us on WhatsApp, or fill out the contact form, and we will schedule a call at a convenient time.",
+      "Send the problem you want to discuss and your preferred time zone through the contact form. Include a public link if it helps explain the issue. Confirm availability and any consultation fees before booking.",
   },
   {
-    question: "Do you work with international clients?",
+    question: "What should I include when working across time zones?",
     answer:
-      "Yes, we work with clients globally. We accept international payments via bank wire transfer and Wise. Our team is available during IST business hours, and we can arrange calls that work across time zones.",
+      "Include your location, preferred working hours and the person who can approve changes. Ask how decisions will be recorded and agree on a communication channel, billing currency and payment method before starting.",
   },
 ] as const;
