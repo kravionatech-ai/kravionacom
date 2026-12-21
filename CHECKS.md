@@ -14,7 +14,7 @@ Scope is the review branch. PASS refers to the check described, not regulatory c
 |08|Dark patterns|NOT VERIFIED|The first consent panel supports rejection. Acceptance has stronger visual emphasis. No full journey review.|
 |09|Hidden fees|NOT VERIFIED|Pricing now asks buyers to separate recurring fees and taxes. Contracts and invoices were not available.|
 |10|Fake reviews|NOT VERIFIED|No testimonial evidence supplied. A project description is not a customer endorsement. CMS review permissions need verification.|
-|11|Unsupported claims|FAIL|Article scan flagged numeric passages on 42 URLs. No primary evidence for all results, time claims or event dates.|
+|11|Unsupported claims|FAIL|All 237 flagged passages on 42 URLs were revised in the frontend. See CLAIMS.csv. Broader verification of results, time claims and event chronology remains open.|
 |12|Image alternatives|NOT VERIFIED|Gallery project alt described the directory in the baseline. Decorative fallback has empty alt. User-uploaded images need individual inspection.|
 |13|Contrast|NOT VERIFIED|No full WCAG AA test. Check warm accent text on white including components/Blog/CategoryDiscovery.jsx.|
 |14|Keyboard and focus|NOT VERIFIED|Consent choices use real buttons. Test modal focus, navigation order and keyboard escape across breakpoints.|

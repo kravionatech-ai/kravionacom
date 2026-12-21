@@ -5,6 +5,41 @@ import { googleConsent } from "../lib/consent.mjs";
 import { publicProject } from "../lib/publicProject.mjs";
 import { articleExcerpt } from "../lib/articleExcerpt.mjs";
 import { classifyPublicRequest } from "../lib/requestProtection.js";
+import { corrections } from "../lib/claimCorrections.mjs";
+import { applyClaimReview } from "../lib/reviewedClaims.mjs";
+import { reviewArticlePreview } from "../lib/articlePreviews.mjs";
+
+test("reviewed figures carry inline references and block keys are unique per article", () => {
+  assert.equal(Object.keys(corrections).length, 42);
+  for (const [slug, rules] of Object.entries(corrections)) {
+    assert.equal(new Map(rules).size, rules.length, slug);
+    for (const [key, html] of rules) {
+      assert.match(key, /^[a-f0-9]{64}$/);
+      if (/\d[.,\d]*\s*(?:%|million|billion|crore|lakh)|₹\s*\d|\$\d/i.test(html.replace(/<[^>]+>/g, ""))) {
+        assert.match(html, /href="https:\/\//, slug);
+      }
+    }
+  }
+});
+
+test("corrections respect article identity, nested tables and subsequent CMS edits", () => {
+  const slug = "web3-trends-2026-rwa-depin-ai-blockchain-india";
+  const original = "<table><tr><th>Real Cost Impact</th></tr></table>";
+  const edited = original.replace("Real Cost Impact", "Cost factors");
+  const expected = original.replace("Real Cost Impact", "What to compare");
+  assert.equal(applyClaimReview(slug, "<![CDATA[" + original + "]]>"), expected);
+  assert.equal(applyClaimReview(slug, expected), expected);
+  assert.equal(applyClaimReview(slug, edited), edited);
+  assert.equal(applyClaimReview("another-article", original), original);
+});
+
+test("reviewed social metadata drops stale amounts without changing unrelated fields", () => {
+  const post = { slug: "ai-agents-india-2026", twitterTitle: "Funding of $436M", title: "AI agents" };
+  const result = reviewArticlePreview(post);
+  assert.doesNotMatch(result.twitterTitle, /436/);
+  assert.equal(result.title, post.title);
+  assert.equal(post.twitterTitle, "Funding of $436M");
+});
 
 test("card previews omit partial dates and fragments", () => {
   assert.equal(articleExcerpt({ excerpt: "As of 9 December . Then movi" }), "");
