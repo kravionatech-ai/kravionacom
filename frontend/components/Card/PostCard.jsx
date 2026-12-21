@@ -129,7 +129,7 @@ const PostCard = ({ post, variant = "default", className = "" }) => {
             {title}
           </h3>
           {excerpt && (
-            <p className="mb-6 line-clamp-3 text-sm leading-6 text-[#5A7A82]">
+            <p className="mb-6 text-sm leading-6 text-[#5A7A82]">
               {excerpt}
             </p>
           )}
@@ -174,7 +174,7 @@ const PostCard = ({ post, variant = "default", className = "" }) => {
         </Link>
 
         {excerpt && (
-          <p className="mt-3 line-clamp-2 flex-1 text-sm leading-6 text-[#5A7A82]">
+          <p className="mt-3 flex-1 text-sm leading-6 text-[#5A7A82]">
             {excerpt}
           </p>
         )}

@@ -2,7 +2,22 @@
 import assert from "node:assert/strict";
 import { prepareArticleHtml, prepareArticle, legacyGuideLinks } from "../lib/articlePresentation.mjs";
 import { googleConsent } from "../lib/consent.mjs";
+import { publicProject } from "../lib/publicProject.mjs";
+import { articleExcerpt } from "../lib/articleExcerpt.mjs";
 import { classifyPublicRequest } from "../lib/requestProtection.js";
+
+test("card previews omit partial dates and fragments", () => {
+  assert.equal(articleExcerpt({ excerpt: "As of 9 December . Then movi" }), "");
+  assert.equal(articleExcerpt({ excerpt: "A full sentence. Next frag" }), "A full sentence.");
+  assert.equal(articleExcerpt({ excerpt: "Truncated", description: "Other text." }), "Other text.");
+});
+
+test("interview exercise fills empty markup and preserves subsequent edits", () => {
+  const slug = "mern-stack-interview-questions-2026";
+  assert.match(prepareArticle({ slug, content: "<p><br></p>" }).content, /displayName/);
+  assert.equal(prepareArticle({ slug, content: "<p>New</p>" }).content, "<p>New</p>");
+  assert.equal(prepareArticle({ slug: "other", content: "" }).content, "");
+});
 
 test("remove legacy sales footers without removing real tips", () => {
   const body = "<h2>Reader guide</h2><p>Example.</p>";
@@ -47,4 +62,14 @@ test("allow public reads for search and AdSense while retaining path checks", ()
   for (const userAgent of ["GenericBot","fake-OAI-SearchBot"]) {
     assert.equal(classifyPublicRequest({userAgent,pathname:"/blog"}).status,403);
   }
+});
+
+test("project route survives while unapproved fields stay private", () => {
+  const slug = "alokworld-community-directory";
+  const visible = publicProject({ slug, client: "Example", image: "private", projectUrl: "private" });
+  assert.equal(visible.slug, slug);
+  assert.equal(visible.client, undefined);
+  assert.equal(visible.image, undefined);
+  assert.equal(visible.projectUrl, undefined);
+  assert.equal(publicProject(null), null);
 });

@@ -134,7 +134,7 @@ const CategoryDiscovery = ({ initialCategories = [] }) => {
                   ) : null}
 
                   <span className="mt-5 inline-flex rounded-md bg-[#E8622A]/10 px-3 py-1.5 text-[11px] font-black uppercase tracking-widest text-[#E8622A]">
-                    {category.count} {category.count === 1 ? "Article" : "Articles"}
+                    {category.count > 0 ? (category.count === 1 ? "1 Article" : category.count + " Articles") : "Browse articles"}
                   </span>
                 </Link>
               </motion.div>

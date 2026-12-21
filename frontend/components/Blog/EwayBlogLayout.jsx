@@ -357,7 +357,7 @@ function LeadStory({ post }) {
           {post.title || "Untitled Article"}
         </h2>
         {getExcerpt(post) && (
-          <p className="mt-4 line-clamp-4 text-sm leading-7 text-[#5C7A82]">
+          <p className="mt-4 text-sm leading-7 text-[#5C7A82]">
             {getExcerpt(post)}
           </p>
         )}
@@ -451,7 +451,7 @@ function ArticleCard({ post, compact = false }) {
           </h3>
         </Link>
         {getExcerpt(post) && (
-          <p className="mt-3 line-clamp-3 flex-1 text-sm leading-6 text-[#5C7A82]">
+          <p className="mt-3 flex-1 text-sm leading-6 text-[#5C7A82]">
             {getExcerpt(post)}
           </p>
         )}

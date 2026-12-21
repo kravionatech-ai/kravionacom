@@ -66,19 +66,6 @@ function getAuthorProfile(blog) {
   const author = blog?.author || {};
   const account = blog?.userID && typeof blog.userID === "object" ? blog.userID : {};
   const profile = account.profile || {};
-  const sameAsList = Array.isArray(author.sameAs) ? author.sameAs : [];
-  const socialUrl = (platform) =>
-    sameAsList.find((link) =>
-      String(link?.url || link || "")
-        .toLowerCase()
-        .includes(platform),
-    ) ||
-    (Array.isArray(profile.socialLinks) ? profile.socialLinks : []).find((link) =>
-      String(link?.name || "")
-        .toLowerCase()
-        .includes(platform),
-    )?.url || "";
-
   const name = account.name || author.name;
   const isFounder = name === "Amar Kumar";
   const avatar = account.avatar || profile.avatar || author.avatar || author.image || author.profileImage;
@@ -86,25 +73,10 @@ function getAuthorProfile(blog) {
     name: name || "Kraviona Tech Solutions",
     hasByline: Boolean(name),
     username: account.username || author.username || "",
-    role:
-      profile.jobTitle ||
-      author.jobTitle ||
-      author.role ||
-      author.title ||
-      (isFounder ? "Founder & Lead Engineer" : ""),
-    bio:
-      profile.bio ||
-      author.bio ||
-      author.description ||
-      "",
+    role: name ? "Author" : "Publisher",
+    bio: "",
     avatar: typeof avatar === "string" && avatar && !avatar.includes("api.kraviona.com/avatar") ? getAuthorAvatar(avatar) : (isFounder ? "/amar.jpeg" : null),
-    linkedin:
-      author.linkedin ||
-      author.linkedIn ||
-      author.socialLinks?.linkedin ||
-      profile.linkedin ||
-      socialUrl("linkedin") ||
-      (isFounder ? "https://www.linkedin.com/in/amarkumar96085/" : ""),
+    linkedin: "",
     email: PUBLIC_CONTACT_EMAIL,
   };
 }
@@ -264,7 +236,7 @@ function getServiceBridgeData(post) {
     return {
       badge: "Web Performance & Core Web Vitals",
       title: "Slow pages costing you rankings and conversions?",
-      description: "Our engineers diagnose JS bundle bloat, server latency, LCP, INP, and CLS bottlenecks to deliver sub-second load times and 90+ PageSpeed scores.",
+      description: "Our engineers diagnose JS bundle bloat, server latency, LCP, INP, and CLS bottlenecks to identify performance improvements.",
       primaryService: {
         name: "Web Performance Optimization Services",
         href: "/services/web-performance-optimization",
@@ -324,7 +296,7 @@ function getServiceBridgeData(post) {
     return {
       badge: "Modern Frontend & SSR Engineering",
       title: "Building a fast, search-ready Next.js or React web application?",
-      description: "We engineer Next.js App Router and React frontends built for sub-second Core Web Vitals, clean component systems, and strong SEO performance.",
+      description: "We engineer Next.js App Router and React frontends with Core Web Vitals in mind, clean component systems, and strong SEO performance.",
       primaryService: {
         name: "Next.js Development Company India",
         href: "/services/nextjs-development",
@@ -402,7 +374,7 @@ function getServiceBridgeData(post) {
 
   return {
     badge: "Custom Software & Technical SEO",
-    title: "Partner with a founder-led engineering team to build your next product",
+    title: "Partner with an engineering team to build your next product",
     description: "Kraviona combines custom software engineering with data-driven technical SEO to help businesses in Delhi NCR and globally launch faster and rank higher.",
     primaryService: {
       name: "Custom Software Development Services",
@@ -472,7 +444,7 @@ const ArticleServiceBridge = ({ post }) => {
           <div className="flex items-center gap-3">
             <ShieldCheck className="h-5 w-5 text-emerald-400 flex-shrink-0" />
             <span className="text-xs font-semibold text-white/90">
-              Founder-led architecture • Free 30-min discovery call • No sales pressure
+              Discuss a specific technical problem
             </span>
           </div>
           <Link
@@ -996,7 +968,7 @@ export default async function PostDetailPage({ params }) {
                     Technical SEO & Speed
                   </h3>
                   <p className="text-xs text-[#697A7B] mt-1.5 leading-relaxed">
-                    Core Web Vitals optimization, crawl budget audits, rich schema markup, and guaranteed indexation fixes.
+                    Core Web Vitals optimization, crawl budget audits, rich schema markup, and indexing diagnostics.
                   </p>
                   <span className="inline-flex items-center gap-1 text-xs font-bold text-[#F15A35] mt-4">
                     Learn more →

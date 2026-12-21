@@ -1,5 +1,7 @@
 "use client";
 
+import { articleExcerpt } from "@/lib/articleExcerpt.mjs";
+
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Clock, Newspaper } from "lucide-react";
@@ -39,7 +41,7 @@ export default function NewsCard({ post }) {
   const category = post?.category?.name || "AI News";
   const date = getPostDate(post);
   const readingTime = getReadingTime(post);
-  const excerpt = stripHtml(post?.excerpt || post?.content || "").substring(0, 140);
+  const excerpt = articleExcerpt(post, 140);
 
   const postHref = `/${post?.category?.slug || "news"}/${post.slug}`;
 
