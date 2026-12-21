@@ -1,3 +1,4 @@
+import StudioArt from "@/components/Common/StudioArt";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
@@ -290,41 +291,45 @@ export default async function InstantWebsiteDeploymentPage() {
             </ol>
           </nav>
 
-            {safePage.hero?.eyebrow && (
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-[#B54629]">
-              {safePage.hero.eyebrow}
-            </p>
-          )}
+            <div className="mx-auto max-w-7xl grid items-center gap-8 lg:grid-cols-[1.6fr_1fr]">
+              <div>
+                {safePage.hero?.eyebrow && (
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-[#B54629]">
+                  {safePage.hero.eyebrow}
+                </p>
+              )}
 
-          <h1 className="max-w-4xl text-3xl font-bold leading-tight tracking-tight text-[#1A3840] sm:text-5xl">
-            {h1}
-          </h1>
+              <h1 className="max-w-4xl text-3xl font-bold leading-tight tracking-tight text-[#1A3840] sm:text-5xl">
+                {h1}
+              </h1>
 
-          {heroDescription && (
-            <p className="mt-5 max-w-3xl border-l-2 border-[#0F5960] pl-4 text-base leading-relaxed text-[#48666E] md:text-lg">
-              {heroDescription}
-            </p>
-          )}
+              {heroDescription && (
+                <p className="mt-5 max-w-3xl border-l-2 border-[#0F5960] pl-4 text-base leading-relaxed text-[#48666E] md:text-lg">
+                  {heroDescription}
+                </p>
+              )}
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            {primaryCtaLabel && primaryCtaHref && (
-              <Link
-                href={primaryCtaHref}
-                className="inline-flex items-center justify-center rounded-lg bg-[#B54629] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#9C3B21]"
-              >
-                {primaryCtaLabel}
-              </Link>
-            )}
-            {secondaryCtaLabel && secondaryCtaHref && (
-              <Link
-                href={secondaryCtaHref}
-                className="inline-flex items-center justify-center rounded-lg border border-[#0F5960] px-6 py-3.5 text-sm font-semibold text-[#0F5960] transition hover:bg-[#EAF3F5]"
-              >
-                {secondaryCtaLabel}
-              </Link>
-            )}
-          </div>
-
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                {primaryCtaLabel && primaryCtaHref && (
+                  <Link
+                    href={primaryCtaHref}
+                    className="inline-flex items-center justify-center rounded-lg bg-[#B54629] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#9C3B21]"
+                  >
+                    {primaryCtaLabel}
+                  </Link>
+                )}
+                {secondaryCtaLabel && secondaryCtaHref && (
+                  <Link
+                    href={secondaryCtaHref}
+                    className="inline-flex items-center justify-center rounded-lg border border-[#0F5960] px-6 py-3.5 text-sm font-semibold text-[#0F5960] transition hover:bg-[#EAF3F5]"
+                  >
+                    {secondaryCtaLabel}
+                  </Link>
+                )}
+              </div>
+              </div>
+              <StudioArt name="launch" priority />
+            </div>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#E8E4DE] pt-4 text-xs text-[#5A7A82]">
             <span><strong>Provider:</strong> Kraviona Tech Solutions (East Delhi, Delhi 110092, India)</span>
             <span><strong>Lead Engineer:</strong> <Link href="/authors/amar-kumar" className="underline hover:text-[#0F5960]">Amar Kumar</Link></span>

@@ -37,14 +37,14 @@ const WhyChooseUs = () => {
               className="absolute inset-0 rounded-[12px] overflow-hidden bg-[#2D6E7A] z-10 w-[90%] h-[90%] mt-auto shadow-[0_8px_30px_rgba(26,56,64,0.15)] border border-[#E8E4DE]"
             >
               <Image
-                src="/images/office/team-collaboration.webp"
-                alt="Kraviona product team reviewing a digital product in the office"
+                src="/images/studio/collaboration.webp"
+                alt=""
                 fill
-                priority
+                unoptimized
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover opacity-60 mix-blend-luminosity transform hover:scale-105 transition-transform duration-1000"
+                className="object-contain bg-[#fcf1e5] transform hover:scale-105 transition-transform duration-1000"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#2D6E7A]/60 via-[#2D6E7A]/20 to-transparent"></div>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#2D6E7A]/10 via-transparent to-transparent"></div>
             </motion.div>
 
             {/* Decorative Offset Outline Box */}

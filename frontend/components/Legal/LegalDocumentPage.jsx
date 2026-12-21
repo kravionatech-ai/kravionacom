@@ -1,3 +1,4 @@
+import StudioArt from "@/components/Common/StudioArt";
 import Link from "next/link";
 
 export default function LegalDocumentPage({
@@ -54,21 +55,25 @@ export default function LegalDocumentPage({
             </ol>
           </nav>
 
-          <div className="max-w-4xl">
-            <p className="mb-4 text-[11px] font-black uppercase tracking-[0.28em] text-[#F28C5E]">
-              {eyebrow}
-            </p>
-            <h1 className="text-4xl font-black leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-              {title}
-              <span className="block pt-3 text-2xl text-[#E8622A] sm:text-3xl">
-                {hindiTitle}
-              </span>
-            </h1>
-            <p className="mt-6 max-w-3xl text-base leading-8 text-[#6B8E96] md:text-lg">
-              {description}
-            </p>
+          <div className="mx-auto max-w-7xl grid items-center gap-8 lg:grid-cols-[1.6fr_1fr]">
+            <div>
+              <div className="max-w-4xl">
+                <p className="mb-4 text-[11px] font-black uppercase tracking-[0.28em] text-[#F28C5E]">
+                  {eyebrow}
+                </p>
+                <h1 className="text-4xl font-black leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+                  {title}
+                  <span className="block pt-3 text-2xl text-[#E8622A] sm:text-3xl">
+                    {hindiTitle}
+                  </span>
+                </h1>
+                <p className="mt-6 max-w-3xl text-base leading-8 text-[#6B8E96] md:text-lg">
+                  {description}
+                </p>
+              </div>
+            </div>
+            <StudioArt name={canonical.includes("/privacy-policy") ? "privacy" : "terms"} priority />
           </div>
-
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
               href="#english"

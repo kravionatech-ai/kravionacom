@@ -1,3 +1,4 @@
+import StudioArt from "@/components/Common/StudioArt";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -386,6 +387,7 @@ const TeamPage = async () => {
 
       <section className="border-t border-primary/10 bg-primary-tint">
         <div className="mx-auto flex max-w-[1340px] flex-col gap-6 px-6 py-16 md:flex-row md:items-center md:justify-between lg:px-8">
+          <div className="w-full max-w-64 shrink-0 self-center"><StudioArt name="strategy" /></div>
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-accent-dark">
               Start Collaborating

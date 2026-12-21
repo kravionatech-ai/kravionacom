@@ -1,3 +1,4 @@
+import StudioArt from "@/components/Common/StudioArt";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -181,31 +182,36 @@ const Pricing = () => {
       />
 
       <section className="border-b border-primary/10 bg-hero-gradient px-6 pt-28 pb-12 md:pt-32 md:pb-14 lg:px-8">
-        <div className="mx-auto max-w-4xl text-center">
-          <nav
-            aria-label="Breadcrumb"
-            className="mb-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand-muted"
-          >
-            <Link href="/" className="hover:text-primary transition-colors">
-              Home
-            </Link>
-            <ChevronRight className="h-3.5 w-3.5 text-accent-dark" aria-hidden="true" />
-            <span className="text-primary" aria-current="page">
-              Pricing
-            </span>
-          </nav>
+        <div className="mx-auto max-w-7xl grid items-center gap-8 lg:grid-cols-[1.6fr_1fr]">
+          <div>
+            <div className="mx-auto max-w-4xl text-center">
+              <nav
+                aria-label="Breadcrumb"
+                className="mb-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand-muted"
+              >
+                <Link href="/" className="hover:text-primary transition-colors">
+                  Home
+                </Link>
+                <ChevronRight className="h-3.5 w-3.5 text-accent-dark" aria-hidden="true" />
+                <span className="text-primary" aria-current="page">
+                  Pricing
+                </span>
+              </nav>
 
-          <span className="mx-auto block w-fit rounded-full border border-accent-dark/20 bg-accent-tint px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-accent-dark">
-            How to compare proposals
-          </span>
+              <span className="mx-auto block w-fit rounded-full border border-accent-dark/20 bg-accent-tint px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-accent-dark">
+                How to compare proposals
+              </span>
 
-          <h1 className="mt-5 text-4xl font-black tracking-tight text-dark sm:text-5xl lg:text-6xl leading-[1.1]">
-            Web Development and SEO Pricing
-          </h1>
+              <h1 className="mt-5 text-4xl font-black tracking-tight text-dark sm:text-5xl lg:text-6xl leading-[1.1]">
+                Web Development and SEO Pricing
+              </h1>
 
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-brand-muted sm:text-lg">
-            Compare the work involved in a launch, a platform upgrade or a migration. Ask for a quote that separates the build from hosting, maintenance and third-party subscriptions.
-          </p>
+              <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-brand-muted sm:text-lg">
+                Compare the work involved in a launch, a platform upgrade or a migration. Ask for a quote that separates the build from hosting, maintenance and third-party subscriptions.
+              </p>
+            </div>
+          </div>
+          <StudioArt name="pricing" priority />
         </div>
       </section>
 

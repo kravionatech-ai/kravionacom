@@ -112,7 +112,7 @@ export default async function ProjectDetailsPage({ params }) {
   if (!project) notFound();
 
   const projectImage =
-    project.image || "/images/office/case-study-product.webp";
+    project.image || "/images/studio/portfolio.webp";
   const liveUrl = project.projectUrl || project.liveUrl || null;
   const category = project.category || "Web Application";
 
@@ -244,7 +244,7 @@ export default async function ProjectDetailsPage({ params }) {
               fill
               priority
               sizes="(max-width: 1280px) 100vw, 1280px"
-              className="object-cover object-top"
+              className={project.image ? "object-cover object-top" : "object-contain bg-[#fcf1e5]"}
             />
           </div>
         </div>

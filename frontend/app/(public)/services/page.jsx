@@ -1,3 +1,4 @@
+import StudioArt from "@/components/Common/StudioArt";
 import ServicesBanner from "@/components/Services/ServicesBanner";
 import FeaturedServices from "@/components/Home/FeaturedServices";
 import WhyChooseUs from "@/components/Services/WhyChooseUs";
@@ -117,6 +118,7 @@ const MainServices = async () => {
                 className="group flex flex-col justify-between rounded-2xl border border-primary/15 bg-white p-5 shadow-brand-sm transition duration-200 hover:border-primary/50 hover:shadow-brand-md motion-safe:hover:-translate-y-1"
               >
                 <div>
+                  <StudioArt name={hub.slug} className="mb-4" />
                   <h3 className="font-extrabold text-dark group-hover:text-accent transition-colors text-base mb-2">
                     {hub.categoryLabel}
                   </h3>

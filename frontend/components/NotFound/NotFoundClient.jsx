@@ -1,5 +1,6 @@
 "use client";
 
+import StudioArt from "@/components/Common/StudioArt";
 import { reviewArticlePreview } from "@/lib/articlePreviews.mjs";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
@@ -219,6 +220,7 @@ export default function NotFoundClient({ suggestedPosts = [] }) {
 
             {/* Direct Founder Assistance Box */}
             <aside className="rounded-2xl border border-white/10 bg-white/[0.05] p-6 shadow-[0_24px_70px_rgba(42,74,82,0.16)]">
+              <StudioArt name="search" className="mb-5" />
               <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.2em] text-[#F28C5E]">
                 <Compass className="h-3.5 w-3.5" />
                 Need direct help?

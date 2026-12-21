@@ -13,21 +13,22 @@ const HeroSection = () => {
       className="relative flex min-h-[100svh] w-full flex-col bg-[#F7F5F1]"
       aria-labelledby="home-hero-heading"
     >
-      <div className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-hidden">
+      <div className="pointer-events-none relative order-2 mx-auto aspect-square w-full max-w-md overflow-hidden lg:absolute lg:inset-0 lg:h-full lg:max-w-none">
         <Image
-          src="/images/office/home-hero.webp"
+          src="/images/studio/home.webp"
           alt=""
           fill
           priority
+          unoptimized
           fetchPriority="high"
           sizes="100vw"
-          className="object-cover object-[76%_center] opacity-20 lg:object-[58%_center] lg:opacity-100"
+          className="object-cover object-right lg:object-contain lg:object-right"
         />
-        <div className="absolute inset-0 bg-linear-to-r from-[#F7F5F1] via-[#F7F5F1]/90 to-transparent lg:via-55% lg:to-85%" />
-        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#F7F5F1] to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#F7F5F1] via-transparent to-[#F7F5F1]/10 lg:bg-gradient-to-r lg:via-[#F7F5F1] lg:via-50% lg:to-transparent lg:to-65%" />
+        <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#F7F5F1] to-transparent" />
       </div>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-grow flex-col justify-center px-6 pb-16 pt-32 md:px-12 lg:pb-24 lg:pt-36">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-grow flex-col justify-center px-6 pb-0 pt-32 md:px-12 lg:pb-24 lg:pt-36">
         <div className="max-w-3xl lg:w-[58%]">
           <div className="mb-5 flex items-center gap-3 md:mb-7 md:gap-4">
             <div className="h-[2px] w-8 bg-[#2D6E7A] md:w-12" />
@@ -94,7 +95,7 @@ const HeroSection = () => {
         </div>
       </div>
 
-      <div className="relative z-20 mt-auto flex w-full flex-col items-stretch justify-between lg:flex-row lg:items-end">
+      <div className="relative z-20 order-3 mt-auto flex w-full flex-col items-stretch justify-between lg:flex-row lg:items-end">
         <div className="hidden w-full items-center gap-5 border-t border-r border-[#E8E4DE] bg-[#FEFCF9] px-7 py-5 shadow-sm sm:flex lg:w-auto lg:rounded-tr-[12px] md:px-9">
           <div
             className="rounded-xl bg-[#EAF3F5] p-3 text-[#2D6E7A]"

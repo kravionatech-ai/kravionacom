@@ -1,5 +1,6 @@
 "use client";
 
+import StudioArt from "@/components/Common/StudioArt";
 import React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -122,40 +123,45 @@ export default function Solutions() {
       <section className="relative pt-28 pb-14 lg:pt-36 lg:pb-20 bg-dark overflow-hidden">
         <div className="absolute inset-0 opacity-10 bg-[linear-gradient(to_right,#ffffff_1px,transparent_1px),linear-gradient(to_bottom,#ffffff_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_0%,#000_70%,transparent_100%)]"></div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={staggerContainer}
-            className="max-w-4xl mx-auto"
-          >
-            <motion.div
-              variants={fadeUp}
-              className="inline-flex items-center gap-3 mb-6 px-4 py-2 rounded-full bg-primary-hover/50 border border-white/10 backdrop-blur-sm"
-            >
-              <span className="w-2 h-2 rounded-full bg-[#F28C5E] animate-pulse"></span>
-              <span className="text-white font-semibold tracking-widest text-xs uppercase">
-                Industry-Tailored Solutions
-              </span>
-            </motion.div>
+        <div className="relative mx-auto max-w-7xl grid items-center gap-8 lg:grid-cols-[1.6fr_1fr]">
+          <div>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+              <motion.div
+                initial="hidden"
+                animate="visible"
+                variants={staggerContainer}
+                className="max-w-4xl mx-auto"
+              >
+                <motion.div
+                  variants={fadeUp}
+                  className="inline-flex items-center gap-3 mb-6 px-4 py-2 rounded-full bg-primary-hover/50 border border-white/10 backdrop-blur-sm"
+                >
+                  <span className="w-2 h-2 rounded-full bg-[#F28C5E] animate-pulse"></span>
+                  <span className="text-white font-semibold tracking-widest text-xs uppercase">
+                    Industry-Tailored Solutions
+                  </span>
+                </motion.div>
 
-            <motion.h1
-              variants={fadeUp}
-              className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-white leading-[1.1] mb-8"
-            >
-              Intelligent Technology That Solves <br className="hidden md:block" />
-              <span className="text-accent-light">
-                Real Business Problems.
-              </span>
-            </motion.h1>
+                <motion.h1
+                  variants={fadeUp}
+                  className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-white leading-[1.1] mb-8"
+                >
+                  Intelligent Technology That Solves <br className="hidden md:block" />
+                  <span className="text-accent-light">
+                    Real Business Problems.
+                  </span>
+                </motion.h1>
 
-            <motion.p
-              variants={fadeUp}
-              className="text-xl text-gray-300 leading-relaxed mb-10 max-w-2xl mx-auto font-light"
-            >
-              From custom AI agents and workflow automation to high-scale SaaS and industry platforms, we engineer intelligent solutions designed around your operational goals.
-            </motion.p>
-          </motion.div>
+                <motion.p
+                  variants={fadeUp}
+                  className="text-xl text-gray-300 leading-relaxed mb-10 max-w-2xl mx-auto font-light"
+                >
+                  From custom AI agents and workflow automation to high-scale SaaS and industry platforms, we engineer intelligent solutions designed around your operational goals.
+                </motion.p>
+              </motion.div>
+            </div>
+          </div>
+          <StudioArt name="solutions" priority />
         </div>
       </section>
 

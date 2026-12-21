@@ -1,3 +1,4 @@
+import StudioArt from "@/components/Common/StudioArt";
 import ScopeGuide, { scopeQuestions } from "@/components/Services/ScopeGuide";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -395,48 +396,51 @@ export default async function ServicesDetails({ params }) {
 
         {/* Hub Hero */}
         <section className="bg-gradient-to-br from-surface via-white to-primary-tint pt-28 pb-16 px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-5xl">
-            {/* Breadcrumb */}
-            <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-xs font-semibold text-brand-muted">
-              <Link href="/" className="hover:text-primary">Home</Link>
-              <span>/</span>
-              <Link href="/services" className="hover:text-primary">Services</Link>
-              <span>/</span>
-              <span className="text-dark">{hub.categoryLabel}</span>
-            </nav>
+          <div className="mx-auto grid max-w-7xl items-center gap-9 lg:grid-cols-[1.6fr_1fr]">
+            <div>
+              {/* Breadcrumb */}
+              <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-xs font-semibold text-brand-muted">
+                <Link href="/" className="hover:text-primary">Home</Link>
+                <span>/</span>
+                <Link href="/services" className="hover:text-primary">Services</Link>
+                <span>/</span>
+                <span className="text-dark">{hub.categoryLabel}</span>
+              </nav>
 
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary-tint px-3 py-1">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-primary">
-                {hub.categoryLabel}
-              </span>
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary-tint px-3 py-1">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-primary">
+                  {hub.categoryLabel}
+                </span>
+              </div>
+
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-dark leading-tight mb-6">
+                {hub.h1}
+              </h1>
+
+              <div className="space-y-4 max-w-3xl">
+                {hub.intro.map((para, i) => (
+                  <p key={i} className="text-base sm:text-lg text-brand-muted leading-relaxed">
+                    {para}
+                  </p>
+                ))}
+              </div>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-2 rounded-xl bg-accent-dark px-6 py-3 text-sm font-bold text-white shadow-brand-sm hover:brightness-90 transition-all"
+                >
+                  Discuss Your Project <ArrowUpRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/services"
+                  className="inline-flex items-center gap-2 rounded-xl border-2 border-primary px-6 py-3 text-sm font-bold text-primary hover:bg-primary hover:text-white transition-all"
+                >
+                  All Services
+                </Link>
+              </div>
             </div>
-
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-dark leading-tight mb-6">
-              {hub.h1}
-            </h1>
-
-            <div className="space-y-4 max-w-3xl">
-              {hub.intro.map((para, i) => (
-                <p key={i} className="text-base sm:text-lg text-brand-muted leading-relaxed">
-                  {para}
-                </p>
-              ))}
-            </div>
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 rounded-xl bg-accent-dark px-6 py-3 text-sm font-bold text-white shadow-brand-sm hover:brightness-90 transition-all"
-              >
-                Discuss Your Project <ArrowUpRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/services"
-                className="inline-flex items-center gap-2 rounded-xl border-2 border-primary px-6 py-3 text-sm font-bold text-primary hover:bg-primary hover:text-white transition-all"
-              >
-                All Services
-              </Link>
-            </div>
+            <StudioArt name={slug} priority />
           </div>
         </section>
         <ScopeGuide slug={slug} hub />
@@ -560,7 +564,7 @@ export default async function ServicesDetails({ params }) {
 
       <section className="relative overflow-hidden bg-hero-gradient pt-28 pb-12 md:pt-32 md:pb-16 border-b border-gray-200/80">
         <div className="absolute inset-0 opacity-[0.04] bg-[radial-gradient(#0f5960_1px,transparent_1px)] [background-size:28px_28px]" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="relative max-w-7xl mx-auto grid items-center gap-9 px-4 sm:px-6 lg:grid-cols-[1.6fr_1fr] lg:px-8">
           <div className="max-w-4xl">
             {/* Breadcrumb Navigation */}
             <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-xs font-semibold text-brand-muted">
@@ -614,6 +618,7 @@ export default async function ServicesDetails({ params }) {
               </a>
             </div>
           </div>
+          <StudioArt name={Object.hasOwn(SERVICE_PAGES, slug) ? slug : "services"} priority />
         </div>
       </section>
       <ScopeGuide slug={slug} />

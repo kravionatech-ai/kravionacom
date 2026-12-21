@@ -1,5 +1,6 @@
 "use client";
 
+import StudioArt from "@/components/Common/StudioArt";
 import React, { useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -70,17 +71,21 @@ const GalleryPage = ({ initialProjects = [], variant = "gallery" }) => {
         {/* Soft Background Accents */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-b from-[#0f5960]/10 via-[#e8622a]/5 to-transparent rounded-full blur-[100px] pointer-events-none" />
 
-        <div className="relative z-10 max-w-4xl mx-auto">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8622a]/10 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.2em] text-[#e8622a] mb-5">
-            <Award className="w-3.5 h-3.5" /> {isCaseStudies ? "Project notes" : "Kraviona Work Gallery"}
-          </span>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 leading-[1.15]">
-            {isCaseStudies ? (<>Software Development <span className="text-[#e8622a]">Case Studies</span></>) : (<>Kraviona <span className="text-[#e8622a]">Work Gallery</span></>) }
-          </h1>
-          <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto font-normal">
-            {isCaseStudies ? "See how a project brief translates into navigation, content management and features for visitors." : "Visual showcase and project gallery of shipped web applications, UI systems, and client platforms built by Kraviona."}
-          </p>
-
+        <div className="relative z-10 max-w-7xl mx-auto">
+          <div className="mx-auto max-w-7xl grid items-center gap-8 lg:grid-cols-[1.6fr_1fr]">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8622a]/10 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.2em] text-[#e8622a] mb-5">
+                <Award className="w-3.5 h-3.5" /> {isCaseStudies ? "Project notes" : "Kraviona Work Gallery"}
+              </span>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 leading-[1.15]">
+                {isCaseStudies ? (<>Software Development <span className="text-[#e8622a]">Case Studies</span></>) : (<>Kraviona <span className="text-[#e8622a]">Work Gallery</span></>) }
+              </h1>
+              <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto font-normal">
+                {isCaseStudies ? "See how a project brief translates into navigation, content management and features for visitors." : "Visual showcase and project gallery of shipped web applications, UI systems, and client platforms built by Kraviona."}
+              </p>
+            </div>
+            <StudioArt name={isCaseStudies ? "review" : "gallery"} priority />
+          </div>
           {/* Search & Filter Bar */}
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 max-w-2xl mx-auto">
             <div className="relative w-full sm:w-80">
@@ -169,7 +174,7 @@ const GalleryPage = ({ initialProjects = [], variant = "gallery" }) => {
                   project.image ||
                   project.thumbnail ||
                   project.coverImage ||
-                  "/images/office/case-study-product.webp";
+                  "/images/studio/portfolio.webp";
 
                 const projectTitle =
                   project.title || project.name || "Kraviona Project";

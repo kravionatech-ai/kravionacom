@@ -42,10 +42,10 @@ const ContactBanner = ({ dynamicHero }) => {
 
   return (
     <section className="relative mt-[68px] xl:mt-20 w-full overflow-hidden border-b border-primary/10 flex flex-col bg-surface font-sans">
-      <BannerPhoto src="/images/office/contact-consultation.webp" />
+      <BannerPhoto name="contact" />
 
       <div className="relative z-10 mx-auto w-full py-7 md:py-9 max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-4 md:max-w-[51%]">
+        <div className="flex flex-col gap-4 md:max-w-[54%]">
           <div className="max-w-3xl">
             <div className="flex flex-wrap items-center gap-3">
               <nav
