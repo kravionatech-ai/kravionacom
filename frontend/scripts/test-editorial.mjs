@@ -41,6 +41,15 @@ test("reviewed social metadata drops stale amounts without changing unrelated fi
   assert.equal(post.twitterTitle, "Funding of $436M");
 });
 
+test("image descriptions drop stale figures while retaining the original asset", () => {
+  const featuredImage = { altText: "Claim of $250 billion", url: "/photo.png" };
+  const post = { slug: "nvidia-250-billion-ai-supremacy-race-2026", featuredImage };
+  const reviewed = reviewArticlePreview(post);
+  assert.equal(reviewed.featuredImage.altText, "NVIDIA and AI infrastructure");
+  assert.equal(reviewed.featuredImage.url, featuredImage.url);
+  assert.equal(featuredImage.altText, "Claim of $250 billion");
+});
+
 test("card previews omit partial dates and fragments", () => {
   assert.equal(articleExcerpt({ excerpt: "As of 9 December . Then movi" }), "");
   assert.equal(articleExcerpt({ excerpt: "A full sentence. Next frag" }), "A full sentence.");

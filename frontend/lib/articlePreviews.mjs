@@ -69,10 +69,39 @@ const previews = {
 
 const figure = /\d[.,\d]*\s*(?:%|million|billion|crore|lakh)|₹\s*\d|\$\d|Rs\.?\s*\d|\d,\d{3}|\d+\s*(?:LPA|days|weeks)|\d+[BMK]\b/i;
 
+const imageSubjects = {
+  "ultimate-mern-stack-developer-roadmap-2026": "MongoDB and Atlas Vector Search",
+  "nvidia-acquires-hugging-face-12-9-billion-open-source-ai-india": "NVIDIA and Hugging Face",
+  "chatgpt-ads-india-2026-what-it-means": "ChatGPT advertising in India",
+  "lt-india-largest-ai-factory-nvidia-b300-chennai-together-ai": "L&T and AI infrastructure in Chennai",
+  "chatgpt-plus-price-india-2026-gpt-56-plans-inr": "ChatGPT subscription options in India",
+  "github-down-august-2026-outage-what-happened": "GitHub service disruption",
+  "latest-ai-news-august-2026": "AI news from August 2026",
+  "nvidia-250-billion-ai-supremacy-race-2026": "NVIDIA and AI infrastructure",
+};
+
 export function reviewArticlePreview(post) {
-  if (!post?.slug || !Object.hasOwn(previews, post.slug)) return post;
-  const { title, summary } = previews[post.slug];
+  if (!post?.slug) return post;
+  const subject = Object.hasOwn(imageSubjects, post.slug) && imageSubjects[post.slug];
+  const preview = Object.hasOwn(previews, post.slug) && previews[post.slug];
+  if (!subject && !preview) return post;
   const result = { ...post };
+  if (subject) {
+    const reviewImage = (image) => {
+      if (!image || typeof image !== "object") return image;
+      const reviewed = { ...image };
+      for (const key of ["altText", "caption"]) {
+        if (figure.test(image[key]) || /\d+\s*hours/i.test(image[key])) reviewed[key] = subject;
+      }
+      return reviewed;
+    };
+    for (const key of ["featuredImage", "bannerImage"]) {
+      if (post[key]) result[key] = reviewImage(post[key]);
+    }
+    if (Array.isArray(post.gallery)) result.gallery = post.gallery.map(reviewImage);
+  }
+  if (!preview) return result;
+  const { title, summary } = preview;
   for (const key of ["excerpt", "description", "metaDescription", "ogDescription", "twitterDescription"]) {
     if (figure.test(post[key] || "")) result[key] = summary;
   }
