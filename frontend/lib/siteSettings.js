@@ -82,14 +82,13 @@ Sitemap: https://www.kraviona.com/sitemap/blog.xml
 
 export const DEFAULT_LLMS_TXT = `# Kraviona
 
-> AI-First Technology & Digital Solutions Company. "Intelligence Meets Innovation."
+> Technology & Digital Solutions Company. "Intelligence Meets Innovation."
 
-Kraviona is an AI-first technology company engineering custom software, autonomous AI agents, SaaS products, e-commerce systems, and performance marketing architectures for ambitious businesses worldwide.
+Kraviona is a technology company engineering custom software, autonomous AI agents, SaaS products, e-commerce systems, and performance marketing architectures for ambitious businesses worldwide.
 
 - Website: [Kraviona](https://www.kraviona.com)
 - Contact: contact@kraviona.com | +91 96085 53167
 - Location: East Delhi, Delhi 110092, India
-- Founder & Lead Engineer: [Amar Kumar](https://www.kraviona.com/authors/amar-kumar)
 
 ## Core Business Verticals (In Order of Priority)
 
@@ -212,13 +211,13 @@ export const DEFAULT_SITE_SETTINGS = {
   adsTxtContent: DEFAULT_ADS_TXT,
   seoSettings: {
     siteName: "Kraviona",
-    siteTitleDefault: "Kraviona — AI-First Technology & Digital Solutions Company",
+    siteTitleDefault: "Kraviona — Technology & Digital Solutions Company",
     titleTemplate: "%s | Kraviona",
     metaDescription:
-      "Kraviona is an AI-first technology company building intelligent software, AI agents, SaaS products, and automated digital solutions that help businesses scale.",
-    ogTitle: "Kraviona — AI-First Technology & Digital Solutions Company",
+      "Kraviona is a technology company building web applications, AI agents, SaaS products, and automated digital solutions that help businesses scale.",
+    ogTitle: "Kraviona — Technology & Digital Solutions Company",
     ogDescription:
-      "Building Intelligent Businesses Through AI, Technology & Automation. Kraviona builds intelligent software, AI agents, SaaS products, and automated digital systems.",
+      "Building Intelligent Businesses Through AI, Technology & Automation. Kraviona builds web applications, AI agents, SaaS products, and automated digital systems.",
     ogImage: "/opengraph-image",
     twitterHandle: "@KravionaTech",
     defaultRobotsIndex: true,

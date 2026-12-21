@@ -10,12 +10,7 @@ const formatList = (items, includeCategory = false) =>
   items
     .map((item) => {
       const category = includeCategory && item.category ? ` [${item.category}]` : "";
-      const description = item.description ? ` - ${item.description}` : "";
-      const lastModified = item.lastModified
-        ? ` Last modified: ${item.lastModified.slice(0, 10)}.`
-        : "";
-
-      return `- [${item.title}](${item.url})${category}${description}${lastModified}`;
+      return `- [${item.title}](${item.url})${category}`;
     })
     .join("\n");
 
@@ -31,7 +26,7 @@ export async function GET() {
 
   const body = `# ${content.site.name}
 
-> ${content.site.description}
+> Kraviona Tech Solutions provides MERN development and technical SEO from East Delhi, India.
 
 Website: ${content.site.url}
 Sitemap: ${content.site.url}/sitemap.xml

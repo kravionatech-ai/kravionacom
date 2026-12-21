@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPublicSiteSeoSettings } from "@/lib/siteSettings";
 import {
+  getNewestIsoDate,
   getPublishedPosts,
   getPublishedCategories,
   getPublishedServices,
@@ -58,7 +59,7 @@ export async function GET(request, context) {
         .filter((project) => project?.isActive && /^[a-z0-9-]+$/.test(project.slug || ""))
         .map((project) => createRoute({
           path: "/case-studies/" + project.slug,
-          lastModified: project.updatedAt || project.createdAt,
+          lastModified: project.updatedAt,
           changeFrequency: "monthly",
           priority: 0.8,
         }));
@@ -175,10 +176,7 @@ export async function GET(request, context) {
         path: `/category/${categorySlug}`,
         changeFrequency: "weekly",
         priority: 0.8,
-        lastModified:
-          postRoutes[0]?.lastModified ||
-          matchingCategory?.updatedAt ||
-          matchingCategory?.createdAt,
+        lastModified: getNewestIsoDate(matchingCategory?.updatedAt, ...postRoutes.map(route => route.lastModified)),
       });
 
       const finalRoutes = applySitemapExclusions(

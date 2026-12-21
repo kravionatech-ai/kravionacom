@@ -33,13 +33,13 @@ export async function GET() {
     const newsPosts = allPosts.filter(isNewsPost);
 
     const blogLastmod = getNewestIsoDate(
-      ...blogPosts.map((p) => p.updatedAt || p.publishedAt || p.createdAt)
+      ...blogPosts.map((p) => p.updatedAt)
     );
     const newsLastmod = getNewestIsoDate(
-      ...newsPosts.map((p) => p.updatedAt || p.publishedAt || p.createdAt)
+      ...newsPosts.map((p) => p.updatedAt)
     );
     const categoriesLastmod = getNewestIsoDate(
-      ...categories.map((c) => c.updatedAt || c.createdAt)
+      ...categories.map((c) => c.updatedAt)
     );
 
     const categoryPostMap = new Map();
@@ -74,7 +74,7 @@ export async function GET() {
         url: `${BASE_URL}/sitemap/careers.xml`,
         lastModified:
           getNewestIsoDate(
-            ...careers.map((c) => c.updatedAt || c.publishedAt || c.createdAt)
+            ...careers.map((c) => c.updatedAt)
           ),
       });
     }
@@ -94,7 +94,7 @@ export async function GET() {
     if (smConfig.includeCategorySubSitemaps) {
       for (const [catSlug, catPosts] of categoryPostMap.entries()) {
         const latestPostMod = getNewestIsoDate(
-          ...catPosts.map((p) => p.updatedAt || p.publishedAt || p.createdAt)
+          ...catPosts.map((p) => p.updatedAt)
         );
         sitemaps.push({
           url: `${BASE_URL}/sitemap/category-${catSlug}.xml`,

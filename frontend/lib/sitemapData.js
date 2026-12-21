@@ -25,7 +25,6 @@ export const EXCLUDED_SLUGS = [
 const POSTS_FETCH_LIMIT = 100;
 const MAX_POST_PAGES = 50;
 const RECENT_POST_UPDATE_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
-const DEFAULT_STATIC_LASTMOD = "2026-10-01T00:00:00.000Z";
 
 export const coreStaticPages = [
   { path: "/", changeFrequency: "weekly", priority: 1.0 },
@@ -96,7 +95,7 @@ export const getBlogChangeFrequency = (lastModified) => {
 };
 
 export const createRoute = ({ path, lastModified, changeFrequency, priority, images, title }) => {
-  const validLastModified = getValidIsoDate(lastModified) || DEFAULT_STATIC_LASTMOD;
+  const validLastModified = getValidIsoDate(lastModified);
   const route = {
     url: canonicalUrl(path),
     lastModified: validLastModified,
@@ -224,7 +223,7 @@ export function buildPagesRoutes(dynamicPages = []) {
         path,
         changeFrequency: existing?.changeFrequency || "weekly",
         priority: existing?.priority ?? (p.pageType === "service" ? 0.92 : 0.85),
-        lastModified: getNewestIsoDate(p.updatedAt, p.createdAt),
+        lastModified: getValidIsoDate(p.updatedAt),
       });
     });
 
@@ -251,7 +250,7 @@ export function buildCategoryArchiveRoutes(posts = [], categories = []) {
     categoryMap.set(category.slug, {
       slug: category.slug,
       priority: 0.75,
-      lastModified: getNewestIsoDate(category.updatedAt, category.createdAt),
+      lastModified: getValidIsoDate(category.updatedAt),
     });
   });
 
@@ -263,9 +262,7 @@ export function buildCategoryArchiveRoutes(posts = [], categories = []) {
       ...existing,
       lastModified: getNewestIsoDate(
         existing.lastModified,
-        post.updatedAt,
-        post.publishedAt,
-        post.createdAt
+        post.updatedAt
       ),
     });
   });
@@ -286,11 +283,7 @@ export function buildCareerRoutes(careers = []) {
       path: `/careers/${career.slug}`,
       changeFrequency: "weekly",
       priority: 0.82,
-      lastModified: getNewestIsoDate(
-        career.updatedAt,
-        career.publishedAt,
-        career.createdAt
-      ),
+      lastModified: getValidIsoDate(career.updatedAt),
     })
   );
 }
@@ -328,11 +321,7 @@ export function buildBlogPostRoutes(posts = [], excludedSlugs = EXCLUDED_SLUGS) 
   return posts
     .filter((post) => !excludedSlugs.includes(post.slug) && isBlogPost(post))
     .map((post) => {
-      const lastModified = getNewestIsoDate(
-        post.updatedAt,
-        post.publishedAt,
-        post.createdAt
-      );
+      const lastModified = getValidIsoDate(post.updatedAt);
       const cat = post.category?.slug || "blog";
       const image = extractPostImage(post);
       return createRoute({
@@ -350,11 +339,7 @@ export function buildNewsPostRoutes(posts = [], excludedSlugs = EXCLUDED_SLUGS) 
   return posts
     .filter((post) => !excludedSlugs.includes(post.slug) && isNewsPost(post))
     .map((post) => {
-      const lastModified = getNewestIsoDate(
-        post.updatedAt,
-        post.publishedAt,
-        post.createdAt
-      );
+      const lastModified = getValidIsoDate(post.updatedAt);
       const cat = post.category?.slug || "news";
       const image = extractPostImage(post);
       return createRoute({
@@ -376,11 +361,7 @@ export function buildCategoryPostsRoutes(categorySlug, posts = [], excludedSlugs
   );
 
   return filtered.map((post) => {
-    const lastModified = getNewestIsoDate(
-      post.updatedAt,
-      post.publishedAt,
-      post.createdAt
-    );
+    const lastModified = getValidIsoDate(post.updatedAt);
     const cat = post.category?.slug || categorySlug;
     const isNews = isNewsPost(post);
     const image = extractPostImage(post);
