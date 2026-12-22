@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { STORAGE_KEY, googleConsent } from "@/lib/consent.mjs";
 
@@ -136,8 +136,8 @@ function trackInitialPageView() {
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({
     event: "page_view",
-    page_location: window.location.origin + window.location.pathname,
-    page_path: window.location.pathname,
+    page_location: window.location.href,
+    page_path: window.location.pathname + window.location.search,
     page_title: document.title,
     send_page_view: true,
   });
@@ -145,7 +145,13 @@ function trackInitialPageView() {
 
 export default function ThirdPartyScripts({ analyticsConfig = {} }) {
   const pathname = usePathname();
+  const analyticsInitialized = useRef(false);
+  const previousAnalyticsConsent = useRef(false);
+
   useEffect(() => {
+    if (analyticsInitialized.current) return;
+    analyticsInitialized.current = true;
+
     const gtmId = (
       typeof analyticsConfig?.googleTagManagerId === "string"
         ? analyticsConfig.googleTagManagerId
@@ -157,20 +163,19 @@ export default function ThirdPartyScripts({ analyticsConfig = {} }) {
         ? analyticsConfig.googleAnalyticsId
         : "G-WKDGR26N2Q"
     ).trim();
-    const startAnalytics = () => {
-      if (readPreferences().analytics !== true) return;
-      if (document.getElementById("google-tag-manager-src") || document.getElementById("google-analytics-gtag")) return;
-      ensureGtagAndConsent(gaId);
-      if (gtmEnabled) loadGoogleTagManager(gtmId);
-      else loadGoogleAnalyticsGtag(gaId, false);
-      trackInitialPageView();
-    };
-    startAnalytics();
-    window.addEventListener("kraviona_consent_updated", startAnalytics);
-    return () => window.removeEventListener("kraviona_consent_updated", startAnalytics);
+
+    ensureGtagAndConsent(gaId);
+    if (gtmEnabled) {
+      loadGoogleTagManager(gtmId);
+    } else {
+      loadGoogleAnalyticsGtag(gaId, false);
+    }
+    trackInitialPageView();
   }, [analyticsConfig]);
 
   useEffect(() => {
+    previousAnalyticsConsent.current = readPreferences().analytics === true;
+
     const swgEnabled = analyticsConfig?.googleNewsSwgEnabled !== false;
     const swgProductId = swgEnabled
       ? (
@@ -193,10 +198,14 @@ export default function ThirdPartyScripts({ analyticsConfig = {} }) {
     };
 
     const onConsentChange = ({ detail }) => {
-      // Reload on withdrawal to stop third-party scripts already running.
-      if ((!detail.advertising && (document.getElementById("google-adsense") || document.getElementById("meta-pixel-script"))) ||
-          (!detail.analytics && ["ms-clarity-script", "google-tag-manager-src", "google-analytics-gtag"].some(id => document.getElementById(id))) ||
-          (!detail.functional && document.getElementById("google-news-swg"))) {
+      const nextAnalytics = detail?.analytics === true;
+      const withdrewAnalytics = previousAnalyticsConsent.current && !nextAnalytics;
+      previousAnalyticsConsent.current = nextAnalytics;
+
+      // Reload on withdrawal to stop third-party scripts or cookies already active.
+      if ((!detail?.advertising && (document.getElementById("google-adsense") || document.getElementById("meta-pixel-script"))) ||
+          (!nextAnalytics && (document.getElementById("ms-clarity-script") || withdrewAnalytics)) ||
+          (!detail?.functional && document.getElementById("google-news-swg"))) {
         window.location.reload();
         return;
       }

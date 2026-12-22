@@ -174,14 +174,21 @@ const nextConfig = {
         source: "/:path(robots.txt|sitemap.xml|sitemap_index.xml|rss.xml|llms.txt|ai.txt|ads.txt)",
         headers: [
           { key: "X-Robots-Tag", value: "noindex, follow, noarchive" },
-          { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
+          { key: "Cache-Control", value: "public, max-age=0, s-maxage=0, must-revalidate" },
         ],
       },
       {
         source: "/sitemap/:path*",
         headers: [
           { key: "X-Robots-Tag", value: "noindex, follow, noarchive" },
-          { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
+          { key: "Cache-Control", value: "public, max-age=0, s-maxage=0, must-revalidate" },
+        ],
+      },
+      {
+        source: "/sitemap-:id.xml",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, follow, noarchive" },
+          { key: "Cache-Control", value: "public, max-age=0, s-maxage=0, must-revalidate" },
         ],
       },
       {
@@ -822,6 +829,36 @@ const nextConfig = {
       {
         source: "/blog/ultimate-mern-stack-developer-roadmap-2026",
         destination: "/next-gen-web-development/ultimate-mern-stack-developer-roadmap-2026",
+        permanent: true,
+      },
+      {
+        source: "/authors",
+        destination: "/authors/amar-kumar",
+        permanent: true,
+      },
+      {
+        source: "/blog/what-is-website-audit",
+        destination: "/technical-seo/technical-seo-checklist-2026",
+        permanent: true,
+      },
+      {
+        source: "/blog/what-is-on-page-seo",
+        destination: "/technical-seo/what-is-seo-search-optimization",
+        permanent: true,
+      },
+      {
+        source: "/blog/what-is-nextjs-and-why-use-it",
+        destination: "/mern-stack/next-js-vs-react-differences",
+        permanent: true,
+      },
+      {
+        source: "/blog/10-game-changing-benefits-of-web-3.0-the-future-of-ownership",
+        destination: "/web-3-development/10-game-changing-benefits-of-web3-the-future-of-ownership",
+        permanent: true,
+      },
+      {
+        source: "/blog/java-full-stack-development-guide",
+        destination: "/technology-and-programming/java-full-stack-developer-roadmap-2026-how-to-actually-get-job-ready",
         permanent: true,
       },
       {

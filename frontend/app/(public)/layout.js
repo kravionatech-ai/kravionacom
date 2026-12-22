@@ -228,6 +228,7 @@ export default async function RootLayout({ children }) {
       <head>
         <link rel="dns-prefetch" href="https://api.kraviona.com" />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
         {headInjectedNodes}
       </head>
 

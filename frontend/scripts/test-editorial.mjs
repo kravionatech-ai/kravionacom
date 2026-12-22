@@ -5,6 +5,7 @@ import { googleConsent } from "../lib/consent.mjs";
 import { publicProject } from "../lib/publicProject.mjs";
 import { articleExcerpt } from "../lib/articleExcerpt.mjs";
 import { classifyPublicRequest } from "../lib/requestProtection.js";
+import { resolveRobotsTxt } from "../lib/robotsPolicy.mjs";
 import { corrections } from "../lib/claimCorrections.mjs";
 import { applyClaimReview } from "../lib/reviewedClaims.mjs";
 import { reviewArticlePreview } from "../lib/articlePreviews.mjs";
@@ -139,4 +140,14 @@ test("project route survives while unapproved fields stay private", () => {
   assert.equal(visible.image, undefined);
   assert.equal(visible.projectUrl, undefined);
   assert.equal(publicProject(null), null);
+});
+
+test("reject foreign news robots.txt overrides and preserve valid overrides", () => {
+  const defaultTxt = "User-agent: *\nAllow: /\n\nSitemap: https://www.kraviona.com/sitemap.xml";
+  const polluted = "User-agent: *\nAllow: /\nAllow: /api/cover\n\nSitemap: https://news.kraviona.com/sitemap.xml";
+  assert.equal(resolveRobotsTxt(polluted, defaultTxt), defaultTxt);
+
+  const custom = "User-agent: *\nAllow: /\nDisallow: /private/";
+  assert.match(resolveRobotsTxt(custom, defaultTxt), /Disallow: \/private\//);
+  assert.match(resolveRobotsTxt(custom, defaultTxt), /Sitemap: https:\/\/www\.kraviona\.com\/sitemap\.xml/);
 });
