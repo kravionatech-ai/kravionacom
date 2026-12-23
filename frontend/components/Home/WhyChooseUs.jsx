@@ -42,7 +42,7 @@ const WhyChooseUs = () => {
                 fill
                 unoptimized
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-contain bg-[#fcf1e5] transform hover:scale-105 transition-transform duration-1000"
+                className="object-cover bg-[#EAF3F5] transform hover:scale-105 transition-transform duration-1000"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#2D6E7A]/10 via-transparent to-transparent"></div>
             </motion.div>

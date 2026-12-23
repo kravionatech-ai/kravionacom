@@ -11,7 +11,7 @@ export default function StudioArt({ name, className = "", priority = false }) {
       height={340}
       unoptimized
       priority={priority}
-      className={`mx-auto aspect-[3/2] h-auto w-full max-w-[28rem] rounded-3xl object-contain bg-[#fcf1e5] shadow-brand-sm ${className}`}
+      className={`mx-auto aspect-[3/2] h-auto w-full max-w-[28rem] rounded-3xl object-cover bg-[#EAF3F5] shadow-brand-sm ${className}`}
     />
   );
 }

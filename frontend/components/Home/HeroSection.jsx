@@ -22,7 +22,7 @@ const HeroSection = () => {
           unoptimized
           fetchPriority="high"
           sizes="100vw"
-          className="object-cover object-right lg:object-contain lg:object-right"
+          className="object-cover object-right"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#F7F5F1] via-transparent to-[#F7F5F1]/10 lg:bg-gradient-to-r lg:via-[#F7F5F1] lg:via-50% lg:to-transparent lg:to-65%" />
         <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#F7F5F1] to-transparent" />
