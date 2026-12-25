@@ -13,7 +13,13 @@ export const legacyGuideLinks = {
 };
 
 export function prepareArticleHtml(html = "") {
-  return String(html || "").replace(importedPromo, "").replace(
+  return String(html || "")
+    .replace(importedPromo, "")
+    .replace(
+      /<img\b[^>]*\bsrc\s*=\s*(["'])[^"']*(?:127\.0\.0\.1|localhost|\[IMAGE-PLACEHOLDER|%5BIMAGE-PLACEHOLDER|FILL_BY_DEV|placehold\.co)[^"']*\1[^>]*>/gi,
+      "",
+    )
+    .replace(
     /<a\b[^>]*>/gi,
     (tag) => {
       const path = tag.match(/\shref=["'](?:https:\/\/(?:www\.)?kraviona\.com)?(\/[a-z0-9-]+\/[a-z0-9-]+)["']/i)?.[1];

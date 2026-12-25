@@ -204,7 +204,7 @@ export const seedPagesData = [
       ctaHref: "#contact-form",
       secondaryCtaLabel: "Direct WhatsApp",
       secondaryCtaHref: "https://wa.me/919608511211",
-      bannerImage: "/contact-hero.webp",
+      bannerImage: "/images/office/contact-consultation.webp",
     },
     sections: [
       {

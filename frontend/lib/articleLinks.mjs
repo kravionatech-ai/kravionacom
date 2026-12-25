@@ -44,7 +44,19 @@ const targets = new Map(Object.entries({
   "/blog/how-to-use-chatgpt-for-business": "/ai-and-automation/how-to-use-chatgpt-for-business",
   "/blog/ai-automation-agency-india": "/services/ai-automation",
   "/blog/ai-revolutionizing-full-stack-web-development-2026": "/ai-and-automation/ai-revolutionizing-full-stack-web-development-2026",
-  "/blog/10-benefits-of-artificial-intelligence-essay": "/ai-and-automation/10-benefits-of-artificial-intelligence-essay"
+  "/blog/10-benefits-of-artificial-intelligence-essay": "/ai-and-automation/10-benefits-of-artificial-intelligence-essay",
+  "/blog/10-benefits-of-artificial-intelligence-essay-transforming-the-future-of-humanity": "/ai-and-automation/10-benefits-of-artificial-intelligence-essay",
+  "/lt-india-largest-ai-factory-nvidia-b300-chennai-together-ai": "/ai-news/lt-india-largest-ai-factory-nvidia-b300-chennai-together-ai",
+  "/model-context-protocol-complete-guide-2026": "/ai-and-automation/model-context-protocol-mcp-the-complete-2026-guide",
+  "/model-context-protocol-mcp-the-complete-2026-guide": "/ai-and-automation/model-context-protocol-mcp-the-complete-2026-guide",
+  "/zero-trust-security-guide-2026": "/ai-and-automation/zero-trust-security-guide-2026",
+  "/ai-agents-2026-autonomous-ai-replacing-traditional-automation": "/ai-news/ai-agents-2026-autonomous-ai-replacing-traditional-automation",
+  "/claude-code-vs-cursor-vs-github-copilot-2026-india": "/ai-and-automation/claude-code-vs-cursor-vs-github-copilot-2026-india",
+  "/latest-ai-news-august-2026": "/ai-news/latest-ai-news-august-2026",
+  "/ai-agents-india-2026": "/ai-news/ai-agents-india-2026",
+  "/nvidia-250-billion-ai-supremacy-race-2026": "/ai-news/nvidia-250-billion-ai-supremacy-race-2026",
+  "/ai-trends-august-2026-what-is-changing": "/ai-news/ai-trends-august-2026-what-is-changing",
+  "/best-ai-tools-for-freelancers-india-2026": "/ai-and-automation/best-ai-tools-for-freelancers-india-2026",
 }));
 
 export function repairArticleLinks(html) {
@@ -54,10 +66,20 @@ export function repairArticleLinks(html) {
           href === "https://www.richify.ai/in/best-ai-personal-finance-app") {
         return ' title="Source unavailable at last link check"';
       }
-      const path = href.replace(/^https?:\/\/(?:www\.)?kraviona\.com(?=\/)/i, "");
-      const [key] = path.split(/[?#]/);
+      const isKravionaSite = /^https?:\/\/(?:www\.)?kraviona\.site(?:\/|$)/i.test(href);
+      const isKravionaCom = /^https?:\/\/(?:www\.)?kraviona\.com(?:\/|$)/i.test(href);
+      const path = href.replace(/^https?:\/\/(?:www\.)?kraviona\.(?:com|site)(?=\/|$)/i, "");
+      const normalizedPath = isKravionaSite && !path ? "/" : path;
+      const [key] = normalizedPath.split(/[?#]/);
       const target = targets.get(key);
-      return target ? prefix + quote + target + path.slice(key.length) + quote : attribute;
+      if (target) {
+        return prefix + quote + target + normalizedPath.slice(key.length) + quote;
+      }
+      if (isKravionaSite || isKravionaCom) {
+        const finalPath = normalizedPath.startsWith("/") ? normalizedPath : `/${normalizedPath}`;
+        return prefix + quote + (finalPath === "/" ? "https://www.kraviona.com" : `https://www.kraviona.com${finalPath}`) + quote;
+      }
+      return attribute;
     })
   );
 }

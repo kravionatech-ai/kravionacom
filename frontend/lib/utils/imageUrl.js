@@ -5,18 +5,36 @@ const RETIRED_UNSPLASH_IMAGE_IDS = [
   "photo-1677442136019-21780efad99a",
 ];
 
+const INVALID_IMAGE_PATTERNS = [
+  "source.unsplash.com",
+  "placehold.co",
+  "127.0.0.1",
+  "localhost",
+  "[IMAGE-PLACEHOLDER",
+  "%5BIMAGE-PLACEHOLDER",
+  "FILL_BY_DEV",
+];
+
 export function cleanImageUrl(url) {
   if (!url || typeof url !== "string") return DEFAULT_IMAGE;
-  if (url.includes("source.unsplash.com")) return DEFAULT_IMAGE;
-  if (RETIRED_UNSPLASH_IMAGE_IDS.some((imageId) => url.includes(imageId))) {
+  const trimmed = url.trim();
+  if (!trimmed || /^data:image\/svg\+xml/i.test(trimmed)) return DEFAULT_IMAGE;
+  if (INVALID_IMAGE_PATTERNS.some((pattern) => trimmed.includes(pattern))) {
     return DEFAULT_IMAGE;
   }
-  if (url.includes("images.unsplash.com")) return url.split("?")[0];
-  if (url.includes("api.kraviona.com/avatar")) return DEFAULT_AUTHOR_AVATAR;
-  if (url.startsWith("http://api.kraviona.com") || url.startsWith("http://www.kraviona.com") || url.startsWith("http://kraviona.com")) {
-    return url.replace(/^http:\/\//i, "https://");
+  if (RETIRED_UNSPLASH_IMAGE_IDS.some((imageId) => trimmed.includes(imageId))) {
+    return DEFAULT_IMAGE;
   }
-  return url;
+  if (trimmed.includes("images.unsplash.com")) return trimmed.split("?")[0];
+  if (trimmed.includes("api.kraviona.com/avatar")) return DEFAULT_AUTHOR_AVATAR;
+  if (
+    trimmed.startsWith("http://api.kraviona.com") ||
+    trimmed.startsWith("http://www.kraviona.com") ||
+    trimmed.startsWith("http://kraviona.com")
+  ) {
+    return trimmed.replace(/^http:\/\//i, "https://");
+  }
+  return trimmed;
 }
 
 export function getAuthorAvatar(url) {

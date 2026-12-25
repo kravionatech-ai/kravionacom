@@ -14,6 +14,14 @@ test("Article repair preserves fragments, unrelated hosts and unlinked examples"
     assert.equal(repairArticleLinks(html), html);
   }
   assert.equal(repairArticleLinks('<a href="https://tracxn.com/d/explore/agentic-ai-startups-in-india/">Tracxn</a>').includes("href="), false);
+  assert.equal(
+    repairArticleLinks('<a href="https://kraviona.site/ai-agents-2026-autonomous-ai-replacing-traditional-automation">Agents</a>'),
+    '<a href="/ai-news/ai-agents-2026-autonomous-ai-replacing-traditional-automation">Agents</a>',
+  );
+  assert.equal(
+    repairArticleLinks('<a href="https://kraviona.com/services">Services</a>'),
+    '<a href="https://www.kraviona.com/services">Services</a>',
+  );
 });
 
 test("Buyer answers are distinct and answer-first", () => {
