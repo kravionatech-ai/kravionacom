@@ -135,7 +135,7 @@ export default async function BlogOpenGraphImage({ params }) {
             fontSize: 25,
           }}
         >
-          <span style={{ color: "#F28C5E" }}>kraviona.com/blog</span>
+          <span style={{ color: "#F28C5E" }}>www.kraviona.com</span>
           <span>Web development &amp; SEO</span>
         </div>
       </div>

@@ -9,9 +9,9 @@ import { normalizePublicContact } from "@/lib/publicContact";
 export const revalidate = 3600;
 
 const canonical = canonicalUrl("/news");
-const title = "Tech News and Industry Updates India | Kraviona";
+const title = "Tech News & AI Industry Updates India | Kraviona";
 const description =
-  "Authoritative reporting, architectural deep-dives, and market intelligence across artificial intelligence, autonomous agents, modern full-stack web systems, and digital growth.";
+  "Follow authoritative reporting and technical analysis on artificial intelligence, autonomous agents, full-stack web engineering, and SEO in India.";
 
 export const metadata = {
   title: { absolute: title },
@@ -37,11 +37,10 @@ export const metadata = {
     locale: "en_IN",
     images: [
       {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
+        url: "/images/office/services-strategy.webp",
+        width: 1774,
+        height: 887,
         alt: "Kraviona News - Latest Technology & AI Insights",
-        type: "image/jpeg",
       },
     ],
   },
@@ -51,7 +50,7 @@ export const metadata = {
     creator: "@KravionaTech",
     title,
     description,
-    images: ["/og-image.jpg"],
+    images: ["/images/office/services-strategy.webp"],
   },
   robots: defaultRobots,
 };

@@ -55,7 +55,7 @@ const servicesBreadcrumbSchema = breadcrumbSchema([
 export const metadata = {
   title: { absolute: "AI and Software Development Services | Kraviona" },
   description:
-    "Explore Kraviona's AI and software development services, workflow automation services, and SaaS engineering services for businesses in India.",
+    "Explore Kraviona's AI automation, MERN and Next.js software engineering, SaaS development, and technical SEO services for growing businesses.",
   authors: [{ name: "Kraviona", url: "https://www.kraviona.com" }],
   creator: "Kraviona",
   alternates: {
@@ -64,18 +64,17 @@ export const metadata = {
   openGraph: {
     title: "AI and Software Development Services | Kraviona",
     description:
-      "Explore Kraviona's technology services: AI agents, intelligent automation, custom software, SaaS products, and technical SEO.",
+      "Explore Kraviona's AI automation, MERN and Next.js software engineering, SaaS development, and technical SEO services for growing businesses.",
     url: "https://www.kraviona.com/services",
     siteName: "Kraviona",
     type: "website",
     locale: "en_IN",
     images: [
       {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
+        url: "/images/office/services-strategy.webp",
+        width: 1774,
+        height: 887,
         alt: "Kraviona – AI Solutions & Technology Services",
-        type: "image/jpeg",
       },
     ],
   },
@@ -85,8 +84,8 @@ export const metadata = {
     creator: "@KravionaTech",
     title: "AI and Software Development Services | Kraviona",
     description:
-      "Custom AI agents, intelligent automation, SaaS products, and enterprise software engineering.",
-    images: ["/og-image.jpg"],
+      "Explore Kraviona's AI automation, MERN and Next.js software engineering, SaaS development, and technical SEO services for growing businesses.",
+    images: ["/images/office/services-strategy.webp"],
   },
   robots: defaultRobots,
 };

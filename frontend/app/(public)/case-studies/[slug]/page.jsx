@@ -10,7 +10,6 @@ import {
   canonicalUrl,
   defaultRobots,
   SITE_NAME,
-  DEFAULT_OG_IMAGE,
 } from "@/app/seoConfig.js";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema } from "@/lib/schema";
@@ -42,12 +41,25 @@ export async function generateMetadata({ params }) {
   }
 
   const canonical = canonicalUrl(`/case-studies/${slug}`);
-  const title = `${project.title} | Case Study | Kraviona`;
-  const description =
+  const fullTitle = `${project.title} | Case Study | Kraviona`;
+  const compactTitle = `${project.title} | Kraviona`;
+  const shortName = String(project.title || "Case Study").split(/\s*[–—-]\s*/)[0].trim();
+  const title =
+    fullTitle.length <= 60
+      ? fullTitle
+      : compactTitle.length <= 60
+        ? compactTitle
+        : `${shortName.slice(0, 38).replace(/\s+\S*$/, "")} | Kraviona Case Study`;
+  const rawDescription = String(
     project.description ||
-    `Read how Kraviona engineered real-world digital results for ${project.title}.`;
+      `Read how Kraviona engineered real-world digital results for ${shortName} with modern full-stack architecture.`,
+  ).replace(/\s+/g, " ").trim();
+  const description =
+    rawDescription.length <= 155
+      ? rawDescription
+      : rawDescription.slice(0, 152).replace(/\s+\S*$/, "").trim() + "...";
 
-  const ogImage = project.image || DEFAULT_OG_IMAGE;
+  const ogImage = project.image || "/og-web-development.jpg";
 
   return {
     title: { absolute: title },

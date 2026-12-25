@@ -7,9 +7,11 @@ export const dynamic = "force-dynamic";
 
 // Strictly prevent query-parameter search URLs from creating SEO index bloat
 export const metadata = {
-  title: "Search Kraviona — Services, Solutions, Guides & Case Studies",
+  title: {
+    absolute: "Search Kraviona Guides, Services & Case Studies",
+  },
   description:
-    "Search Kraviona's software engineering services, AI automation solutions, SaaS architectures, case studies, and technical SEO guides.",
+    "Search Kraviona software engineering services, AI automation solutions, SaaS architectures, case studies, and technical SEO guides.",
   alternates: {
     canonical: `${SITE_URL}/search`,
   },

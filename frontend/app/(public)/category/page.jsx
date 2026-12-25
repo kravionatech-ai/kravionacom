@@ -66,11 +66,10 @@ export const metadata = {
     locale: "en_IN",
     images: [
       {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
+        url: "/images/office/home-hero.webp",
+        width: 1672,
+        height: 941,
         alt: "Kraviona Blog Categories",
-        type: "image/jpeg",
       },
     ],
   },
@@ -80,8 +79,8 @@ export const metadata = {
     creator: "@KravionaTech",
     title: "Blog Categories | Kraviona",
     description:
-      "Explore all blog categories on Kraviona — web development, UI/UX, digital marketing, AI, and more.",
-    images: ["/og-image.jpg"],
+      "Browse Kraviona blog categories for practical guides on MERN stack development, technical SEO, AI automation, UI/UX, cloud, and digital growth.",
+    images: ["/images/office/home-hero.webp"],
   },
   robots: defaultRobots,
 };

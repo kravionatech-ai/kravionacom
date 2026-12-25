@@ -5,7 +5,8 @@ export function publicProject(record) {
     slug: record.slug,
     title: "Community directory and matrimonial platform",
     category: "Community Directory",
-    description: "A Hindi-language website brings community history, member directories and matrimonial information into separate sections.",
+    description:
+      "A Hindi-language community directory and matrimonial web platform organizing member profiles, history, and editorial content into clear sections.",
     challenge: "A visitor looking for a member needs a short route to the directory. Someone reading the history of the organisation needs a different path through the same site.",
     solution: "The site separates reference material from directory and matrimonial sections. An administration area lets editors manage the website content.",
     results: ["Hindi-language navigation", "Separate directory and matrimonial sections", "Content administration"],

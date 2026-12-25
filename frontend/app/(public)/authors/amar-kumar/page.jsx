@@ -37,17 +37,17 @@ const authorBreadcrumbSchema = {
 
 export const metadata = {
   title: {
-    absolute: "Amar Kumar | Kraviona articles",
+    absolute: "Amar Kumar — Founder & Technical Architect | Kraviona",
   },
   description:
-    "Browse recent Kraviona articles on web development, automation and technical SEO. Check the byline on each article.",
+    "Read guides by Amar Kumar, Founder and Technical Architect at Kraviona, covering Next.js, MERN stack engineering, AI automation, and technical SEO.",
   alternates: {
     canonical: canonicalUrl("/authors/amar-kumar"),
   },
   openGraph: {
-    title: "Amar Kumar | Kraviona articles",
+    title: "Amar Kumar — Founder & Technical Architect | Kraviona",
     description:
-    "Browse recent Kraviona articles on web development, automation and technical SEO. Check the byline on each article.",
+      "Read guides by Amar Kumar, Founder and Technical Architect at Kraviona, covering Next.js, MERN stack engineering, AI automation, and technical SEO.",
     url: canonicalUrl("/authors/amar-kumar"),
     type: "profile",
     images: [
@@ -61,9 +61,9 @@ export const metadata = {
   },
   twitter: {
     card: "summary",
-    title: "Amar Kumar | Kraviona articles",
+    title: "Amar Kumar — Founder & Technical Architect | Kraviona",
     description:
-    "Browse recent Kraviona articles on web development, automation and technical SEO. Check the byline on each article.",
+      "Read guides by Amar Kumar, Founder and Technical Architect at Kraviona, covering Next.js, MERN stack engineering, AI automation, and technical SEO.",
     images: ["https://www.kraviona.com/amar.jpeg"],
   },
   robots: defaultRobots,

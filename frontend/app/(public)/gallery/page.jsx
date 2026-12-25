@@ -3,16 +3,15 @@ import GalleryPage from "@/components/Gallery/GalleryPage";
 import {
   absoluteImageUrl,
   defaultRobots,
-  DEFAULT_OG_IMAGE,
 } from "@/app/seoConfig.js";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, webPageSchema } from "@/lib/schema";
 import { API_URL } from "@/utils/api";
 
 const canonical = "https://www.kraviona.com/gallery";
-const title = "Kraviona Work Gallery & Project Portfolio | Kraviona";
+const title = "Kraviona Work Gallery & Project Showcase | Kraviona";
 const description =
-  "Explore Kraviona projects, portfolio showcases, and engineering work covering AI-ready software, Next.js applications, intelligent automation, and scalable digital platforms.";
+  "Explore Kraviona project showcases covering AI-ready software, Next.js web platforms, automation workflows, and production full-stack engineering.";
 
 export const metadata = {
   title: { absolute: title },
@@ -31,20 +30,18 @@ export const metadata = {
   creator: "Kraviona Tech Solutions",
   alternates: { canonical },
   openGraph: {
-    title: "Kraviona Work Gallery & Project Portfolio | Kraviona",
-    description:
-      "Browse our portfolio of AI-ready software, Next.js platforms, and intelligent automation systems — built for scale, performance, and measurable impact.",
+    title,
+    description,
     url: canonical,
     siteName: "Kraviona Tech Solutions",
     type: "website",
     locale: "en_IN",
     images: [
       {
-        url: DEFAULT_OG_IMAGE,
-        width: 1200,
-        height: 630,
+        url: "/images/office/home-hero.webp",
+        width: 1672,
+        height: 941,
         alt: "Kraviona Tech Solutions Portfolio",
-        type: "image/jpeg",
       },
     ],
   },
@@ -52,10 +49,9 @@ export const metadata = {
     card: "summary_large_image",
     site: "@KravionaTech",
     creator: "@KravionaTech",
-    title: "Kraviona Work Gallery & Project Portfolio | Kraviona",
-    description:
-      "Browse our portfolio of AI-ready software, Next.js platforms, and intelligent automation systems.",
-    images: [DEFAULT_OG_IMAGE],
+    title,
+    description,
+    images: ["/images/office/home-hero.webp"],
   },
   robots: defaultRobots,
 };

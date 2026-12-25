@@ -47,7 +47,7 @@ export default function OpenGraphImage() {
           </div>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 25 }}>
-            <span style={{ color: "#f3bd67" }}>kraviona.com</span>
+            <span style={{ color: "#f3bd67" }}>www.kraviona.com</span>
           <span>Delhi NCR, India</span>
         </div>
       </div>

@@ -2,7 +2,7 @@
 export const SITE_URL = "https://www.kraviona.com";
 export const SITE_NAME = "Kraviona Tech Solutions";
 export const SITE_TWITTER = "@KravionaTech";
-export const DEFAULT_OG_IMAGE = "/opengraph-image";
+export const DEFAULT_OG_IMAGE = "/og-image.jpg";
 export const DEFAULT_OG_IMAGE_ALT =
   "Kraviona Tech Solutions MERN stack and technical SEO team";
 

@@ -3,7 +3,7 @@ import React from "react";
 import GalleryPage from "@/components/Gallery/GalleryPage";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, webPageSchema } from "@/lib/schema";
-import { defaultRobots, DEFAULT_OG_IMAGE } from "@/app/seoConfig.js";
+import { defaultRobots } from "@/app/seoConfig.js";
 import { API_URL } from "@/utils/api";
 
 export const revalidate = 300;
@@ -13,23 +13,23 @@ export const metadata = {
     absolute: "Software Development Case Studies | Kraviona",
   },
   description:
-    "Explore project requirements, design decisions and the features delivered for a community directory.",
+    "Explore Kraviona software development case studies covering architecture choices, engineering deliverables, and production web platforms built to scale.",
   authors: [{ name: "Kraviona Tech", url: "https://www.kraviona.com" }],
   creator: "Kraviona Tech Solutions",
   alternates: { canonical: "https://www.kraviona.com/case-studies" },
   openGraph: {
     title: "Software Development Case Studies | Kraviona",
     description:
-    "Explore project requirements, design decisions and the features delivered for a community directory.",
+      "Explore Kraviona software development case studies covering architecture choices, engineering deliverables, and production web platforms built to scale.",
     url: "https://www.kraviona.com/case-studies",
     siteName: "Kraviona Tech Solutions",
     type: "website",
     locale: "en_IN",
     images: [
       {
-        url: DEFAULT_OG_IMAGE,
-        width: 1200,
-        height: 630,
+        url: "/og-web-development.jpg",
+        width: 1600,
+        height: 840,
         alt: "Kraviona Case Studies",
         type: "image/jpeg",
       },
@@ -41,8 +41,8 @@ export const metadata = {
     creator: "@KravionaTech",
     title: "Software Development Case Studies | Kraviona",
     description:
-    "Explore project requirements, design decisions and the features delivered for a community directory.",
-    images: [DEFAULT_OG_IMAGE],
+      "Explore Kraviona software development case studies covering architecture choices, engineering deliverables, and production web platforms built to scale.",
+    images: ["/og-web-development.jpg"],
   },
   robots: defaultRobots,
 };

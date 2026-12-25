@@ -9,23 +9,23 @@ export const metadata = {
     absolute: "Kraviona — Digital Business Card | Amar Kumar",
   },
   description:
-    "Official digital e-visiting card for Kraviona — Software Technology & Digital Solutions based in East Delhi, Delhi 110092, India. Connect with Amar Kumar for AI agents, SaaS, web apps, and digital growth.",
+    "Official digital visiting card for Kraviona Tech Solutions in East Delhi, India. Connect with Amar Kumar for AI agents, SaaS, web apps, and SEO.",
   alternates: {
     canonical: canonicalUrl("/card"),
   },
   openGraph: {
     title: "Kraviona — Digital Business Card | Amar Kumar",
     description:
-      "Official digital e-visiting card for Kraviona — Software Technology & Digital Solutions. Connect with Amar Kumar.",
+      "Official digital visiting card for Kraviona Tech Solutions in East Delhi, India. Connect with Amar Kumar for AI agents, SaaS, web apps, and SEO.",
     url: canonicalUrl("/card"),
     siteName: "Kraviona Tech Solutions",
     locale: "en_IN",
     type: "profile",
     images: [
       {
-        url: "https://www.kraviona.com/og-image.jpg",
-        width: 1200,
-        height: 630,
+        url: "https://www.kraviona.com/images/office/contact-consultation.webp",
+        width: 1774,
+        height: 887,
         alt: "Kraviona Digital Business Card – Amar Kumar",
       },
     ],
@@ -36,8 +36,8 @@ export const metadata = {
     creator: "@KravionaTech",
     title: "Kraviona — Digital Business Card | Amar Kumar",
     description:
-      "Official digital e-visiting card for Kraviona — Software Technology & Digital Solutions.",
-    images: ["https://www.kraviona.com/og-image.jpg"],
+      "Official digital visiting card for Kraviona Tech Solutions in East Delhi, India. Connect with Amar Kumar for AI agents, SaaS, web apps, and SEO.",
+    images: ["https://www.kraviona.com/images/office/contact-consultation.webp"],
   },
   robots: defaultRobots,
 };

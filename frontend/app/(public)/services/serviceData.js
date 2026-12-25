@@ -2855,7 +2855,7 @@ export const SERVICE_CATEGORY_HUBS = {
     h1: "Custom Software Development Services & IT Engineering",
     metaTitle: "Custom Software Development Services Delhi NCR | Kraviona",
     metaDescription:
-      "Custom software development services in Delhi NCR by Kraviona. Enterprise web development, scalable architectures, and IT technology services engineered for growth.",
+      "Custom software development services in Delhi NCR by Kraviona. Scalable Next.js, MERN stack web apps, and IT engineering built for business growth.",
     intro: [
       "Every Kraviona custom software engagement starts with business outcomes: replacing fragmented tools, building enterprise web platforms, or modernizing core operational systems.",
       "As a web development company in Delhi NCR, our engineering stack spans Next.js, React, Node.js, Python, and scalable cloud databases built for maintainability and future-ready AI integrations.",

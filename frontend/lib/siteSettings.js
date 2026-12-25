@@ -212,7 +212,7 @@ export const DEFAULT_SITE_SETTINGS = {
     ogTitle: "Kraviona — Technology & Digital Solutions Company",
     ogDescription:
       "Building Intelligent Businesses Through AI, Technology & Automation. Kraviona builds web applications, AI agents, SaaS products, and automated digital systems.",
-    ogImage: "/opengraph-image",
+    ogImage: "/og-image.jpg",
     twitterHandle: "@KravionaTech",
     defaultRobotsIndex: true,
     defaultRobotsFollow: true,
