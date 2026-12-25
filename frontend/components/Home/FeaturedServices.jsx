@@ -172,7 +172,7 @@ const FeaturedServices = () => {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14 md:mb-16">
           <div className="max-w-2xl">
             <motion.div
-              initial={{ opacity: 0, x: -20 }}
+              initial={false}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               className="flex items-center gap-3 mb-5"
@@ -213,7 +213,7 @@ const FeaturedServices = () => {
         ) : (
           <motion.ul
             variants={containerVariants}
-            initial="hidden"
+            initial={false}
             whileInView="visible"
             viewport={{ once: true, amount: 0.08 }}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6"
@@ -296,7 +296,7 @@ const FeaturedServices = () => {
 
         {/* Bottom CTA */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           className="text-center mt-12"

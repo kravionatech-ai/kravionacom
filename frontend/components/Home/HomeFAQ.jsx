@@ -37,7 +37,7 @@ const HomeFAQ = () => {
         {/* Header */}
         <div className="text-center mb-12 md:mb-16">
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="inline-flex items-center gap-3 mb-5"
@@ -51,7 +51,7 @@ const HomeFAQ = () => {
 
           <motion.h2
             id="faq-heading"
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
@@ -64,7 +64,7 @@ const HomeFAQ = () => {
           </motion.h2>
 
           <motion.p
-            initial={{ opacity: 0, y: 14 }}
+            initial={false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.18 }}
@@ -80,7 +80,7 @@ const HomeFAQ = () => {
           {faqs.map((faq, index) => (
             <motion.li
               key={index}
-              initial={{ opacity: 0, y: 18 }}
+              initial={false}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.055 }}
@@ -149,7 +149,7 @@ const HomeFAQ = () => {
         </ul>
         {/* Bottom CTA */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           className="mt-12 md:mt-14 text-center"

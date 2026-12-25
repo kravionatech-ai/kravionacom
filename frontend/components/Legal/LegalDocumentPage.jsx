@@ -12,6 +12,8 @@ export default function LegalDocumentPage({
   relatedHref,
   relatedLabel,
   updatedLabel = "June 1, 2025",
+  pdfPath,
+  pdfLabel = "Download PDF",
 }) {
   return (
     <section className="min-h-screen bg-[#1A2E33] text-white">
@@ -61,8 +63,8 @@ export default function LegalDocumentPage({
                 <p className="mb-4 text-[11px] font-black uppercase tracking-[0.28em] text-[#F28C5E]">
                   {eyebrow}
                 </p>
-                <h1 className="text-4xl font-black leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-                  {title}
+                <h1 className="text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
+                  {title}{" "}
                   <span className="block pt-3 text-2xl text-[#E8622A] sm:text-3xl">
                     {hindiTitle}
                   </span>
@@ -206,13 +208,15 @@ export default function LegalDocumentPage({
                 >
                   {relatedLabel}
                 </Link>
-                <Link
-                  href="/pdf/PRIVACY_POLICY_KRAVIONA.pdf"
-                  target="_blank"
-                  className="rounded-full border border-white/20 px-5 py-3 text-sm font-bold text-white hover:border-[#F28C5E] hover:text-[#F28C5E] transition-colors"
-                >
-                  Download PDF
-                </Link>
+                {pdfPath && (
+                  <Link
+                    href={pdfPath}
+                    target="_blank"
+                    className="rounded-full border border-white/20 px-5 py-3 text-sm font-bold text-white hover:border-[#F28C5E] hover:text-[#F28C5E] transition-colors"
+                  >
+                    {pdfLabel}
+                  </Link>
+                )}
               </div>
             </section>
           </article>

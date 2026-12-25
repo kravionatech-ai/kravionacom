@@ -157,7 +157,12 @@ async function triggerFrontendSeoRevalidation() {
 // GET /public/settings/code-injection
 export const getCodeInjection = async (req, res) => {
   try {
-    res.set("Cache-Control", "no-store, max-age=0, must-revalidate");
+    res.set(
+      "Cache-Control",
+      req.headers.authorization
+        ? "no-store, max-age=0, must-revalidate"
+        : "public, max-age=30, s-maxage=60, stale-while-revalidate=300",
+    );
     const keys = ["headerCode", "bodyCode", "footerCode"];
     const settings = await SiteSettingModel.find(buildKeyQueryFilter(keys))
       .sort({ updatedAt: 1 })
@@ -181,7 +186,12 @@ export const getCodeInjection = async (req, res) => {
 // GET /public/settings/seo
 export const getPublicSeoSettings = async (req, res) => {
   try {
-    res.set("Cache-Control", "no-store, max-age=0, must-revalidate");
+    res.set(
+      "Cache-Control",
+      req.headers.authorization
+        ? "no-store, max-age=0, must-revalidate"
+        : "public, max-age=30, s-maxage=60, stale-while-revalidate=300",
+    );
     const docs = await SiteSettingModel.find(buildKeyQueryFilter(BUNDLE_KEYS))
       .select("key value updatedAt")
       .lean();

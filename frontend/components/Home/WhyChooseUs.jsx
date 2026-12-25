@@ -30,7 +30,7 @@ const WhyChooseUs = () => {
           <div className="relative h-full min-h-[550px] w-full lg:order-1 order-2">
             {/* Main Image Base */}
             <motion.div
-              initial={{ opacity: 0, x: -50 }}
+              initial={false}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, ease: "easeOut" }}
@@ -49,7 +49,7 @@ const WhyChooseUs = () => {
 
             {/* Decorative Offset Outline Box */}
             <motion.div
-              initial={{ opacity: 0, x: -30, y: -30 }}
+              initial={false}
               whileInView={{ opacity: 1, x: 20, y: 20 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
@@ -58,7 +58,7 @@ const WhyChooseUs = () => {
 
             {/* Floating Stat Card 1 */}
             <motion.div
-              initial={{ opacity: 0, y: 30 }}
+              initial={false}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               animate={{ y: [0, -15, 0] }}
@@ -99,7 +99,7 @@ const WhyChooseUs = () => {
 
             {/* Floating Stat Card 2 */}
             <motion.div
-              initial={{ opacity: 0, y: 30 }}
+              initial={false}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               animate={{ y: [0, 15, 0] }}
@@ -143,7 +143,7 @@ const WhyChooseUs = () => {
           {/* Right Side: Content */}
           <div className="lg:order-2 order-1">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
@@ -172,7 +172,7 @@ const WhyChooseUs = () => {
               {features.map((feature, index) => (
                 <motion.div
                   key={index}
-                  initial={{ opacity: 0, x: 20 }}
+                  initial={false}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: index * 0.15 }}
@@ -209,7 +209,7 @@ const WhyChooseUs = () => {
 
             {/* Action Buttons */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: 0.4 }}

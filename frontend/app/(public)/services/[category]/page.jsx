@@ -449,7 +449,7 @@ export default async function ServicesDetails({ params }) {
         <section className="py-16 px-4 sm:px-6 lg:px-8 bg-white">
           <div className="mx-auto max-w-6xl">
             <h2 className="text-xl font-black text-dark mb-2">
-              {hub.categoryLabel} Services
+              {/services$/i.test(hub.categoryLabel) ? hub.categoryLabel : `${hub.categoryLabel} Services`}
             </h2>
             <p className="text-sm text-brand-muted mb-10">
               {childServices.length} specialised services in this category

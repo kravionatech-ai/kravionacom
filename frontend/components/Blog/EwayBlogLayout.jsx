@@ -197,7 +197,7 @@ function BlogHero({ latestPost, categories, articleCount }) {
             id="blog-hero-heading"
             className="max-w-3xl text-4xl font-black leading-[1.04] tracking-[-0.04em] sm:text-5xl lg:text-[4rem] text-dark"
           >
-            Ideas for building
+            Ideas for building{" "}
             <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#E8622A] to-[#F28C5E]">better digital products.</span>
           </h1>
 

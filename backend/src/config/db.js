@@ -14,8 +14,8 @@ const connectDB = async () => {
       .connect(config.MONGO_URI, {
         dbName: config.DB_NAME,
         maxPoolSize: process.env.VERCEL ? 5 : 10,
-        minPoolSize: 0,
-        maxIdleTimeMS: 10000,
+        minPoolSize: process.env.VERCEL ? 0 : 2,
+        maxIdleTimeMS: process.env.VERCEL ? 10000 : 60000,
         serverSelectionTimeoutMS: 10000,
         socketTimeoutMS: 30000,
         connectTimeoutMS: 10000,

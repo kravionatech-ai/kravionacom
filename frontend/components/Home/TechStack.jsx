@@ -152,7 +152,7 @@ const TechStack = () => {
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 md:mb-16">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-[20px] bg-[#FEFCF9] border border-[#E8E4DE] shadow-sm mb-5"
@@ -165,7 +165,7 @@ const TechStack = () => {
 
           <motion.h2
             id="techstack-heading"
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
@@ -188,7 +188,7 @@ const TechStack = () => {
             return (
               <motion.div
                 key={category.id}
-                initial={{ opacity: 0, y: 28 }}
+                initial={false}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.08, ease: "easeOut" }}

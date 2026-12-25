@@ -115,7 +115,7 @@ export default function CookieConsentBanner() {
       style={{ maxHeight: "calc(100dvh - 3rem)", overflowY: "auto" }}
       aria-live="polite"
       aria-label="Cookie Consent & Privacy Preferences"
-      className="fixed bottom-4 left-4 right-4 z-[9999] max-w-2xl mx-auto sm:left-6 sm:bottom-6 sm:mx-0 shadow-2xl rounded-2xl border border-slate-200 bg-white/95 backdrop-blur-md p-5 text-slate-800 transition-all duration-300 animate-in fade-in slide-in-from-bottom-5"
+      className="fixed bottom-3 left-3 right-3 z-[9999] max-w-md sm:left-6 sm:right-auto sm:bottom-5 shadow-2xl rounded-2xl border border-slate-200 bg-white/95 backdrop-blur-md p-3.5 sm:p-4 text-slate-800 transition-all duration-300 animate-in fade-in slide-in-from-bottom-5"
     >
       <div className="flex items-start gap-4">
         <div className="hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0f5960]/10 text-[#0f5960]">

@@ -487,9 +487,13 @@ export const createPost = async (req, res) => {
 export const publicPosts = async (req, res) => {
   try {
     queueDueScheduledPosts();
-    // Publishing is managed from a separate admin deployment. Public feeds
-    // must re-check MongoDB so a newly published post is visible immediately.
-    res.set("Cache-Control", "no-store, max-age=0, must-revalidate");
+    // Public feeds allow short edge/browser caching with SWR since writes call revalidateFrontend().
+    res.set(
+      "Cache-Control",
+      req.headers.authorization || req.query.preview
+        ? "no-store, max-age=0, must-revalidate"
+        : "public, max-age=30, s-maxage=60, stale-while-revalidate=300",
+    );
 
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 12));
@@ -1053,7 +1057,12 @@ export const updatePost = async (req, res) => {
 export const singleViewPost = async (req, res) => {
   try {
     queueDueScheduledPosts();
-    res.set("Cache-Control", "no-store, max-age=0, must-revalidate");
+    res.set(
+      "Cache-Control",
+      req.headers.authorization || req.query.preview
+        ? "no-store, max-age=0, must-revalidate"
+        : "public, max-age=30, s-maxage=60, stale-while-revalidate=300",
+    );
 
     const { slug } = req.params;
 

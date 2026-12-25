@@ -593,9 +593,9 @@ export default async function PostDetailPage({ params }) {
         <JsonLd data={breadcrumbSchema} />
         <ReadingProgress />
 
-        <article className="min-h-screen bg-[#F5F7F6] text-[#172426] selection:bg-[#102629] selection:text-white">
+        <article className="min-h-screen bg-[#F5F7F6] pt-[68px] xl:pt-[80px] text-[#172426] selection:bg-[#102629] selection:text-white">
           {/* Top Editorial Nav Bar */}
-          <div className="border-b border-[#E3E9E7] bg-white/95 backdrop-blur-md sticky top-0 z-30 shadow-2xs">
+          <div className="border-b border-[#E3E9E7] bg-white/95 backdrop-blur-md sticky top-[62px] xl:top-[68px] z-30 shadow-2xs">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <Link

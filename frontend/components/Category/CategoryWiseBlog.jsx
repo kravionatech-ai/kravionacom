@@ -194,9 +194,9 @@ const CategoryWiseBlog = ({
         {/* Breadcrumb & Header */}
         <div className="mb-16 md:mb-24 text-center max-w-3xl mx-auto">
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.4 }}
           >
             <div className="flex items-center justify-center gap-2 mb-6 text-xs font-semibold text-gray-500">
               <Link href="/" className="hover:text-[#1A2E33]">Home</Link>
@@ -283,7 +283,7 @@ const CategoryWiseBlog = ({
           /* Blog Grid */
           <motion.div
             variants={containerVariants}
-            initial="hidden"
+            initial={false}
             animate="visible"
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-16 gap-x-12"
           >
@@ -304,7 +304,7 @@ const CategoryWiseBlog = ({
         ) : hasGuide ? null : (
           /* Empty State */
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             className="text-center py-20 max-w-xl mx-auto bg-white rounded-3xl border border-gray-100 shadow-sm p-12"
           >

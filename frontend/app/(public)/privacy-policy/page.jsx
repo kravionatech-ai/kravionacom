@@ -292,6 +292,7 @@ export default function PrivacyPolicyPage() {
       structuredData={structuredData}
       relatedHref="/terms"
       relatedLabel="View Terms"
+      pdfPath="/pdf/PRIVACY_POLICY_KRAVIONA.pdf"
     />
   );
 }
