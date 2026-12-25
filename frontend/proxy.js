@@ -100,11 +100,15 @@ export async function proxy(request) {
   // Do not interfere with Next.js assets or Vercel Analytics/Speed Insights.
   if (isInfrastructurePath(pathname)) return NextResponse.next();
 
+  const verifiedBotHeader = (
+    request.headers.get("x-cf-verified-bot") || ""
+  ).toLowerCase();
   const blocked = classifyPublicRequest({
     pathname,
     search: url.search,
     method: request.method,
     userAgent: request.headers.get("user-agent") || "",
+    verifiedBot: verifiedBotHeader === "true" || verifiedBotHeader === "1",
   });
   if (blocked) return protectedResponse(blocked.message, blocked.status);
 

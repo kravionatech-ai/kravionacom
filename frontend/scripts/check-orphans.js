@@ -9,7 +9,7 @@
  * Optional: SITE_URL=https://staging.example.com npm run seo:check-orphans
  */
 
-const siteUrl = (process.env.SITE_URL || "https://kraviona.com").replace(/\/$/, "");
+const siteUrl = (process.env.SITE_URL || "https://www.kraviona.com").replace(/\/$/, "");
 const sitemapUrl = `${siteUrl}/sitemap.xml`;
 const concurrency = 6;
 

@@ -127,8 +127,12 @@ test("allow public reads for search and AdSense while retaining path checks", ()
       assert.equal(classifyPublicRequest({userAgent,method,pathname:"/.env"}).status,404);
     }
   }
-  for (const userAgent of ["GenericBot","fake-OAI-SearchBot"]) {
-    assert.equal(classifyPublicRequest({userAgent,pathname:"/blog"}).status,403);
+  for (const userAgent of ["GenericBot", "fake-OAI-SearchBot"]) {
+    // Public GET reads should not be 403'd solely by generic bot/crawler rules;
+    // non-GET automation (e.g. POST) still returns 403 unless verified.
+    assert.equal(classifyPublicRequest({ userAgent, method: "GET", pathname: "/blog" }), null);
+    assert.equal(classifyPublicRequest({ userAgent, method: "POST", pathname: "/blog" }).status, 403);
+    assert.equal(classifyPublicRequest({ userAgent, method: "GET", pathname: "/.env" }).status, 404);
   }
 });
 
@@ -150,4 +154,30 @@ test("reject foreign news robots.txt overrides and preserve valid overrides", ()
   const custom = "User-agent: *\nAllow: /\nDisallow: /private/";
   assert.match(resolveRobotsTxt(custom, defaultTxt), /Disallow: \/private\//);
   assert.match(resolveRobotsTxt(custom, defaultTxt), /Sitemap: https:\/\/www\.kraviona\.com\/sitemap\.xml/);
+});
+
+test("sanitize placeholder and data-SVG images and allow secondary Google/SEO crawlers", async () => {
+  const { cleanImageUrl } = await import("../lib/utils/imageUrl.js");
+  for (const bad of [
+    "data:image/svg+xml;base64,PHN2Zz4=",
+    "https://placehold.co/1200x630/1a1a2e/ffffff?text=Test",
+    "http://127.0.0.1:3003/[IMAGE-PLACEHOLDER-2]",
+    "FILL_BY_DEV",
+  ]) {
+    assert.equal(cleanImageUrl(bad), "/og-image.jpg");
+  }
+  assert.equal(
+    prepareArticleHtml('<p>Hello</p><img src="http://127.0.0.1:3003/[IMAGE-PLACEHOLDER-2]" alt="x"><p>World</p>'),
+    "<p>Hello</p><p>World</p>",
+  );
+  for (const ua of ["Google-Read-Aloud", "Feedfetcher-Google", "Chrome-Lighthouse", "Storebot-Google", "Google-Safety"]) {
+    assert.equal(classifyPublicRequest({ userAgent: ua, method: "GET", pathname: "/blog" }), null);
+  }
+  // Cloudflare verified-bot status allows verified crawlers without trusting UA text alone,
+  // while unverified explicitly blocked automation (Ahrefs/Semrush pending approval) returns 403.
+  assert.equal(classifyPublicRequest({ userAgent: "CustomBot", method: "GET", pathname: "/blog", verifiedBot: true }), null);
+  for (const ua of ["AhrefsBot/7.0", "SemrushBot/7~bl"]) {
+    assert.equal(classifyPublicRequest({ userAgent: ua, method: "GET", pathname: "/blog" }).status, 403);
+    assert.equal(classifyPublicRequest({ userAgent: ua, method: "GET", pathname: "/blog", verifiedBot: true }), null);
+  }
 });

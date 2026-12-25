@@ -2,9 +2,18 @@ const TRUSTED_CRAWLERS = [
   "googlebot",
   "google-inspectiontool",
   "googleother",
+  "google-read-aloud",
+  "google-safety",
+  "feedfetcher-google",
+  "googleproducer",
+  "apis-google",
+  "storebot-google",
+  "chrome-lighthouse",
   "adsbot-google",
   "bingbot",
   "bingpreview",
+  "applebot",
+  "duckduckbot",
   "gptbot",
   "claudebot",
   "perplexitybot",
@@ -118,6 +127,7 @@ export function classifyPublicRequest({
   search = "",
   method = "GET",
   userAgent = "",
+  verifiedBot = false,
 }) {
   if (isInfrastructurePath(pathname)) return null;
 
@@ -134,21 +144,25 @@ export function classifyPublicRequest({
     return { status: 404, message: "Not Found", reason: "attack-pattern" };
   }
 
+  // Prefer cryptographic/IP-verified bot status forwarded by Cloudflare edge (cf.client.bot)
+  // rather than relying solely on spoofable User-Agent strings.
+  if (verifiedBot) return null;
+
   const normalizedAgent = userAgent.trim().toLowerCase();
-  if (
-    (normalizedMethod === "GET" || normalizedMethod === "HEAD") &&
-    READ_ONLY_CRAWLER_SIGNATURE.test(normalizedAgent)
-  ) {
+  const isReadMethod = normalizedMethod === "GET" || normalizedMethod === "HEAD";
+  if (isReadMethod && READ_ONLY_CRAWLER_SIGNATURE.test(normalizedAgent)) {
     return null;
   }
   const isTrustedCrawler = containsAny(normalizedAgent, TRUSTED_CRAWLERS);
   const isTrustedPreview = containsAny(normalizedAgent, TRUSTED_LINK_PREVIEWS);
   if (isTrustedCrawler || isTrustedPreview) return null;
 
-  const isBlockedAutomation =
-    !normalizedAgent ||
-    containsAny(normalizedAgent, BLOCKED_AUTOMATION) ||
-    GENERIC_BOT_SIGNATURE.test(normalizedAgent);
+  // Never 403 public GET/HEAD reads solely on generic "bot|crawler" keywords or blank User-Agent.
+  const isExplicitlyBlocked = containsAny(normalizedAgent, BLOCKED_AUTOMATION);
+  const isNonReadAutomation =
+    !isReadMethod &&
+    (!normalizedAgent || GENERIC_BOT_SIGNATURE.test(normalizedAgent));
+  const isBlockedAutomation = isExplicitlyBlocked || isNonReadAutomation;
 
   return isBlockedAutomation
     ? { status: 403, message: "Forbidden", reason: "automation" }

@@ -101,6 +101,15 @@ export async function GET() {
           lastModified: latestPostMod,
         });
       }
+      if (!categoryPostMap.has("web-performance")) {
+        const wpCat = categories.find((c) => c?.slug === "web-performance");
+        if (wpCat) {
+          sitemaps.push({
+            url: `${BASE_URL}/sitemap/category-web-performance.xml`,
+            lastModified: getNewestIsoDate(wpCat.updatedAt),
+          });
+        }
+      }
     }
 
     const xml = formatSitemapIndexXml(sitemaps);

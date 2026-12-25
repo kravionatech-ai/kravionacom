@@ -139,7 +139,12 @@ export async function generateMetadata() {
     authors: [{ name: siteBrandName, url: SITE_URL }],
     creator: siteBrandName,
     publisher: siteBrandName,
-    alternates: { canonical },
+    alternates: {
+      canonical,
+      languages: {
+        "en-IN": SITE_URL,
+      },
+    },
     openGraph: {
       type: "website",
       locale: "en_IN",
