@@ -41,8 +41,15 @@ const protectedResponse = (message, status) =>
 const LEGACY_ENCODED_REDIRECTS = new Map([
   ["/10-benefits-of-artificial-intelligence-essay:-transforming-the-future-of-humanity", "/ai-and-automation/10-benefits-of-artificial-intelligence-essay"],
   ["/blog/10-benefits-of-artificial-intelligence-essay:-transforming-the-future-of-humanity", "/ai-and-automation/10-benefits-of-artificial-intelligence-essay"],
+  ["/blog/10-benefits-of-artificial-intelligence-essay:g<b>10</b", "/ai-and-automation/10-benefits-of-artificial-intelligence-essay"],
+  ["/blog/10-benefits-of-artificial-intelligence-essay:g%3cb%3e10%3c/b", "/ai-and-automation/10-benefits-of-artificial-intelligence-essay"],
   ["/machine-learning:-the-technology-that-is-changing-the-future", "/next-gen-web-development/machine-learning-the-technology-that-is-changing-the-future"],
   ["/blog/machine-learning:-the-technology-that-is-changing-the-future", "/next-gen-web-development/machine-learning-the-technology-that-is-changing-the-future"],
+  ["/blog/ai-news-august-2026-openai-1b-users-astra-price-cuts", "/ai-news/latest-ai-news-august-2026"],
+  ["/blog/github-down-august-2026-outage-what-happened**.**", "/ai-news/github-down-august-2026-outage-what-happened"],
+  ["/news/ainews", "/category/ai-news"],
+  ["/devops and cloud", "/category/devops-and-cloud"],
+  ["/devops%20and%20cloud", "/category/devops-and-cloud"],
 ]);
 
 const isSessionQueryParameter = (key) => {

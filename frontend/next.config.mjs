@@ -942,6 +942,141 @@ const nextConfig = {
         destination: "/ai-and-automation/10-benefits-of-artificial-intelligence-essay",
         permanent: true,
       },
+      {
+        source: "/blog/YWktdHJlbm",
+        destination: "/ai-news/ai-trends-august-2026-what-is-changing",
+        permanent: true,
+      },
+      {
+        source: "/ai-trends-august-2026-whats-actually-changing-what-it-means-for-you",
+        destination: "/ai-news/ai-trends-august-2026-what-is-changing",
+        permanent: true,
+      },
+      {
+        source: "/blog/ai-trends-august-2026",
+        destination: "/ai-news/ai-trends-august-2026-what-is-changing",
+        permanent: true,
+      },
+      {
+        source: "/insights/ai-trends-august-2026-agents-pricing",
+        destination: "/ai-news/ai-trends-august-2026-what-is-changing",
+        permanent: true,
+      },
+      {
+        source: "/blog/ai-news-august-2026-openai-astra-chatgpt-1b-users-price-cuts",
+        destination: "/ai-news/latest-ai-news-august-2026",
+        permanent: true,
+      },
+      {
+        source: "/blog/ai-news-august-2026-openai-1b-users-astra-launch-major-price-cuts",
+        destination: "/ai-news/latest-ai-news-august-2026",
+        permanent: true,
+      },
+      {
+        source: "/blog/ai-news-august-2026-openai-astra-chatgpt-1b-users-price",
+        destination: "/ai-news/latest-ai-news-august-2026",
+        permanent: true,
+      },
+      {
+        source: "/blog/latest-ai-n",
+        destination: "/ai-news/latest-ai-news-august-2026",
+        permanent: true,
+      },
+      {
+        source: "/blog/zzqx-latest-ai-news-august-9126-nx",
+        destination: "/ai-news/latest-ai-news-august-2026",
+        permanent: true,
+      },
+      {
+        source: "/ai-news-august-2026",
+        destination: "/ai-news/latest-ai-news-august-2026",
+        permanent: true,
+      },
+      {
+        source: "/blog/Y2hhdGdwdC",
+        destination: "/ai-news/chatgpt-plus-price-india-2026-gpt-56-plans-inr",
+        permanent: true,
+      },
+      {
+        source: "/blog/nvidia-acquire-hugging-face-12-9-billion",
+        destination: "/ai-news/nvidia-acquires-hugging-face-12-9-billion-open-source-ai-india",
+        permanent: true,
+      },
+      {
+        source: "/blog/how-ai-is-transforming-web-development-2026",
+        destination: "/ai-and-automation/ai-revolutionizing-full-stack-web-development-2026",
+        permanent: true,
+      },
+      {
+        source: "/blog/ai-integration-tally-zoho-razorpay-india",
+        destination: "/ai-and-automation/ai-workflow-automation-for-businesses",
+        permanent: true,
+      },
+      {
+        source: "/ai-and-automation/best-ai-tools-freelancers-india-2026-inr-pricing",
+        destination: "/ai-and-automation/best-ai-tools-for-freelancers-india-2026",
+        permanent: true,
+      },
+      {
+        source: "/mern-stack/scalable-nodejs-api-architecture",
+        destination: "/services/backend-architecture",
+        permanent: true,
+      },
+      {
+        source: "/about-us",
+        destination: "/about",
+        permanent: true,
+      },
+      {
+        source: "/price",
+        destination: "/pricing",
+        permanent: true,
+      },
+      {
+        source: "/author",
+        destination: "/authors/amar-kumar",
+        permanent: true,
+      },
+      {
+        source: "/author/amar-kumar",
+        destination: "/authors/amar-kumar",
+        permanent: true,
+      },
+      {
+        source: "/ai-and-automation",
+        destination: "/category/ai-and-automation",
+        permanent: true,
+      },
+      {
+        source: "/technical-seo",
+        destination: "/category/technical-seo",
+        permanent: true,
+      },
+      {
+        source: "/devops-and-cloud",
+        destination: "/category/devops-and-cloud",
+        permanent: true,
+      },
+      {
+        source: "/categorydevops-and-cloud",
+        destination: "/category/devops-and-cloud",
+        permanent: true,
+      },
+      {
+        source: "/benefits-of-artificial-intelligence",
+        destination: "/ai-and-automation/benefits-of-artificial-intelligence-in-business",
+        permanent: true,
+      },
+      {
+        source: "/chatbot",
+        destination: "/services/ai-chatbot-development",
+        permanent: true,
+      },
+      {
+        source: "/car",
+        destination: "/card",
+        permanent: true,
+      },
     ];
   },
 };
