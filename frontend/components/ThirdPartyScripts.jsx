@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { STORAGE_KEY, googleConsent } from "@/lib/consent.mjs";
+import { STORAGE_KEY, defaultGoogleConsentRules } from "@/lib/consent.mjs";
 
 const DEFAULT_GTM_ID = "GTM-5LX2JWGD";
 const DEFAULT_SWG_PRODUCT_ID = "CAow_su3DA:openaccess";
@@ -36,7 +36,13 @@ function ensureGtagAndConsent(gaId) {
     };
   }
 
-  window.gtag("consent", "default", googleConsent(readPreferences()));
+  for (const rule of defaultGoogleConsentRules(readPreferences())) {
+    window.gtag(
+      "consent",
+      "default",
+      rule.region ? { ...rule.consent, region: rule.region } : rule.consent,
+    );
+  }
 
   if (gaId) {
     window.gtag("js", new Date());
@@ -68,7 +74,7 @@ function loadGoogleAnalyticsGtag(gaId, gtmEnabled) {
     src: `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`,
     onLoad: () => {
       if (typeof window.gtag === "function") {
-        window.gtag("config", gaId);
+        window.gtag("config", gaId, { send_page_view: false });
       }
     },
   });
@@ -130,17 +136,27 @@ function loadMetaPixel(pixelId) {
   window.fbq("track", "PageView");
 }
 
-function trackInitialPageView() {
+function trackInitialPageView(gtmEnabled, gaId) {
   if (typeof window === "undefined") return;
 
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({
-    event: "page_view",
+  const payload = {
     page_location: window.location.href,
     page_path: window.location.pathname + window.location.search,
     page_title: document.title,
-    send_page_view: true,
-  });
+  };
+
+  if (gtmEnabled) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: "page_view",
+      ...payload,
+    });
+    return;
+  }
+
+  if (gaId && typeof window.gtag === "function") {
+    window.gtag("event", "page_view", payload);
+  }
 }
 
 export default function ThirdPartyScripts({ analyticsConfig = {} }) {
@@ -170,7 +186,7 @@ export default function ThirdPartyScripts({ analyticsConfig = {} }) {
     } else {
       loadGoogleAnalyticsGtag(gaId, false);
     }
-    trackInitialPageView();
+    trackInitialPageView(gtmEnabled, gaId);
   }, [analyticsConfig]);
 
   useEffect(() => {

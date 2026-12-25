@@ -211,6 +211,12 @@ export default async function RootLayout({ children }) {
       ? integrations.googleAnalyticsId
       : "G-WKDGR26N2Q"
   ).trim();
+  const gtmId = (
+    typeof integrations.googleTagManagerId === "string"
+      ? integrations.googleTagManagerId
+      : "GTM-5LX2JWGD"
+  ).trim();
+  const gtmEnabled = integrations.googleTagManagerEnabled !== false && Boolean(gtmId);
   const bodyCode = settings?.bodyCode || "";
   const footerCode = settings?.footerCode || "";
   const headerCode = settings?.headerCode || "";
@@ -231,7 +237,7 @@ export default async function RootLayout({ children }) {
 
       <body className="font-sans antialiased bg-[#F7F5F1] text-[#5A7A82]">
         <Suspense fallback={null}>
-          <GAPageTracker measurementId={gaMeasurementId} />
+          <GAPageTracker measurementId={gaMeasurementId} gtmEnabled={gtmEnabled} />
         </Suspense>
         <a
           href="#main-content"

@@ -1,10 +1,10 @@
 ﻿import { test } from "node:test";
 import assert from "node:assert/strict";
 import { prepareArticleHtml, prepareArticle, legacyGuideLinks } from "../lib/articlePresentation.mjs";
-import { googleConsent } from "../lib/consent.mjs";
+import { googleConsent, defaultGoogleConsentRules } from "../lib/consent.mjs";
 import { publicProject } from "../lib/publicProject.mjs";
 import { articleExcerpt } from "../lib/articleExcerpt.mjs";
-import { classifyPublicRequest } from "../lib/requestProtection.js";
+import { classifyPublicRequest, resolveVerifiedBotFlag } from "../lib/requestProtection.js";
 import { resolveRobotsTxt } from "../lib/robotsPolicy.mjs";
 import { corrections } from "../lib/claimCorrections.mjs";
 import { applyClaimReview } from "../lib/reviewedClaims.mjs";
@@ -180,4 +180,25 @@ test("sanitize placeholder and data-SVG images and allow secondary Google/SEO cr
     assert.equal(classifyPublicRequest({ userAgent: ua, method: "GET", pathname: "/blog" }).status, 403);
     assert.equal(classifyPublicRequest({ userAgent: ua, method: "GET", pathname: "/blog", verifiedBot: true }), null);
   }
+});
+
+test("region-aware Consent Mode defaults deny in EEA/UK/CH and grant analytics elsewhere unless opted out", () => {
+  const initialRules = defaultGoogleConsentRules({});
+  assert.equal(initialRules.length, 2);
+  assert.ok(Array.isArray(initialRules[0].region) && initialRules[0].region.includes("DE") && initialRules[0].region.includes("GB"));
+  assert.equal(initialRules[0].consent.analytics_storage, "denied");
+  assert.equal(initialRules[1].region, undefined);
+  assert.equal(initialRules[1].consent.analytics_storage, "granted");
+  assert.equal(initialRules[1].consent.ad_storage, "denied");
+
+  const optedOutRules = defaultGoogleConsentRules({ analytics: false, functional: false, advertising: false });
+  assert.equal(optedOutRules.length, 1);
+  assert.equal(optedOutRules[0].consent.analytics_storage, "denied");
+});
+
+test("resolveVerifiedBotFlag blocks spoofed x-cf-verified-bot without edge trust and origin secret", () => {
+  assert.equal(resolveVerifiedBotFlag({ verifiedBotHeader: "true", cfRay: "abc-SIN", trustCfHeader: false }), false);
+  assert.equal(resolveVerifiedBotFlag({ verifiedBotHeader: "true", cfRay: "", trustCfHeader: true }), false);
+  assert.equal(resolveVerifiedBotFlag({ verifiedBotHeader: "true", cfRay: "abc-SIN", trustCfHeader: true, expectedOriginSecret: "s1", originSecretHeader: "wrong" }), false);
+  assert.equal(resolveVerifiedBotFlag({ verifiedBotHeader: "true", cfRay: "abc-SIN", trustCfHeader: true, expectedOriginSecret: "s1", originSecretHeader: "s1" }), true);
 });

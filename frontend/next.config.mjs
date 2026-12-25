@@ -214,6 +214,7 @@ const nextConfig = {
       { source: "/admin-assets/full-logo-light.webp", destination: "/full-logo-light.webp" },
       { source: "/admin-assets/full-logo.png", destination: "/full-logo.png" },
       { source: "/logo.png", destination: "/icon.png" },
+      { source: "/opengraph-image", destination: "/og-image.jpg" },
       { source: "/images/blog-default.jpg", destination: "/og-image.jpg" },
       {
         source: "/sitemap_index.xml",
@@ -408,7 +409,12 @@ const nextConfig = {
       },
       {
         source: "/blog/ai-agents-for-business-india-2026",
-        destination: "/ai-and-automation/how-to-build-autonomous-ai-agents-for-business-process-automation-in-2026",
+        destination: "/ai-news/ai-agents-india-2026",
+        permanent: true,
+      },
+      {
+        source: "/ai-and-automation/how-to-build-autonomous-ai-agents-for-business-process-automation-in-2026",
+        destination: "/ai-news/ai-agents-india-2026",
         permanent: true,
       },
       {
@@ -864,6 +870,76 @@ const nextConfig = {
       {
         source: "/blog/10-game-changing-benefits-of-web3-the-future-of-ownership",
         destination: "/web-3-development/10-game-changing-benefits-of-web3-the-future-of-ownership",
+        permanent: true,
+      },
+      {
+        source: "/blog/team",
+        destination: "/team",
+        permanent: true,
+      },
+      {
+        source: "/latest-ai-news-august-2026-openai-astra-price-cuts-1-billion-users-more",
+        destination: "/ai-news/latest-ai-news-august-2026",
+        permanent: true,
+      },
+      {
+        source: "/blog/latest-ai-news-august-2026-openai-astra-price-cuts-1-billion-users-more",
+        destination: "/ai-news/latest-ai-news-august-2026",
+        permanent: true,
+      },
+      {
+        source: "/the-complete-guide-to-building-scalable-e-commerce-using-mern-stack-in-2026",
+        destination: "/mern-stack/mern-stack-for-enterprise-and-business-applications-a-practical-2026-guide",
+        permanent: true,
+      },
+      {
+        source: "/blog/the-complete-guide-to-building-scalable-e-commerce-using-mern-stack-in-2026",
+        destination: "/mern-stack/mern-stack-for-enterprise-and-business-applications-a-practical-2026-guide",
+        permanent: true,
+      },
+      {
+        source: "/what-is-ai-automation-in-business",
+        destination: "/ai-and-automation/ai-workflow-automation-for-businesses",
+        permanent: true,
+      },
+      {
+        source: "/blog/what-is-ai-automation-in-business",
+        destination: "/ai-and-automation/ai-workflow-automation-for-businesses",
+        permanent: true,
+      },
+      {
+        source: "/what-is-blockchain-technology-2026",
+        destination: "/blockchain/blockchain-development-indian-businesses-guide-2026",
+        permanent: true,
+      },
+      {
+        source: "/blog/what-is-blockchain-technology-2026",
+        destination: "/blockchain/blockchain-development-indian-businesses-guide-2026",
+        permanent: true,
+      },
+      {
+        source: "/blockchain-developer-complete-career-guide-for-2026",
+        destination: "/category/blockchain",
+        permanent: true,
+      },
+      {
+        source: "/blog/blockchain-developer-complete-career-guide-for-2026",
+        destination: "/category/blockchain",
+        permanent: true,
+      },
+      {
+        source: "/blog/what-is-machine-learning-a-gentle-conversation-between-humans-and-intelligent-machines",
+        destination: "/next-gen-web-development/machine-learning-the-technology-that-is-changing-the-future",
+        permanent: true,
+      },
+      {
+        source: "/technical-seo/how-to-optimize-for-ai-search-engines",
+        destination: "/technical-seo/how-to-optimize-your-website-for-ai-search-engines-and-answer-engines-in-2026",
+        permanent: true,
+      },
+      {
+        source: "/10-benefits-of-artificial-intelligence-essay-transforming-the-future-of-humanity",
+        destination: "/ai-and-automation/10-benefits-of-artificial-intelligence-essay",
         permanent: true,
       },
     ];

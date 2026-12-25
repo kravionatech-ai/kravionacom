@@ -31,6 +31,30 @@ import { prepareArticle } from "@/lib/articlePresentation.mjs";
 export const revalidate = 3600;
 export const dynamicParams = true;
 
+export async function generateStaticParams() {
+  try {
+    const response = await fetch(`${API_URL}/public/posts?page=1&limit=250`, {
+      next: { revalidate: 3600, tags: ["posts"] },
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) return [];
+    const data = await response.json();
+    const posts = Array.isArray(data?.posts)
+      ? data.posts
+      : Array.isArray(data?.data)
+        ? data.data
+        : [];
+    return posts
+      .filter((p) => p?.slug)
+      .map((p) => ({
+        category: p.category?.slug || (p.contentType === "news" ? "news" : "blog"),
+        slug: p.slug,
+      }));
+  } catch {
+    return [];
+  }
+}
+
 const plainText = (value = "") =>
   String(value)
     .replace(/<[^>]*>?/gm, "")
@@ -595,7 +619,7 @@ export default async function PostDetailPage({ params }) {
 
         <article className="min-h-screen bg-[#F5F7F6] pt-[68px] xl:pt-[80px] text-[#172426] selection:bg-[#102629] selection:text-white">
           {/* Top Editorial Nav Bar */}
-          <div className="border-b border-[#E3E9E7] bg-white/95 backdrop-blur-md sticky top-[62px] xl:top-[68px] z-30 shadow-2xs">
+          <div className="border-b border-[#E3E9E7] bg-white/95 backdrop-blur-md sticky top-[68px] xl:top-[80px] z-30 shadow-2xs">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <Link

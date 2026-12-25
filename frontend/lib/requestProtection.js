@@ -122,6 +122,26 @@ export const isInfrastructurePath = (pathname) =>
   PUBLIC_INFRASTRUCTURE_PATHS.some((path) => pathname.startsWith(path)) ||
   STATIC_ASSET_REGEX.test(pathname);
 
+/**
+ * Only trust x-cf-verified-bot when origin trust is explicitly enabled, Cloudflare
+ * proxying markers are present, and any configured origin secret matches so attackers
+ * cannot spoof verified-bot status directly against the origin or unstripped headers.
+ */
+export function resolveVerifiedBotFlag({
+  verifiedBotHeader = "",
+  cfRay = "",
+  originSecretHeader = "",
+  expectedOriginSecret = "",
+  trustCfHeader = false,
+} = {}) {
+  if (!trustCfHeader || !cfRay) return false;
+  if (expectedOriginSecret && originSecretHeader !== expectedOriginSecret) {
+    return false;
+  }
+  const normalized = String(verifiedBotHeader).trim().toLowerCase();
+  return normalized === "true" || normalized === "1";
+}
+
 export function classifyPublicRequest({
   pathname,
   search = "",

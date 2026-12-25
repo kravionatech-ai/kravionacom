@@ -72,8 +72,8 @@ function removeUnverifiedContent(value) {
   return value;
 }
 
-// The same-process pages API is only available once the server is running.
-export const dynamic = "force-dynamic";
+// Revalidate hourly and use on-demand revalidation on page updates.
+export const revalidate = 3600;
 
 function resolveCanonical(page) {
   return page?.canonical || page?.seo?.canonicalUrl || canonicalUrl(`/${PAGE_SLUG}`);
@@ -257,12 +257,25 @@ export default async function InstantWebsiteDeploymentPage() {
       const hasCopy = Boolean(sec.directAnswer || sec.content);
       return Boolean(sec.title && (cleanItems.length > 0 || hasRows || hasCopy));
     })
-    .map((sec) => ({
-      ...sec,
-      items: Array.isArray(sec.items)
+    .map((sec) => {
+      const items = Array.isArray(sec.items)
         ? sec.items.filter((it) => it && (it.title || it.description))
-        : [],
-    }))
+        : [];
+      if (sec.sectionId === "portfolio-proof" || sec.sectionType === "portfolio") {
+        const titles = items.map((it) => String(it?.title || "").toLowerCase());
+        const mentionsHidden =
+          (/polytechub/i.test(sec.title || "") && !titles.some((t) => t.includes("polytechub"))) ||
+          (/thewandernova/i.test(sec.title || "") && !titles.some((t) => t.includes("thewandernova")));
+        if (mentionsHidden) {
+          return {
+            ...sec,
+            title: "Portfolio Proof: Verified Production Deployments",
+            items,
+          };
+        }
+      }
+      return { ...sec, items };
+    })
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const rawFaqs = Array.isArray(safePage.faqs) && safePage.faqs.length ? safePage.faqs : (safePage.seo?.faqSchema || []);
   const faqs = rawFaqs.filter((faq) => faq?.question && faq?.answer);

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import {
   classifyPublicRequest,
   isInfrastructurePath,
+  resolveVerifiedBotFlag,
 } from "@/lib/requestProtection";
 
 // User-Agent checks are a fast first layer. Search engines and link-preview
@@ -36,6 +37,13 @@ const protectedResponse = (message, status) =>
       "X-Robots-Tag": "noindex, nofollow, noarchive",
     },
   });
+
+const LEGACY_ENCODED_REDIRECTS = new Map([
+  ["/10-benefits-of-artificial-intelligence-essay:-transforming-the-future-of-humanity", "/ai-and-automation/10-benefits-of-artificial-intelligence-essay"],
+  ["/blog/10-benefits-of-artificial-intelligence-essay:-transforming-the-future-of-humanity", "/ai-and-automation/10-benefits-of-artificial-intelligence-essay"],
+  ["/machine-learning:-the-technology-that-is-changing-the-future", "/next-gen-web-development/machine-learning-the-technology-that-is-changing-the-future"],
+  ["/blog/machine-learning:-the-technology-that-is-changing-the-future", "/next-gen-web-development/machine-learning-the-technology-that-is-changing-the-future"],
+]);
 
 const isSessionQueryParameter = (key) => {
   const normalizedKey = key.toLowerCase();
@@ -100,15 +108,19 @@ export async function proxy(request) {
   // Do not interfere with Next.js assets or Vercel Analytics/Speed Insights.
   if (isInfrastructurePath(pathname)) return NextResponse.next();
 
-  const verifiedBotHeader = (
-    request.headers.get("x-cf-verified-bot") || ""
-  ).toLowerCase();
+  const verifiedBot = resolveVerifiedBotFlag({
+    verifiedBotHeader: request.headers.get("x-cf-verified-bot") || "",
+    cfRay: request.headers.get("cf-ray") || "",
+    originSecretHeader: request.headers.get("x-cf-origin-secret") || "",
+    expectedOriginSecret: process.env.CF_ORIGIN_SECRET || "",
+    trustCfHeader: process.env.TRUST_CF_VERIFIED_BOT === "true",
+  });
   const blocked = classifyPublicRequest({
     pathname,
     search: url.search,
     method: request.method,
     userAgent: request.headers.get("user-agent") || "",
-    verifiedBot: verifiedBotHeader === "true" || verifiedBotHeader === "1",
+    verifiedBot,
   });
   if (blocked) return protectedResponse(blocked.message, blocked.status);
 
@@ -141,8 +153,20 @@ export async function proxy(request) {
     return NextResponse.redirect(url, 301);
   }
 
-  // ── Database-driven dynamic 301/302 redirects ──────────────────────────────
+  // ── Database-driven and legacy-colon 301/302 redirects ─────────────────────
   const cleanPath = pathname.toLowerCase().replace(/\/+$/, "") || "/";
+  let decodedCleanPath = cleanPath;
+  try {
+    decodedCleanPath = decodeURIComponent(cleanPath);
+  } catch {
+    decodedCleanPath = cleanPath;
+  }
+  const encodedLegacyDest =
+    LEGACY_ENCODED_REDIRECTS.get(cleanPath) ||
+    LEGACY_ENCODED_REDIRECTS.get(decodedCleanPath);
+  if (encodedLegacyDest && encodedLegacyDest.toLowerCase() !== cleanPath) {
+    return NextResponse.redirect(new URL(encodedLegacyDest, request.url), 301);
+  }
   if (cleanPath !== "/") {
     const redirectsMap = await getActiveRedirects();
     if (redirectsMap.has(cleanPath)) {

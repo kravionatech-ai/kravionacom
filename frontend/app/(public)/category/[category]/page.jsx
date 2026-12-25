@@ -8,6 +8,40 @@ import { API_URL } from "@/utils/api";
 import { normalizePublicContact } from "@/lib/publicContact";
 
 export const revalidate = 3600;
+export const dynamicParams = true;
+
+const KNOWN_CATEGORIES = [
+  "ai-news",
+  "ai-and-automation",
+  "technical-seo",
+  "mern-stack",
+  "next-gen-web-development",
+  "web-3-development",
+  "blockchain",
+  "devops-and-cloud",
+  "technology-and-programming",
+  "web-performance",
+];
+
+export async function generateStaticParams() {
+  const slugs = new Set(KNOWN_CATEGORIES);
+  try {
+    const res = await fetch(`${API_URL}/categories`, {
+      next: { revalidate: 3600 },
+      headers: { Accept: "application/json" },
+    });
+    if (res.ok) {
+      const json = await res.json();
+      const list = Array.isArray(json?.data) ? json.data : Array.isArray(json) ? json : [];
+      for (const item of list) {
+        if (item?.slug) slugs.add(item.slug);
+      }
+    }
+  } catch {
+    // Use known static fallback categories
+  }
+  return Array.from(slugs).map((category) => ({ category }));
+}
 
 async function getCategoryData(slug) {
   try {
@@ -39,13 +73,33 @@ async function getCategoryData(slug) {
       return post?.slug && (categorySlug === slug || categoryNameSlug === slug);
     });
 
+    const isExplicitNotFound = categoryResponse.status === 404;
+    const formattedFallbackName = slug
+      .replace(/-/g, " ")
+      .replace(/\b\w/g, (l) => l.toUpperCase());
+    const fallbackCategory =
+      !categoryJson?.data && !isExplicitNotFound && KNOWN_CATEGORIES.includes(slug)
+        ? { slug, name: formattedFallbackName, isFallback: true }
+        : null;
+
     return {
-      category: categoryJson?.data || null,
+      category: categoryJson?.data || fallbackCategory,
       posts: normalizePublicContact(categoryPosts.map(reviewArticlePreview)),
       pagination: postsJson?.pagination || null,
+      explicitNotFound: isExplicitNotFound,
     };
   } catch {
-    return { category: null, posts: [], pagination: null };
+    const formattedFallbackName = slug
+      .replace(/-/g, " ")
+      .replace(/\b\w/g, (l) => l.toUpperCase());
+    return {
+      category: KNOWN_CATEGORIES.includes(slug)
+        ? { slug, name: formattedFallbackName, isFallback: true }
+        : null,
+      posts: [],
+      pagination: null,
+      explicitNotFound: false,
+    };
   }
 }
 
@@ -87,11 +141,10 @@ export async function generateMetadata({ params }) {
       locale: "en_IN",
       images: [
         {
-          url: "/og-image.jpg",
-          width: 1200,
-          height: 630,
+          url: "/images/office/home-hero.webp",
+          width: 1672,
+          height: 941,
           alt: `${formattedTitle} – Kraviona Blog`,
-          type: "image/jpeg",
         },
       ],
     },
@@ -101,7 +154,7 @@ export async function generateMetadata({ params }) {
       creator: "@KravionaTech",
       title,
       description,
-      images: ["/og-image.jpg"],
+      images: ["/images/office/home-hero.webp"],
     },
     robots: defaultRobots,
   };

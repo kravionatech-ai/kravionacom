@@ -3,7 +3,10 @@
 import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
-export default function GAPageTracker({ measurementId = "G-WKDGR26N2Q" }) {
+export default function GAPageTracker({
+  measurementId = "G-WKDGR26N2Q",
+  gtmEnabled = true,
+}) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const isInitialMount = useRef(true);
@@ -17,22 +20,25 @@ export default function GAPageTracker({ measurementId = "G-WKDGR26N2Q" }) {
 
     const query = searchParams?.toString();
     const url = pathname + (query ? `?${query}` : "");
-
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({
-      event: "page_view",
+    const payload = {
       page_path: url,
       page_location: window.location.href,
       page_title: document.title,
-      send_page_view: true,
-    });
+    };
+
+    if (gtmEnabled) {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: "page_view",
+        ...payload,
+      });
+      return;
+    }
 
     if (activeId && typeof window.gtag === "function") {
-      window.gtag("config", activeId, {
-        page_path: url,
-      });
+      window.gtag("event", "page_view", payload);
     }
-  }, [pathname, searchParams, activeId]);
+  }, [pathname, searchParams, activeId, gtmEnabled]);
 
   return null;
 }
