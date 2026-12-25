@@ -54,10 +54,10 @@ User-agent: Google-Extended
 Allow: /
 
 User-agent: AhrefsBot
-Disallow: /
+Allow: /
 
 User-agent: SemrushBot
-Disallow: /
+Allow: /
 
 User-agent: MJ12bot
 Disallow: /

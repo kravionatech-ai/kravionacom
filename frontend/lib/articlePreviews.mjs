@@ -26,8 +26,8 @@ const previews = {
     summary: "Assess AI in customer service, forecasting and reconciliation by measuring the work people still need to do.",
   },
   "chatgpt-6-vs-fable-5-1-september-2026": {
-    title: "GPT-6 and Claude Fable 5.1: model releases and costs",
-    summary: "Compare model release notes, cache pricing and context limits for GPT-6 and Claude Fable 5.1.",
+    title: "ChatGPT-6 (GPT-6) vs Claude Fable 5.1: Sept 2026 Costs",
+    summary: "Compare ChatGPT-6 (GPT-6) and Claude Fable 5.1 across September 2026 releases, prompt caching, context limits, and real API workload pricing.",
   },
   "tokenized-real-world-assets-blockchain-2026": {
     summary: "Trace the rights, records and settlement process behind a tokenised asset.",
@@ -60,12 +60,12 @@ const previews = {
     summary: "How to compare AI model pricing, benchmark results and the cost of real application workloads.",
   },
   "latest-ai-news-august-2026": {
-    title: "August AI news and the NVIDIA agreement follow-up",
-    summary: "Review AI product announcements, usage measures and security reporting from August, with a follow-up on the NVIDIA agreement.",
+    title: "AI News August 2026: OpenAI Launches, Models & NVIDIA Deal",
+    summary: "Catch up on August 2026 AI news: major OpenAI and frontier model product launches, enterprise adoption milestones, security alerts, and the NVIDIA deal.",
   },
   "nvidia-250-billion-ai-supremacy-race-2026": {
-    title: "NVIDIA and AI infrastructure: how financing works",
-    summary: "Distinguish investment plans, financing guarantees and equipment leases when reading AI infrastructure news.",
+    title: "NVIDIA AI Infrastructure Race 2026: Financing & Compute",
+    summary: "Break down the 2026 NVIDIA and OpenAI AI infrastructure race: financing structures, GPU lease terms, hyperscaler demand, and compute cost drivers.",
   },
 };
 

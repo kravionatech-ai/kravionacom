@@ -1064,8 +1064,8 @@ export const SERVICE_PAGES = {
     "category": "Performance & AI",
     "description": "Core Web Vitals remediation, Schema.org entity graphs, Answer Engine Optimization (AEO), and Generative Engine Optimization (GEO) for ChatGPT and Google AI Overviews.",
     "seo": {
-          "metaTitle": "Technical SEO Services, AEO & GEO | Kraviona",
-          "metaDescription": "Technical SEO services, technical SEO audits, Core Web Vitals optimization, and AEO & GEO optimization services for Google and AI search engines.",
+          "metaTitle": "Technical SEO Services & Audits in India | Kraviona Tech",
+          "metaDescription": "Hire Kraviona for Technical SEO audits in India: fix crawl budget, 4XX/5XX errors, canonicals, sitemaps, structured data, and Core Web Vitals.",
           "keywords": [
                 "technical SEO services",
                 "AEO and GEO optimization services",
@@ -1285,8 +1285,8 @@ export const SERVICE_PAGES = {
     "category": "Performance & AI",
     "description": "Custom autonomous AI agents, multi-step LLM workflows (LangChain, n8n), business process automation, RAG knowledge systems, and intelligent document processing.",
     "seo": {
-          "metaTitle": "AI Workflow Automation Services & Agency | Kraviona",
-          "metaDescription": "AI workflow automation services and business process automation with AI. Partner with Kraviona's AI automation agency for n8n, LangChain, and agents.",
+          "metaTitle": "AI Workflow Automation Services India | n8n & Custom Agents",
+          "metaDescription": "Hire Kraviona for AI workflow automation in India. We connect CRMs, inboxes, and APIs via n8n or custom Node.js pipelines with clear human approvals.",
           "keywords": [
                 "AI workflow automation services",
                 "AI automation agency",

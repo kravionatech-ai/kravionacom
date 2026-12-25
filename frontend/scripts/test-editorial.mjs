@@ -173,10 +173,15 @@ test("sanitize placeholder and data-SVG images and allow secondary Google/SEO cr
   for (const ua of ["Google-Read-Aloud", "Feedfetcher-Google", "Chrome-Lighthouse", "Storebot-Google", "Google-Safety"]) {
     assert.equal(classifyPublicRequest({ userAgent: ua, method: "GET", pathname: "/blog" }), null);
   }
-  // Cloudflare verified-bot status allows verified crawlers without trusting UA text alone,
-  // while unverified explicitly blocked automation (Ahrefs/Semrush pending approval) returns 403.
+  // Cloudflare verified-bot status allows verified crawlers without trusting UA text alone.
+  // AhrefsBot and SemrushBot are approved for public SEO backlink/site audits, while unverified
+  // MJ12bot/DotBot remain 403 unless verified by Cloudflare.
   assert.equal(classifyPublicRequest({ userAgent: "CustomBot", method: "GET", pathname: "/blog", verifiedBot: true }), null);
   for (const ua of ["AhrefsBot/7.0", "SemrushBot/7~bl"]) {
+    assert.equal(classifyPublicRequest({ userAgent: ua, method: "GET", pathname: "/blog" }), null);
+    assert.equal(classifyPublicRequest({ userAgent: ua, method: "GET", pathname: "/robots.txt" }), null);
+  }
+  for (const ua of ["MJ12bot/1.4", "DotBot/1.2"]) {
     assert.equal(classifyPublicRequest({ userAgent: ua, method: "GET", pathname: "/blog" }).status, 403);
     assert.equal(classifyPublicRequest({ userAgent: ua, method: "GET", pathname: "/blog", verifiedBot: true }), null);
   }

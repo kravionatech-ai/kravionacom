@@ -37,7 +37,6 @@ const TRUSTED_LINK_PREVIEWS = [
 ];
 
 const BLOCKED_AUTOMATION = [
-  "ahrefsbot",
   "amazonbot",
   "archive.org_bot",
   "bytespider",
@@ -50,7 +49,6 @@ const BLOCKED_AUTOMATION = [
   "mj12bot",
   "omgilibot",
   "petalbot",
-  "semrushbot",
   "serpstatbot",
   "yandexbot",
   "youbot",
