@@ -116,9 +116,15 @@ export async function proxy(request) {
   if (isInfrastructurePath(pathname)) return NextResponse.next();
 
   const verifiedBot = resolveVerifiedBotFlag({
-    verifiedBotHeader: request.headers.get("x-cf-verified-bot") || "",
+    verifiedBotHeader:
+      request.headers.get("x-kraviona-verified-bot") ||
+      request.headers.get("x-cf-verified-bot") ||
+      "",
     cfRay: request.headers.get("cf-ray") || "",
-    originSecretHeader: request.headers.get("x-cf-origin-secret") || "",
+    originSecretHeader:
+      request.headers.get("x-kraviona-origin-secret") ||
+      request.headers.get("x-cf-origin-secret") ||
+      "",
     expectedOriginSecret: process.env.CF_ORIGIN_SECRET || "",
     trustCfHeader: process.env.TRUST_CF_VERIFIED_BOT === "true",
   });

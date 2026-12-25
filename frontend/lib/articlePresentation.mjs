@@ -16,6 +16,10 @@ export function prepareArticleHtml(html = "") {
   return String(html || "")
     .replace(importedPromo, "")
     .replace(
+      /<img\b[^>]*\bsrc\s*=\s*(["'])\s*\1[^>]*>|<img\b(?![^>]*\bsrc\s*=)[^>]*>/gi,
+      "",
+    )
+    .replace(
       /<img\b[^>]*\bsrc\s*=\s*(["'])[^"']*(?:127\.0\.0\.1|localhost|\[IMAGE-PLACEHOLDER|%5BIMAGE-PLACEHOLDER|FILL_BY_DEV|placehold\.co)[^"']*\1[^>]*>/gi,
       "",
     )

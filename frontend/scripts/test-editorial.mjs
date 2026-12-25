@@ -167,7 +167,7 @@ test("sanitize placeholder and data-SVG images and allow secondary Google/SEO cr
     assert.equal(cleanImageUrl(bad), "/og-image.jpg");
   }
   assert.equal(
-    prepareArticleHtml('<p>Hello</p><img src="http://127.0.0.1:3003/[IMAGE-PLACEHOLDER-2]" alt="x"><p>World</p>'),
+    prepareArticleHtml('<p>Hello</p><img src="http://127.0.0.1:3003/[IMAGE-PLACEHOLDER-2]" alt="x"><img position="1"><img src="" alt=""><p>World</p>'),
     "<p>Hello</p><p>World</p>",
   );
   for (const ua of ["Google-Read-Aloud", "Feedfetcher-Google", "Chrome-Lighthouse", "Storebot-Google", "Google-Safety"]) {
