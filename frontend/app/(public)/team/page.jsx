@@ -20,7 +20,6 @@ import { breadcrumbSchema } from "@/lib/schema";
 import {
   absoluteImageUrl,
   buildMetadata,
-  DEFAULT_OG_IMAGE,
 } from "@/app/seoConfig.js";
 import { API_URL } from "@/utils/api";
 
@@ -66,8 +65,6 @@ export const metadata = buildMetadata({
   description:
     "Meet the Kraviona team building AI-ready software, Next.js platforms, cloud backends, and Generative Engine Optimization for ambitious businesses.",
   path: "/team",
-  image: DEFAULT_OG_IMAGE,
-  imageAlt: "Kraviona team",
   keywords: [
     "Kraviona team",
     "Kraviona Tech Solutions team",

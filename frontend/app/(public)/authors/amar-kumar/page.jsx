@@ -77,7 +77,12 @@ async function getAuthorPosts() {
     });
     if (!res.ok) return [];
     const data = await res.json();
-    return Array.isArray(data?.data) ? data.data.map(reviewArticlePreview) : [];
+    const list = Array.isArray(data?.posts)
+      ? data.posts
+      : Array.isArray(data?.data)
+        ? data.data
+        : [];
+    return list.map(reviewArticlePreview);
   } catch (err) {
     console.error("[AUTHOR_POSTS_FETCH_ERROR]", err?.message);
     return [];
@@ -94,7 +99,21 @@ export default async function AmarKumarAuthorPage() {
       <div className="min-h-screen bg-[#FEFCF9] text-[#1A3840] pt-28 pb-20">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <h1 className="text-4xl font-bold mb-8">Amar Kumar</h1>
+          <h1 className="text-4xl font-bold mb-4">Amar Kumar</h1>
+          <div className="mb-10 rounded-2xl border border-[#E8E4DE] bg-white p-6 shadow-2xs">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#C85A3C]">
+              Founder &amp; Lead Engineer · East Delhi, India
+            </p>
+            <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#496970]">
+              Amar Kumar is the Founder of Kraviona Tech Solutions and a Full-Stack &amp; Technical SEO Architect working across Next.js, React, Node.js, MongoDB, cloud infrastructure, and practical AI workflow integrations. All engineering tutorials and search diagnostics authored here reflect verified code implementations and live technical audits.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-[#2D6E7A]">
+              <Link href="/team" className="rounded-lg bg-[#EAF3F5] px-3 py-1.5 hover:underline">Team Directory</Link>
+              <Link href="/services/technical-seo" className="rounded-lg bg-[#EAF3F5] px-3 py-1.5 hover:underline">Technical SEO</Link>
+              <Link href="/services/mern-stack-development" className="rounded-lg bg-[#EAF3F5] px-3 py-1.5 hover:underline">MERN Development</Link>
+              <Link href="/contact" className="rounded-lg bg-[#EAF3F5] px-3 py-1.5 hover:underline">Contact</Link>
+            </div>
+          </div>
           {/* Recent Articles Authored */}
           <div>
             <div className="flex items-center justify-between mb-8 border-b border-[#E8E4DE] pb-4">
