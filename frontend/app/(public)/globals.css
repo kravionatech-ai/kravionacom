@@ -358,3 +358,24 @@ body {
     animation: none !important;
   }
 }
+
+/* Keep floating WhatsApp and AI launcher cleanly above compact cookie banner */
+:root.kraviona-cookie-open .kraviona-assistant-float,
+:root.kraviona-cookie-open #chatbase-bubble-button {
+  bottom: 6.25rem !important;
+}
+
+:root.kraviona-cookie-open .kraviona-whatsapp-float {
+  bottom: 10.25rem !important;
+}
+
+@media (min-width: 640px) {
+  :root.kraviona-cookie-open .kraviona-assistant-float,
+  :root.kraviona-cookie-open #chatbase-bubble-button {
+    bottom: 4.75rem !important;
+  }
+
+  :root.kraviona-cookie-open .kraviona-whatsapp-float {
+    bottom: 8.75rem !important;
+  }
+}

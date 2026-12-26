@@ -10,7 +10,7 @@ export function WhatsAppFloat() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with Kraviona on WhatsApp"
-      className="group fixed bottom-[76px] sm:bottom-[86px] right-4 sm:right-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_22px_rgba(37,211,102,0.38)] border border-white/20 transition-all duration-200 hover:scale-108 hover:bg-[#20BD5A] hover:shadow-[0_12px_28px_rgba(37,211,102,0.52)] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2"
+      className="kraviona-whatsapp-float group fixed bottom-[76px] sm:bottom-[86px] right-4 sm:right-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_22px_rgba(37,211,102,0.38)] border border-white/20 transition-all duration-200 hover:scale-108 hover:bg-[#20BD5A] hover:shadow-[0_12px_28px_rgba(37,211,102,0.52)] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

@@ -105,6 +105,15 @@ export default function CookieConsentBanner() {
     setIsCustomizing(false);
   };
 
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const open = Boolean(mounted && isVisible && !isCustomizing);
+    document.documentElement.classList.toggle("kraviona-cookie-open", open);
+    return () => {
+      document.documentElement.classList.remove("kraviona-cookie-open");
+    };
+  }, [mounted, isVisible, isCustomizing]);
+
   if (!mounted || !isVisible) {
     return null;
   }
