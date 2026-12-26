@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { Cookie, ShieldCheck, X, Sliders, ChevronDown, ChevronUp, Lock } from "lucide-react";
 
@@ -15,6 +15,7 @@ const DEFAULT_PREFERENCES = {
 };
 
 export default function CookieConsentBanner() {
+  const bannerRef = useRef(null);
   const [mounted, setMounted] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [isCustomizing, setIsCustomizing] = useState(false);
@@ -107,10 +108,32 @@ export default function CookieConsentBanner() {
 
   useEffect(() => {
     if (typeof document === "undefined") return;
+    const root = document.documentElement;
     const open = Boolean(mounted && isVisible && !isCustomizing);
-    document.documentElement.classList.toggle("kraviona-cookie-open", open);
+    root.classList.toggle("kraviona-cookie-open", open);
+
+    const syncHeight = () => {
+      const h = bannerRef.current?.getBoundingClientRect().height || 0;
+      if (open && h > 0) {
+        root.style.setProperty("--kraviona-cookie-h", `${Math.ceil(h)}px`);
+      } else {
+        root.style.removeProperty("--kraviona-cookie-h");
+      }
+    };
+
+    syncHeight();
+    let ro = null;
+    if (open && typeof ResizeObserver !== "undefined" && bannerRef.current) {
+      ro = new ResizeObserver(syncHeight);
+      ro.observe(bannerRef.current);
+    }
+    window.addEventListener("resize", syncHeight);
+
     return () => {
-      document.documentElement.classList.remove("kraviona-cookie-open");
+      window.removeEventListener("resize", syncHeight);
+      if (ro) ro.disconnect();
+      root.classList.remove("kraviona-cookie-open");
+      root.style.removeProperty("--kraviona-cookie-h");
     };
   }, [mounted, isVisible, isCustomizing]);
 
@@ -120,6 +143,7 @@ export default function CookieConsentBanner() {
 
   return (
     <div
+      ref={bannerRef}
       role="dialog"
       style={{ maxHeight: "calc(100dvh - 2rem)", overflowY: "auto" }}
       aria-live="polite"
@@ -134,7 +158,7 @@ export default function CookieConsentBanner() {
         className={
           isCustomizing
             ? "flex items-start gap-3"
-            : "mx-auto max-w-7xl px-3 py-2 sm:px-6 sm:py-2.5 pr-14 sm:pr-28 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4"
+            : "mx-auto max-w-7xl px-3 py-2 sm:px-6 sm:py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4"
         }
       >
         {isCustomizing ? (
