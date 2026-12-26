@@ -553,6 +553,10 @@ export default async function PostDetailPage({ params }) {
     : "Quick read";
 
   const articleImage = absoluteImageUrl(featuredImageUrl || "/og-image.jpg");
+  const articleFaqs = Array.isArray(post.faqSchema)
+    ? post.faqSchema.filter((faq) => faq?.question && faq?.answer)
+    : [];
+
   const articleDescription = plainText(
     post.metaDescription || post.excerpt || post.content || "",
   ).substring(0, 160);
@@ -792,6 +796,18 @@ export default async function PostDetailPage({ params }) {
                   "
                   dangerouslySetInnerHTML={{ __html: post.content }}
                 />
+
+                {articleFaqs.length > 0 && (
+                  <section className="mt-10 space-y-5" aria-label="Frequently asked questions">
+                    <h2 className="text-2xl font-bold text-[#102629]">Frequently asked questions</h2>
+                    {articleFaqs.map(({ question, answer }, index) => (
+                      <div key={index} className="space-y-2">
+                        <h3 className="font-semibold text-[#102629]">{plainText(question)}</h3>
+                        <p className="text-[#172426]">{plainText(answer)}</p>
+                      </div>
+                    ))}
+                  </section>
+                )}
 
                 {automationServiceLink}
 
@@ -1072,18 +1088,14 @@ export default async function PostDetailPage({ params }) {
     },
   ].filter((item) => item.href);
 
-  const faqItems = Array.isArray(post.faqSchema)
-    ? post.faqSchema
-        .filter((faq) => faq?.question && faq?.answer)
-        .map((faq) => ({
-          "@type": "Question",
-          name: plainText(faq.question),
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: plainText(faq.answer),
-          },
-        }))
-    : [];
+  const faqItems = articleFaqs.map(({ question, answer }) => ({
+    "@type": "Question",
+    name: plainText(question),
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: plainText(answer),
+    },
+  }));
 
   const supportedArticleType = getArticleSchemaType(post);
   const generatedArticleSchema = {

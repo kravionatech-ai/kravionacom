@@ -1,5 +1,8 @@
-import { applyClaimReview, reviewedFaqs, reviewedTakeaways } from "./reviewedClaims.mjs";
+import { applyClaimReview, reviewBlocks, reviewedFaqs, reviewedTakeaways } from "./reviewedClaims.mjs";
 import { reviewArticlePreview } from "./articlePreviews.mjs";
+import { paragraphEdits } from "./articleParagraphs.mjs";
+import { articleQuestions } from "./articleQuestions.mjs";
+import { revisions } from "./articleRevisions.mjs";
 
 // Older imports appended plain Markdown sales copy after the HTML body.
 // Only drop the known trailing lines, preserving real tips and code samples.
@@ -35,41 +38,64 @@ export function prepareArticleHtml(html = "") {
   );
 }
 
+function replaceReviewedParagraphs(slug, html) {
+  if (!html || !Object.hasOwn(paragraphEdits, slug)) return html;
+  const { body, blocks } = reviewBlocks(html);
+  let output = "";
+  let cursor = 0;
+  for (const { node, raw, start, end } of blocks) {
+    if (node.name !== "p" || start < cursor) continue;
+    const text = raw.replace(/^<p\b[^>]*>/i, "").trimStart();
+    const edit = paragraphEdits[slug].find(([opening]) => text.startsWith(opening));
+    if (!edit) continue;
+    const replacement = edit[1].replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    output += body.slice(cursor, start) + raw.match(/^<p\b[^>]*>/i)[0] + replacement + "</p>";
+    cursor = end;
+  }
+  return cursor ? output + body.slice(cursor) : html;
+}
+
+function mergeArticleQuestion(slug, faqs) {
+  const question = Object.hasOwn(articleQuestions, slug) && articleQuestions[slug];
+  if (!question) return faqs;
+  const normalize = (value) => String(value ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+  const key = normalize(question.question);
+  return [...faqs.filter((faq) => normalize(faq?.question) !== key), question];
+}
+
 export function prepareArticle(post) {
   if (!post) return post;
-  const content = applyClaimReview(post.slug, post.content || "");
+  const { slug } = post;
+  const raw = post.content || "";
+  const candidate = Object.hasOwn(revisions, slug) && revisions[slug];
+  const revision = candidate && candidate.match.test(raw) ? candidate : null;
+  const content = revision?.body ?? replaceReviewedParagraphs(slug, applyClaimReview(slug, raw));
   const article = {
     ...reviewArticlePreview(post),
-    content: contextualBody(post.slug, prepareArticleHtml(content)),
+    content: contextualBody(slug, prepareArticleHtml(content)),
   };
-  if (Array.isArray(post.faqSchema)) article.faqSchema = reviewedFaqs(post.slug, post.faqSchema);
-  if (Array.isArray(post.keyTakeaways)) article.keyTakeaways = reviewedTakeaways(post.slug, post.keyTakeaways);
+  if (revision) {
+    article.title = article.metaTitle = article.ogTitle = article.twitterTitle = revision.title;
+    article.excerpt = article.description = article.metaDescription =
+      article.ogDescription = article.twitterDescription = revision.description;
+    article.keyTakeaways = [];
+  } else if (Array.isArray(post.keyTakeaways)) {
+    article.keyTakeaways = reviewedTakeaways(slug, post.keyTakeaways);
+  }
+  const faqs = Array.isArray(post.faqSchema) && (!revision || revision.keepFaq)
+    ? reviewedFaqs(slug, post.faqSchema)
+    : [];
+  if (revision || Array.isArray(post.faqSchema) || Object.hasOwn(articleQuestions, slug)) {
+    article.faqSchema = mergeArticleQuestion(slug, faqs);
+  }
   // These refreshed articles still carry social overrides for their old editions.
   if (["ai-automation-agency-india", "10-benefits-of-artificial-intelligence-essay",
-    "benefits-of-artificial-intelligence-in-business"].includes(article.slug)) {
+    "benefits-of-artificial-intelligence-in-business"].includes(slug)) {
     article.ogTitle = article.twitterTitle = article.metaTitle;
     article.ogDescription = article.twitterDescription = article.metaDescription;
   }
   return article;
 }
-
-// Only supply the exercise for the empty import. A populated CMS body wins.
-const interviewExercise = `
-<h2>How would you prevent a profile edit from changing permissions?</h2>
-<p>Imagine a portal where a member can edit a display name while an administrator controls access. Trace the change through React, Express, Node.js and MongoDB. The test is whether a legitimate edit succeeds while the account owner and permissions stay unchanged.</p>
-<h3>What belongs in React state?</h3>
-<p>Keep the saved name separate from the draft. Let the form own the draft and display a pending state during submission. If the request fails, preserve the input for correction. Update the profile header only when the server returns the saved value.</p>
-<h3>What should Express accept?</h3>
-<p>Identify the member from the authenticated session. Accept a nonempty string for the display name and reject unexpected fields. A hidden input is still client input. Do not pass the entire request body to the database.</p>
-<h3>How would you store the change?</h3>
-<pre><code>const result = await members.updateOne(
-  { _id: session.memberId },
-  { $set: { displayName: validatedName } }
-);</code></pre>
-<p>Assume the session is authenticated and the value already validated. If no record matches, handle the missing member explicitly. If a record matches but the value is unchanged, a repeated save may have succeeded. Ask the candidate to explain how the response distinguishes these outcomes.</p>
-<h3>What would you test?</h3>
-<ul><li>Save a valid name and reload the page. The persisted value should appear.</li><li>Send a role alongside the name. The request should fail without changing either field.</li><li>Simulate a lost response and retry the same edit. Verify the final record and the visible form state.</li></ul>
-<p>Compare the example with <a href="https://react.dev/learn/sharing-state-between-components">React’s state ownership guide</a> and the <a href="https://www.mongodb.com/docs/manual/reference/operator/update/set/">MongoDB field update reference</a>.</p>`;
 
 const readingNotes = {
   "ai-in-healthcare-guide-2026": '<p><strong>Scope.</strong> This guide covers software evaluation, not diagnosis or treatment. Ask who checks model errors and how patients can challenge decisions. See <a href="https://www.who.int/publications/i/item/9789240029200">WHO guidance on AI governance in health</a>.</p>',
@@ -80,7 +106,6 @@ const readingNotes = {
 };
 
 function contextualBody(slug, html) {
-  if (slug === "mern-stack-interview-questions-2026" && !html.replace(/<\/?p>|<br\s*\/?>|&nbsp;|\s/gi, "")) return interviewExercise;
   const note = Object.hasOwn(readingNotes, slug) && readingNotes[slug];
   return note && !html.includes(note) ? note + html : html;
 }

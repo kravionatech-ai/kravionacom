@@ -53,3 +53,7 @@ reports/
 
 backend/uploads/
 uploads/
+
+# Local verification and SEO notes
+/.verify/
+/SEO_PROGRESS.md

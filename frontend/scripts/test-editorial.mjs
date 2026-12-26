@@ -82,7 +82,7 @@ test("blog, related and news cards truncate long leads only at word boundaries",
 
 test("interview exercise fills empty markup and preserves subsequent edits", () => {
   const slug = "mern-stack-interview-questions-2026";
-  assert.match(prepareArticle({ slug, content: "<p><br></p>" }).content, /displayName/);
+  assert.match(prepareArticle({ slug, content: "<p><br></p>" }).content, /Exercise: save a preference/);
   assert.equal(prepareArticle({ slug, content: "<p>New</p>" }).content, "<p>New</p>");
   assert.equal(prepareArticle({ slug: "other", content: "" }).content, "");
 });
