@@ -6,7 +6,7 @@ import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import { dispatch } from "../src/dispatch.js";
 
-test("admin cookies, role enforcement, category and planner CRUD", async t => {
+test("admin cookies, role enforcement, admin resource CRUD", async t => {
   const mongo = await MongoMemoryServer.create({ instance: { launchTimeout: 90000 } });
   t.after(async () => { await mongoose.disconnect(); await mongo.stop(); });
   Object.assign(process.env, {
@@ -60,7 +60,6 @@ test("admin cookies, role enforcement, category and planner CRUD", async t => {
     ["admin/redirects", { source: "/from", destination: "/to" }, { destination: "/updated" }, "PUT"],
     ["team", { name: "Sample Member", designation: "Developer" }, { designation: "Senior Developer" }],
     ["users", { name: "Sample User", email: "sample@example.org", username: "sampleuser", phone: "9000000002", password }, { name: "Updated User" }],
-    ["planner/keywords", { keyword: "sample phrase" }, { notes: "Updated" }],
     ["admin/leads", { name: "Sample Lead", phone: "9000000004", email: "lead@example.org", subject: "Integration", message: content }, { subject: "Updated lead" }],
   ];
   for (const [route, payload, patch, method = "PATCH"] of cases) {
@@ -125,11 +124,7 @@ test("admin cookies, role enforcement, category and planner CRUD", async t => {
     await call("DELETE", "post/" + id);
   });
   await call("DELETE", path);
-  const plan = await call("POST", "planner/items", { title: "Integration", plannedDate: "2027-01-12" }, 201);
-  const item = "planner/items/" + plan.item._id;
-  await call("GET", item);
-  await call("PATCH", item, { title: "Updated" });
-  await call("DELETE", item);
+  await call("GET", "planner/items", undefined, 404);
   for (const role of ["editor", "super_admin", "user"]) {
     await Auth.updateOne({ _id: user._id }, { role });
     await call("GET", "users", undefined, 403);

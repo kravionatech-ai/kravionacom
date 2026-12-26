@@ -32,10 +32,6 @@ import {
 
 const COMMANDS = [
   { href: "/admin/dashboard", label: "Dashboard", section: "Content", hint: "Workspace metrics & recent activity" },
-  { href: "/admin/planner", label: "Content Planner", section: "Content", hint: "Editorial calendar & schedules" },
-  { href: "/admin/planner/tracker", label: "Content Tracker", section: "Content", hint: "Track planned items & statuses" },
-  { href: "/admin/planner/keywords", label: "Keywords & Clusters", section: "Content", hint: "Keyword research & mapping" },
-  { href: "/admin/planner/seo-queue", label: "SEO Fix Queue", section: "Content", hint: "Pending technical SEO fixes" },
   { href: "/admin/blog", label: "All Posts", section: "Content", hint: "Manage blog & news posts" },
   { href: "/admin/blog/new", label: "Write Post", section: "Content", hint: "Create and publish a new article" },
   { href: "/admin/category", label: "Categories", section: "Content", hint: "Organize post categories", superAdminOnly: true },

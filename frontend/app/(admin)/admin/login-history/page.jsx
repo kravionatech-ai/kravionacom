@@ -6,6 +6,8 @@ import { apiRequest, formatDate } from "@/components/admin/api";
 import { Button, DataTable, PageHeader, StatusBadge } from "@/components/admin/ui";
 
 export default function LoginHistoryPage() {
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState(null);
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -13,11 +15,11 @@ export default function LoginHistoryPage() {
   const loadHistory = useCallback(() => {
     setLoading(true);
     setError("");
-    apiRequest("/login-history?limit=100")
-      .then((result) => setHistory(result.data || []))
+    apiRequest(`/login-history?limit=20&page=${page}`, { fresh: true })
+      .then((result) => { setHistory(result.data || []); setPagination(result.pagination); })
       .catch((err) => setError(err.message || "Unable to load login history"))
       .finally(() => setLoading(false));
-  }, []);
+  }, [page]);
 
   useEffect(() => {
     const id = window.setTimeout(loadHistory, 0);
@@ -28,8 +30,8 @@ export default function LoginHistoryPage() {
     () => [
       {
         key: "account",
-        header: "Account",
-        cellClassName: "min-w-[240px]",
+        label: "Account",
+        cellClassName: "min-w-[180px]",
         render: (item) => (
           <div className="flex items-center gap-2.5">
             {item.user?.avatar ? (
@@ -57,7 +59,7 @@ export default function LoginHistoryPage() {
       },
       {
         key: "createdAt",
-        header: "Date & time",
+        label: "Date & time",
         cellClassName: "whitespace-nowrap text-[13px] text-[#5C6865] tabular-nums",
         render: (item) => (
           <span>
@@ -70,13 +72,13 @@ export default function LoginHistoryPage() {
       },
       {
         key: "ipAddress",
-        header: "IP address",
+        label: "IP address",
         cellClassName: "font-mono text-[12px] text-[#17211F] tabular-nums",
         render: (item) => item.ipAddress || "—",
       },
       {
         key: "method",
-        header: "Method",
+        label: "Method",
         render: (item) => (
           <StatusBadge variant="info" label={item.method || "login"} />
         ),
@@ -89,13 +91,14 @@ export default function LoginHistoryPage() {
     <>
       <PageHeader
         title="Login History"
-        description="Super admins see all activity; other roles see only their own sign-ins."
-        meta={`${history.length} events`}
+        description="Recent successful sign-ins, newest first."
+        meta={pagination ? `${pagination.total} sign-ins` : undefined}
         actions={
           <Button
             type="button"
             variant="secondary"
             size="md"
+            disabled={loading}
             onClick={loadHistory}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
@@ -105,13 +108,16 @@ export default function LoginHistoryPage() {
       />
 
       <div className="mx-auto max-w-[1440px] space-y-5 p-4 sm:p-6">
+        <div className="rounded-xl border border-[#E4E7E5] bg-white p-3 sm:p-5" aria-busy={loading}>
+          <p role="status" className="mb-3 text-sm font-medium text-[#41615d]">{loading ? "Loading sign-ins…" : "Sign-in activity"}</p>
         <DataTable
+          pagination={pagination && { ...pagination, onPageChange: setPage, itemLabel: "sign-ins" }}
           columns={columns}
           rows={history}
           loading={loading}
           error={error}
           onRetry={loadHistory}
-          stickyFirst
+          stickyFirst={false}
           stickyLast={false}
           emptyProps={{
             icon: ShieldCheck,
@@ -119,6 +125,7 @@ export default function LoginHistoryPage() {
             description: "New successful sign-ins will appear here.",
           }}
         />
+        </div>
       </div>
     </>
   );

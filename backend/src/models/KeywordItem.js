@@ -1,4 +1,3 @@
-// NEW FILE - PLANNER FEATURE - DO NOT BREAK EXISTING CODE
 import mongoose from "mongoose";
 
 const { Schema, model, models } = mongoose;
@@ -67,12 +66,6 @@ const keywordItemSchema = new Schema(
       type: String,
       trim: true,
       default: "",
-    },
-    assignedContentPlan: {
-      type: Schema.Types.ObjectId,
-      ref: "ContentPlanItem",
-      default: null,
-      index: true,
     },
     createdBy: {
       type: Schema.Types.ObjectId,

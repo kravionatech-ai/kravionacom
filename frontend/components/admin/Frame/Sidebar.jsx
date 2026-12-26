@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import {
   ArrowLeftRight,
   BriefcaseBusiness,
-  CalendarRange,
   ChevronsLeft,
   ChevronsRight,
   CircleUserRound,
@@ -39,7 +38,6 @@ export const NAV_GROUPS = [
     label: "Content",
     items: [
       { href: "/admin/dashboard", label: "Dashboard", icon: Home, exact: true },
-      { href: "/admin/planner", label: "Content Planner", icon: CalendarRange, matchPrefix: "/admin/planner" },
       { href: "/admin/blog", label: "All Posts", icon: Newspaper, exactOrPrefixes: ["/admin/blog/edit", "/admin/blog/view"] },
       { href: "/admin/blog/new", label: "Write Post", icon: PenLine, exact: true },
       { href: "/admin/category", label: "Categories", icon: Tags, superAdminOnly: true, matchPrefix: "/admin/category" },

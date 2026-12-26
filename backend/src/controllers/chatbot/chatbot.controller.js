@@ -136,11 +136,12 @@ export const getAdminChatLogs = async (req, res) => {
     const startOfToday = new Date();
     startOfToday.setHours(0, 0, 0, 0);
 
-    const [logs, total, todayCount, distinctIps] = await Promise.all([
+    const [logs, total, todayCount, distinctIps, allQueries] = await Promise.all([
       ChatLog.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
       ChatLog.countDocuments(filter),
       ChatLog.countDocuments({ createdAt: { $gte: startOfToday } }),
       ChatLog.distinct("ip"),
+      ChatLog.estimatedDocumentCount(),
     ]);
 
     return res.status(200).json({
@@ -153,7 +154,7 @@ export const getAdminChatLogs = async (req, res) => {
         totalPages: Math.ceil(total / limit),
       },
       stats: {
-        totalQueries: total,
+        totalQueries: allQueries,
         todayQueries: todayCount,
         uniqueIps: distinctIps.length,
       },

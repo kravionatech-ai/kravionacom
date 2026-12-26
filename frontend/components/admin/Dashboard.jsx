@@ -790,14 +790,6 @@ export default function DashboardPage() {
         cardBg: "bg-[#EFF6FF] border-[#DBEAFE] hover:border-[#2563EB]",
         iconBg: "bg-[#2563EB] text-white",
       };
-      items[2] = {
-        label: "Content Planner",
-        desc: "Editorial schedule",
-        href: "/admin/planner",
-        icon: FileText,
-        cardBg: "bg-[#FFFBEB] border-[#FDE68A] hover:border-[#F59E0B]",
-        iconBg: "bg-[#F59E0B] text-white",
-      };
     }
     return items;
   }, [isWorkspace, summary.mediaTotal, summary.unreadMessages]);

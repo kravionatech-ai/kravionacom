@@ -4,7 +4,7 @@ export function SkeletonBlock({ className = "" }) {
   return (
     <div
       aria-hidden="true"
-      className={`animate-pulse rounded-[6px] bg-[#E8ECEA] ${className}`}
+      className={`motion-safe:animate-pulse rounded-[6px] bg-[#E8ECEA] ${className}`}
     />
   );
 }
@@ -14,7 +14,7 @@ export function MetricStripSkeleton({ count = 4 }) {
     <div
       aria-busy="true"
       aria-label="Loading metrics"
-      className="grid grid-cols-1 divide-y divide-[#E4E7E5] rounded-[8px] border border-[#E4E7E5] bg-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x"
+      className={`grid grid-cols-1 divide-y divide-[#E4E7E5] rounded-xl border border-[#E4E7E5] bg-white sm:divide-y-0 sm:divide-x ${count === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-4"}`}
     >
       {Array.from({ length: count }).map((_, index) => (
         <div key={index} className="space-y-2.5 p-4">

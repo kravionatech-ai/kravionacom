@@ -26,13 +26,7 @@ const SENSITIVE_PATTERNS = [
   /\b(subscriber[s]?|lead[s]?|contact[ _-]?messages|user[ _-]?list|login[ _-]?history)\b/i,
 ];
 
-export const chatbotSecurityMiddleware = (req, res, next) => {
-  // 1. IP extraction
-  const ip =
-    req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
-    req.socket?.remoteAddress ||
-    "unknown-client";
-
+export function checkChatMessage(ip, message) {
   const now = Date.now();
   let clientLimit = rateLimitMap.get(ip);
 
@@ -42,33 +36,38 @@ export const chatbotSecurityMiddleware = (req, res, next) => {
   } else {
     clientLimit.count += 1;
     if (clientLimit.count > MAX_REQUESTS_PER_WINDOW) {
-      return res.status(429).json({
-        success: false,
-        message: "You are sending messages too quickly. Please wait a moment before trying again.",
-      });
+      return { status: 429, message: "You are sending messages too quickly. Please wait a moment before trying again." };
     }
   }
 
   // 2. Request body validation
-  const message = String(req.body?.message || "").trim();
-
   if (!message) {
-    return res.status(400).json({
-      success: false,
-      message: "Please enter a valid message.",
-    });
+    return { status: 400, message: "Please enter a valid message." };
   }
 
   if (message.length > 500) {
-    return res.status(400).json({
-      success: false,
-      message: "Message is too long. Please keep questions under 500 characters.",
-    });
+    return { status: 400, message: "Message is too long. Please keep questions under 500 characters." };
   }
 
   // 3. Sensitive / Admin check: return exact prompt requirement if detected
   const isSensitive = SENSITIVE_PATTERNS.some((pattern) => pattern.test(message));
   if (isSensitive) {
+    return { restricted: true };
+  }
+  return {};
+}
+
+export const chatbotSecurityMiddleware = (req, res, next) => {
+  // 1. IP extraction
+  const ip =
+    req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
+    req.socket?.remoteAddress ||
+    "unknown-client";
+
+  const message = String(req.body?.message || "").trim();
+  const decision = checkChatMessage(ip, message);
+  if (decision.status) return res.status(decision.status).json({ success: false, message: decision.message });
+  if (decision.restricted) {
     ChatLog.create({
       ip,
       query: message,

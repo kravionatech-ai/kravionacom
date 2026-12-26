@@ -32,7 +32,7 @@ const chatLogSchema = new Schema(
     },
     responseType: {
       type: String,
-      enum: ["local-rag", "local-slm", "greeting", "restricted", "unmatched"],
+      maxlength: 80,
       default: "local-rag",
       index: true,
     },

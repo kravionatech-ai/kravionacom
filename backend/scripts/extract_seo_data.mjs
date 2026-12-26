@@ -38,18 +38,10 @@ async function extract() {
     console.log(`Fetched ${keywords.length} keywords from keyworditems collection.`);
   }
 
-  // Check if contentplanitems exists
-  let contentPlan = [];
-  if (collections.some(c => c.name === "contentplanitems")) {
-    contentPlan = await mongoose.connection.collection("contentplanitems").find().toArray();
-    console.log(`Fetched ${contentPlan.length} items from contentplanitems.`);
-  }
-
   const result = {
     services,
     posts,
-    keywords,
-    contentPlan
+    keywords
   };
 
   fs.writeFileSync("scratch/db_seo_dump.json", JSON.stringify(result, null, 2));

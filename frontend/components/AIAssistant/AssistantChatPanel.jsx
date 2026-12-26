@@ -16,10 +16,9 @@ import {
   Plus,
   Compass,
   CreditCard,
-  Edit3,
+  MessageCircle,
   FileText,
 } from "lucide-react";
-import { KravionaRobotIcon } from "@/components/Common/KravionaRobotIcon";
 
 const QUICK_PROMPTS = [
   "What services do you offer?",
@@ -73,7 +72,6 @@ export default function AssistantChatPanel({
   onNewChat = () => {},
   onReadPage = () => {},
   onSummarizePage = () => {},
-  activeFormField = null,
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -240,30 +238,27 @@ export default function AssistantChatPanel({
       className={`fixed z-[70] flex flex-col bg-white shadow-[0_24px_60px_rgba(15,45,52,0.28)] border border-[#0F5960]/15 overflow-hidden transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 ${
         isExpanded
           ? "inset-3 sm:inset-auto sm:bottom-20 sm:right-6 sm:w-[540px] sm:max-w-[calc(100vw-2.5rem)] sm:h-[min(640px,calc(100dvh-6rem))] rounded-3xl"
-          : "inset-x-3 bottom-20 top-16 sm:top-auto sm:bottom-20 sm:right-6 sm:inset-x-auto sm:w-[400px] sm:max-w-[calc(100vw-2.5rem)] sm:h-[min(540px,calc(100dvh-6rem))] rounded-3xl"
+          : "inset-x-3 bottom-20 top-16 sm:top-auto sm:bottom-20 sm:right-6 sm:inset-x-auto sm:w-[430px] sm:max-w-[calc(100vw-2.5rem)] sm:h-[min(540px,calc(100dvh-6rem))] rounded-3xl"
       }`}
       role="dialog"
       aria-modal="true"
       aria-label="Kraviona AI Assistant"
     >
       {/* Clean Single-Row Header */}
-      <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-3 bg-gradient-to-r from-[#132B31] via-[#1A3840] to-[#0F5960] text-white select-none border-b border-white/10">
+      <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-3 bg-[#103e43] text-white select-none border-b border-white/10">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 border border-white/20 shadow-sm">
-            <KravionaRobotIcon variant="dark" className="w-6 h-6" />
+            <MessageCircle aria-hidden="true" className="w-6 h-6" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h3 className="truncate text-[13.5px] font-bold tracking-tight text-white">
                 Kraviona AI
               </h3>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-300 border border-emerald-400/25 shrink-0">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                Live
-              </span>
+
             </div>
             <p className="truncate text-[10.5px] text-teal-100/80 leading-tight mt-0.5">
-              Robot Engineering &amp; SEO Guide
+              Website assistant
             </p>
           </div>
         </div>
@@ -352,12 +347,7 @@ export default function AssistantChatPanel({
           <span>Pricing</span>
         </button>
 
-        {activeFormField && (
-          <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px]">
-            <Edit3 className="w-3 h-3 text-amber-600" />
-            <span>Guiding: {activeFormField.labelText}</span>
-          </div>
-        )}
+
       </div>
 
       {/* Messages Feed with Clean Subtle Scrollbar */}
@@ -370,11 +360,11 @@ export default function AssistantChatPanel({
             <div key={msg.id} className={`flex gap-2.5 ${msg.sender === "user" ? "justify-end" : "justify-start"}`}>
               {msg.sender === "bot" && (
                 <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#1A3840] shadow-xs mt-0.5">
-                  <KravionaRobotIcon variant="dark" className="w-4.5 h-4.5" />
+                  <MessageCircle aria-hidden="true" className="w-4.5 h-4.5" />
                 </div>
               )}
 
-              <div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[12.5px] leading-relaxed ${
+              <div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-6 ${
                 msg.sender === "user"
                   ? "bg-[#1A3840] text-white rounded-br-sm shadow-sm"
                   : msg.isError
@@ -445,7 +435,7 @@ export default function AssistantChatPanel({
         {isLoading && (
           <div className="flex gap-2.5 justify-start items-center">
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#1A3840] shadow-xs">
-              <KravionaRobotIcon variant="dark" className="w-4.5 h-4.5" />
+              <MessageCircle aria-hidden="true" className="w-4.5 h-4.5" />
             </div>
             <div className="bg-white border border-slate-200/90 rounded-2xl rounded-bl-sm px-3.5 py-2.5 shadow-xs flex items-center gap-1.5">
               <span className="h-1.5 w-1.5 rounded-full bg-[#0f5960] animate-bounce" />

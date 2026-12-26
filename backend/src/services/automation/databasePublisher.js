@@ -1,7 +1,6 @@
 import mongoose from "mongoose";
 import { PostModel } from "../../models/blog/post.model.js";
 import { CategoryModel } from "../../models/blog/category.model.js";
-import { ContentPlanItem } from "../../models/ContentPlanItem.js";
 import { KeywordItem } from "../../models/KeywordItem.js";
 import { revalidateFrontend } from "../../utils/revalidateFrontend.js";
 import { AUTOMATION_CONFIG } from "./config.js";
@@ -102,7 +101,7 @@ export async function publishArticleToDatabase({ article, featuredImage, seoResu
   // 4. Save to MongoDB
   const savedPost = await postDocument.save();
 
-  // 5. Update KeywordItem and ContentPlanItem to keep planner synchronized
+  // Record the published URL for keyword discovery.
   try {
     await KeywordItem.findOneAndUpdate(
       { keyword: article.focusKeywords[0]?.toLowerCase().trim() },
@@ -112,20 +111,9 @@ export async function publishArticleToDatabase({ article, featuredImage, seoResu
       }
     );
 
-    await ContentPlanItem.create({
-      title: article.title,
-      keyword: article.focusKeywords[0] || "",
-      type: "Blog",
-      status: "Published",
-      priority: "High",
-      plannedDate: new Date(),
-      publishedDate: new Date(),
-      targetUrl: canonicalUrl,
-      linkedPostSlug: article.slug,
-      notes: `Published by Kraviona Autonomous Engine. SEO Score: ${seoResult.totalScore}/100.`
-    });
+
   } catch (err) {
-    console.warn("[PLANNER_SYNC_WARN] Non-critical planner item sync warning:", err.message);
+    console.warn("Could not update published keyword:", err.message);
   }
 
   // 6. Purge Next.js cache so the article appears immediately on live site

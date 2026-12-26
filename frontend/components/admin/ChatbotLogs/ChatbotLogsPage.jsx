@@ -37,6 +37,7 @@ const TYPE_VARIANT = {
 };
 
 const TYPE_LABEL = {
+  gemini: "Gemini", openai: "OpenAI", page_context_engine: "Page guide", verified_knowledge_engine: "Knowledge base", "local-slm": "Local model",
   greeting: "Greeting",
   restricted: "Restricted",
   unmatched: "Unmatched",
@@ -77,7 +78,7 @@ export default function ChatbotLogsPage() {
         });
 
         const res = await apiRequest(
-          `admin/chatbot/logs?${queryParams.toString()}`
+          `admin/chatbot/logs?${queryParams.toString()}`, { fresh: true }
         );
         if (res.success) {
           setLogs(res.data || []);
@@ -107,7 +108,7 @@ export default function ChatbotLogsPage() {
       await apiRequest(`admin/chatbot/logs/${deleteTarget._id}`, {
         method: "DELETE",
       });
-      setLogs((prev) => prev.filter((item) => item._id !== deleteTarget._id));
+      await fetchLogs(logs.length === 1 ? Math.max(1, pagination.page - 1) : pagination.page);
       toast.success("Chat log removed");
       setDeleteTarget(null);
     } catch (err) {
@@ -128,6 +129,7 @@ export default function ChatbotLogsPage() {
             type="button"
             variant="secondary"
             size="md"
+            disabled={loading}
             onClick={() => fetchLogs(pagination.page)}
           >
             <RefreshCw
@@ -139,6 +141,7 @@ export default function ChatbotLogsPage() {
       />
 
       <div className="mx-auto max-w-[1440px] space-y-5 p-4 sm:p-6">
+        <div role="status" className="sr-only">{loading ? "Loading conversations…" : `${pagination.total} conversations found`}</div>
         {loading && logs.length === 0 ? (
           <MetricStripSkeleton count={3} />
         ) : (
@@ -184,11 +187,11 @@ export default function ChatbotLogsPage() {
         )}
 
         <Panel
-          title="Interaction log"
-          meta={`${pagination.total} records`}
-          actions={
+          title="Conversations"
+          description="Search visitor questions and inspect the reply."
+          action={
             <div className="flex flex-wrap items-center gap-2">
-              <div className="relative w-64">
+              <div className="relative w-full sm:w-64">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#76827F]" />
                 <Input
                   type="text"
@@ -206,10 +209,7 @@ export default function ChatbotLogsPage() {
                 className="w-auto min-w-[160px]"
               >
                 <option value="all">All response types</option>
-                <option value="local-rag">Factual RAG</option>
-                <option value="greeting">Greetings</option>
-                <option value="restricted">Restricted / Blocked</option>
-                <option value="unmatched">Unmatched</option>
+                {Object.entries(TYPE_LABEL).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </Select>
             </div>
           }
@@ -219,15 +219,19 @@ export default function ChatbotLogsPage() {
             <div className="p-6">
               <ErrorState
                 title="Could not load chatbot logs"
-                description={error}
+                message={error}
                 onRetry={() => fetchLogs(pagination.page)}
               />
             </div>
           ) : loading && logs.length === 0 ? (
             <div className="space-y-3 p-5">
-              <SkeletonBlock className="h-24 w-full" />
-              <SkeletonBlock className="h-24 w-full" />
-              <SkeletonBlock className="h-24 w-full" />
+              {[0, 1, 2].map((row) => (
+                <div key={row} className="space-y-3 rounded-xl border border-[#E4E7E5] p-4">
+                  <SkeletonBlock className="h-3 w-24" />
+                  <SkeletonBlock className="h-4 w-2/3" />
+                  <SkeletonBlock className="h-3 w-5/6" />
+                </div>
+              ))}
             </div>
           ) : logs.length === 0 ? (
             <div className="p-6">

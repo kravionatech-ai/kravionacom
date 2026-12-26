@@ -4,7 +4,6 @@ import path from 'path';
 
 import healthRouter from '../routes/health.routes.js';
 import Router from '../routes/router.routes.js';
-import plannerRoutes from '../routes/plannerRoutes.js';
 import searchRouter from '../routes/search.routes.js';
 import cookieParser from "cookie-parser";
 import cors from "cors";
@@ -97,8 +96,6 @@ app.use('/api', async (req, res, next) => {
   }
 });
 
-app.use('/api/planner', plannerRoutes);
-app.use('/api/v1/planner', plannerRoutes);
 app.use('/api/search', searchRouter);
 app.use('/api/v1', Router);
 

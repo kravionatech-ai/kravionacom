@@ -1,13 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import RobotCursorFollower from "./RobotCursorFollower";
 import AssistantChatPanel from "./AssistantChatPanel";
 import AssistantLauncher from "./AssistantLauncher";
-import AssistantTextExplainer from "./AssistantTextExplainer";
 import { extractPageContext } from "./AssistantPageContext";
-import { attachFormObserver } from "./AssistantFormGuide";
 import { getFallbackChatResponse } from "@/components/Chatbot/fallbackKnowledge";
 
 const INITIAL_WELCOME = {
@@ -24,62 +21,18 @@ export default function KravionaAIAssistant() {
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const [expression, setExpression] = useState("idle");
-  const [speechBubble, setSpeechBubble] = useState(null);
-  const [overrideGaze, setOverrideGaze] = useState(null);
-  const [viseme] = useState(0);
-  const [tooltipBounds, setTooltipBounds] = useState(null);
-
   const [messages, setMessages] = useState([INITIAL_WELCOME]);
   const [isLoading, setIsLoading] = useState(false);
-  const [activeFormField, setActiveFormField] = useState(null);
-
-  const bubbleTimeoutRef = useRef(null);
   const messagesRef = useRef(messages);
 
   useEffect(() => {
     messagesRef.current = messages;
   }, [messages]);
 
-  const showTemporaryBubble = useCallback((text, durationMs = 4500) => {
-    setSpeechBubble(text);
-    if (bubbleTimeoutRef.current) clearTimeout(bubbleTimeoutRef.current);
-    bubbleTimeoutRef.current = setTimeout(() => {
-      setSpeechBubble(null);
-    }, durationMs);
-  }, []);
-
   useEffect(() => {
     const t = setTimeout(() => setMounted(true), 20);
     return () => clearTimeout(t);
   }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
-
-    const cleanup = attachFormObserver({
-      onFieldFocus: (meta) => {
-        setActiveFormField(meta);
-        setExpression("curious");
-        if (typeof window !== "undefined") {
-          const rx = (meta.fieldCenterX - window.innerWidth / 2) / (window.innerWidth / 2);
-          const ry = (meta.fieldCenterY - window.innerHeight / 2) / (window.innerHeight / 2);
-          setOverrideGaze({ x: rx, y: ry });
-        }
-        showTemporaryBubble(meta.guidance, 4500);
-      },
-      onFieldBlur: () => {
-        setActiveFormField(null);
-        setOverrideGaze(null);
-        setExpression("idle");
-      },
-      onValidationNotice: (msg) => {
-        showTemporaryBubble(`Notice: ${msg}`, 4000);
-      },
-    });
-
-    return () => cleanup();
-  }, [mounted, showTemporaryBubble]);
 
   const handleSendMessage = async (textToSend) => {
     const query = String(textToSend || "").trim();
@@ -95,7 +48,6 @@ export default function KravionaAIAssistant() {
     const currentHistory = messagesRef.current.slice(-6);
     setMessages((prev) => [...prev, userMsg]);
     setIsLoading(true);
-    setExpression("thinking");
 
     const pageContext = extractPageContext();
     let replyText = null;
@@ -139,8 +91,6 @@ export default function KravionaAIAssistant() {
 
     setMessages((prev) => [...prev, botMsg]);
     setIsLoading(false);
-    setExpression("happy");
-    setTimeout(() => setExpression("idle"), 2500);
   };
 
   const handleReadPage = () => {
@@ -155,11 +105,6 @@ export default function KravionaAIAssistant() {
     handleSendMessage(`Please summarize this page: "${context.h1 || context.title}".`);
   };
 
-  const handleAskFromSelection = (selectedText) => {
-    setIsOpen(true);
-    handleSendMessage(`Explain "${selectedText}" in the context of this page.`);
-  };
-
   if (!mounted) return null;
 
   if (pathname && (pathname.startsWith("/admin") || pathname.startsWith("/login"))) {
@@ -168,28 +113,6 @@ export default function KravionaAIAssistant() {
 
   return (
     <>
-      <AssistantTextExplainer
-        disabled={isOpen}
-        onBoundsChange={setTooltipBounds}
-        onAskAdvisor={handleAskFromSelection}
-        onActiveChange={(active) => {
-          setExpression(active ? "curious" : "idle");
-        }}
-      />
-
-      <RobotCursorFollower
-        expression={expression}
-        isSpeaking={false}
-        viseme={viseme}
-        speechBubble={speechBubble}
-        overrideGaze={overrideGaze}
-        activeTooltipBounds={tooltipBounds}
-        isOpen={isOpen}
-        onClick={() => {
-          setIsOpen((prev) => !prev);
-        }}
-      />
-
       <AssistantLauncher
         isOpen={isOpen}
         onToggle={() => setIsOpen((prev) => !prev)}
@@ -205,7 +128,6 @@ export default function KravionaAIAssistant() {
         onClearChat={() => setMessages([INITIAL_WELCOME])}
         onReadPage={handleReadPage}
         onSummarizePage={handleSummarizePage}
-        activeFormField={activeFormField}
       />
     </>
   );

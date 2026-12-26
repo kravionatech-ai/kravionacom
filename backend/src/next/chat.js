@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
-import { API_URL } from "@/utils/api";
+import connectDB from "../config/db.js";
+import { ChatLog } from "../models/chatbot/chatLog.model.js";
+import { processChatQuery } from "../services/chatbot/chatbot.service.js";
+import { checkChatMessage } from "../middleware/chatbot.security.js";
 import { getFallbackChatResponse } from "@/components/Chatbot/fallbackKnowledge";
 
 
@@ -111,24 +114,9 @@ async function processAssistantQuery(query, pageContext = {}, history = []) {
 
   // 4. Query backend RAG index (posts, services, case studies, careers)
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3500);
-    const backendRes = await fetch(`${API_URL}/chatbot/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: query }),
-      signal: controller.signal,
-    });
-    clearTimeout(timeout);
-    if (backendRes.ok) {
-      const json = await backendRes.json();
-      if (json?.success && json?.data?.reply && json.data.type !== "unmatched") {
-        return {
-          reply: json.data.reply,
-          sources: json.data.sources || [],
-          engine: "backend_rag",
-        };
-      }
+    const result = await processChatQuery(query);
+    if (result.reply && result.type !== "unmatched") {
+      return { reply: result.reply, sources: result.sources || [], engine: "backend_rag", type: result.type };
     }
   } catch {
     // Graceful fallback to local knowledge engine
@@ -143,6 +131,25 @@ async function processAssistantQuery(query, pageContext = {}, history = []) {
   };
 }
 
+async function answer(request, query, pageContext, history) {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const decision = checkChatMessage(ip, query);
+  if (decision.status) return NextResponse.json({ success: false, error: decision.message }, { status: decision.status });
+  const connected = await connectDB().then(() => true, () => false);
+  const result = decision.restricted
+    ? { reply: "Sorry, I can only provide information available publicly on this website.", sources: [], type: "restricted" }
+    : await processAssistantQuery(query, pageContext, history);
+  if (connected) {
+    try {
+      await ChatLog.create({ ip, query, reply: result.reply, sources: result.sources || [],
+        responseType: result.type || result.engine, userAgent: request.headers.get("user-agent") || "" });
+    } catch (error) {
+      console.error("Unable to save assistant interaction", error.name);
+    }
+  }
+  return NextResponse.json({ success: true, data: result });
+}
+
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -152,8 +159,7 @@ export async function GET(request) {
       return NextResponse.json({ success: true, status: "ok", service: "kraviona-advisor" });
     }
 
-    const result = await processAssistantQuery(query);
-    return NextResponse.json({ success: true, data: result });
+    return await answer(request, query, {}, []);
   } catch (err) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }
@@ -169,8 +175,7 @@ export async function POST(request) {
       return NextResponse.json({ success: false, error: "Query is required" }, { status: 400 });
     }
 
-    const result = await processAssistantQuery(query, pageContext, Array.isArray(history) ? history : []);
-    return NextResponse.json({ success: true, data: result });
+    return await answer(request, query, pageContext, Array.isArray(history) ? history : []);
   } catch (err) {
     return NextResponse.json(
       { success: false, error: err.message || "Failed to process chat query" },
