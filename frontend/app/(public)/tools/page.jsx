@@ -6,9 +6,9 @@ import { buildMetadata } from "@/app/seoConfig";
 
 export const dynamic = "force-static";
 
-const TITLE = "Free SEO, AI Cost & Performance Engineering Tools | Kraviona";
+const TITLE = "Free SEO, AI Cost & Performance Engineering Tools";
 const DESC =
-  "Use Kraviona's free browser-based engineering utilities: inspect SEO meta and response headers, calculate AI API workflow costs, and verify Core Web Vitals launch gates.";
+  "Free browser-based utilities from Kraviona: inspect SEO meta and HTTP headers, model AI workflow token costs, and verify Core Web Vitals launch gates.";
 
 export const metadata = buildMetadata({
   title: { absolute: TITLE },

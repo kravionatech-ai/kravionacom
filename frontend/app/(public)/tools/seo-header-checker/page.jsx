@@ -8,7 +8,7 @@ export const dynamic = "force-static";
 
 const TITLE = "SEO Meta, Canonical & Header Checker | Kraviona";
 const DESC =
-  "Validate HTML head metadata and HTTP headers client-side: inspect title/description length, canonical URLs, X-Robots-Tag directives, OG images, and JSON-LD syntax.";
+  "Validate HTML head metadata and HTTP headers locally: check title/description length, canonical URLs, X-Robots-Tag, OG images, and JSON-LD syntax.";
 
 export const metadata = buildMetadata({
   title: { absolute: TITLE },
