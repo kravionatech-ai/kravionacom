@@ -102,6 +102,7 @@ export async function apiRequest(path, options = {}) {
   const method = String(fetchOptions.method || "GET").toUpperCase();
   const cacheKey = String(path || "").replace(/^\/+/, "");
   const normalizedPath = cacheKey.split("?")[0];
+  const cacheable = normalizedPath !== "me";
   const isAuthEndpoint =
     normalizedPath === "login" ||
     normalizedPath === "auth/refresh" ||
@@ -110,7 +111,7 @@ export async function apiRequest(path, options = {}) {
 
   if (method !== "GET") {
     clearApiCache();
-  } else if (!fresh && cacheTtlMs > 0 && !isAuthEndpoint) {
+  } else if (cacheable && !fresh && cacheTtlMs > 0 && !isAuthEndpoint) {
     const cached = getResponseCache.get(cacheKey);
     if (cached && cached.expiresAt > Date.now()) {
       return cached.data;
@@ -135,6 +136,7 @@ export async function apiRequest(path, options = {}) {
       fetch(apiUrl(path), {
         credentials: "include",
         ...fetchOptions,
+        ...(!cacheable ? { cache: "no-store" } : {}),
         headers,
       });
 
@@ -161,7 +163,7 @@ export async function apiRequest(path, options = {}) {
       throw err;
     }
 
-    if (method === "GET" && cacheTtlMs > 0 && !isAuthEndpoint) {
+    if (method === "GET" && cacheable && cacheTtlMs > 0 && !isAuthEndpoint) {
       if (getResponseCache.size >= 40) getResponseCache.delete(getResponseCache.keys().next().value);
         getResponseCache.set(cacheKey, {
         data,
@@ -179,7 +181,7 @@ export async function apiRequest(path, options = {}) {
     return data;
   };
 
-  if (method === "GET" && !isAuthEndpoint) {
+  if (method === "GET" && cacheable && !isAuthEndpoint) {
     const promise = runRequest().finally(() => {
       inFlightGetRequests.delete(cacheKey);
     });

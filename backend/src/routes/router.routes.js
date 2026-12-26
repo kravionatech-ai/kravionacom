@@ -1,6 +1,6 @@
 import express from "express";
 import { createAccount, forgotPassword, getMe, loginAccountWithPassword, logoutUser, refreshAccessToken, resetPassword, updateMyAccount, verifyResetToken } from "../controllers/auth/auth.controller.js";
-import verifyToken from "../middleware/verifyToken.js";
+import verifyToken, { verifyAccount } from "../middleware/verifyToken.js";
 import { createCategory, deleteCategory, getAllCategories, getCategories, getCategoryByIdOrSlug, updateCategory } from "../controllers/categories/categories.controller.js";
 import { createPost, deletePost, privatePosts, privateViewPost, publicPosts, singleViewPost, updatePost } from "../controllers/post/post.controller.js";
 import { deleteMedia, getMyMedias, uploadMedia } from "../controllers/media/media.contollers.js";
@@ -104,9 +104,9 @@ router.get('/reset-password/verify', verifyResetToken);
 router.post('/reset-password', formRateLimiter, resetPassword);
 router.post('/auth/refresh', refreshAccessToken);
 router.post('/refresh-token', refreshAccessToken);
-router.get('/me', verifyToken, getMe);
-router.patch('/me', verifyToken, updateMyAccount);
-router.post('/auth/logout', verifyToken, logoutUser);
+router.get('/me', verifyAccount, getMe);
+router.patch('/me', verifyAccount, updateMyAccount);
+router.post('/auth/logout', verifyAccount, logoutUser);
 
 // Analytics
 router.get('/analytics/dashboard', verifyToken, getDashboardAnalytics);

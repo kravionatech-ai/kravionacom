@@ -57,7 +57,7 @@ export default function AuthPage() {
 
       setClientAuthMarker();
       toast.success("Signed in successfully.");
-      router.replace("/admin/dashboard");
+      router.replace(data.data?.role === "admin" ? "/admin/dashboard" : "/admin/account");
     } catch (error) {
       setCaptchaRefreshTrigger((prev) => prev + 1);
       setFormError(error.message || "Unable to sign in. Please try again.");

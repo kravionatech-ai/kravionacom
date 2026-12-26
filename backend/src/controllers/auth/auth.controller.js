@@ -379,12 +379,6 @@ export const loginAccountWithPassword = async (req, res) => {
       });
     }
 
-    if (!ADMIN_PANEL_ROLES.includes(user.role)) {
-      return res.status(403).json({
-        success: false,
-        message: "This account is not authorized to access the admin panel.",
-      });
-    }
 
     user.lastLoginAt = new Date();
     await user.save();
@@ -468,13 +462,6 @@ export const refreshAccessToken = async (req, res) => {
       });
     }
 
-    if (!ADMIN_PANEL_ROLES.includes(user.role)) {
-      clearAuthCookies(res);
-      return res.status(403).json({
-        success: false,
-        message: "This account is not authorized to access the admin panel.",
-      });
-    }
 
     issueAndSetAuthTokens(res, user);
 
@@ -510,12 +497,7 @@ try {
     // is User exits
     const isUser = await Auth.findById(user.id).select("-password");
     if(!isUser) return res.status(404).json({message:"User not found",success:false})
-    if (!ADMIN_PANEL_ROLES.includes(isUser.role)) {
-      return res.status(403).json({
-        message: "This account is not authorized to access the admin panel.",
-        success: false,
-      });
-    }
+    res.set("Cache-Control", "private, no-store");
 return res.status(200).json({message:"User found",success:true,data:isUser})
     
 
@@ -534,11 +516,12 @@ export const updateMyAccount = async (req, res) => {
     }
 
     const user = await Auth.findById(sessionUser.id);
-    if (!user || !ADMIN_PANEL_ROLES.includes(user.role)) {
+    if (!user || user.isActive === false) {
       return res.status(403).json({ success: false, message: "You are not authorized to update this account." });
     }
 
     const clean = (value) => String(value || "").trim();
+    const emailChanged = req.body.email !== undefined && clean(req.body.email).toLowerCase() !== user.email;
     const editable = ["name", "email", "username", "phone", "avatar"];
     for (const field of editable) {
       if (req.body[field] !== undefined) {
@@ -561,6 +544,11 @@ export const updateMyAccount = async (req, res) => {
       };
     }
 
+    if (req.body.password || emailChanged) {
+      if (typeof req.body.currentPassword !== "string" || !await bcrypt.compare(req.body.currentPassword, user.password)) {
+        return res.status(400).json({ success: false, message: "Enter your correct current password." });
+      }
+    }
     if (req.body.password) {
       const password = String(req.body.password);
       if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(password)) {

@@ -2,7 +2,7 @@ import { Auth } from "../models/auth/auth.models.js";
 import jwt from "jsonwebtoken";
 import config from "../config/config.js";
 
-const verifyToken = async (req, res, next) => {
+const authenticate = (selfService) => async (req, res, next) => {
   try {
     let token = null;
 
@@ -22,7 +22,7 @@ const verifyToken = async (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, config.JWT_SECRET);
-    if (decoded.role !== "admin" || !await Auth.exists({ _id: decoded.id, role: "admin", isActive: true })) {
+    if ((!selfService && decoded.role !== "admin") || !await Auth.exists({ _id: decoded.id, role: decoded.role, isActive: true })) {
       return res.status(403).json({ success: false, message: "Active admin required" });
     }
     req.user = decoded;
@@ -32,4 +32,5 @@ const verifyToken = async (req, res, next) => {
   }
 };
 
-export default verifyToken;
+export const verifyAccount = authenticate(true);
+export default authenticate(false);

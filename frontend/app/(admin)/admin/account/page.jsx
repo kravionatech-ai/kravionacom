@@ -29,6 +29,8 @@ const formFromUser = (user) => ({
   jobTitle: user?.profile?.jobTitle || "",
   bio: user?.profile?.bio || "",
   password: "",
+  currentPassword: "",
+  confirmation: "",
 });
 
 function Detail({ label, value, className = "", valueClassName = "" }) {
@@ -93,6 +95,7 @@ export default function AccountPage() {
 
   const save = async (event) => {
     if (event) event.preventDefault();
+    if (form.password !== form.confirmation) return toast.error("New passwords must match.");
     setSaving(true);
     try {
       const payload = {
@@ -103,6 +106,7 @@ export default function AccountPage() {
         avatar: form.avatar,
         profile: { jobTitle: form.jobTitle, bio: form.bio },
       };
+      if (form.currentPassword) payload.currentPassword = form.currentPassword;
       if (form.password) payload.password = form.password;
       const response = await apiRequest("/me", {
         method: "PATCH",
@@ -150,7 +154,7 @@ export default function AccountPage() {
                 ) : (
                   <>
                     <Pencil className="h-4 w-4" />
-                    Edit account
+                    Edit profile &amp; sign-in
                   </>
                 )}
               </Button>
@@ -179,7 +183,7 @@ export default function AccountPage() {
           <form onSubmit={save} className="space-y-5">
             <Panel
               title="Edit account details"
-              meta="Role and access permissions are managed by Super Admin"
+              meta="Update your name, contact details and profile photo."
             >
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <Field label="Full name" required>
@@ -212,26 +216,18 @@ export default function AccountPage() {
                   />
                 </Field>
                 <div className="md:col-span-2">
-                  <AvatarPicker
+                  {user.role === "admin" ? <AvatarPicker
                     label="Profile image"
                     name={form.name}
                     value={form.avatar}
                     onChange={(value) => setValue("avatar", value)}
-                  />
+                  /> : <Field label="Profile photo URL"><Input type="url" value={form.avatar} onChange={(event) => setValue("avatar", event.target.value)} /></Field>}
                 </div>
                 <Field label="Job title">
                   <Input
                     value={form.jobTitle}
                     onChange={(e) => setValue("jobTitle", e.target.value)}
                     placeholder="e.g. Content Editor"
-                  />
-                </Field>
-                <Field label="New password" hint="Optional">
-                  <Input
-                    type="password"
-                    value={form.password}
-                    onChange={(e) => setValue("password", e.target.value)}
-                    placeholder="Leave blank to keep current"
                   />
                 </Field>
                 <Field label="Short bio" className="md:col-span-2">
@@ -245,10 +241,23 @@ export default function AccountPage() {
               </div>
             </Panel>
 
+            <Panel title="Sign-in security" meta="Confirm your current password to change your email or password.">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Current password" className="sm:col-span-2">
+                  <Input type="password" autoComplete="current-password" required={Boolean(form.password || form.email !== user.email)} value={form.currentPassword} onChange={(e) => setValue("currentPassword", e.target.value)} />
+                </Field>
+                <Field label="New password" hint="8+ characters with uppercase, lowercase, a number and one of @$!%*?&">
+                  <Input type="password" autoComplete="new-password" minLength={8} value={form.password} onChange={(e) => setValue("password", e.target.value)} />
+                </Field>
+                <Field label="Confirm new password">
+                  <Input type="password" autoComplete="new-password" required={Boolean(form.password)} value={form.confirmation} onChange={(e) => setValue("confirmation", e.target.value)} />
+                </Field>
+              </div>
+            </Panel>
             <StickySaveBar
               dirty={dirty}
               saving={saving}
-              onSave={save}
+              onSave={(event) => event.currentTarget.closest("form").requestSubmit()}
               onCancel={cancelEditing}
               saveLabel="Save changes"
               cancelLabel="Discard"

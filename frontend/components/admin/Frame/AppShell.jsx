@@ -117,6 +117,7 @@ export default function AppShell({ children }) {
   const [notificationsData, setNotificationsData] = useState(null);
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [notifBusyId, setNotifBusyId] = useState("");
+  const [accountError, setAccountError] = useState("");
   const [currentUser, setCurrentUser] = useState(null);
 
   const toggleCollapse = useCallback(() => {
@@ -139,6 +140,7 @@ export default function AppShell({ children }) {
   }, []);
 
   useEffect(() => {
+    if (currentUser?.role !== "admin") return;
     const initialLoad = window.setTimeout(() => loadAlerts({ silent: true }), 0);
     const interval = window.setInterval(() => {
       if (document.visibilityState === "visible") {
@@ -163,7 +165,7 @@ export default function AppShell({ children }) {
       window.removeEventListener("focus", handleEventRefresh);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [loadAlerts, pathname]);
+  }, [loadAlerts, pathname, currentUser?.role]);
 
   useEffect(() => {
     let active = true;
@@ -172,6 +174,7 @@ export default function AppShell({ children }) {
         if (active) setCurrentUser(response.data || null);
       })
       .catch((err) => {
+        if (active) setAccountError(err.message || "Could not load account.");
         if (active && (err?.status === 401 || err?.status === 403 || err?.isAuthError)) {
           clearClientAuthCookies();
           router.replace("/admin/login");
@@ -340,6 +343,17 @@ export default function AppShell({ children }) {
     }
   };
 
+  if (!currentUser) return <main className="p-6" role="status">{accountError || "Loading account…"}</main>;
+  if (currentUser.role !== "admin") {
+    return (
+      <main className="admin-shell min-h-dvh bg-[#F7F8F7]">
+        <div className="mx-auto max-w-5xl">
+          <div className="flex justify-end p-4"><button onClick={handleLogout}>Sign out</button></div>
+          {pathname === "/admin/account" && children}
+        </div>
+      </main>
+    );
+  }
   return (
     <div className="admin-shell flex min-h-dvh bg-[#F7F8F7] text-[#17211F]">
       <Sidebar

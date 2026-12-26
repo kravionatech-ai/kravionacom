@@ -1,12 +1,12 @@
 import jwt from "jsonwebtoken";
 import { NextRequest, NextResponse } from "next/server";
 
-function hasAdminAccess(request: NextRequest) {
+function sessionRole(request: NextRequest) {
   const token = request.cookies.get("accessToken")?.value;
   if (!token || !process.env.JWT_SECRET) return false;
   try {
     const user = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
-    return typeof user !== "string" && user.role === "admin" && user.isActive === true;
+    return typeof user !== "string" && user.isActive === true ? user.role : null;
   } catch {
     return false;
   }
@@ -39,7 +39,13 @@ export async function routeWorkspace(request: NextRequest) {
     url.pathname = path === "/auth" ? "/admin/login" : "/admin" + (path === "/" ? "" : path);
     return NextResponse.redirect(url);
   }
-  if (path === "/admin/posts" && hasAdminAccess(request)) {
+  const role = sessionRole(request);
+  if (role && role !== "admin" && path !== "/admin/account") {
+    url.pathname = "/admin/account";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+  if (path === "/admin/posts" && role === "admin") {
     url.pathname = "/admin/blog";
     return NextResponse.redirect(url);
   }
@@ -47,7 +53,7 @@ export async function routeWorkspace(request: NextRequest) {
     path === "/admin/login" ||
     path === "/admin/forgot-password" ||
     path === "/admin/reset-password" ||
-    hasAdminAccess(request)
+    role === "admin" || (role && path === "/admin/account")
   ) {
     return NextResponse.next();
   }
