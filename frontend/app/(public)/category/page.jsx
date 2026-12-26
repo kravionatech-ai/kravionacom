@@ -14,7 +14,7 @@ export const revalidate = 3600;
 async function getInitialCategories() {
   try {
     const response = await fetch(`${API_URL}/categories`, {
-      next: { revalidate: 3600 },
+      next: { revalidate: 3600, tags: ["categories", "posts"] },
       headers: { Accept: "application/json" },
     });
     if (!response.ok) return [];

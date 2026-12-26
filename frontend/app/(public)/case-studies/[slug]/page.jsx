@@ -20,7 +20,7 @@ async function getProject(slug) {
   try {
     const response = await fetch(
       `${API_URL}/projects/${encodeURIComponent(slug)}`,
-      { next: { revalidate: 300 } },
+      { next: { revalidate: 300, tags: ["projects", `project-${slug}`] } },
     );
     if (!response.ok) return null;
     const payload = await response.json();

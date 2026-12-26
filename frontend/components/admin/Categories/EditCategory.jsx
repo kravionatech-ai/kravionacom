@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import { X } from "lucide-react";
+import { apiRequest } from "@/components/admin/api";
 import ImageUploader from "@/components/admin/Blogs/AddBlog/ImageUploader";
 import {
   ErrorState,
@@ -49,9 +50,7 @@ export default function EditCategory({ id, setEditPageOpen }) {
       setInitialLoading(true);
       setLoadError("");
       try {
-        const res = await fetch(`/api/v1/category/${id}`);
-        const result = await res.json();
-        if (!res.ok) throw new Error(result.message || "Failed to load category.");
+        const result = await apiRequest(`/category/${id}`, { fresh: true });
         const data = result.data || result.category || result;
         const next = {
           name: data.name || "",
@@ -97,14 +96,10 @@ export default function EditCategory({ id, setEditPageOpen }) {
     e?.preventDefault?.();
     setLoading(true);
     try {
-      const res = await fetch(`/api/v1/category/${id}`, {
+      const data = await apiRequest(`/category/${id}`, {
         method: "PUT",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Failed to update category.");
 
       toast.success(data.message || "Category updated.");
       setEditPageOpen(false);

@@ -11,9 +11,14 @@ import { invalidateSearchIndex } from "../services/search/search.service.js";
  * @param {string[]} [options.tags] - Cache tags to invalidate (e.g. ['services', 'service-ai-automation'])
  * @returns {Promise<{ success: boolean, data?: any, error?: string }>}
  */
-export async function revalidateFrontend({ paths = [], tags = [], revalidateSitemap = false }) {
+export async function revalidateFrontend({
+  paths = [],
+  tags = [],
+  revalidateSitemap = false,
+  revalidateLayout = false,
+}) {
   invalidateSearchIndex();
-  if (!paths.length && !tags.length && !revalidateSitemap) {
+  if (!paths.length && !tags.length && !revalidateSitemap && !revalidateLayout) {
     return { success: true, message: "No paths or tags provided for revalidation." };
   }
 
@@ -27,6 +32,7 @@ export async function revalidateFrontend({ paths = [], tags = [], revalidateSite
       paths: Array.isArray(paths) ? paths : [paths],
       tags: Array.isArray(tags) ? tags : [tags],
       revalidateSitemap: Boolean(revalidateSitemap),
+      revalidateLayout: Boolean(revalidateLayout),
     };
 
     const response = await fetch(targetUrl, {

@@ -1,7 +1,46 @@
 import { Auth } from "../../models/auth/auth.models.js";
 import { CategoryModel } from "../../models/blog/category.model.js";
 import { PostModel } from "../../models/blog/post.model.js";
+import { revalidateFrontend } from "../../utils/revalidateFrontend.js";
 import slugify from "slugify";
+
+async function syncCategoryFrontend(slug, previousSlug = "") {
+  try {
+    const paths = new Set([
+      "/",
+      "/blog",
+      "/news",
+      "/category",
+      "/sitemap",
+      "/sitemap.xml",
+      "/sitemap_index.xml",
+      "/sitemap/categories.xml",
+      "/sitemap/all.xml",
+      "/llms.txt",
+      "/ai.txt",
+    ]);
+    const tags = ["categories", "posts", "sitemap"];
+    if (slug) {
+      paths.add(`/category/${slug}`);
+      paths.add(`/${slug}`);
+      paths.add(`/sitemap/category-${slug}.xml`);
+      tags.push(`category-${slug}`);
+    }
+    if (previousSlug && previousSlug !== slug) {
+      paths.add(`/category/${previousSlug}`);
+      paths.add(`/${previousSlug}`);
+      paths.add(`/sitemap/category-${previousSlug}.xml`);
+      tags.push(`category-${previousSlug}`);
+    }
+    await revalidateFrontend({
+      paths: Array.from(paths),
+      tags,
+      revalidateSitemap: true,
+    });
+  } catch (err) {
+    console.warn("[REVALIDATE_CATEGORY_WARN]", err?.message);
+  }
+}
 
 export const createCategory = async (req, res) => {
   try {
@@ -54,6 +93,7 @@ export const createCategory = async (req, res) => {
     });
 
     await category.save();
+    await syncCategoryFrontend(category.slug);
     return res.status(201).json({ message: "Category created successfully", success: true, data: category });
   } catch (error) {
     return res.status(500).json({ message: error.message, success: false });
@@ -178,6 +218,7 @@ export const updateCategory = async (req, res) => {
       return res.status(403).json({ message: "You can update only your own category", success: false });
     }
 
+    const previousSlug = category.slug;
     const {
       name, description, slug, status, contentType,
       metaTitle, metaDescription, metaKeywords, canonicalUrl,
@@ -226,6 +267,7 @@ export const updateCategory = async (req, res) => {
       { new: true, runValidators: true }
     ).select("-__v");
 
+    await syncCategoryFrontend(updated?.slug || previousSlug, previousSlug);
     return res.status(200).json({ message: "Category updated successfully", success: true, data: updated });
   } catch (error) {
     return res.status(500).json({ message: error.message, success: false });
@@ -254,6 +296,7 @@ export const deleteCategory = async (req, res) => {
     }
 
     await CategoryModel.findByIdAndDelete(id);
+    await syncCategoryFrontend(category.slug);
     return res.status(200).json({ message: "Category deleted successfully", success: true });
   } catch (error) {
     return res.status(500).json({ message: error.message, success: false });

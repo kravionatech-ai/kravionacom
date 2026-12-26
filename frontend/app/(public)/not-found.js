@@ -17,7 +17,7 @@ export const metadata = {
 async function getSuggestedPosts() {
   try {
     const response = await fetch(`${API_URL}/public/posts?page=1&limit=3`, {
-      next: { revalidate: 3600 },
+      next: { revalidate: 3600, tags: ["posts"] },
       headers: { Accept: "application/json" },
     });
     if (!response.ok) return [];

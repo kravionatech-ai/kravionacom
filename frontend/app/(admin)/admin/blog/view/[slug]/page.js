@@ -13,6 +13,7 @@ import {
   FileText,
   Pencil,
 } from "lucide-react";
+import { apiRequest } from "@/components/admin/api";
 import { EmptyState, PageHeader, Panel, SkeletonBlock, StatusBadge } from "@/components/admin/ui";
 
 const ProgressBar = () => {
@@ -107,12 +108,9 @@ export default function SingleBlogView() {
       try {
         const isPostId = /^[a-f\d]{24}$/i.test(slug);
         const endpoint = isPostId
-          ? `/api/v1/private/post/${slug}`
-          : `/api/v1/post/${slug}`;
-        const res = await fetch(endpoint, {
-          credentials: isPostId ? "include" : "same-origin",
-        });
-        const data = await res.json();
+          ? `/private/post/${slug}`
+          : `/post/${slug}`;
+        const data = await apiRequest(endpoint, { fresh: true });
         if (data.success) setBlog(data.data);
       } catch (error) {
         console.error(error);

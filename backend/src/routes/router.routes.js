@@ -1,5 +1,5 @@
 import express from "express";
-import { createAccount, getMe, loginAccountWithPassword, logoutUser, refreshAccessToken, updateMyAccount } from "../controllers/auth/auth.controller.js";
+import { createAccount, forgotPassword, getMe, loginAccountWithPassword, logoutUser, refreshAccessToken, resetPassword, updateMyAccount, verifyResetToken } from "../controllers/auth/auth.controller.js";
 import verifyToken from "../middleware/verifyToken.js";
 import { createCategory, deleteCategory, getAllCategories, getCategories, getCategoryByIdOrSlug, updateCategory } from "../controllers/categories/categories.controller.js";
 import { createPost, deletePost, privatePosts, privateViewPost, publicPosts, singleViewPost, updatePost } from "../controllers/post/post.controller.js";
@@ -99,6 +99,9 @@ router.get('/captcha', (_req, res) => {
 // Auth Routing
 router.post('/create-account', createAccount);
 router.post('/login', requireCaptcha, loginAccountWithPassword);
+router.post('/forgot-password', formRateLimiter, requireCaptcha, forgotPassword);
+router.get('/reset-password/verify', verifyResetToken);
+router.post('/reset-password', formRateLimiter, resetPassword);
 router.post('/auth/refresh', refreshAccessToken);
 router.post('/refresh-token', refreshAccessToken);
 router.get('/me', verifyToken, getMe);

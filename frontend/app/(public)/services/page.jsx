@@ -15,7 +15,7 @@ export const revalidate = 3600;
 async function getServicePages() {
   try {
     const response = await fetch(`${API_URL}/services`, {
-      next: { revalidate: 3600 },
+      next: { revalidate: 3600, tags: ["services"] },
       headers: { Accept: "application/json" },
     });
     if (response.ok) {

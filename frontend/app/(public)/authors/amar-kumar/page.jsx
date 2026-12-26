@@ -72,7 +72,7 @@ export const metadata = {
 async function getAuthorPosts() {
   try {
     const res = await fetch(`${API_URL}/public/posts?limit=100&page=1`, {
-      next: { revalidate: 3600 },
+      next: { revalidate: 3600, tags: ["posts", "team"] },
       headers: { Accept: "application/json" },
     });
     if (!res.ok) return [];

@@ -391,7 +391,7 @@ export default async function ServicesDetails({ params }) {
     let dynamicChildServices = [];
     try {
       const resp = await fetch(`${API_URL}/services`, {
-        next: { revalidate: 3600 },
+        next: { revalidate: 3600, tags: ["services"] },
         headers: { Accept: "application/json" },
       });
       if (resp.ok) {

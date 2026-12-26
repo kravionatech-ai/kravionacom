@@ -48,7 +48,7 @@ function getPostDetails(payload) {
 async function getPostDetailsForOg(slug) {
   try {
     const response = await fetch(`${API_URL}/post/${encodeURIComponent(slug)}`, {
-      next: { revalidate: 3600 },
+      next: { revalidate: 3600, tags: ["posts", `post-${slug}`] },
     });
 
     if (response.status === 404 || !response.ok) {

@@ -2,6 +2,7 @@
 
 import NextImage from "next/image";
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { AlertCircle, ArrowRight, Loader2, LockKeyhole, UserRound } from "lucide-react";
@@ -119,12 +120,20 @@ export default function AuthPage() {
           </div>
 
           <div>
-            <label
-              htmlFor="login-password"
-              className="mb-1.5 block text-[12px] font-medium text-[#17211F]"
-            >
-              Password
-            </label>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label
+                htmlFor="login-password"
+                className="block text-[12px] font-medium text-[#17211F]"
+              >
+                Password
+              </label>
+              <Link
+                href="/admin/forgot-password"
+                className="text-[12px] font-medium text-[#0F5E63] hover:text-[#0B4A4E] hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
             <div className="relative">
               <LockKeyhole
                 size={15}

@@ -7,6 +7,33 @@ import {
 } from "../../models/Careers/career.model.js";
 import { recordActivity } from "../../utils/activityLogger.js";
 import { mergeNestedFields, parseBoolean } from "../../utils/requestValues.js";
+import { revalidateFrontend } from "../../utils/revalidateFrontend.js";
+
+async function syncCareerFrontend(slug, previousSlug = "") {
+  try {
+    const paths = new Set([
+      "/",
+      "/careers",
+      "/robots.txt",
+      "/sitemap/careers.xml",
+      "/sitemap.xml",
+      "/sitemap_index.xml",
+      "/sitemap",
+    ]);
+    const tags = ["careers"];
+    if (slug) {
+      paths.add(`/careers/${slug}`);
+      tags.push(`career-${slug}`);
+    }
+    if (previousSlug && previousSlug !== slug) {
+      paths.add(`/careers/${previousSlug}`);
+      tags.push(`career-${previousSlug}`);
+    }
+    await revalidateFrontend({ paths: Array.from(paths), tags, revalidateSitemap: true });
+  } catch (err) {
+    console.warn("[REVALIDATE_CAREER_WARN]", err?.message);
+  }
+}
 
 const MANAGER_ROLES = new Set(["super_admin", "admin", "editor"]);
 const canManage = (user) => MANAGER_ROLES.has(user?.role);
@@ -318,6 +345,7 @@ export const createCareer = async (request, response) => {
       resourceName: career.jobTitle,
       after: careerSnapshot(career),
     });
+    await syncCareerFrontend(career.slug);
 
     return response.status(201).json({
       success: true,
@@ -369,6 +397,7 @@ export const updateCareer = async (request, response) => {
       before,
       after: careerSnapshot(career),
     });
+    await syncCareerFrontend(career.slug, before.slug);
 
     return response.status(200).json({
       success: true,
@@ -419,6 +448,7 @@ export const deleteCareer = async (request, response) => {
       before,
       after: careerSnapshot(career),
     });
+    await syncCareerFrontend(career.slug);
 
     return response.status(200).json({
       success: true,

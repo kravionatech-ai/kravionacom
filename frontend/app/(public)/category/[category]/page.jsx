@@ -27,7 +27,7 @@ export async function generateStaticParams() {
   const slugs = new Set(KNOWN_CATEGORIES);
   try {
     const res = await fetch(`${API_URL}/categories`, {
-      next: { revalidate: 3600 },
+      next: { revalidate: 3600, tags: ["categories"] },
       headers: { Accept: "application/json" },
     });
     if (res.ok) {
@@ -47,13 +47,13 @@ async function getCategoryData(slug) {
   try {
     const [categoryResponse, postsResponse] = await Promise.all([
       fetch(`${API_URL}/category/${encodeURIComponent(slug)}`, {
-        next: { revalidate: 3600 },
+        next: { revalidate: 3600, tags: ["categories", `category-${slug}`] },
         headers: { Accept: "application/json" },
       }),
       fetch(
         `${API_URL}/public/posts?category=${encodeURIComponent(slug)}&page=1&limit=50`,
         {
-          next: { revalidate: 3600 },
+          next: { revalidate: 3600, tags: ["posts", "categories", `category-${slug}`] },
           headers: { Accept: "application/json" },
         },
       ),

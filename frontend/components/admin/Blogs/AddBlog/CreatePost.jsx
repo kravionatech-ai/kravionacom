@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import dynamic from "next/dynamic";
 const TiptapEditor = dynamic(() => import("./TiptapEditor"), { ssr: false });
+import { apiRequest } from "@/components/admin/api";
 import ImageUploader from "./ImageUploader";
 import {
   autoFillSeoAeoFields,
@@ -412,8 +413,7 @@ export default function CreatePost({ mode = "create", postId }) {
   const isDirty = useMemo(() => JSON.stringify(data) !== savedSnapshot, [data, savedSnapshot]);
 
   useEffect(() => {
-    fetch(`/api/v1/categories`)
-      .then((r) => r.json())
+    apiRequest("/categories")
       .then((j) => setCategories(j.data || []))
       .catch(() => {});
   }, []);
@@ -423,13 +423,7 @@ export default function CreatePost({ mode = "create", postId }) {
     setInitializing(true);
     setLoadError("");
     try {
-      const res = await fetch(`/api/v1/private/post/${postId}`, {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-      });
-      const json = await res.json();
-      if (!res.ok || !json.success) throw new Error(json.message || "Failed to load post");
+      const json = await apiRequest(`/private/post/${postId}`, { fresh: true });
       isSlugManuallyEdited.current = true;
       const normalized = normalizePostForForm(json.data || {});
       setData(normalized);
@@ -526,22 +520,16 @@ export default function CreatePost({ mode = "create", postId }) {
 
       const payload = buildPayload(workingData, submitStatus, categoryPrefix);
       const endpoint = isEdit
-        ? `/api/v1/post/${postId}`
-        : `/api/v1/create-post`;
+        ? `/post/${postId}`
+        : `/create-post`;
       const method = isEdit ? "PATCH" : "POST";
 
       setLoading(true);
       try {
-        const res = await fetch(endpoint, {
+        const json = await apiRequest(endpoint, {
           method,
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
           body: JSON.stringify(payload),
         });
-        const json = await res.json();
-        if (!res.ok) {
-          throw new Error(json.message || `Failed to ${isEdit ? "update" : "create"} post`);
-        }
 
         setErrors({});
         toast.success(

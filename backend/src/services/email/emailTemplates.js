@@ -519,3 +519,63 @@ export function buildEmailFailureNotificationHtml({
     contentHtml,
   });
 }
+
+/**
+ * 6. Admin Password Reset Email
+ */
+export function buildPasswordResetEmailHtml({
+  name = "Admin",
+  resetUrl,
+  expiresInMinutes = 15,
+  requestedAt = new Date(),
+}) {
+  const safeName = escapeHtml(name || "Admin");
+  const safeResetUrl = escapeHtml(resetUrl);
+  const expiresLabel = `${Number(expiresInMinutes) || 15} minutes`;
+
+  const contentHtml = `
+    <div style="margin-bottom: 20px;">
+      <span class="badge badge-primary">Security Verification</span>
+      <h2 style="font-size: 20px; font-weight: 800; color: #0f172a; margin: 12px 0 6px 0;">
+        Reset Your Kraviona Admin Password
+      </h2>
+      <p style="font-size: 14px; color: #475569; margin: 0;">
+        Hello ${safeName}, we received a request to reset the password for your Kraviona Admin account.
+      </p>
+    </div>
+
+    <table class="data-table" cellpadding="0" cellspacing="0">
+      <tr>
+        <td class="data-label">Requested At:</td>
+        <td class="data-value">${new Date(requestedAt).toUTCString()}</td>
+      </tr>
+      <tr>
+        <td class="data-label">Link Expires:</td>
+        <td class="data-value"><strong>${escapeHtml(expiresLabel)}</strong> (single use)</td>
+      </tr>
+    </table>
+
+    <div style="margin: 28px 0; text-align: center;">
+      <a href="${safeResetUrl}" class="btn">
+        Reset Password &rarr;
+      </a>
+    </div>
+
+    <p style="font-size: 13px; color: #64748b; margin: 0 0 12px 0;">
+      If the button above does not work, copy and paste this URL into your browser:
+    </p>
+    <div style="word-break: break-all; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; font-size: 12px; font-family: monospace; color: #0f766e;">
+      ${safeResetUrl}
+    </div>
+
+    <p style="font-size: 12px; color: #64748b; margin: 20px 0 0 0;">
+      If you did not request a password reset, you can safely ignore this email. Your existing password remains active until you use the link above.
+    </p>
+  `;
+
+  return baseLayout({
+    title: "Reset Your Kraviona Admin Password",
+    previewText: `Use this secure link within ${expiresLabel} to reset your Kraviona Admin password.`,
+    contentHtml,
+  });
+}

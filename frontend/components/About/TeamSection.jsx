@@ -13,7 +13,7 @@ const findSocialUrl = (links, platform) =>
 async function getFounder() {
   try {
     const response = await fetch(`${API_URL}/public/team?featured=true`, {
-      next: { revalidate: 60 },
+      next: { revalidate: 60, tags: ["team"] },
     });
     if (!response.ok) return null;
 

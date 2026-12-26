@@ -226,6 +226,56 @@ const queueBlogNotification = async (post) => {
   }
 };
 
+async function syncPostFrontend(post, { previousSlug = "", previousCategorySlug = "" } = {}) {
+  const catSlug = post?.category?.slug || "blog";
+  const paths = new Set([
+    "/",
+    "/blog",
+    "/news",
+    "/category",
+    "/authors/amar-kumar",
+    "/rss.xml",
+    "/llms.txt",
+    "/ai.txt",
+    "/sitemap.xml",
+    "/sitemap_index.xml",
+    "/sitemap",
+    "/sitemap/blog.xml",
+    "/sitemap/news.xml",
+    "/sitemap/categories.xml",
+    "/sitemap/all.xml",
+    `/${catSlug}`,
+    `/category/${catSlug}`,
+    `/sitemap/category-${catSlug}.xml`,
+  ]);
+  const tags = new Set(["posts", "categories", "sitemap", `category-${catSlug}`]);
+
+  if (post?.slug) {
+    paths.add(`/${catSlug}/${post.slug}`);
+    paths.add(`/blog/${post.slug}`);
+    tags.add(`post-${post.slug}`);
+  }
+  if (previousSlug && previousSlug !== post?.slug) {
+    paths.add(`/${catSlug}/${previousSlug}`);
+    paths.add(`/blog/${previousSlug}`);
+    tags.add(`post-${previousSlug}`);
+  }
+  if (previousCategorySlug && previousCategorySlug !== catSlug) {
+    paths.add(`/${previousCategorySlug}`);
+    paths.add(`/category/${previousCategorySlug}`);
+    paths.add(`/sitemap/category-${previousCategorySlug}.xml`);
+    tags.add(`category-${previousCategorySlug}`);
+    if (previousSlug) paths.add(`/${previousCategorySlug}/${previousSlug}`);
+    if (post?.slug) paths.add(`/${previousCategorySlug}/${post.slug}`);
+  }
+
+  await revalidateFrontend({
+    paths: Array.from(paths),
+    tags: Array.from(tags),
+    revalidateSitemap: true,
+  });
+}
+
 export const publicPostFilter = (now = new Date()) => ({
   status: "published",
   $and: [
@@ -435,20 +485,7 @@ export const createPost = async (req, res) => {
 
     // Live Data Synchronization: Instant Next.js revalidation
     try {
-      const catSlug = matchedCategory?.slug || "blog";
-      await revalidateFrontend({
-        paths: [
-          "/sitemap.xml",
-          "/sitemap",
-          "/blog",
-          "/news",
-          `/${catSlug}/${post.slug}`,
-          `/blog/${post.slug}`,
-          `/category/${catSlug}`,
-          "/",
-        ],
-        tags: ["posts", "sitemap", `post-${post.slug}`],
-      });
+      await syncPostFrontend(post);
     } catch (err) {
       console.warn("[REVALIDATE_POST_CREATE_WARN]", err?.message);
     }
@@ -764,20 +801,7 @@ export const deletePost = async (req, res) => {
 
     // Live Data Synchronization: Instant Next.js revalidation
     try {
-      const catSlug = post.category?.slug || "blog";
-      await revalidateFrontend({
-        paths: [
-          "/sitemap.xml",
-          "/sitemap",
-          "/blog",
-          "/news",
-          `/${catSlug}/${post.slug}`,
-          `/blog/${post.slug}`,
-          `/category/${catSlug}`,
-          "/",
-        ],
-        tags: ["posts", "sitemap", `post-${post.slug}`],
-      });
+      await syncPostFrontend(post);
     } catch (err) {
       console.warn("[REVALIDATE_POST_DELETE_WARN]", err?.message);
     }
@@ -870,6 +894,13 @@ export const updatePost = async (req, res) => {
       contentType,
     } = req.body;
 
+    // Capture pre-update snapshot before mutating slug or category so history logs
+    // and frontend cache invalidation target the previous URLs accurately.
+    const previousCategoryId = post.categoryID;
+    const previousCategorySlug = post.category?.slug || "";
+    const wasPublished = post.status === "published";
+    const before = { title: post.title, slug: post.slug, status: post.status };
+
     // Only re-slugify / re-check uniqueness if slug or title actually changed.
     if (slug || title) {
       const newSlug = normalizeSlug(slug && slug.trim() ? slug : title || post.title);
@@ -884,11 +915,6 @@ export const updatePost = async (req, res) => {
         post.slug = newSlug; // pre('save') hook records the old slug into previousSlugs
       }
     }
-
-    // Only re-validate the category if the client actually sent one.
-    const previousCategoryId = post.categoryID;
-    const wasPublished = post.status === "published";
-    const before = { title: post.title, slug: post.slug, status: post.status };
 
     if (category !== undefined) {
       const matchedCategory = await validateCategory(category);
@@ -1019,23 +1045,9 @@ export const updatePost = async (req, res) => {
 
     // Live Data Synchronization: Instant Next.js revalidation
     try {
-      const catSlug = post.category?.slug || "blog";
-      const pathsToReval = [
-        "/sitemap.xml",
-        "/sitemap",
-        "/blog",
-        "/news",
-        `/${catSlug}/${post.slug}`,
-        `/blog/${post.slug}`,
-        `/category/${catSlug}`,
-        "/",
-      ];
-      if (before?.slug && before.slug !== post.slug) {
-        pathsToReval.push(`/${catSlug}/${before.slug}`, `/blog/${before.slug}`);
-      }
-      await revalidateFrontend({
-        paths: pathsToReval,
-        tags: ["posts", "sitemap", `post-${post.slug}`],
+      await syncPostFrontend(post, {
+        previousSlug: before?.slug,
+        previousCategorySlug,
       });
     } catch (err) {
       console.warn("[REVALIDATE_POST_UPDATE_WARN]", err?.message);

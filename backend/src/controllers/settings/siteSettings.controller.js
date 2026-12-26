@@ -147,6 +147,7 @@ async function triggerFrontendSeoRevalidation() {
       ],
       tags: ["site-settings", "code-injection"],
       revalidateSitemap: true,
+      revalidateLayout: true,
     });
   } catch (error) {
     // Non-blocking: settings save succeeds even if frontend revalidation is unreachable.

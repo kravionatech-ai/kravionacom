@@ -1,6 +1,18 @@
 import bcrypt from "bcryptjs";
 import { Auth } from "../../models/auth/auth.models.js";
 import { hasOwn, parseBoolean } from "../../utils/requestValues.js";
+import { revalidateFrontend } from "../../utils/revalidateFrontend.js";
+
+async function syncUsersFrontend() {
+  try {
+    await revalidateFrontend({
+      paths: ["/team", "/about", "/authors/amar-kumar", "/blog", "/news"],
+      tags: ["team", "posts"],
+    });
+  } catch (err) {
+    console.warn("[REVALIDATE_USERS_WARN]", err?.message);
+  }
+}
 
 const USER_ROLES = ["super_admin", "admin", "editor", "viewer", "user"];
 const MANAGER_ROLES = ["admin"];
@@ -187,6 +199,7 @@ export const createUser = async (req, res) => {
         emailNotifications: preferences.emailNotifications ?? true,
       },
     });
+    await syncUsersFrontend();
 
     return res.status(201).json({
       success: true,
@@ -272,6 +285,7 @@ export const updateUser = async (req, res) => {
     }
 
     await targetUser.save();
+    await syncUsersFrontend();
 
     return res.status(200).json({
       success: true,
@@ -310,6 +324,7 @@ export const deleteUser = async (req, res) => {
 
 
     await targetUser.deleteOne();
+    await syncUsersFrontend();
 
     return res.status(200).json({
       success: true,

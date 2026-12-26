@@ -43,7 +43,14 @@ export async function routeWorkspace(request: NextRequest) {
     url.pathname = "/admin/blog";
     return NextResponse.redirect(url);
   }
-  if (path === "/admin/login" || hasAdminAccess(request)) return NextResponse.next();
+  if (
+    path === "/admin/login" ||
+    path === "/admin/forgot-password" ||
+    path === "/admin/reset-password" ||
+    hasAdminAccess(request)
+  ) {
+    return NextResponse.next();
+  }
 
   if (request.cookies.has("refreshToken")) {
     const response = await fetch("http://127.0.0.1:" + (process.env.PORT || "3000") + "/api/v1/auth/refresh", {

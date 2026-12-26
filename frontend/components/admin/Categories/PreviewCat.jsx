@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
+import { apiRequest } from "@/components/admin/api";
 import { ErrorState, SkeletonBlock, StatusBadge } from "@/components/admin/ui";
 
 function InfoBlock({ label, value }) {
@@ -26,10 +27,8 @@ export default function PreviewCat({ id, setPreviewCat }) {
     if (!id) return;
     let active = true;
 
-    fetch(`/api/v1/category/${id}`)
-      .then(async (res) => {
-        const result = await res.json();
-        if (!res.ok) throw new Error(result.message || "Failed to load category.");
+    apiRequest(`/category/${id}`, { fresh: true })
+      .then((result) => {
         if (active) setData(result.data || result.category || result);
       })
       .catch((err) => {

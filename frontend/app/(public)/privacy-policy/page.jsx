@@ -1,4 +1,6 @@
 import LegalDocumentPage from "@/components/Legal/LegalDocumentPage";
+import { getDynamicPage } from "@/lib/pagesApi";
+import { getPublicSiteSeoSettings, resolveSiteRobots } from "@/lib/siteSettings";
 import {
   canonicalUrl,
   defaultRobots,
@@ -12,46 +14,59 @@ const title = "Privacy Policy & Cookie Standards";
 const description =
   "Learn how Kraviona handles personal information, protects forms and lets you manage cookies for Google Analytics, advertising and site preferences.";
 
-export const dynamic = "force-static";
+export const revalidate = 3600;
 
-export const metadata = {
-  title: { absolute: "Privacy Policy | Kraviona Tech Solutions" },
-  description,
-  keywords: [
-    "Kraviona privacy policy",
-    "Kraviona cookie policy",
-    "DPDP Act India compliance",
-    "Kraviona data protection",
-    "IT services privacy policy Delhi",
-    "web development company privacy policy",
-  ],
-  alternates: { canonical },
-  robots: defaultRobots,
-  openGraph: {
-    type: "website",
-    locale: "en_IN",
-    url: canonical,
-    title: "Privacy Policy | Kraviona Tech Solutions",
-    description,
-    siteName: SITE_NAME,
-    images: [
-      {
-        url: "/images/studio/privacy.webp",
-        width: 512,
-        height: 343,
-        alt: "Kraviona Privacy Policy & Cookie Standards",
-      },
+export async function generateMetadata() {
+  const [dynamicPage, siteSettings] = await Promise.all([
+    getDynamicPage("privacy-policy"),
+    getPublicSiteSeoSettings(),
+  ]);
+  const seo = dynamicPage?.seo || {};
+  const globalSeo = siteSettings?.seoSettings || {};
+  const resolvedTitle = seo.metaTitle || "Privacy Policy | Kraviona Tech Solutions";
+  const resolvedDesc = seo.metaDescription || description;
+  const resolvedCanonical = seo.canonicalUrl || canonical;
+  const ogImage = seo.ogImage || "/images/studio/privacy.webp";
+
+  return {
+    title: { absolute: resolvedTitle },
+    description: resolvedDesc,
+    keywords: [
+      "Kraviona privacy policy",
+      "Kraviona cookie policy",
+      "DPDP Act India compliance",
+      "Kraviona data protection",
+      "IT services privacy policy Delhi",
+      "web development company privacy policy",
     ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    site: SITE_TWITTER,
-    creator: SITE_TWITTER,
-    title: "Privacy Policy | Kraviona Tech Solutions",
-    description,
-    images: ["/images/studio/privacy.webp"],
-  },
-};
+    alternates: { canonical: resolvedCanonical },
+    robots: resolveSiteRobots(globalSeo, defaultRobots, Boolean(seo.noIndex)),
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      url: resolvedCanonical,
+      title: seo.ogTitle || "Privacy Policy | Kraviona Tech Solutions",
+      description: seo.ogDescription || resolvedDesc,
+      siteName: globalSeo.siteName || SITE_NAME,
+      images: [
+        {
+          url: ogImage,
+          width: 512,
+          height: 343,
+          alt: "Kraviona Privacy Policy & Cookie Standards",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      site: globalSeo.twitterHandle || SITE_TWITTER,
+      creator: globalSeo.twitterHandle || SITE_TWITTER,
+      title: seo.twitterTitle || "Privacy Policy | Kraviona Tech Solutions",
+      description: seo.twitterDescription || resolvedDesc,
+      images: [ogImage],
+    },
+  };
+}
 
 const sections = [
   {

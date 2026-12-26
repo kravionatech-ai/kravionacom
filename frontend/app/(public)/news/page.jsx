@@ -70,7 +70,7 @@ async function getInitialNewsPosts() {
       `${API_URL}/public/posts?contentType=news&page=1&limit=13`,
       {
         headers: { Accept: "application/json" },
-        next: { revalidate: 3600 },
+        next: { revalidate: 3600, tags: ["posts"] },
       }
     );
     if (!res.ok) return { posts: [], pagination: {} };

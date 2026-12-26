@@ -77,7 +77,7 @@ export const metadata = buildMetadata({
 async function getTeamMembers() {
   try {
     const response = await fetch(`${API_URL}/public/team`, {
-      next: { revalidate: 3600 },
+      next: { revalidate: 3600, tags: ["team"] },
     });
 
     if (!response.ok) return fallbackMembers;

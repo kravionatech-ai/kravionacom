@@ -24,6 +24,7 @@ import {
   buildAdminReplyHtml,
   buildNewInquiryNotificationHtml,
   buildEmailFailureNotificationHtml,
+  buildPasswordResetEmailHtml,
   escapeHtml,
 } from "./emailTemplates.js";
 
@@ -1828,4 +1829,42 @@ export const registerResendWebhook = async (endpointUrl) => {
   }
 
   return res.data;
+};
+
+export const sendPasswordResetEmail = async ({
+  to,
+  recipientName = "Admin",
+  resetUrl,
+  expiresInMinutes = 15,
+  adminUser = null,
+}) => {
+  const html = buildPasswordResetEmailHtml({
+    name: recipientName,
+    resetUrl,
+    expiresInMinutes,
+    requestedAt: new Date(),
+  });
+
+  const text = [
+    `Hello ${recipientName || "Admin"},`,
+    "",
+    "We received a request to reset your Kraviona Admin password.",
+    `Use this link within ${expiresInMinutes} minutes (single use):`,
+    resetUrl,
+    "",
+    "If you did not request this, you can safely ignore this email.",
+  ].join("\n");
+
+  return dispatchAndRecordOutboundEmail({
+    conversationId: `pwd-reset-${Date.now()}`,
+    messageId: generateUniqueId("PWD"),
+    to: [to],
+    recipientName,
+    subject: "Reset Your Kraviona Admin Password",
+    html,
+    text,
+    source: "password_reset",
+    adminUser,
+    throwOnFailure: true,
+  });
 };

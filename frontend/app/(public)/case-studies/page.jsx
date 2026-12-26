@@ -50,7 +50,7 @@ export const metadata = {
 async function getPublicProjects() {
   try {
     const response = await fetch(`${API_URL}/projects`, {
-      next: { revalidate },
+      next: { revalidate, tags: ["projects"] },
       headers: { Accept: "application/json" },
     });
     if (!response.ok) return [];

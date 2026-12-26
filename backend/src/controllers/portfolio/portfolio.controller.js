@@ -4,6 +4,34 @@ import { publicProjects } from "../../data/publicCatalog.js";
 import { recordActivity } from "../../utils/activityLogger.js";
 import { parseBoolean } from "../../utils/requestValues.js";
 import { invalidateSearchIndex } from "../../services/search/search.service.js";
+import { revalidateFrontend } from "../../utils/revalidateFrontend.js";
+
+async function syncPortfolioFrontend(slug, previousSlug = "") {
+  try {
+    const paths = new Set([
+      "/",
+      "/case-studies",
+      "/gallery",
+      "/instant-website-development-deployment",
+      "/sitemap",
+      "/sitemap.xml",
+      "/sitemap_index.xml",
+      "/sitemap/pages.xml",
+    ]);
+    const tags = ["projects"];
+    if (slug) {
+      paths.add(`/case-studies/${slug}`);
+      tags.push(`project-${slug}`);
+    }
+    if (previousSlug && previousSlug !== slug) {
+      paths.add(`/case-studies/${previousSlug}`);
+      tags.push(`project-${previousSlug}`);
+    }
+    await revalidateFrontend({ paths: Array.from(paths), tags, revalidateSitemap: true });
+  } catch (err) {
+    console.warn("[REVALIDATE_PORTFOLIO_WARN]", err?.message);
+  }
+}
 
 const canManage = (user) => ["super_admin", "admin", "editor"].includes(user?.role);
 const canManageAll = (user) => user?.role === "admin";
@@ -65,6 +93,7 @@ export const createProject = async (req, res) => {
     if (!value.title || !value.description) return res.status(400).json({ success: false, message: "Title and description are required" });
     const data = await Project.create({ ...value, createdBy: req.user.id });
     invalidateSearchIndex();
+    await syncPortfolioFrontend(data.slug);
     await recordActivity(req, { userID: req.user.id, module: "portfolio", action: "created", resourceId: data._id, resourceName: data.title, after: { title: data.title, isActive: data.isActive } });
     return res.status(201).json({ success: true, message: "Portfolio project created", data });
   } catch (error) {
@@ -81,6 +110,7 @@ export const updateProject = async (req, res) => {
     Object.assign(project, normalize({ ...project.toObject(), ...req.body }));
     await project.save();
     invalidateSearchIndex();
+    await syncPortfolioFrontend(project.slug, before.slug);
     await recordActivity(req, { userID: req.user.id, module: "portfolio", action: "updated", resourceId: project._id, resourceName: project.title, before, after: { title: project.title, slug: project.slug, isActive: project.isActive } });
     return res.status(200).json({ success: true, message: "Portfolio project updated", data: project });
   } catch (error) {
@@ -94,6 +124,7 @@ export const deleteProject = async (req, res) => {
     const data = await Project.findOneAndDelete(canManageAll(req.user) ? { _id: req.params.id } : { _id: req.params.id, createdBy: req.user.id });
     if (!data) return res.status(404).json({ success: false, message: "No data found." });
     invalidateSearchIndex();
+    await syncPortfolioFrontend(data.slug);
     await recordActivity(req, { userID: req.user.id, module: "portfolio", action: "deleted", resourceId: data._id, resourceName: data.title, before: { title: data.title, slug: data.slug } });
     return res.status(200).json({ success: true, message: "Portfolio project deleted" });
   } catch (error) {

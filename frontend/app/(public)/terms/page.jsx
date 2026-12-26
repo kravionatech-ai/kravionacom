@@ -1,4 +1,6 @@
 import LegalDocumentPage from "@/components/Legal/LegalDocumentPage";
+import { getDynamicPage } from "@/lib/pagesApi";
+import { getPublicSiteSeoSettings, resolveSiteRobots } from "@/lib/siteSettings";
 import {
   canonicalUrl,
   defaultRobots,
@@ -12,44 +14,57 @@ const title = "Terms and Conditions";
 const description =
   "Read Kraviona's Terms and Conditions for website use, IT services, payments, intellectual property, delivery, confidentiality, and dispute resolution.";
 
-export const dynamic = "force-static";
+export const revalidate = 3600;
 
-export const metadata = {
-  title: { absolute: "Terms and Conditions | Kraviona Tech Solutions" },
-  description,
-  keywords: [
-    "Kraviona terms and conditions",
-    "Kraviona terms of service",
-    "IT services terms India",
-    "web development service agreement",
-  ],
-  alternates: { canonical },
-  robots: defaultRobots,
-  openGraph: {
-    type: "website",
-    locale: "en_IN",
-    url: canonical,
-    title: "Terms and Conditions | Kraviona",
-    description,
-    siteName: SITE_NAME,
-    images: [
-      {
-        url: "/images/studio/terms.webp",
-        width: 512,
-        height: 344,
-        alt: "Kraviona Terms and Conditions",
-      },
+export async function generateMetadata() {
+  const [dynamicPage, siteSettings] = await Promise.all([
+    getDynamicPage("terms"),
+    getPublicSiteSeoSettings(),
+  ]);
+  const seo = dynamicPage?.seo || {};
+  const globalSeo = siteSettings?.seoSettings || {};
+  const resolvedTitle = seo.metaTitle || "Terms and Conditions | Kraviona Tech Solutions";
+  const resolvedDesc = seo.metaDescription || description;
+  const resolvedCanonical = seo.canonicalUrl || canonical;
+  const ogImage = seo.ogImage || "/images/studio/terms.webp";
+
+  return {
+    title: { absolute: resolvedTitle },
+    description: resolvedDesc,
+    keywords: [
+      "Kraviona terms and conditions",
+      "Kraviona terms of service",
+      "IT services terms India",
+      "web development service agreement",
     ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    site: SITE_TWITTER,
-    creator: SITE_TWITTER,
-    title: "Terms and Conditions | Kraviona",
-    description,
-    images: ["/images/studio/terms.webp"],
-  },
-};
+    alternates: { canonical: resolvedCanonical },
+    robots: resolveSiteRobots(globalSeo, defaultRobots, Boolean(seo.noIndex)),
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      url: resolvedCanonical,
+      title: seo.ogTitle || "Terms and Conditions | Kraviona",
+      description: seo.ogDescription || resolvedDesc,
+      siteName: globalSeo.siteName || SITE_NAME,
+      images: [
+        {
+          url: ogImage,
+          width: 512,
+          height: 344,
+          alt: "Kraviona Terms and Conditions",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      site: globalSeo.twitterHandle || SITE_TWITTER,
+      creator: globalSeo.twitterHandle || SITE_TWITTER,
+      title: seo.twitterTitle || "Terms and Conditions | Kraviona",
+      description: seo.twitterDescription || resolvedDesc,
+      images: [ogImage],
+    },
+  };
+}
 
 const sections = [
   {

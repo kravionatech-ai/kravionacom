@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 import { ArrowLeft } from "lucide-react";
+import { apiRequest } from "@/components/admin/api";
 import ImageUploader from "@/components/admin/Blogs/AddBlog/ImageUploader";
 import {
   Field,
@@ -59,17 +60,10 @@ export default function CreateCategory() {
 
     setLoading(true);
     try {
-      const res = await fetch(`/api/v1/create-category`, {
+      const data = await apiRequest("/create-category", {
         method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.message || "Failed to save category.");
-      }
 
       toast.success(data.message || "Category created.");
       router.push("/admin/category");

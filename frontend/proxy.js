@@ -60,8 +60,6 @@ const isSessionQueryParameter = (key) => {
   );
 };
 
-let cachedRedirects = null;
-let lastFetchedAt = 0;
 const CACHE_TTL_MS = 60 * 1000;
 
 const API_BASE = (
@@ -70,13 +68,14 @@ const API_BASE = (
 
 async function getActiveRedirects() {
   const now = Date.now();
-  if (cachedRedirects && now - lastFetchedAt < CACHE_TTL_MS) {
-    return cachedRedirects;
+  const cached = globalThis.__kravionaRedirectCache;
+  if (cached?.map && now - cached.fetchedAt < CACHE_TTL_MS) {
+    return cached.map;
   }
 
   try {
     const res = await fetch(`${API_BASE}/public/redirects`, {
-      next: { revalidate: 60 },
+      next: { revalidate: 60, tags: ["redirects"] },
       headers: { Accept: "application/json" },
     });
 
@@ -93,9 +92,8 @@ async function getActiveRedirects() {
             });
           }
         }
-        cachedRedirects = map;
-        lastFetchedAt = now;
-        return cachedRedirects;
+        globalThis.__kravionaRedirectCache = { map, fetchedAt: now };
+        return map;
       }
     }
   } catch {

@@ -1,5 +1,18 @@
 import { RedirectModel } from "../../models/settings/redirect.model.js";
 
+import { revalidateFrontend } from "../../utils/revalidateFrontend.js";
+
+async function syncRedirectsFrontend() {
+  try {
+    await revalidateFrontend({
+      paths: ["/", "/sitemap.xml"],
+      tags: ["redirects"],
+    });
+  } catch (err) {
+    console.warn("[REVALIDATE_REDIRECT_WARN]", err?.message);
+  }
+}
+
 // ─── GET /public/redirects ───────────────────────────────────────────────────
 // Public endpoint — the Next.js middleware fetches this to apply redirects.
 // Only returns active redirects; intentionally lightweight (source/destination/type only).
@@ -98,6 +111,7 @@ export const createRedirect = async (req, res) => {
       active: Boolean(active),
     });
     await redirect.save();
+    await syncRedirectsFrontend();
 
     return res.status(201).json({ success: true, message: "Redirect created", data: redirect });
   } catch (error) {
@@ -148,6 +162,7 @@ export const updateRedirect = async (req, res) => {
       { new: true, runValidators: true }
     );
     if (!updated) return res.status(404).json({ success: false, message: "Redirect not found" });
+    await syncRedirectsFrontend();
 
     return res.status(200).json({ success: true, message: "Redirect updated", data: updated });
   } catch (error) {
@@ -167,6 +182,7 @@ export const deleteRedirect = async (req, res) => {
     const { id } = req.params;
     const redirect = await RedirectModel.findByIdAndDelete(id);
     if (!redirect) return res.status(404).json({ success: false, message: "Redirect not found" });
+    await syncRedirectsFrontend();
 
     return res.status(200).json({ success: true, message: "Redirect deleted" });
   } catch (error) {

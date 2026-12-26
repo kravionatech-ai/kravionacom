@@ -1,6 +1,18 @@
 import slugify from "slugify";
 import { TeamMemberModel } from "../../models/team/team.model.js";
 import { hasOwn, parseBoolean } from "../../utils/requestValues.js";
+import { revalidateFrontend } from "../../utils/revalidateFrontend.js";
+
+async function syncTeamFrontend() {
+  try {
+    await revalidateFrontend({
+      paths: ["/", "/team", "/about", "/authors/amar-kumar"],
+      tags: ["team"],
+    });
+  } catch (err) {
+    console.warn("[REVALIDATE_TEAM_WARN]", err?.message);
+  }
+}
 
 const MANAGER_ROLES = ["admin"];
 const TEAM_STATUSES = ["active", "inactive"];
@@ -178,6 +190,7 @@ export const createTeamMember = async (req, res) => {
 
     const payload = buildTeamPayload(req.body);
     const member = await TeamMemberModel.create(payload);
+    await syncTeamFrontend();
 
     return res.status(201).json({
       success: true,
@@ -213,6 +226,7 @@ export const updateTeamMember = async (req, res) => {
     });
 
     await member.save();
+    await syncTeamFrontend();
 
     const updatedMember = await TeamMemberModel.findById(member._id).lean();
 
@@ -245,6 +259,7 @@ export const deleteTeamMember = async (req, res) => {
     }
 
     await member.deleteOne();
+    await syncTeamFrontend();
 
     return res.status(200).json({
       success: true,

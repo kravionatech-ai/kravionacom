@@ -59,6 +59,9 @@ export async function POST(request) {
         const cleanTag = t.trim();
         try {
           revalidateTag(cleanTag, { expire: 0 });
+          if (cleanTag === "redirects") {
+            globalThis.__kravionaRedirectCache = null;
+          }
           revalidated.tags.push(cleanTag);
         } catch (err) {
           console.error(`[REVALIDATE_TAG_ERROR] Failed to revalidate tag ${cleanTag}:`, err?.message);
@@ -93,6 +96,9 @@ export async function POST(request) {
           "/sitemap/news.xml",
           "/sitemap/blog.xml",
           "/sitemap/all.xml",
+          "/category",
+          "/authors/amar-kumar",
+          "/rss.xml",
           "/robots.txt",
           "/llms.txt",
           "/ai.txt",
