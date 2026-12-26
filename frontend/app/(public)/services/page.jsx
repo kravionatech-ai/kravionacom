@@ -150,6 +150,23 @@ const MainServices = async () => {
                 {s.name}
               </Link>
             ))}
+            <Link
+              href="/instant-website-development-deployment"
+              className="inline-flex min-h-11 items-center px-4 py-2 text-sm font-semibold text-primary-hover border border-primary-hover/30 rounded-full hover:bg-primary-hover hover:text-white transition-all duration-200"
+            >
+              Instant Website Development &amp; Deployment
+            </Link>
+            <Link
+              href="/tools"
+              className="inline-flex min-h-11 items-center px-4 py-2 text-sm font-semibold text-accent-dark border border-accent-dark/30 rounded-full hover:bg-accent-dark hover:text-white transition-all duration-200"
+            >
+              Free Engineering &amp; SEO Tools
+            </Link>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-4 text-xs font-semibold text-[#2D6E7A]">
+            <Link href="/tools/seo-header-checker" className="underline hover:text-accent">SEO Meta &amp; Header Checker</Link>
+            <Link href="/tools/ai-cost-calculator" className="underline hover:text-accent">AI Cost Calculator</Link>
+            <Link href="/tools/cwv-checklist" className="underline hover:text-accent">Core Web Vitals Checklist</Link>
           </div>
         </div>
       </section>

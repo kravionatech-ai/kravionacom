@@ -71,7 +71,7 @@ export const metadata = {
 
 async function getAuthorPosts() {
   try {
-    const res = await fetch(`${API_URL}/public/posts?limit=12&page=1`, {
+    const res = await fetch(`${API_URL}/public/posts?limit=100&page=1`, {
       next: { revalidate: 3600 },
       headers: { Accept: "application/json" },
     });
@@ -91,6 +91,8 @@ async function getAuthorPosts() {
 
 export default async function AmarKumarAuthorPage() {
   const posts = await getAuthorPosts();
+  const featuredPosts = posts.slice(0, 12);
+  const archivePosts = posts.slice(12);
 
   return (
     <>
@@ -134,7 +136,7 @@ export default async function AmarKumarAuthorPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {posts.map((post) => {
+              {featuredPosts.map((post) => {
                 const cat = post.category?.slug || (post.contentType === "news" ? "news" : "blog");
                 const href = `/${cat}/${post.slug}`;
                 return (
@@ -161,6 +163,29 @@ export default async function AmarKumarAuthorPage() {
                 );
               })}
             </div>
+
+            {archivePosts.length > 0 && (
+              <div className="mt-12 rounded-2xl border border-[#E8E4DE] bg-white p-6 shadow-2xs">
+                <h2 className="text-lg font-extrabold text-[#1A3840] mb-4">
+                  Complete Published Technical Archive ({posts.length} articles)
+                </h2>
+                <ul className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-sm">
+                  {archivePosts.map((post) => {
+                    const cat = post.category?.slug || (post.contentType === "news" ? "news" : "blog");
+                    return (
+                      <li key={post.slug} className="truncate">
+                        <Link
+                          href={`/${cat}/${post.slug}`}
+                          className="text-[#2D6E7A] hover:text-[#C85A3C] font-medium hover:underline"
+                        >
+                          {post.title}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
           </div>
 
         </div>

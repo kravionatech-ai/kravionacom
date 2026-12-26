@@ -1077,6 +1077,16 @@ const nextConfig = {
         destination: "/card",
         permanent: true,
       },
+      {
+        source: "/contact-hero.webp",
+        destination: "/images/office/contact-consultation.webp",
+        permanent: true,
+      },
+      {
+        source: "/og-web3-gaming-2026.png",
+        destination: "/images/studio/web-app-development.webp",
+        permanent: true,
+      },
     ];
   },
 };

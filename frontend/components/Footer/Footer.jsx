@@ -34,6 +34,7 @@ const IT_SERVICES = [
   { name: "React.js Web Development", path: "/services/react-development" },
   { name: "Node.js Backend Systems", path: "/services/nodejs-development" },
   { name: "UI/UX Design Systems", path: "/services/ui-ux-design" },
+  { name: "Rapid Website Launch", path: "/instant-website-development-deployment" },
 ];
 
 const AI_SERVICES = [
@@ -66,6 +67,7 @@ const GROWTH_COMPANY = [
   { name: "Topic Categories", path: "/category" },
   { name: "Tech & AI News", path: "/news" },
   { name: "Careers at Kraviona", path: "/careers" },
+  { name: "Free Engineering Tools", path: "/tools" },
   { name: "Contact & Discovery", path: "/contact" },
 ];
 

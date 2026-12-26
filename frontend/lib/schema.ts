@@ -57,7 +57,7 @@ export const organizationSchema = {
     width: 659,
     height: 226,
   },
-  image: "https://www.kraviona.com/opengraph-image",
+  image: "https://www.kraviona.com/images/studio/home.webp",
   description:
     "Kraviona is a technology and digital solutions company engineering web applications, autonomous AI agents, SaaS products, and automated digital systems for ambitious businesses globally.",
   address: {
@@ -101,7 +101,7 @@ export const localBusinessSchema = {
   "@type": "LocalBusiness",
   "@id": "https://www.kraviona.com/#localbusiness",
   name: "Kraviona Tech Solutions",
-  image: "https://www.kraviona.com/opengraph-image",
+  image: "https://www.kraviona.com/images/studio/home.webp",
   url: "https://www.kraviona.com",
   telephone: "+91-96085-53167",
   email: PUBLIC_CONTACT_EMAIL,
@@ -271,6 +271,7 @@ export function webPageSchema(params: {
   url: string;
   name: string;
   description: string;
+  image?: string;
   datePublished?: string;
   dateModified?: string;
 }) {
@@ -285,7 +286,7 @@ export function webPageSchema(params: {
     about: { "@id": "https://www.kraviona.com/#org" },
     primaryImageOfPage: {
       "@type": "ImageObject",
-      url: "https://www.kraviona.com/og-image.jpg",
+      url: params.image || "https://www.kraviona.com/images/studio/home.webp",
       width: 1200,
       height: 630,
     },

@@ -132,15 +132,23 @@ Technical SEO, Answer Engine Optimization (AEO), Generative Engine Optimization 
 - [Brand Identity & Technical Design](https://www.kraviona.com/services/brand-identity)
 - [Category Overview](https://www.kraviona.com/services/branding-marketing)
 
-## Key Company Pages
+## Key Company Pages & Free Tools
 - [Enterprise Solutions](https://www.kraviona.com/solutions)
 - [Pricing & Models](https://www.kraviona.com/pricing)
 - [Case Studies](https://www.kraviona.com/case-studies)
+- [Work Gallery](https://www.kraviona.com/gallery)
 - [Engineering Insights Blog](https://www.kraviona.com/blog)
+- [Blog Topic Categories](https://www.kraviona.com/category)
 - [Industry News](https://www.kraviona.com/news)
 - [Leadership & Team](https://www.kraviona.com/team)
+- [Careers](https://www.kraviona.com/careers)
 - [About Us](https://www.kraviona.com/about)
 - [Contact & Discovery](https://www.kraviona.com/contact)
+- [Free Engineering & SEO Tools](https://www.kraviona.com/tools)
+- [SEO Meta & Header Checker](https://www.kraviona.com/tools/seo-header-checker)
+- [AI Workflow Cost Calculator](https://www.kraviona.com/tools/ai-cost-calculator)
+- [Core Web Vitals Deploy Checklist](https://www.kraviona.com/tools/cwv-checklist)
+- [What Is a Smart Contract Guide](https://www.kraviona.com/blockchain/what-is-a-smart-contract)
 
 ## Feeds & Discovery
 - [XML Sitemap Index](https://www.kraviona.com/sitemap.xml)

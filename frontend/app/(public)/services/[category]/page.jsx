@@ -703,8 +703,69 @@ export default async function ServicesDetails({ params }) {
                       • In-depth guide on <Link href="/mern-stack/what-is-mern-stack-2026" className="text-[#2D6E7A] font-semibold underline hover:text-accent">what is MERN stack</Link> in 2026
                     </li>
                     <li>
+                      • <Link href="/mern-stack/mern-stack-interview-questions-2026" className="text-[#2D6E7A] font-semibold underline hover:text-accent">MERN stack technical interview questions</Link>
+                    </li>
+                    <li>
+                      • <Link href="/mern-stack/mern-stack-vs-mean-stack-2026" className="text-[#2D6E7A] font-semibold underline hover:text-accent">MERN vs MEAN stack trade-offs</Link>
+                    </li>
+                    <li>
+                      • <Link href="/instant-website-development-deployment" className="text-[#2D6E7A] font-semibold underline hover:text-accent">Rapid Next.js website development &amp; deployment</Link>
+                    </li>
+                    <li>
                       • Project example: <Link href="/case-studies/alokworld-community-directory" className="text-[#2D6E7A] font-semibold underline hover:text-accent">Community directory case study</Link>
                     </li>
+                  </ul>
+                </div>
+              )}
+              {service.slug === "full-stack-development" && (
+                <div className="mb-8 rounded-2xl border border-[#2D6E7A]/20 bg-[#EAF3F5]/60 p-5 text-sm text-[#1A3840] leading-relaxed">
+                  <p className="font-bold mb-2 text-[#2D6E7A]">Full-Stack Engineering Guides &amp; Stack Comparisons:</p>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+                    <li>• <Link href="/technology-and-programming/top-programming-languages-to-learn-2026" className="text-[#2D6E7A] font-semibold underline hover:text-accent">Top programming languages across 2026–2027</Link></li>
+                    <li>• <Link href="/technology-and-programming/java-full-stack-developer-roadmap-2026-how-to-actually-get-job-ready" className="text-[#2D6E7A] font-semibold underline hover:text-accent">Java full-stack developer roadmap</Link></li>
+                    <li>• <Link href="/next-gen-web-development/java-full-stack-development-for-businesses-cost-hiring-and-when-its-the-right-call" className="text-[#2D6E7A] font-semibold underline hover:text-accent">Java full-stack architecture for businesses</Link></li>
+                    <li>• <Link href="/instant-website-development-deployment" className="text-[#2D6E7A] font-semibold underline hover:text-accent">Rapid Next.js launch &amp; deployment</Link></li>
+                  </ul>
+                </div>
+              )}
+              {service.slug === "ai-automation" && (
+                <div className="mb-8 rounded-2xl border border-[#2D6E7A]/20 bg-[#EAF3F5]/60 p-5 text-sm text-[#1A3840] leading-relaxed">
+                  <p className="font-bold mb-2 text-[#2D6E7A]">AI Workflow Resources &amp; Budgeting Tool:</p>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+                    <li>• <Link href="/ai-and-automation/ai-automation-agency-india" className="text-[#2D6E7A] font-semibold underline hover:text-accent">How to evaluate an AI automation agency</Link></li>
+                    <li>• <Link href="/ai-and-automation/ai-in-healthcare-guide-2026" className="text-[#2D6E7A] font-semibold underline hover:text-accent">AI in healthcare workflows &amp; compliance</Link></li>
+                    <li>• <Link href="/next-gen-web-development/how-to-use-ai-in-real-estate" className="text-[#2D6E7A] font-semibold underline hover:text-accent">Practical AI adoption in real estate operations</Link></li>
+                    <li>• <Link href="/tools/ai-cost-calculator" className="text-[#2D6E7A] font-semibold underline hover:text-accent">AI Workflow &amp; Token Cost Calculator</Link></li>
+                  </ul>
+                </div>
+              )}
+              {service.slug === "ai-chatbot-development" && (
+                <div className="mb-8 rounded-2xl border border-[#2D6E7A]/20 bg-[#EAF3F5]/60 p-5 text-sm text-[#1A3840] leading-relaxed">
+                  <p className="font-bold mb-2 text-[#2D6E7A]">Conversational AI &amp; Messaging Architecture Guides:</p>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+                    <li>• <Link href="/ai-and-automation/ai-chatbot-development-company-india" className="text-[#2D6E7A] font-semibold underline hover:text-accent">Custom AI chatbot engineering guide</Link></li>
+                    <li>• <Link href="/ai-and-automation/whatsapp-automation-for-business-india" className="text-[#2D6E7A] font-semibold underline hover:text-accent">WhatsApp automation workflows for India</Link></li>
+                    <li>• <Link href="/tools/ai-cost-calculator" className="text-[#2D6E7A] font-semibold underline hover:text-accent">Estimate monthly AI token &amp; API cost</Link></li>
+                  </ul>
+                </div>
+              )}
+              {(service.slug === "technical-seo" || service.slug === "web-performance-optimization") && (
+                <div className="mb-8 rounded-2xl border border-[#2D6E7A]/20 bg-[#EAF3F5]/60 p-5 text-sm text-[#1A3840] leading-relaxed">
+                  <p className="font-bold mb-2 text-[#2D6E7A]">Free Engineering Diagnostics &amp; Playbooks:</p>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+                    <li>• <Link href="/tools/seo-header-checker" className="text-[#2D6E7A] font-semibold underline hover:text-accent">SEO Meta, Canonical &amp; Header Checker</Link></li>
+                    <li>• <Link href="/tools/cwv-checklist" className="text-[#2D6E7A] font-semibold underline hover:text-accent">Core Web Vitals &amp; Deploy Gate Checklist</Link></li>
+                    <li>• <Link href="/technical-seo/fix-crawl-budget-waste-technical-seo-guide-2026" className="text-[#2D6E7A] font-semibold underline hover:text-accent">Fix crawl budget waste guide</Link></li>
+                    <li>• <Link href="/next-gen-web-development/core-web-vitals-2026-guide" className="text-[#2D6E7A] font-semibold underline hover:text-accent">Core Web Vitals 2026 technical guide</Link></li>
+                  </ul>
+                </div>
+              )}
+              {service.slug === "database-architecture" && (
+                <div className="mb-8 rounded-2xl border border-[#2D6E7A]/20 bg-[#EAF3F5]/60 p-5 text-sm text-[#1A3840] leading-relaxed">
+                  <p className="font-bold mb-2 text-[#2D6E7A]">Ledger vs. Database Architecture Guides:</p>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+                    <li>• <Link href="/blockchain/what-is-a-smart-contract" className="text-[#2D6E7A] font-semibold underline hover:text-accent">Smart contracts vs. standard databases</Link></li>
+                    <li>• <Link href="/blockchain/blockchain-development-indian-businesses-guide-2026" className="text-[#2D6E7A] font-semibold underline hover:text-accent">Distributed ledger design guide</Link></li>
                   </ul>
                 </div>
               )}

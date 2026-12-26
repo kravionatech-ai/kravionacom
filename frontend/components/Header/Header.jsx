@@ -54,6 +54,7 @@ const SERVICE_CATEGORIES = [
       { name: "React.js Development", path: "/services/react-development", desc: "Dynamic React frontends & UI", Icon: Code2 },
       { name: "Node.js Development", path: "/services/nodejs-development", desc: "Scalable APIs & backend services", Icon: ServerCog },
       { name: "UI/UX Design", path: "/services/ui-ux-design", desc: "Wireframes, Figma & design systems", Icon: Palette },
+      { name: "Rapid Website Launch", path: "/instant-website-development-deployment", desc: "Scoped Next.js launch & deployment", Icon: Layout },
     ],
   },
   {
@@ -117,6 +118,7 @@ const SIMPLE_MENUS = {
     { name: "Industry Solutions", path: "/solutions", desc: "FinTech, Healthcare, E-Commerce & SaaS", Icon: Building2 },
     { name: "Case Studies", path: "/case-studies", desc: "Real client results & architecture", Icon: FolderKanban },
     { name: "Work Gallery", path: "/gallery", desc: "Visual showcase of shipped work", Icon: Grid3X3 },
+    { name: "Free Engineering Tools", path: "/tools", desc: "SEO header checker, AI cost & CWV checklist", Icon: Gauge },
   ],
   Blog: [
     { name: "All Blog Articles", path: "/blog", Icon: BookOpen },
