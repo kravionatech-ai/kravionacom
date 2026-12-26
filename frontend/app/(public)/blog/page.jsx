@@ -87,7 +87,7 @@ export const metadata = {
     locale: "en_IN",
     images: [
       {
-        url: "/og-image.jpg",
+        url: "/images/studio/review.webp",
         width: 1200,
         height: 630,
         alt: "Kraviona Tech Blog – AI & Software Engineering Insights",
@@ -102,7 +102,7 @@ export const metadata = {
     title: "AI Engineering, MERN & Technical SEO Blog | Kraviona",
     description:
       "Read practical engineering guides from Kraviona on AI agents, workflow automation, Next.js App Router, MERN architecture, and Technical SEO/GEO audits.",
-    images: ["/og-image.jpg"],
+    images: ["/images/studio/review.webp"],
   },
   robots: defaultRobots,
 };

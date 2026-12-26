@@ -27,7 +27,7 @@ export const metadata = {
     locale: "en_IN",
     images: [
       {
-        url: "/og-web-development.jpg",
+        url: "/images/studio/portfolio.webp",
         width: 1600,
         height: 840,
         alt: "Kraviona Case Studies",
@@ -42,7 +42,7 @@ export const metadata = {
     title: "Software Development Case Studies | Kraviona",
     description:
       "Explore Kraviona software development case studies covering architecture choices, engineering deliverables, and production web platforms built to scale.",
-    images: ["/og-web-development.jpg"],
+    images: ["/images/studio/portfolio.webp"],
   },
   robots: defaultRobots,
 };

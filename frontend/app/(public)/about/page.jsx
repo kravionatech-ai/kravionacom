@@ -24,7 +24,7 @@ export async function generateMetadata() {
     "Meet Kraviona, a technology company helping businesses build web applications, develop AI-powered solutions, and automate complex workflows.";
   const canonical = seo.canonicalUrl || canonicalUrl("/about");
   const image = seo.ogImage || globalSeo.ogImage;
-  const ogImage = image && !image.endsWith("/amar.jpeg") ? image : "/images/office/home-hero.webp";
+  const ogImage = image && !image.endsWith("/amar.jpeg") ? image : "/images/studio/studio.webp";
   const siteBrandName = globalSeo.siteName || "Kraviona";
   const twitterHandle = globalSeo.twitterHandle || "@KravionaTech";
 

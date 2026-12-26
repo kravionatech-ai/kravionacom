@@ -38,7 +38,7 @@ export const metadata = {
     locale: "en_IN",
     images: [
       {
-        url: "/images/office/home-hero.webp",
+        url: "/images/studio/gallery.webp",
         width: 1672,
         height: 941,
         alt: "Kraviona Tech Solutions Portfolio",
@@ -51,7 +51,7 @@ export const metadata = {
     creator: "@KravionaTech",
     title,
     description,
-    images: ["/images/office/home-hero.webp"],
+    images: ["/images/studio/gallery.webp"],
   },
   robots: defaultRobots,
 };

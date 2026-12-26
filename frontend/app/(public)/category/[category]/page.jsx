@@ -103,9 +103,26 @@ async function getCategoryData(slug) {
   }
 }
 
+const CATEGORY_OG_MAP = {
+  "ai-news": "/images/studio/launch.webp",
+  "ai-and-automation": "/images/studio/ai-automation.webp",
+  "mern-stack": "/images/studio/mern-stack-development.webp",
+  "technical-seo": "/images/studio/technical-seo.webp",
+  "web-performance": "/images/studio/web-performance-optimization.webp",
+  "devops-and-cloud": "/images/studio/backend-architecture.webp",
+  blockchain: "/images/studio/database-architecture.webp",
+  "technology-and-programming": "/images/studio/full-stack-development.webp",
+  "web-3-development": "/images/studio/web-app-development.webp",
+  "next-gen-web-development": "/images/studio/nextjs-development.webp",
+};
+
 export async function generateMetadata({ params }) {
   const { category } = await params;
   const { category: categoryData } = await getCategoryData(category);
+  const ogImage =
+    categoryData?.ogImage ||
+    CATEGORY_OG_MAP[category] ||
+    "/images/studio/studio.webp";
 
   if (!categoryData) notFound();
 
@@ -141,9 +158,7 @@ export async function generateMetadata({ params }) {
       locale: "en_IN",
       images: [
         {
-          url: "/images/office/home-hero.webp",
-          width: 1672,
-          height: 941,
+          url: ogImage,
           alt: `${formattedTitle} – Kraviona Blog`,
         },
       ],
@@ -154,7 +169,7 @@ export async function generateMetadata({ params }) {
       creator: "@KravionaTech",
       title,
       description,
-      images: ["/images/office/home-hero.webp"],
+      images: [ogImage],
     },
     robots: defaultRobots,
   };

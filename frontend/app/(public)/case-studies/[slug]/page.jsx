@@ -59,7 +59,7 @@ export async function generateMetadata({ params }) {
       ? rawDescription
       : rawDescription.slice(0, 152).replace(/\s+\S*$/, "").trim() + "...";
 
-  const ogImage = project.image || "/og-web-development.jpg";
+  const ogImage = project.image || "/images/studio/portfolio.webp";
 
   return {
     title: { absolute: title },

@@ -37,9 +37,9 @@ export const metadata = {
     locale: "en_IN",
     images: [
       {
-        url: "/images/office/services-strategy.webp",
-        width: 1774,
-        height: 887,
+        url: "/images/studio/launch.webp",
+        width: 960,
+        height: 640,
         alt: "Kraviona News - Latest Technology & AI Insights",
       },
     ],
@@ -50,7 +50,7 @@ export const metadata = {
     creator: "@KravionaTech",
     title,
     description,
-    images: ["/images/office/services-strategy.webp"],
+    images: ["/images/studio/launch.webp"],
   },
   robots: defaultRobots,
 };

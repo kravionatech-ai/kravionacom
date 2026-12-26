@@ -44,9 +44,9 @@ export const metadata = {
     locale: "en_IN",
     images: [
       {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
+        url: "/images/studio/pricing.webp",
+        width: 960,
+        height: 640,
         alt: "Kraviona Pricing Plans",
       },
     ],
@@ -58,7 +58,7 @@ export const metadata = {
     title: "Web Development and SEO Pricing India | Kraviona",
     description:
     "Compare project scopes for web development, automation and technical SEO. See which costs to separate when requesting a quote.",
-    images: ["/og-image.jpg"],
+    images: ["/images/studio/pricing.webp"],
   },
   robots: defaultRobots,
 };

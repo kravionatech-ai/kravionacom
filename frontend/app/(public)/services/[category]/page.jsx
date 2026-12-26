@@ -242,6 +242,51 @@ export function generateStaticParams() {
 // path as a genuine 404 instead of redirecting it to the service index.
 export const dynamicParams = true;
 
+const STUDIO_SERVICE_OG = new Set([
+  "account-management",
+  "accounting",
+  "advertising",
+  "ai-automation",
+  "ai-chatbot-development",
+  "api-development",
+  "backend-architecture",
+  "backend-development",
+  "brand-identity",
+  "branding-marketing",
+  "cataloging",
+  "database-architecture",
+  "digital-marketing",
+  "ecommerce-development-marketing",
+  "email-marketing",
+  "full-stack-development",
+  "marketplace-seller",
+  "mern-stack-development",
+  "nextjs-development",
+  "nodejs-development",
+  "performance-ai",
+  "react-development",
+  "saas-development",
+  "seller-training",
+  "social-media-marketing",
+  "technical-seo",
+  "ui-ux-design",
+  "web-app-development",
+  "web-development",
+  "web-performance-optimization",
+]);
+
+function resolveServiceOgImage(slug, seoImage) {
+  const generic =
+    !seoImage ||
+    typeof seoImage !== "string" ||
+    seoImage.endsWith("/og-image.jpg") ||
+    seoImage.endsWith("/og-web-development.jpg");
+  if (!generic) return seoImage;
+  return STUDIO_SERVICE_OG.has(slug)
+    ? `/images/studio/${slug}.webp`
+    : "/images/studio/services.webp";
+}
+
 export async function generateMetadata({ params }) {
   const { category } = await params;
   const slug = category?.toLowerCase()?.trim();
@@ -253,6 +298,7 @@ export async function generateMetadata({ params }) {
   const hub = SERVICE_CATEGORY_HUBS[slug];
   if (hub) {
     const pageUrl = canonicalUrl(`/services/${slug}`);
+    const hubImage = resolveServiceOgImage(slug, "");
     return {
       title: { absolute: hub.metaTitle },
       description: hub.metaDescription,
@@ -263,14 +309,14 @@ export async function generateMetadata({ params }) {
         url: pageUrl,
         type: "website",
         locale: "en_IN",
-        images: [slug === "web-development" ? "/og-web-development.jpg" : "/og-image.jpg"],
+        images: [hubImage],
       },
       twitter: {
         card: "summary_large_image",
         site: twitterHandle,
         title: hub.metaTitle,
         description: hub.metaDescription,
-        images: [slug === "web-development" ? "/og-web-development.jpg" : "/og-image.jpg"],
+        images: [hubImage],
       },
       robots: resolveSiteRobots(globalSeo, defaultRobots, false),
     };
@@ -285,7 +331,7 @@ export async function generateMetadata({ params }) {
 
   const pageUrl = canonicalUrl("/services/" + slug);
   const image = service.seo?.ogImage;
-  const shareImage = typeof image === "string" && image && !image.endsWith("/og-web-development.jpg") ? image : "/og-image.jpg";
+  const shareImage = resolveServiceOgImage(slug, image);
   const metaDescription = (
     service.seo?.metaDescription ||
     `Expert ${service.name} services in Delhi NCR from Kraviona. ${service.description}`

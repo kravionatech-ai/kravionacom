@@ -2,7 +2,6 @@ import LegalDocumentPage from "@/components/Legal/LegalDocumentPage";
 import {
   canonicalUrl,
   defaultRobots,
-  DEFAULT_OG_IMAGE,
   SITE_NAME,
   SITE_TWITTER,
   SITE_URL,
@@ -35,9 +34,9 @@ export const metadata = {
     siteName: SITE_NAME,
     images: [
       {
-        url: DEFAULT_OG_IMAGE,
-        width: 1200,
-        height: 630,
+        url: "/images/studio/terms.webp",
+        width: 512,
+        height: 344,
         alt: "Kraviona Terms and Conditions",
       },
     ],
@@ -48,7 +47,7 @@ export const metadata = {
     creator: SITE_TWITTER,
     title: "Terms and Conditions | Kraviona",
     description,
-    images: [DEFAULT_OG_IMAGE],
+    images: ["/images/studio/terms.webp"],
   },
 };
 

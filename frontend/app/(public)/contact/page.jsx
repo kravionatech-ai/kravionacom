@@ -23,7 +23,13 @@ export async function generateMetadata() {
     seo.metaDescription ||
     "Book a free technical consultation with Kraviona for AI agents, workflow automation, custom software, SaaS development, and digital solutions.";
   const canonical = seo.canonicalUrl || canonicalUrl("/contact");
-  const ogImage = seo.ogImage || globalSeo.ogImage || "/og-image.jpg";
+  const rawOgImage = seo.ogImage || globalSeo.ogImage;
+  const ogImage =
+    rawOgImage &&
+    !rawOgImage.endsWith("/og-image.jpg") &&
+    !rawOgImage.endsWith("/full-logo.webp")
+      ? rawOgImage
+      : "/images/studio/contact.webp";
   const siteBrandName = globalSeo.siteName || "Kraviona";
   const twitterHandle = globalSeo.twitterHandle || "@KravionaTech";
 
