@@ -332,6 +332,109 @@ const GalleryPage = ({ initialProjects = [], variant = "gallery" }) => {
         )}
       </div>
 
+      {/* Differentiated Practice Domain Context */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-20">
+        {isCaseStudies ? (
+          <div className="rounded-3xl border border-slate-200 bg-white p-8 sm:p-10 shadow-xs">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#e8622a]">
+              Case Study Methodology
+            </span>
+            <h2 className="mt-2 text-2xl sm:text-3xl font-black text-slate-900">
+              How Kraviona documents production builds &amp; technical trade-offs
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">
+              Every case study in this archive examines concrete engineering constraints—how URL architecture, content workflows, database models, and publishing controls fit real visitor behavior rather than generic marketing templates.
+            </p>
+            <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="rounded-2xl border border-slate-200/80 bg-[#F7F5F1] p-6">
+                <h3 className="text-base font-extrabold text-slate-900">
+                  MERN &amp; Next.js Architecture
+                </h3>
+                <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Server-rendered public routes, API validation boundaries, MongoDB schema design, and editor-safe publishing panels built for long-term maintainability.
+                </p>
+                <Link href="/services/mern-stack-development" className="mt-3 inline-block text-xs font-bold text-[#0f5960] hover:underline">
+                  Explore MERN Stack Services &rarr;
+                </Link>
+              </div>
+              <div className="rounded-2xl border border-slate-200/80 bg-[#F7F5F1] p-6">
+                <h3 className="text-base font-extrabold text-slate-900">
+                  AI &amp; Workflow Integration
+                </h3>
+                <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Structured lead routing, assistant interfaces, and clear exception handling so operational teams retain full visibility when automation steps run.
+                </p>
+                <Link href="/services/ai-automation" className="mt-3 inline-block text-xs font-bold text-[#0f5960] hover:underline">
+                  Explore AI Automation &rarr;
+                </Link>
+              </div>
+              <div className="rounded-2xl border border-slate-200/80 bg-[#F7F5F1] p-6">
+                <h3 className="text-base font-extrabold text-slate-900">
+                  Crawlability &amp; Technical SEO
+                </h3>
+                <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Canonical governance, redirect consolidation, XML sitemap hygiene, and Core Web Vitals optimization baked into the delivery pipeline from day one.
+                </p>
+                <Link href="/services/technical-seo" className="mt-3 inline-block text-xs font-bold text-[#0f5960] hover:underline">
+                  Explore Technical SEO &rarr;
+                </Link>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-3xl border border-slate-200 bg-white p-8 sm:p-10 shadow-xs">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#e8622a]">
+              Design &amp; Interface Gallery
+            </span>
+            <h2 className="mt-2 text-2xl sm:text-3xl font-black text-slate-900">
+              Visual systems, multilingual layouts &amp; editorial UI patterns
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">
+              While our{" "}
+              <Link href="/case-studies" className="font-bold text-[#0f5960] underline">
+                Case Studies library
+              </Link>{" "}
+              covers backend architecture and scoping decisions, this gallery focuses on shipped interface patterns—accessible navigation bars, responsive cards, Hindi/English typography, and CMS dashboards.
+            </p>
+            <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="rounded-2xl border border-slate-200/80 bg-[#F7F5F1] p-6">
+                <h3 className="text-base font-extrabold text-slate-900">
+                  Accessible UI Systems
+                </h3>
+                <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  High-contrast type hierarchies, compact mobile navigation, keyboard-friendly accordions, and responsive component tokens designed for zero visual clutter.
+                </p>
+                <Link href="/services/ui-ux-design" className="mt-3 inline-block text-xs font-bold text-[#0f5960] hover:underline">
+                  Explore UI/UX Design &rarr;
+                </Link>
+              </div>
+              <div className="rounded-2xl border border-slate-200/80 bg-[#F7F5F1] p-6">
+                <h3 className="text-base font-extrabold text-slate-900">
+                  Bilingual Directory Layouts
+                </h3>
+                <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Structured information architecture supporting Hindi and English readers with separated editorial history, member lookup, and moderated directory workflows.
+                </p>
+                <Link href="/case-studies/alokworld-community-directory" className="mt-3 inline-block text-xs font-bold text-[#0f5960] hover:underline">
+                  Read Architecture Notes &rarr;
+                </Link>
+              </div>
+              <div className="rounded-2xl border border-slate-200/80 bg-[#F7F5F1] p-6">
+                <h3 className="text-base font-extrabold text-slate-900">
+                  Fast Front-End Delivery
+                </h3>
+                <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Static-first shells, optimized WebP artwork, and clean spacing guards that protect LCP and CLS across smartphone and desktop viewports.
+                </p>
+                <Link href="/services/web-performance-optimization" className="mt-3 inline-block text-xs font-bold text-[#0f5960] hover:underline">
+                  Explore Speed Optimization &rarr;
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
+
       {/* Bottom CTA Banner */}
       <div className="max-w-5xl mx-auto px-4 sm:px-6 mt-24">
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0f5960] via-[#0d454b] to-[#0a3539] p-8 sm:p-12 text-white shadow-xl">

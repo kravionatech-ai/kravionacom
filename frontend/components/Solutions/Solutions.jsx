@@ -348,6 +348,36 @@ export default function Solutions() {
               </p>
             </div>
           </div>
+
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm">
+              <h3 className="text-lg font-bold text-dark mb-2">Web Platforms &amp; APIs</h3>
+              <p className="text-sm text-gray-500 leading-relaxed mb-4">
+                Full-stack Next.js and MERN builds with clean REST endpoints, MongoDB schema validation, and fast server-rendered routes.
+              </p>
+              <Link href="/services/mern-stack-development" className="text-xs font-bold text-primary hover:underline">
+                Explore MERN Development &rarr;
+              </Link>
+            </div>
+            <div className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm">
+              <h3 className="text-lg font-bold text-dark mb-2">AI Workflows &amp; Guardrails</h3>
+              <p className="text-sm text-gray-500 leading-relaxed mb-4">
+                Lead routing, support assistants, and document pipelines built with explicit human review thresholds and fallback handling.
+              </p>
+              <Link href="/services/ai-automation" className="text-xs font-bold text-primary hover:underline">
+                Explore AI Automation &rarr;
+              </Link>
+            </div>
+            <div className="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm">
+              <h3 className="text-lg font-bold text-dark mb-2">Search &amp; Speed Audits</h3>
+              <p className="text-sm text-gray-500 leading-relaxed mb-4">
+                Structured schema markup, crawl-budget hygiene, canonical consolidation, and Core Web Vitals optimization for organic growth.
+              </p>
+              <Link href="/services/technical-seo" className="text-xs font-bold text-primary hover:underline">
+                Explore Technical SEO &rarr;
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 

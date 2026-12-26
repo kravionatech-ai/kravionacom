@@ -71,6 +71,37 @@ const CoreValues = () => {
             );
           })}
         </div>
+
+        <div className="mt-10 grid grid-cols-1 gap-4 rounded-3xl border border-primary/15 bg-white p-7 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-accent-dark">01 · Discovery</p>
+            <h3 className="mt-1 text-base font-extrabold text-dark">Technical Scoping</h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-brand-muted">
+              Map business workflows, edge cases, API dependencies, and search structure before writing code.
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-accent-dark">02 · Architecture</p>
+            <h3 className="mt-1 text-base font-extrabold text-dark">Clean Stack Foundations</h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-brand-muted">
+              Define data models, canonical URLs, role permissions, and caching boundaries up front.
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-accent-dark">03 · Delivery</p>
+            <h3 className="mt-1 text-base font-extrabold text-dark">Verified Builds</h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-brand-muted">
+              Ship incremental milestones with real browser checks, Core Web Vitals targets, and clean tests.
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-accent-dark">04 · Continuity</p>
+            <h3 className="mt-1 text-base font-extrabold text-dark">Clear Handover</h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-brand-muted">
+              Document deployment runbooks, CMS workflows, and monitoring so your team retains full ownership.
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );

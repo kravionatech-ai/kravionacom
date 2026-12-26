@@ -19,6 +19,8 @@ import {
 } from "./careerData.js";
 
 export const metadata = buildMetadata({
+  image: "/images/studio/careers.webp",
+  imageAlt: "Careers and engineering culture at Kraviona Tech Solutions",
   title: "Careers at Kraviona | Engineering & SEO Jobs",
   description:
     "Explore open roles at Kraviona across AI systems engineering, Next.js architecture, software development, and technical SEO. Join an AI-first technology team.",
@@ -159,6 +161,38 @@ export default async function CareersPage({ searchParams }) {
         ) : (
           <div className="rounded-3xl border border-dashed border-primary/25 bg-white px-6 py-16 text-center"><BriefcaseBusiness className="mx-auto h-10 w-10 text-primary" /><h2 className="mt-4 text-xl font-black text-dark">No matching roles right now</h2><p className="mx-auto mt-2 max-w-lg text-sm leading-7 text-slate-600">Try changing the filters or check back soon. You can also introduce yourself through our contact page.</p><Link href="/contact" className="mt-6 inline-flex rounded-xl bg-primary px-5 py-3 text-sm font-black text-white">Contact our team</Link></div>
         )}
+      </section>
+
+      <section className="border-t border-primary/10 bg-white py-16">
+        <div className="mx-auto max-w-7xl px-5">
+          <div className="grid gap-10 lg:grid-cols-3">
+            <div className="rounded-3xl border border-primary/15 bg-surface p-7">
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-accent-dark">Engineering Culture</p>
+              <h2 className="mt-2 text-2xl font-black text-dark">How we work at Kraviona</h2>
+              <p className="mt-3 text-sm leading-7 text-slate-600">
+                From our base in East Delhi and across remote collaborations, Kraviona prioritizes readable code, written technical specs, small reversible deployments, and measurable improvements in speed and usability.
+              </p>
+            </div>
+            <div className="rounded-3xl border border-primary/15 bg-surface p-7">
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-accent-dark">Disciplines We Value</p>
+              <h2 className="mt-2 text-2xl font-black text-dark">Stacks &amp; focus areas</h2>
+              <ul className="mt-3 space-y-2 text-sm leading-7 text-slate-600">
+                <li>Next.js App Router, React, TypeScript &amp; Tailwind CSS UI engineering</li>
+                <li>Node.js, Express, REST APIs, MongoDB indexing &amp; AWS/Nginx operations</li>
+                <li>Technical SEO diagnostics, structured data &amp; practical AI workflow tooling</li>
+              </ul>
+            </div>
+            <div className="rounded-3xl border border-primary/15 bg-surface p-7">
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-accent-dark">Hiring Process</p>
+              <h2 className="mt-2 text-2xl font-black text-dark">Practical review, zero trivia</h2>
+              <p className="mt-3 text-sm leading-7 text-slate-600">
+                When roles open, we review real repositories, live deployed projects, and debugging judgment rather than memorized whiteboard puzzles. Want to collaborate on upcoming MERN, AI, or SEO builds? Share your work via{" "}
+                <Link href="/contact" className="font-bold text-primary underline">our contact page</Link> or review our{" "}
+                <Link href="/team" className="font-bold text-primary underline">team standards</Link>.
+              </p>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   );

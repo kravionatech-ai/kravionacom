@@ -60,6 +60,8 @@ const allowedImageHosts = [
 ];
 
 export const metadata = buildMetadata({
+  image: "/images/studio/collaboration.webp",
+  imageAlt: "Kraviona Tech Solutions engineering and technical SEO leadership team",
   title: "Kraviona Team | MERN Stack & Technical SEO Experts",
   description:
     "Meet the Kraviona team building AI-ready software, Next.js platforms, cloud backends, and Generative Engine Optimization for ambitious businesses.",
@@ -141,8 +143,23 @@ function teamSchema(members) {
 }
 
 const TeamPage = async () => {
-  const members = (await getTeamMembers()).filter(member => member.name === "Amar Kumar")
-    .map(({ name, avatar, slug }) => ({ name, avatar, slug }));
+  const members = (await getTeamMembers())
+    .filter((member) => member.name === "Amar Kumar")
+    .map((member) => ({
+      _id: member._id,
+      name: member.name,
+      slug: member.slug,
+      avatar: member.avatar,
+      designation: member.designation || member.role || "Founder & Lead Software Engineer",
+      department: member.department || "Engineering & Leadership",
+      bio: member.bio,
+      skills: Array.isArray(member.skills) ? member.skills : [],
+      socialLinks: Array.isArray(member.socialLinks) && member.socialLinks.length
+        ? member.socialLinks
+        : Object.entries(member.social || {})
+            .filter(([, url]) => Boolean(url))
+            .map(([name, url]) => ({ name, url })),
+    }));
   if (!members.length) members.push(...fallbackMembers);
   const featured = members[0];
   const departments = [
@@ -381,6 +398,47 @@ const TeamPage = async () => {
                   )}
               </article>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-primary/10 bg-white">
+        <div className="mx-auto max-w-[1340px] px-6 py-16 lg:px-8">
+          <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
+            <div className="rounded-3xl border border-primary/15 bg-surface p-8">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-dark">
+                Editorial &amp; Engineering Policy
+              </p>
+              <h2 className="mt-2 text-2xl font-black text-dark sm:text-3xl">
+                How technical articles and system builds are reviewed
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-brand-muted sm:text-base">
+                Every architecture guide, tutorial, and software implementation published by Kraviona is written from direct engineering work across Next.js, React, Node.js, MongoDB, cloud deployment, and search indexing diagnostics.
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-brand-muted sm:text-base">
+                We verify HTTP responses, canonical tags, sitemap outputs, and code behavior against live builds before shipping recommendations—never filling documentation with unverified claims, inflated metrics, or invented case studies.
+              </p>
+            </div>
+
+            <div className="rounded-3xl border border-primary/15 bg-surface p-8">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-dark">
+                Core Technical Practices
+              </p>
+              <h2 className="mt-2 text-2xl font-black text-dark sm:text-3xl">
+                Direct collaboration from scoping to production launch
+              </h2>
+              <ul className="mt-4 space-y-3 text-sm leading-relaxed text-brand-muted sm:text-base">
+                <li>
+                  <strong className="text-dark">Full-Stack Web Platforms:</strong> Server-rendered Next.js frontends, REST APIs in Express/Node.js, and schema-backed MongoDB data models.
+                </li>
+                <li>
+                  <strong className="text-dark">AI &amp; Workflow Integration:</strong> Deterministic API handoffs, RAG retrieval pipelines, and auditable webhook automations.
+                </li>
+                <li>
+                  <strong className="text-dark">Technical SEO &amp; Speed:</strong> Clean URL canonicalization, structured JSON-LD verification, and sub-second TTFB tuning from East Delhi for global teams.
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>

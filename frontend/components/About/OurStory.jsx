@@ -40,6 +40,9 @@ const OurStory = () => {
               <p>
                 We focus on clean fundamentals—fast Next.js and MERN architectures, practical LLM and workflow automations, clear API design, and built-in technical SEO—so every system stays easy to maintain and ready to grow.
               </p>
+              <p>
+                From startups launching a focused MVP in Noida or Delhi NCR to established teams fixing crawlability bottlenecks and legacy slowness, our engineers manage architecture, implementation, deployment, and post-launch monitoring under one clear technical roof.
+              </p>
 
               <blockquote className="mt-8 rounded-2xl border-l-4 border-accent-dark bg-surface p-5">
                 <p className="text-base font-bold text-primary sm:text-lg">

@@ -384,7 +384,7 @@ const nextConfig = {
       },
       {
         source: "/blog/what-is-a-smart-contract",
-        destination: "/blockchain/blockchain-development-indian-businesses-guide-2026",
+        destination: "/blockchain/what-is-a-smart-contract",
         permanent: true,
       },
       {
