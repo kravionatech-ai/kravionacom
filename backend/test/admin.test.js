@@ -29,7 +29,9 @@ test("admin cookies, role enforcement, admin resource CRUD", async t => {
       method, headers: { "content-type": "application/json", "x-test-bypass-captcha": "true", cookie },
       body: JSON.stringify(data),
     }), url);
-    const value = await response.json();
+    const value = response.headers.get("content-type")?.includes("application/json")
+      ? await response.json()
+      : { message: await response.text() };
     assert.equal(response.status, expected, method + " " + path + " " + value.message);
     if (response.headers.has("set-cookie")) {
       const cookies = response.headers.getSetCookie();
