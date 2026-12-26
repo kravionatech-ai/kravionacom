@@ -133,7 +133,11 @@ test("admin cookies, role enforcement, category and planner CRUD", async t => {
   for (const role of ["editor", "super_admin", "user"]) {
     await Auth.updateOne({ _id: user._id }, { role });
     await call("GET", "users", undefined, 403);
-    await call("POST", "login", { identifier: user.email, password }, 403);
+    await call("POST", "login", { identifier: user.email, password });
+    const profile = await call("GET", "me");
+    assert.equal(profile.data.role, role);
+    assert.equal(profile.data._id, String(user._id));
+    await call("GET", "users", undefined, 403);
   }
 });
 
